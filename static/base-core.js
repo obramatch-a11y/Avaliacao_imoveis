@@ -284,7 +284,7 @@ window.IE = window.IE || {};
       var existente = IE.indice().filter(function (x) { return x.coleta_id === boot.coleta_id; })[0];
       if (existente && IE.abrir(existente.id)) { location.hash = location.hash || "base"; return abrirFinal(); }
       fetch("/coleta/" + boot.coleta_id + "/amostras.json").then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (x) {
-        if (!x.ok) { toast(x.j.erro || "Coleta não encontrada.", true); IE.abrirUltimo(); return abrirFinal(); }
+        if (!x.ok) { toast("Esta coleta não está mais no servidor (ele reinicia após inatividade) e não há cópia neste navegador. Abra Projetos ou refaça a pesquisa.", true); IE.abrirUltimo(); location.hash = IE.P ? "base" : "projetos"; return abrirFinal(); }
         var j = x.j, par = j.parametros || {};
         var nome = "Pesquisa · " + (par.cidade || "") + (par.bairro ? " / " + par.bairro : "") + " · " + (par.tipo_imovel || "").toLowerCase();
         var p = IE.novoProjeto(nome, { coleta_id: boot.coleta_id, params_originais: Object.freeze(JSON.parse(JSON.stringify(par))), meta: j.meta, diagnostico: j.diagnostico || [],

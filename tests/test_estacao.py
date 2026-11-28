@@ -16,8 +16,10 @@ def test_estacao_base_serve_shell_e_estaticos():
         assert c.get(f"/static/{f}").status_code == 200
 
 
-def test_coleta_inexistente_redireciona():
-    assert c.get("/coleta/naoexiste/resultado", follow_redirects=False).status_code == 303
+def test_coleta_ausente_do_servidor_entrega_a_estacao():
+    """Após reinício do servidor a coleta some da memória: a página não pode cair na inicial."""
+    r = c.get("/coleta/naoexiste/resultado", follow_redirects=False)
+    assert r.status_code == 200 and "naoexiste" in r.text and "IE_BOOT" in r.text
 
 
 def test_xlsx_valido_e_escapado():

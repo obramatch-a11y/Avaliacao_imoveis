@@ -427,16 +427,17 @@ async def cancelar_coleta(job_id: str):
 async def resultado_coleta(request: Request, job_id: str, legado: int = 0):
     global ULTIMA_COLETA
     j = JOBS.get(job_id)
-    if not j:
-        return RedirectResponse("/", status_code=303)
+    # A coleta fica na memória do servidor, que o Render gratuito zera ao hibernar/reiniciar. Em vez de
+    # redirecionar para a página inicial, entrega a estação: ela reabre o projeto salvo neste navegador
+    # (chave coleta_id) ou informa com clareza que a coleta não está mais no servidor.
+    if not j or (j["resultado"] is None and not j["parcial"]):
+        return templates.TemplateResponse("base.html", {"request": request, "boot": {"coleta_id": job_id}})
     if j["resultado"] is not None:
         ULTIMA_COLETA = j["resultado"]
         diag, ativa = j["diagnostico"], None
-    elif j["parcial"]:
+    else:
         ULTIMA_COLETA = normalizar_lista(list(j["parcial"]), j["params"])
         diag, ativa = [], {"id": job_id, "n": j["encontrados"]}
-    else:
-        return RedirectResponse("/", status_code=303)
     meta = _meta_coleta(j["inicio"], j["fontes"])
     ULTIMA_META.clear()
     ULTIMA_META.update({"params": j["params"].model_dump(), "meta": meta})
