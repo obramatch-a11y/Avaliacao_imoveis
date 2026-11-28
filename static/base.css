@@ -153,3 +153,11 @@ main{grid-column:2;grid-row:3}.bar{grid-column:2;grid-row:4}
 .btn.pri{background:var(--accent);border-color:var(--accent)}.kpi.al b{color:#8a5a00}
 @media (max-width:900px){body,body.rail-o{grid-template-columns:minmax(0,1fr);grid-template-rows:var(--top) auto minmax(0,1fr) var(--bar)}.tabs,main,.bar{grid-column:1}
  .mods{grid-row:auto;top:var(--top)}body .mods .tx{display:inline}body .mods button{justify-content:flex-start;padding:10px 14px}.tabs button{padding:0 13px}}
+
+/* Design v3.1 — barras em uma linha com rolagem própria; painel de inspeção sem corte */
+.sumario,.tool{flex-wrap:nowrap!important;overflow-x:auto;white-space:nowrap;scrollbar-width:none}.sumario::-webkit-scrollbar,.tool::-webkit-scrollbar{display:none}
+.sumario>*,.tool>*{flex:none}
+.insp{width:380px}.insp .ed{grid-template-columns:repeat(2,minmax(0,1fr))}.insp .ed label.f,.insp .ed input{min-width:0;width:100%;box-sizing:border-box}
+.insp h4{letter-spacing:.03em}.insp .semfoto{aspect-ratio:4/3;background:var(--surface-3);border-radius:4px;display:grid;place-items:center;color:var(--muted);font-size:12.5px}
+.insp .bigph{border-radius:4px}
+.insp .semfoto{aspect-ratio:16/5;padding:0 12px;text-align:center}

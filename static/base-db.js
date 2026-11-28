@@ -108,7 +108,7 @@
   };
 
   /* ---- cache descartável de fotografias (apenas estado/URL; nunca os dados da avaliação) ---- */
-  IEDB.fotoEstado = function (u) { var r = FOTO[u]; return r ? r.s : null; };
+  IEDB.fotoEstado = function (u) { var r = FOTO[u]; if (!r) return null; if (r.s === "falha" && Date.now() - r.t > 6 * 3600e3) return null; return r.s; };   // falha vale por 6 h: depois a foto é tentada de novo
   IEDB.fotoMarcar = function (u, s) {
     if (IEDB.modo !== "idb" || !u) return Promise.resolve(); var r = { u: u, s: s, t: Date.now() }; FOTO[u] = r;
     var ks = Object.keys(FOTO), sobra = ks.length - IEDB.LIM.fotos, velhos = [];
