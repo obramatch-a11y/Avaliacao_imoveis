@@ -14,7 +14,7 @@ with sync_playwright() as p:
     pg.click("#iaFoto"); pg.wait_for_selector("button[data-f]"); print("cartoes foto:", pg.locator("button[data-f]").count())
     pg.click('button[data-f="0"]'); print("conservacao:", pg.evaluate("IE.P.amostras[0].conservacao"), "|", pg.evaluate("IE.P.amostras[0].hist.slice(-1)[0].nota")[:60])
     # suspeitas
-    pg.click("#iaSusp"); pg.wait_for_selector("#iaSuspR .card"); print("suspeitas:", pg.locator("#iaSuspR .card").count(), "|", pg.locator("#iaSuspR").inner_text()[:150].replace("\n"," "))
+    pg.click("#iaSusp"); pg.wait_for_selector("#iaSuspR .sug"); print("suspeitas:", pg.locator("#iaSuspR .sug").count(), "|", pg.locator("#iaSuspR").inner_text()[:150].replace("\n"," "))
     pg.click("button[data-x]"); pg.wait_for_timeout(200); print("excluida usar=", pg.evaluate("IE.P.amostras.filter(a=>!a.usar).length>0"))
     # explicar sem modelo
     pg.click("#iaExp"); print("sem modelo:", pg.locator("#iaTxtR").inner_text()[:60].replace("\n"," "))

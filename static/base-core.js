@@ -223,13 +223,18 @@ window.IE = window.IE || {};
   IE.on = function (ev, fn) { (ouvintes[ev] = ouvintes[ev] || []).push(fn); };
   IE.emit = function (ev, d) { (ouvintes[ev] || []).forEach(function (f) { try { f(d); } catch (e) { console.error(e); } }); };
   IE.modulos = []; IE.mod = {};
+  IE.ICONES = { projetos: "M2 4.5h4l1.2 1.5H14v6.5H2z", avaliando: "M2.5 8 8 3l5.5 5M4 7.5V13h8V7.5", pesquisa: "M7 3a4 4 0 100 8 4 4 0 000-8zM10 10l3.5 3.5", base: "M2 3h12v10H2zM2 6.5h12M6 3v10",
+    variaveis: "M3 5h10M3 11h10M6 3v4M10 9v4", exploratoria: "M3 13V8M7 13V4M11 13V6M2 13.5h12", matriz: "M2.5 2.5h11v11h-11zM6.2 2.5v11M9.8 2.5v11M2.5 6.2h11M2.5 9.8h11", modelo: "M2 13h12M3 11l3-3 2.5 2L13 4",
+    geografia: "M8 14s4.5-4 4.5-7.5a4.5 4.5 0 10-9 0C3.5 10 8 14 8 14zM8 8a1.5 1.5 0 100-3 1.5 1.5 0 000 3z", exportar: "M8 2v8M5 7l3 3 3-3M3 13h10", banco: "M3 4c0-1 2.2-2 5-2s5 1 5 2-2.2 2-5 2-5-1-5-2zM3 4v8c0 1 2.2 2 5 2s5-1 5-2V4M3 8c0 1 2.2 2 5 2s5-1 5-2",
+    nuvem: "M4.5 12.5a3 3 0 010-6 4 4 0 017.6 1A2.5 2.5 0 0111.5 12.5z", ia: "M8 2l1.3 3.7L13 7l-3.7 1.3L8 12 6.7 8.3 3 7l3.7-1.3z" };
   IE.registrar = function (id, titulo, render, opts) { IE.modulos.push({ id: id, titulo: titulo, opts: opts || {} }); IE.mod[id] = render; };
   IE.atual = null;
   IE.ir = function (id) { if (location.hash !== "#" + id) location.hash = id; else IE.render(); };
   IE.render = function () {
     var id = (location.hash || "#base").slice(1).split("/")[0]; if (!IE.mod[id]) id = "base";
     if (IE.atual && IE.sair) { try { IE.sair(); } catch (e) {} } IE.sair = null; IE.atual = id;
-    var nav = $("#mods"); nav.innerHTML = IE.modulos.map(function (m) { return '<button data-m="' + m.id + '"' + (m.id === id ? ' aria-current="page"' : "") + ">" + esc(m.titulo) + (m.opts.breve ? '<span class="soon">em preparação</span>' : "") + "</button>"; }).join("");
+    var nav = $("#mods"); nav.innerHTML = IE.modulos.map(function (m) { return '<button data-m="' + m.id + '" title="' + esc(m.titulo) + '"' + (m.id === id ? ' aria-current="page"' : "") + '><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="' + (IE.ICONES[m.id] || "M3 8h10") + '"/></svg><span class="tx">' + esc(m.titulo) + "</span></button>"; }).join("") + '<button class="recolhe" data-rail title="Recolher/expandir menu"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M9.5 4 5.5 8l4 4"/></svg><span class="tx">Recolher</span></button>';
+    document.body.classList.toggle("rail-c", !!IE.prefs.rail);
     nav.classList.remove("on"); var v = $("#view"); v.innerHTML = ""; IE.barra();
     if (!IE.P && id !== "projetos" && id !== "banco") { IE.mod.projetos(v); return; }
     IE.mod[id](v);
@@ -262,7 +267,7 @@ window.IE = window.IE || {};
   IE.iniciar = function () {
     var tema = IE.prefs.tema; $("#bTema").addEventListener("click", function () { var t = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"; document.documentElement.setAttribute("data-theme", t); IE.prefs.tema = t; IE.savePrefs(); });
     $("#bMenu").addEventListener("click", function () { $("#mods").classList.toggle("on"); });
-    $("#mods").addEventListener("click", function (e) { var b = e.target.closest("button[data-m]"); if (b) IE.ir(b.dataset.m); });
+    $("#mods").addEventListener("click", function (e) { if (e.target.closest("button[data-rail]")) { IE.prefs.rail = !IE.prefs.rail; IE.savePrefs(); document.body.classList.toggle("rail-c", !!IE.prefs.rail); return; } var b = e.target.closest("button[data-m]"); if (b) IE.ir(b.dataset.m); });
     $("#projNome").addEventListener("change", function () { if (!IE.P) return; var v = this.value.trim() || "Projeto sem nome"; IE.P.nome = v; IE.P.historico_projeto.push({ t: agora(), tipo: "renomear", nota: v }); IE.salvar(); });
     window.addEventListener("hashchange", IE.render);
     var boot = window.IE_BOOT || {}, abrirFinal = function () { if (!location.hash) location.hash = IE.P ? "base" : "projetos"; IE.render(); };

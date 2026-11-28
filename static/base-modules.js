@@ -61,7 +61,7 @@
   /* ================= Projetos ================= */
   IE.mod.projetos = function (v) {
     var P = IE.P, idx = IE.indice(), mostrarArq = !!IE._arq;
-    var h = '<h2>Projetos de avaliação</h2><p class="note">Os projetos ficam guardados <b>neste navegador</b> (local-first): o servidor não armazena seus dados. Use Exportar para backup e para levar o projeto a outro computador.</p>';
+    var h = '<h2>Projetos</h2><p class="note">Armazenados neste navegador. Use Exportar para backup.</p>';
     h += '<div class="card" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" id="pNovo">Novo projeto</button><label class="btn" style="cursor:pointer">Importar projeto (.json)<input type="file" id="pImp" accept=".json,application/json" hidden></label><label style="display:flex;gap:5px;align-items:center;margin-left:auto"><input type="checkbox" id="pArq"' + (mostrarArq ? " checked" : "") + '> mostrar arquivados</label></div>';
     var lista = idx.filter(function (x) { return mostrarArq || !x.arquivado; });
     h += '<div class="card"><table class="t"><thead><tr><th>Projeto</th><th>Cidade</th><th class="n">Amostras</th><th>Atualizado</th><th></th></tr></thead><tbody>' + (lista.length ? lista.map(function (x) { return "<tr><td><b>" + esc(x.nome) + "</b>" + (P && P.id === x.id ? ' <span class="chip ok">aberto</span>' : "") + (x.arquivado ? ' <span class="chip">arquivado</span>' : "") + "</td><td>" + esc(x.cidade || "") + '</td><td class="n">' + (x.n || 0) + "</td><td>" + u.dataBR(x.atualizado) + '</td><td style="text-align:right"><button class="btn sm" data-a="abrir" data-id="' + x.id + '">Abrir</button> <button class="btn sm" data-a="dup" data-id="' + x.id + '">Duplicar</button> <button class="btn sm" data-a="arq" data-id="' + x.id + '">' + (x.arquivado ? "Restaurar" : "Arquivar") + '</button> <button class="btn sm" data-a="del" data-id="' + x.id + '">Excluir</button></td></tr>'; }).join("") : '<tr><td colspan="5" class="note">Nenhum projeto ainda. Crie um novo ou faça uma pesquisa de mercado.</td></tr>') + "</tbody></table></div>";
@@ -86,7 +86,7 @@
     var P = IE.P, A = P.avaliando; A.extras = A.extras || {};
     function inp(k, rot, ph, tipo) { return '<label class="f">' + rot + '<input data-k="' + k + '" ' + (tipo === "num" ? 'inputmode="decimal"' : "") + ' value="' + esc(A[k] == null ? "" : A[k]) + '" placeholder="' + (ph || "") + '"></label>'; }
     var extras = P.variaveis.filter(function (x) { return x.origem !== "coleta" && x.tipo !== "derivada"; });
-    var h = '<h2>Imóvel avaliando</h2><p class="note">Características do imóvel a avaliar. Estes valores alimentam a estimativa do módulo <b>Modelo</b> (nomes iguais aos das variáveis). Nada aqui é inferido automaticamente.</p><div class="card"><div class="grid2">' +
+    var h = '<h2>Imóvel avaliando</h2><p class="note">Valores usados na estimativa do Modelo. Nada é inferido automaticamente.</p><div class="card"><div class="grid2">' +
       inp("endereco", "Endereço") + inp("bairro", "Bairro") + inp("latitude", "Latitude (graus decimais)", "-8.1234", "num") + inp("longitude", "Longitude (graus decimais)", "-34.9012", "num") + inp("tipologia", "Tipologia") +
       inp("area_privativa", "Área privativa (m²)", "", "num") + inp("area_construida", "Área construída (m²)", "", "num") + inp("area_territorial", "Área territorial (m²)", "", "num") + inp("padrao", "Padrão construtivo") + inp("conservacao", "Estado de conservação") + inp("idade", "Idade (anos)", "", "num") +
       inp("quartos", "Quartos", "", "num") + inp("suites", "Suítes", "", "num") + inp("banheiros", "Banheiros", "", "num") + inp("vagas", "Vagas", "", "num") + inp("andar", "Andar", "", "num") +
@@ -128,7 +128,7 @@
   IE.mod.variaveis = function (v) {
     var P = IE.P, V = P.variaveis;
     var cab = ["Nome", "Nome técnico", "Tipo", "Papel", "Unidade", "Origem / regra", "Codificação", "Transformação", "Ausentes", "Validação"];
-    var h = '<h2>Gerenciador de variáveis</h2><p class="note">Defina o papel de cada variável no modelo. Variáveis <b>nominais</b> (ex.: bairro) são codificadas apenas por <b>variáveis indicadoras</b> com categoria de referência; códigos ordinais exigem mapa e justificativa técnica. Variáveis derivadas, proxy e geográficas devem ter regra e fonte descritas.</p>' +
+    var h = '<h2>Variáveis</h2><p class="note">Papel de cada variável no modelo. Nominais: variáveis indicadoras com categoria de referência. Derivadas, proxy e geográficas: registrar regra e fonte.</p>' +
       '<div class="card" style="overflow:auto"><table class="t" id="tVar"><thead><tr>' + cab.map(function (c) { return "<th>" + c + "</th>"; }).join("") + "<th></th></tr></thead><tbody>" + V.map(function (x, i) { return linhaVar(x, i); }).join("") + '</tbody></table><p style="margin-top:8px"><button class="btn" id="vNova">+ Nova variável</button></p></div><div id="vDet"></div>';
     pagina(v, h);
     function linhaVar(x, i) {
@@ -149,7 +149,7 @@
   /* ================= Análise exploratória ================= */
   IE.mod.exploratoria = function (v) {
     var P = IE.P, vn = varsNum(), vc = varsCat(), usadas = P.amostras.filter(function (a) { return a.usar; }).length;
-    pagina(v, '<h2>Análise exploratória</h2><p class="note">Calculada sobre as <b>' + usadas + "</b> amostras marcadas como <b>Usar</b>. São indicadores exploratórios — <b>não</b> são diagnóstico de modelo ajustado e não eliminam outliers automaticamente.</p><div id=\"exR\" class=\"note\">Calculando…</div>");
+    pagina(v, '<h2>Análise exploratória</h2><p class="note">n = ' + usadas + " (amostras marcadas em Usar). Indicadores exploratórios; não eliminam outliers.</p><div id=\"exR\" class=\"note\">Calculando…</div>");
     var regs = IE.registrosAnalise(true), nums = vn.map(function (x) { return x.campo; }), cats = vc.map(function (x) { return x.campo; });
     if (!regs.length) { $("#exR", v).innerHTML = "Nenhuma amostra na análise."; return; }
     api("/api/exploratoria", { registros: regs, numericas: nums, categoricas: cats.concat(["fonte"]) }).then(function (x) {
@@ -196,7 +196,7 @@
   function matrizCSV(M, dec) { var cab = ["id", M.dependente.nome + (M.dependente.transformacao !== "nenhuma" ? " [" + M.dependente.transformacao + "]" : "")].concat(M.colunas.map(function (c) { return c.nome; })); var f = function (x) { var s = String(x); return dec === "," ? s.replace(".", ",") : s; };
     return "﻿" + [cab.join(";")].concat(M.linhas.map(function (l) { return [l.id, f(l.y)].concat(M.colunas.map(function (c) { return f(l.x[c.nome]); })).join(";"); })).join("\n"); }
   IE.mod.matriz = function (v) {
-    var P = IE.P; pagina(v, '<h2>Matriz de modelagem</h2><p class="note">Derivada da base validada: somente amostras marcadas como <b>Usar</b> e completas nas variáveis escolhidas. Nenhuma amostra é descartada por ser diferente das demais; as excluídas aparecem listadas com o motivo.</p>' +
+    var P = IE.P; pagina(v, '<h2>Matriz de modelagem</h2><p class="note">Amostras marcadas em Usar e completas nas variáveis escolhidas. As excluídas aparecem com o motivo.</p>' +
       '<div class="card"><h3 style="margin-top:0">Variáveis do modelo</h3><div id="mEsp" style="overflow:auto;max-height:46vh"></div></div><div class="card"><h3 style="margin-top:0">Suficiência amostral</h3><div id="mSuf"></div></div><div id="mRes" class="note">Montando…</div>');
     var ultimo = null, tm = null;
     function monta() { clearTimeout(tm); tm = setTimeout(function () {
@@ -235,7 +235,7 @@
   }
   IE.mod.modelo = function (v) {
     var P = IE.P; P.modelos = P.modelos || [];
-    pagina(v, '<h2>Modelagem estatística</h2><div class="warnbox">Ferramenta de cálculo e diagnóstico. <b>Não escolhe o modelo</b> nem substitui o julgamento e a responsabilidade técnica do engenheiro avaliador. Validado contra o statsmodels (Python); não há afirmação de equivalência ao SISDEA sem testes comparativos independentes.</div>' +
+    pagina(v, '<h2>Modelo</h2><div class="warnbox">Cálculo e diagnóstico; a escolha do modelo é do avaliador. Validado contra o statsmodels; sem equivalência declarada ao SISDEA.</div>' +
       '<div class="card"><h3 style="margin-top:0">Variáveis do modelo</h3><div id="moEsp" style="overflow:auto;max-height:40vh"></div><p style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label>Nível de confiança <select id="moNc"><option value="0.8">80% (precisão NBR)</option><option value="0.9">90%</option><option value="0.95">95%</option></select></label><button class="btn pri" id="moGo">Ajustar modelo</button><span class="note">Usa o <b>Imóvel avaliando</b> para a estimativa, se preenchido.</span></p></div><div class="card"><h3 style="margin-top:0">Suficiência amostral</h3><div id="moSuf"></div></div><div id="moRes"></div><div class="card"><h3 style="margin-top:0">Comparação de modelos salvos</h3><div id="moCmp"></div></div>');
     painelEspec($("#moEsp", v), function () {}); $("#moNc", v).value = String(P.modelo_cfg.nivel || 0.8);
     function cmp() { var L = P.modelos; $("#moCmp", v).innerHTML = L.length ? '<table class="t"><thead><tr><th>Modelo</th><th class="n">n</th><th class="n">k</th><th class="n">R²</th><th class="n">R² aj.</th><th class="n">EP</th><th class="n">F (p)</th><th>Estimativa</th><th>Grau quant.</th><th></th></tr></thead><tbody>' + L.map(function (m, i) { return "<tr><td>" + esc(m.nome) + "</td><td class='n'>" + m.n + "</td><td class='n'>" + m.k + "</td><td class='n'>" + nf4.format(m.r2) + "</td><td class='n'>" + nf4.format(m.r2aj) + "</td><td class='n'>" + nf2.format(m.ep) + "</td><td class='n'>" + nf2.format(m.F) + " (" + (m.Fp < 0.0001 ? "<0,0001" : nf4.format(m.Fp)) + ")</td><td>" + (m.est != null ? nf0.format(m.est) : "–") + "</td><td>" + (m.grau || "–") + "</td><td><button class='btn sm' data-dm='" + i + "'>✕</button></td></tr>"; }).join("") + '</tbody></table><p class="note">A comparação é informativa: não escolha o modelo apenas pelo maior R². Considere coerência econômica dos sinais, significância, pressupostos, estabilidade e aplicabilidade.</p>' : '<p class="note">Salve modelos ajustados para compará-los.</p>';
@@ -268,7 +268,7 @@
   function hav(a, b, c, d) { var R = 6371.0088, t = Math.PI / 180, dl = (c - a) * t, dn = (d - b) * t, x = Math.sin(dl / 2) ** 2 + Math.cos(a * t) * Math.cos(c * t) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); }
   IE.mod.geografia = function (v) {
     var P = IE.P, A = P.avaliando, com = P.amostras.filter(function (a) { return num(a.latitude) != null && num(a.longitude) != null; }), tem = com.length;
-    var h = '<h2>Inteligência geográfica</h2><p class="note">As fontes automatizadas atuais <b>não fornecem coordenadas</b> dos anúncios; só há mapa quando você informa/importa latitude e longitude (colunas na Base amostral). Nenhuma localização é inventada nem geocodificada em serviço pago. Distâncias aqui são em <b>linha reta</b> (fórmula de Haversine, esfera de 6.371 km), não por percurso.</p>' +
+    var h = '<h2>Geografia</h2><p class="note">As fontes não informam coordenadas: informe ou importe latitude e longitude na Base amostral. Distância em linha reta (Haversine, 6.371 km).</p>' +
       '<div class="card"><b>' + tem + "</b> de " + P.amostras.length + " amostras com coordenadas. " + (num(A.latitude) != null ? "Avaliando localizado." : "<span class='note'>Informe as coordenadas do avaliando no módulo Imóvel avaliando.</span>") + "</div>";
     if (tem >= 2) { var xs = com.map(function (a) { return num(a.longitude); }), ys = com.map(function (a) { return num(a.latitude); }); var lat0 = ys.reduce(function (s, x) { return s + x; }, 0) / ys.length, kx = Math.cos(lat0 * Math.PI / 180);
       var pts = com.map(function (a) { return { x: num(a.longitude) * kx, y: num(a.latitude), m2: IE.valor(a, "valor_unitario"), id: a.id }; }); if (num(A.latitude) != null) pts.push({ x: num(A.longitude) * kx, y: num(A.latitude), av: true });
@@ -314,7 +314,7 @@
   }
   IE.mod.exportar = function (v) {
     var P = IE.P, us = amostrasUsadas(), n = us.length;
-    pagina(v, '<h2>Exportação e documentação</h2><p class="note">Exporta as <b>' + n + "</b> amostras marcadas como <b>Usar</b> (colunas visíveis da Base amostral). Valores corrigidos pelo avaliador são exportados corrigidos e listados na coluna “Corrigido”; os originais ficam preservados no projeto.</p>" +
+    pagina(v, '<h2>Exportação</h2><p class="note">' + n + " amostras em Usar, colunas visíveis da Base. Correções saem na coluna “Corrigido”; os originais ficam no projeto.</p>" +
       '<div class="card"><h3 style="margin-top:0">Dados</h3><p style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select id="xDec"><option value=",">decimal: vírgula (Excel pt-BR)</option><option value=".">decimal: ponto</option></select><button class="btn pri" id="xXlsx">Excel (.xlsx)</button><button class="btn" id="xCsv">CSV completo</button><button class="btn" id="xNum">CSV numérico (modelo)</button><button class="btn" id="xDic">Dicionário de variáveis</button><button class="btn" id="xJson">Projeto (.json, backup)</button></p><p class="note">Compatibilidade com o SISDEA: <b>não validada</b>. Os CSV usam “;” e UTF-8 com BOM; o formato aceito pelo SISDEA precisa ser conferido por você (importação de planilha) antes de depender dele.</p></div>' +
       '<div class="card"><h3 style="margin-top:0">Documentos</h3><p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="xRel">Relatório da pesquisa de mercado</button><button class="btn" id="xFic">Fichas individuais</button><button class="btn" id="xFot">Documentação fotográfica</button></p><p class="note">Abrem em nova janela, prontas para imprimir ou salvar em PDF (Ctrl+P).</p></div>');
     var dec = function () { return $("#xDec", v).value; };
