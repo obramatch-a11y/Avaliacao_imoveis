@@ -12,9 +12,13 @@
     var t = v.tipo === "nominal" || v.tipo === "ordinal" ? "cat" : v.tipo === "dicotomica" ? "bool" : "num";
     return { k: k, label: v.nome + (v.unidade ? " (" + v.unidade + ")" : ""), tipo: t, w: 110, grupo: "Variáveis", editavel: v.tipo !== "derivada", calc: v.tipo === "derivada", dec: 2, custom: true };
   };
-  function ordenadas() { var P = IE.P, base = P.colunas.filter(function (k) { return k && (IE.COLS_MAP[k] || P.variaveis.some(function (v) { return v.campo === k; })); }); return base; }
-  function largura(k) { return (IE.P.larguras && IE.P.larguras[k]) || IE.colDef(k).w || 100; }
-  function altura() { return ALT[IE.P.densidade] || 40; }
+  /* Celular: visão enxuta própria (não altera a visão salva do computador) */
+  function mob() { return window.matchMedia && window.matchMedia("(max-width:900px)").matches; }
+  var COLS_MOB = ["_usar", "id", "foto", "area_privativa", "valor_total", "valor_unitario", "quartos", "vagas", "estado", "bairro"], LARG_MOB = { _usar: 40, id: 42, foto: 72, area_privativa: 72, valor_total: 104, valor_unitario: 88, quartos: 66, vagas: 58, estado: 132, bairro: 130 };
+  function fix() { return mob() ? 2 : IE.P.fixas; }
+  function ordenadas() { var P = IE.P; if (mob()) return COLS_MOB.filter(function (k) { return IE.COLS_MAP[k]; }); var base = P.colunas.filter(function (k) { return k && (IE.COLS_MAP[k] || P.variaveis.some(function (v) { return v.campo === k; })); }); return base; }
+  function largura(k) { if (mob() && LARG_MOB[k]) return LARG_MOB[k]; return (IE.P.larguras && IE.P.larguras[k]) || IE.colDef(k).w || 100; }
+  function altura() { return mob() ? 54 : (ALT[IE.P.densidade] || 40); }
 
   /* ---------------- visão (busca, filtros, ordenação) ---------------- */
   function texto(a, k) {
@@ -53,7 +57,7 @@
   }
   var cabecalho = function () {
     var P = IE.P, off = 0, h = "";
-    G.cols.forEach(function (k, i) { var d = IE.colDef(k), w = largura(k), fixa = i < P.fixas, o = P.ordenacao, f = P.filtros[k] && (P.filtros[k].min != null || P.filtros[k].max != null || P.filtros[k].txt || (P.filtros[k].set && P.filtros[k].set.length));
+    G.cols.forEach(function (k, i) { var d = IE.colDef(k), w = largura(k), fixa = i < fix(), o = P.ordenacao, f = P.filtros[k] && (P.filtros[k].min != null || P.filtros[k].max != null || P.filtros[k].txt || (P.filtros[k].set && P.filtros[k].set.length));
       var st = "width:" + w + "px" + (fixa ? ";position:sticky;left:" + off + "px;z-index:6" : ""); if (fixa) off += w;
       h += '<div class="gh' + (f ? " filt" : "") + (d.calc ? " calc" : "") + '" data-k="' + esc(k) + '" style="' + st + '" draggable="' + (fixa ? "false" : "true") + '" title="' + esc(d.label) + '">' +
         '<span>' + esc(d.label) + "</span>" + (o && o.k === k ? '<span class="srt">' + (o.dir === "desc" ? "▼" : "▲") + "</span>" : "") +
@@ -77,7 +81,7 @@
     for (var r = i0; r < i1; r++) {
       var a = G.rows[r], cls = "grow" + (a.usar ? "" : " ex") + (G.inspId === a.id ? " rowsel" : "");
       html += '<div class="' + cls + '" data-r="' + r + '" data-id="' + a.id + '" style="top:' + (30 + r * rh) + "px;height:" + rh + "px;width:" + G.W + 'px">';
-      for (var c = 0; c < G.cols.length; c++) { var k = G.cols[c], d = IE.colDef(k), w = largura(k), fixa = c < P.fixas;
+      for (var c = 0; c < G.cols.length; c++) { var k = G.cols[c], d = IE.colDef(k), w = largura(k), fixa = c < fix();
         var inSel = S && r >= Math.min(S.r1, S.r2) && r <= Math.max(S.r1, S.r2) && c >= Math.min(S.c1, S.c2) && c <= Math.max(S.c1, S.c2);
         var corr = d.tipo !== "usar" && a._orig && (k in a._orig);
         var cl = "gc" + (d.tipo === "num" ? " n" : "") + (inSel ? " sel" : "") + (ar.r === r && ar.c === c ? " act" : "") + (corr ? " ed" : "") + (d.calc ? " calc" : "") + (fixa ? " fix" : "");
@@ -108,8 +112,8 @@
   function garanteVisivel(r, c) {
     var sc = $(".gscroll", G.raiz), rh = altura(); var y0 = 30 + r * rh, y1 = y0 + rh;
     if (y0 - 30 < sc.scrollTop) sc.scrollTop = y0 - 30; else if (y1 > sc.scrollTop + sc.clientHeight) sc.scrollTop = y1 - sc.clientHeight;
-    var off = 0; for (var i = 0; i < c; i++) off += largura(G.cols[i]); var w = largura(G.cols[c]), fx = 0; for (var j = 0; j < IE.P.fixas; j++) fx += largura(G.cols[j]);
-    if (c >= IE.P.fixas) { if (off - fx < sc.scrollLeft) sc.scrollLeft = off - fx; else if (off + w > sc.scrollLeft + sc.clientWidth) sc.scrollLeft = off + w - sc.clientWidth; }
+    var off = 0; for (var i = 0; i < c; i++) off += largura(G.cols[i]); var w = largura(G.cols[c]), fx = 0; for (var j = 0; j < fix(); j++) fx += largura(G.cols[j]);
+    if (c >= fix()) { if (off - fx < sc.scrollLeft) sc.scrollLeft = off - fx; else if (off + w > sc.scrollLeft + sc.clientWidth) sc.scrollLeft = off + w - sc.clientWidth; }
   }
   function celEl(r, c) { return $('.grow[data-r="' + r + '"] .gc[data-c="' + c + '"]', G.raiz); }
   function coage(d, txt) {
@@ -276,7 +280,7 @@
   G.abrirInsp = function (id) { G.inspOn = true; G.inspId = id; painelInspecao(); G.pinta(); };
 
   /* ---------------- módulo Base amostral ---------------- */
-  function aplicaDens() { document.body.setAttribute("data-dens", IE.P.densidade); }
+  function aplicaDens() { document.body.setAttribute("data-dens", mob() ? "mobile" : IE.P.densidade); }
   IE.mod.base = function (v) {
     var P = IE.P; aplicaDens(); G.inspOn = false; G.inspId = null; G.sel = { r1: 0, c1: 0, r2: 0, c2: 0 }; G.act = { r: 0, c: 0 };
     var par = P.params_originais, pills = "";
@@ -308,7 +312,7 @@
     var arrasta = null;
     sc.addEventListener("dragstart", function (e) { var g = e.target.closest(".gh"); if (!g) return; arrasta = g.dataset.k; e.dataTransfer.setData("text/plain", arrasta); e.dataTransfer.effectAllowed = "move"; });
     sc.addEventListener("dragover", function (e) { if (arrasta && e.target.closest(".gh")) e.preventDefault(); });
-    sc.addEventListener("drop", function (e) { var g = e.target.closest(".gh"); if (!g || !arrasta || g.dataset.k === arrasta) return; e.preventDefault(); var cols = ordenadas(), i = cols.indexOf(arrasta), j = cols.indexOf(g.dataset.k); if (j < IE.P.fixas) return u.toast("Não é possível soltar sobre colunas fixas."); cols.splice(i, 1); cols.splice(j, 0, arrasta); IE.P.colunas = cols; arrasta = null; IE.salvar(); G.render(); });
+    sc.addEventListener("drop", function (e) { var g = e.target.closest(".gh"); if (!g || !arrasta || g.dataset.k === arrasta) return; e.preventDefault(); var cols = ordenadas(), i = cols.indexOf(arrasta), j = cols.indexOf(g.dataset.k); if (j < fix()) return u.toast("Não é possível soltar sobre colunas fixas."); cols.splice(i, 1); cols.splice(j, 0, arrasta); IE.P.colunas = cols; arrasta = null; IE.salvar(); G.render(); });
     v.addEventListener("click", function (e) { var b = e.target.closest("[data-act='limpar']"); if (b) { IE.P.filtros = {}; G.busca = ""; G.filtroEstado = ""; $("#gBusca", v).value = ""; $("#gEst", v).value = ""; IE.salvar(); G.render(); } });
     $("#gBusca", v).addEventListener("input", function () { G.busca = this.value; G.render(); }); $("#gEst", v).addEventListener("change", function () { G.filtroEstado = this.value; G.render(); });
     $("#gDens", v).addEventListener("change", function () { P.densidade = this.value; aplicaDens(); IE.salvar(); G.render(); });
