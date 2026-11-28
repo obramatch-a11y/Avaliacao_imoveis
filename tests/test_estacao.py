@@ -11,8 +11,8 @@ c = TestClient(app)
 
 def test_estacao_base_serve_shell_e_estaticos():
     r = c.get("/base")
-    assert r.status_code == 200 and "base-core.js" in r.text and 'id="view"' in r.text
-    for f in ("base.css", "base-core.js", "base-grid.js", "base-modules.js"):
+    assert r.status_code == 200 and "base-core.js" in r.text and "base-db.js" in r.text and 'id="view"' in r.text
+    for f in ("base.css", "base-db.js", "base-core.js", "base-grid.js", "base-modules.js"):
         assert c.get(f"/static/{f}").status_code == 200
 
 

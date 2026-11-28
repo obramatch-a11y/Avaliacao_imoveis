@@ -47,7 +47,7 @@
   function fmtCel(a, k, d) {
     var v = IE.valor(a, k);
     if (d.tipo === "usar") return '<input type="checkbox" data-act="usar" aria-label="Usar amostra ' + a.id + ' na análise"' + (a.usar ? " checked" : "") + ">";
-    if (d.tipo === "foto") { var f = a.fotos || []; return f.length ? '<button class="th" data-act="foto" aria-label="Ver fotos"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" src="' + esc(f[0]) + '">' + (f.length > 1 ? '<span class="cn">' + f.length + "</span>" : "") + "</button>" : '<span class="note" title="Sem foto disponível na fonte">—</span>'; }
+    if (d.tipo === "foto") { var f = a.fotos || []; if (f.length && IEDB.fotoEstado(f[0]) === "falha") return '<span class="note" title="Fotografia indisponível na fonte (URL expirada ou removida)">indisp.</span>'; return f.length ? '<button class="th" data-act="foto" aria-label="Ver fotos"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" src="' + esc(f[0]) + '">' + (f.length > 1 ? '<span class="cn">' + f.length + "</span>" : "") + "</button>" : '<span class="note" title="Sem foto disponível na fonte">—</span>'; }
     if (d.tipo === "estado") { var e = IE.estado(a); return '<span class="stt ' + (IE.ESTADO_CLASSE[e.estado] || "") + '" title="' + esc(e.razoes.join(" ")) + '">' + esc(e.estado) + (e.manual ? " ✎" : "") + "</span>"; }
     if (d.tipo === "link") return a.url ? '<a href="' + esc(a.url) + '" target="_blank" rel="noopener noreferrer" data-act="link">abrir ↗</a>' : "";
     if (v == null || v === "") return "";
@@ -350,4 +350,6 @@
       if (a.valor_total == null && a.area_privativa == null) { id0--; return; } a._alerta = "OK"; a.usar = !IE.faltas(a).length; P.amostras.push(a); n++; });
     P.historico_projeto.push({ t: u.agora(), tipo: "importacao", nota: n + " amostras importadas" + (novasVars.length ? "; novas variáveis: " + novasVars.join(", ") : "") }); IE.commit([]); return { n: n, novasVars: novasVars };
   };
+  /* fotografias que falham (URL expirada/removida) ficam registradas no cache descartável e deixam de ser pedidas de novo */
+  document.addEventListener("error", function (e) { var t = e.target; if (t && t.tagName === "IMG" && t.src && /^https?:/.test(t.src) && t.closest && t.closest(".gscroll,.insp")) IEDB.fotoMarcar(t.getAttribute("src"), "falha"); }, true);
 })(window.IE);
