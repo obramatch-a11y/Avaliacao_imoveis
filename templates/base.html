@@ -10,7 +10,7 @@
     (function () { try { var p = JSON.parse(localStorage.getItem("ie2-prefs") || "{}"); var t = p.tema || "auto";
       document.documentElement.setAttribute("data-theme", t === "auto" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : t); } catch (e) {} })();
   </script>
-  <link rel="stylesheet" href="/static/base.css?v=20" />
+  <link rel="stylesheet" href="/static/base.css?v=22" />
 </head>
 <body>
   <header class="top" id="top">
@@ -21,14 +21,15 @@
     <span class="save" id="saveSt" title="Os dados do projeto ficam neste navegador (local-first)">—</span>
     <button class="ic" id="bTema" aria-label="Tema" title="Alternar tema"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11" /><path d="M8 2.5a5.5 5.5 0 010 11z" fill="currentColor"/></svg></button>
   </header>
-  <nav class="mods" id="mods" aria-label="Módulos"></nav>
+  <nav class="mods" id="mods" aria-label="Menu"></nav>
+  <nav class="tabs" id="tabs" aria-label="Áreas de trabalho"></nav>
   <main id="view" tabindex="-1"></main>
   <footer class="bar" id="bar" aria-live="polite"></footer>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script>window.IE_BOOT = {{ boot|tojson }};</script>
-  <script src="/static/base-core.js?v=20"></script>
-  <script src="/static/base-grid.js?v=20"></script>
-  <script src="/static/base-modules.js?v=20"></script>
-  <script src="/static/base-nuvem.js?v=20"></script>
+  <script src="/static/base-core.js?v=22"></script>
+  <script src="/static/base-grid.js?v=22"></script>
+  <script src="/static/base-modules.js?v=22"></script>
+  <script src="/static/base-nuvem.js?v=22"></script>
 </body>
 </html>

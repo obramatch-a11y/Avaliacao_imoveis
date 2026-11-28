@@ -174,6 +174,13 @@ def _ia_erro(e: Exception):
     return JSONResponse({"erro": msg}, status_code=502)
 
 
+@app.get("/versao")
+async def versao():
+    """Commit em execução (o Render define RENDER_GIT_COMMIT): confirma que o site publicado corresponde ao código."""
+    import os as _os
+    return {"commit": (_os.getenv("RENDER_GIT_COMMIT") or "desconhecido")[:40], "servico": _os.getenv("RENDER_SERVICE_NAME") or ""}
+
+
 @app.post("/api/ia/fotos")
 async def api_ia_fotos(request: Request, corpo: dict = Body(...)):
     """Lê até 3 fotos públicas de um anúncio e sugere conservação/padrão/piscina/varanda (tudo inferido)."""

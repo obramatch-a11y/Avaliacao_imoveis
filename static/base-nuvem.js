@@ -37,7 +37,12 @@
 
   IE.mod.nuvem = function (v) {
     var P = IE.P;
-    pagina(v, '<h2>Google Drive</h2><p class="note">Backup no seu Drive. Escopo <code>drive.file</code>: só os arquivos criados pelo app. O token fica na memória da aba.</p>' +
+    pagina(v, '<h2>Configurações</h2><h3>Fontes de coleta</h3><table class="t"><thead><tr><th>Fonte</th><th>Situação</th><th>Motivo</th><th>Ação</th><th>Alternativa</th></tr></thead><tbody>' +
+      '<tr><td>Chaves na Mão</td><td><span class="stt ok">Disponível</span></td><td>Canal oficial (MCP)</td><td>–</td><td>–</td></tr>' +
+      '<tr><td>OLX</td><td><span class="stt warn">Coleta automática instável</span></td><td>Bloqueia servidores em nuvem (HTTP 403)</td><td>Importar CSV ou colar dados em Pesquisa de mercado</td><td>Chaves na Mão</td></tr>' +
+      '<tr><td>Coordenadas</td><td><span class="stt warn">Não fornecidas</span></td><td>As fontes não informam latitude e longitude</td><td>Informar ou importar coordenadas na Base amostral</td><td>–</td></tr>' +
+      '<tr><td>IA da plataforma</td><td id="cfIA">…</td><td id="cfIAm"></td><td>Opcional: chave própria no módulo IA</td><td>Sem IA, todas as funções de dados continuam</td></tr></tbody></table>' +
+      '<h3>Google Drive</h3><p class="note">Backup no seu Drive. Escopo <code>drive.file</code>: só os arquivos criados pelo app. O token fica na memória da aba.</p>' +
       '<div class="card"><p class="note">Cada pessoa usa o <b>próprio</b> Drive: o Google mostra a conta dela para autorizar e os arquivos ficam na pasta dela. ' + (C.usuario ? "Você está logado como <b>" + esc(C.usuario.email) + "</b>." : "Entre com o Google (botão no topo) para associar a sua conta.") + '</p><p id="dSt" class="note">Verificando configuração…</p><p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="dCon">Conectar ao Google Drive</button><button class="btn" id="dProj" disabled>Salvar projeto atual</button><button class="btn" id="dBanco" disabled>Salvar banco local</button><button class="btn" id="dLista" disabled>Ver backups no Drive</button></p><div id="dRes"></div></div>');
     var st = $("#dSt", v), res = $("#dRes", v);
     D.config().then(function (c) { st.innerHTML = c.client_id ? "Pronto para conectar. Ao clicar, o Google pedirá sua autorização." : '<span class="chip bad">Login Google não configurado no servidor</span> (variáveis GOOGLE_CLIENT_ID e SESSION_SECRET).'; if (!c.client_id) $("#dCon", v).disabled = true; });
@@ -49,8 +54,9 @@
     $("#dLista", v).addEventListener("click", function () { st.textContent = "Consultando…"; D.listar().then(function (L) { st.textContent = L.length + " arquivo(s) criados por este aplicativo."; res.innerHTML = L.length ? '<table class="t"><thead><tr><th>Arquivo</th><th>Modificado</th><th></th></tr></thead><tbody>' + L.map(function (f) { return "<tr><td>" + esc(f.name) + "</td><td>" + u.dataBR(f.modifiedTime) + '</td><td><button class="btn sm" data-id="' + f.id + '" data-n="' + esc(f.name) + '">Restaurar</button></td></tr>'; }).join("") + "</tbody></table>" : '<p class="note">Nenhum backup ainda.</p>'; }).catch(erro); });
     res.addEventListener("click", function (e) { var b = e.target.closest("button[data-id]"); if (!b) return; st.textContent = "Baixando…"; D.baixar(b.dataset.id).then(function (t) { if (/banco/.test(b.dataset.n)) { var r = IE.banco.mesclar(JSON.parse(t)); st.innerHTML = '<span class="chip ok">Banco mesclado</span> ' + r.novos + " imóveis novos, " + r.historico + " registros de histórico (nada sobrescrito)."; } else { var id = IE.importarProjeto(t); IE.abrir(id); st.innerHTML = '<span class="chip ok">Projeto restaurado como cópia</span>'; setTimeout(function () { location.hash = "base"; IE.render(); }, 600); } }).catch(erro); });
     hab();
+    fetch("/auth/config").then(function (r) { return r.json(); }).then(function (c) { var a = $("#cfIA", v), m = $("#cfIAm", v); if (!a) return; if (!c.ia_servidor) { a.innerHTML = '<span class="stt warn">Desativada</span>'; m.textContent = "Servidor sem chave configurada"; } else if (!c.usuario) { a.innerHTML = '<span class="stt warn">Requer login</span>'; m.textContent = "Entre com o Google"; } else { a.innerHTML = '<span class="stt ok">Disponível</span>'; m.textContent = "Cota gratuita compartilhada, com limite por pessoa"; } }).catch(function () {});
   };
-  IE.registrar("nuvem", "Google Drive", IE.mod.nuvem);
+  IE.registrar("nuvem", "Configurações", IE.mod.nuvem);
 
   /* ================= IA: chave do próprio usuário (Gemini) ================= */
   var nf0 = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });

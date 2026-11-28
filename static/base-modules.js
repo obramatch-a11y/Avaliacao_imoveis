@@ -178,7 +178,7 @@
       ["exV", "dX", "dY", "exG"].forEach(function (id) { $("#" + id, v).addEventListener("change", pinta); }); pinta();
     }).catch(function () { $("#exR", v).textContent = "Falha de rede ao calcular a análise exploratória."; });
   };
-  IE.registrar("exploratoria", "Exploratória", IE.mod.exploratoria);
+  IE.registrar("exploratoria", "Análise exploratória", IE.mod.exploratoria);
 
   /* ================= Suficiência (painel reutilizável) ================= */
   function painelSuficiencia(el, nColetados, nUtil, k, nAus) {
@@ -220,7 +220,7 @@
       $("#cmpV", r).innerHTML = '<div class="infobox" style="margin-top:8px"><b>v' + a.versao + " × v" + b.versao + "</b><br>Amostras que saíram: " + (so.length ? "#" + so.join(", #") : "nenhuma") + "<br>Amostras que entraram: " + (sn.length ? "#" + sn.join(", #") : "nenhuma") + "<br>Variáveis/transformações alteradas: " + (nomes.length ? nomes.map(function (k) { return esc(k) + " (" + esc(pb[k] || "fora") + " → " + esc(pa[k] || "fora") + ")"; }).join("; ") : "nenhuma") + "</div>"; }
     painelEspec($("#mEsp", v), monta); monta();
   };
-  IE.registrar("matriz", "Matriz", IE.mod.matriz);
+  IE.registrar("matriz", "Matriz de dados", IE.mod.matriz);
   function dicionarioCSV() { var l = ["Nome;Nome técnico;Descrição;Unidade;Tipo;Papel;Origem;Regra;Codificação;Transformação;Ausentes;Validação;Referência"]; IE.P.variaveis.forEach(function (x) { l.push([x.nome, x.tecnico, x.descricao, x.unidade, x.tipo, x.papel, x.origem, x.regra, x.codificacao, x.transformacao, x.ausentes, x.validacao, x.referencia].map(function (s) { return '"' + String(s == null ? "" : s).replace(/"/g, '""') + '"'; }).join(";")); }); return "﻿" + l.join("\n"); }
 
   /* ================= Modelo ================= */
@@ -262,7 +262,7 @@
         }); }).catch(function () { res.innerHTML = '<div class="warnbox">Falha de rede ao ajustar o modelo.</div>'; });
     });
   };
-  IE.registrar("modelo", "Modelo", IE.mod.modelo);
+  IE.registrar("modelo", "Modelagem", IE.mod.modelo);
 
   /* ================= Geografia ================= */
   function hav(a, b, c, d) { var R = 6371.0088, t = Math.PI / 180, dl = (c - a) * t, dn = (d - b) * t, x = Math.sin(dl / 2) ** 2 + Math.cos(a * t) * Math.cos(c * t) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); }
@@ -326,7 +326,7 @@
     $("#xXlsx", v).addEventListener("click", function () { var t = tabelaAmostras(us, "."), dic = [["Nome", "Nome técnico", "Tipo", "Papel", "Unidade", "Origem", "Transformação", "Descrição"]].concat(P.variaveis.map(function (x) { return [x.nome, x.tecnico, x.tipo, x.papel, x.unidade, x.origem, x.transformacao, x.descricao]; })), par = P.params_originais ? Object.keys(P.params_originais).map(function (k) { return [k, String(P.params_originais[k])]; }) : [["(sem coleta)", ""]];
       fetch("/api/exportar/xlsx", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ abas: [{ nome: "Amostras", cabecalho: t.cab, linhas: t.lin }, { nome: "Dicionário", cabecalho: dic[0], linhas: dic.slice(1) }, { nome: "Parâmetros", cabecalho: ["Parâmetro", "Valor"], linhas: par }] }) }).then(function (r) { if (!r.ok) throw new Error("Falha ao gerar o Excel."); return r.blob(); }).then(function (b) { var a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "amostras_" + IE.slug(P.nome) + ".xlsx"; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }).catch(function (e) { u.toast(e.message, true); }); });
   };
-  IE.registrar("exportar", "Exportar", IE.mod.exportar);
+  IE.registrar("exportar", "Exportação", IE.mod.exportar);
 
   /* ================= Banco de dados imobiliário (local) ================= */
   IE.mod.banco = function (v) {

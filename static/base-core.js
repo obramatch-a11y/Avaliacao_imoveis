@@ -43,7 +43,7 @@ window.IE = window.IE || {};
     { k: "area_construida", label: "Área construída (m²)", tipo: "num", w: 106, grupo: "Áreas", editavel: true, dec: 2 },
     { k: "area_territorial", label: "Área territorial (m²)", tipo: "num", w: 106, grupo: "Áreas", editavel: true, dec: 2 },
     { k: "valor_total", label: "Preço total (R$)", tipo: "num", w: 106, grupo: "Valores", editavel: true, dec: 0, forte: true },
-    { k: "valor_unitario", label: "Preço unitário (R$/m²)", tipo: "num", w: 112, grupo: "Valores", calc: true, dec: 0 },
+    { k: "valor_unitario", label: "Preço unitário (R$/m²)", tipo: "num", w: 150, grupo: "Valores", calc: true, dec: 0 },
     { k: "quartos", label: "Quartos", tipo: "num", w: 64, grupo: "Características", editavel: true, dec: 0 },
     { k: "suites", label: "Suítes", tipo: "num", w: 58, grupo: "Características", editavel: true, dec: 0 },
     { k: "banheiros", label: "Banheiros", tipo: "num", w: 70, grupo: "Características", editavel: true, dec: 0 },
@@ -64,7 +64,8 @@ window.IE = window.IE || {};
     { k: "obs", label: "Observações técnicas", tipo: "text", w: 200, grupo: "Qualificação", editavel: true },
     { k: "titulo", label: "Descrição original", tipo: "text", w: 220, grupo: "Origem" }
   ];
-  IE.COLS_PADRAO = ["_usar", "id", "foto", "estado", "fonte", "bairro", "area_privativa", "valor_total", "valor_unitario", "quartos", "banheiros", "vagas", "url"];
+  IE.COLS_ANTIGO = ["_usar", "id", "foto", "estado", "fonte", "bairro", "area_privativa", "valor_total", "valor_unitario", "quartos", "banheiros", "vagas", "url"];
+  IE.COLS_PADRAO = ["_usar", "id", "foto", "bairro", "area_privativa", "valor_total", "valor_unitario", "quartos", "banheiros", "vagas", "estado", "fonte", "url"];
   IE.COLS_MAP = {}; IE.COLS.forEach(function (c) { IE.COLS_MAP[c.k] = c; });
   IE.ESTADOS = ["Coletado", "Compatível com os filtros", "Incompleto", "Suspeito", "Possível duplicidade", "Em revisão", "Selecionado", "Validado pelo avaliador", "Excluído da análise"];
   IE.ESTADO_CLASSE = { "Coletado": "", "Compatível com os filtros": "ok", "Incompleto": "warn", "Suspeito": "bad", "Possível duplicidade": "warn", "Em revisão": "info", "Selecionado": "ok", "Validado pelo avaliador": "ok", "Excluído da análise": "bad" };
@@ -223,6 +224,9 @@ window.IE = window.IE || {};
   IE.on = function (ev, fn) { (ouvintes[ev] = ouvintes[ev] || []).push(fn); };
   IE.emit = function (ev, d) { (ouvintes[ev] || []).forEach(function (f) { try { f(d); } catch (e) { console.error(e); } }); };
   IE.modulos = []; IE.mod = {};
+  IE.TABS = [["avaliando", "Imóvel avaliando"], ["pesquisa", "Pesquisa de mercado"], ["base", "Base amostral"], ["variaveis", "Variáveis"], ["analise", "Análise estatística"], ["exportar", "Exportação"]];
+  IE.SUB = ["exploratoria", "matriz", "modelo", "geografia"]; IE.SUBN = { exploratoria: "Análise exploratória", matriz: "Matriz de dados", modelo: "Modelagem", geografia: "Geografia" };
+  IE.RAIL = ["projetos", "banco", "ia", "nuvem"];
   IE.ICONES = { projetos: "M2 4.5h4l1.2 1.5H14v6.5H2z", avaliando: "M2.5 8 8 3l5.5 5M4 7.5V13h8V7.5", pesquisa: "M7 3a4 4 0 100 8 4 4 0 000-8zM10 10l3.5 3.5", base: "M2 3h12v10H2zM2 6.5h12M6 3v10",
     variaveis: "M3 5h10M3 11h10M6 3v4M10 9v4", exploratoria: "M3 13V8M7 13V4M11 13V6M2 13.5h12", matriz: "M2.5 2.5h11v11h-11zM6.2 2.5v11M9.8 2.5v11M2.5 6.2h11M2.5 9.8h11", modelo: "M2 13h12M3 11l3-3 2.5 2L13 4",
     geografia: "M8 14s4.5-4 4.5-7.5a4.5 4.5 0 10-9 0C3.5 10 8 14 8 14zM8 8a1.5 1.5 0 100-3 1.5 1.5 0 000 3z", exportar: "M8 2v8M5 7l3 3 3-3M3 13h10", banco: "M3 4c0-1 2.2-2 5-2s5 1 5 2-2.2 2-5 2-5-1-5-2zM3 4v8c0 1 2.2 2 5 2s5-1 5-2V4M3 8c0 1 2.2 2 5 2s5-1 5-2",
@@ -233,8 +237,11 @@ window.IE = window.IE || {};
   IE.render = function () {
     var id = (location.hash || "#base").slice(1).split("/")[0]; if (!IE.mod[id]) id = "base";
     if (IE.atual && IE.sair) { try { IE.sair(); } catch (e) {} } IE.sair = null; IE.atual = id;
-    var nav = $("#mods"); nav.innerHTML = IE.modulos.map(function (m) { return '<button data-m="' + m.id + '" title="' + esc(m.titulo) + '"' + (m.id === id ? ' aria-current="page"' : "") + '><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="' + (IE.ICONES[m.id] || "M3 8h10") + '"/></svg><span class="tx">' + esc(m.titulo) + "</span></button>"; }).join("") + '<button class="recolhe" data-rail title="Recolher/expandir menu"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M9.5 4 5.5 8l4 4"/></svg><span class="tx">Recolher</span></button>';
-    document.body.classList.toggle("rail-c", !!IE.prefs.rail);
+    var nav = $("#mods"), ic = function (k) { return '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="' + (IE.ICONES[k] || "M3 8h10") + '"/></svg>'; }, tit = function (k) { var m = IE.modulos.filter(function (x) { return x.id === k; })[0]; return m ? m.titulo : k; };
+    nav.innerHTML = IE.RAIL.map(function (k) { return '<button data-m="' + k + '" title="' + esc(tit(k)) + '"' + (k === id ? ' aria-current="page"' : "") + ">" + ic(k) + '<span class="tx">' + esc(tit(k)) + "</span></button>"; }).join("") + '<button class="recolhe" data-rail title="Recolher/expandir menu"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M9.5 4 5.5 8l4 4"/></svg><span class="tx">Recolher</span></button>';
+    document.body.classList.toggle("rail-o", !!IE.prefs.railOpen);
+    var tb = $("#tabs"), emSub = IE.SUB.indexOf(id) >= 0; if (emSub) IE.subUlt = id;
+    tb.innerHTML = IE.P ? '<div class="t1">' + IE.TABS.map(function (t) { var on = t[0] === "analise" ? emSub : t[0] === id; return '<button data-m="' + (t[0] === "analise" ? (IE.subUlt || "exploratoria") : t[0]) + '"' + (on ? ' aria-current="page"' : "") + ">" + esc(t[1]) + "</button>"; }).join("") + "</div>" + (emSub ? '<div class="t2">' + IE.SUB.map(function (k) { return '<button data-m="' + k + '"' + (k === id ? ' aria-current="page"' : "") + ">" + esc(IE.SUBN[k]) + "</button>"; }).join("") + "</div>" : "") : "";
     nav.classList.remove("on"); var v = $("#view"); v.innerHTML = ""; IE.barra();
     if (!IE.P && id !== "projetos" && id !== "banco") { IE.mod.projetos(v); return; }
     IE.mod[id](v);
@@ -243,7 +250,7 @@ window.IE = window.IE || {};
     var b = $("#bar"); if (!b) return; var P = IE.P;
     if (!P) { b.innerHTML = "<span>Nenhum projeto aberto</span>"; return; }
     var usadas = P.amostras.filter(function (a) { return a.usar; }).length;
-    b.innerHTML = '<span><b>' + P.amostras.length + "</b> registros</span><span><b>" + usadas + "</b> na análise</span>" + (IE.barraExtra ? IE.barraExtra() : "") + '<span class="sp"></span><span>' + (IE.salvoEm ? "Salvo às " + hhmm(IE.salvoEm) : "Não salvo") + " · neste navegador</span>";
+    b.innerHTML = '<span><b>' + P.amostras.length + "</b> registros</span><span><b>" + usadas + "</b> na análise</span>" + (IE.barraExtra ? IE.barraExtra() : "") + '<span class="sp"></span><span>' + (IE.salvoEm ? "Salvo às " + hhmm(IE.salvoEm) : "Não salvo") + " · neste navegador</span>" + (IE.versao ? '<span title="Versão publicada (commit)">v ' + esc(IE.versao) + "</span>" : "");
   };
   IE.on("dados", function () { IE.barra(); });
 
@@ -265,9 +272,11 @@ window.IE = window.IE || {};
 
   /* ------------------------------ inicialização ------------------------------ */
   IE.iniciar = function () {
+    fetch("/versao").then(function (r) { return r.json(); }).then(function (j) { IE.versao = /^[0-9a-f]{7,}$/.test(j.commit || "") ? String(j.commit).slice(0, 7) : ""; IE.barra(); }).catch(function () {});
     var tema = IE.prefs.tema; $("#bTema").addEventListener("click", function () { var t = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"; document.documentElement.setAttribute("data-theme", t); IE.prefs.tema = t; IE.savePrefs(); });
     $("#bMenu").addEventListener("click", function () { $("#mods").classList.toggle("on"); });
-    $("#mods").addEventListener("click", function (e) { if (e.target.closest("button[data-rail]")) { IE.prefs.rail = !IE.prefs.rail; IE.savePrefs(); document.body.classList.toggle("rail-c", !!IE.prefs.rail); return; } var b = e.target.closest("button[data-m]"); if (b) IE.ir(b.dataset.m); });
+    $("#tabs").addEventListener("click", function (e) { var b = e.target.closest("button[data-m]"); if (b) IE.ir(b.dataset.m); });
+    $("#mods").addEventListener("click", function (e) { if (e.target.closest("button[data-rail]")) { IE.prefs.railOpen = !IE.prefs.railOpen; IE.savePrefs(); document.body.classList.toggle("rail-o", !!IE.prefs.railOpen); return; } var b = e.target.closest("button[data-m]"); if (b) IE.ir(b.dataset.m); });
     $("#projNome").addEventListener("change", function () { if (!IE.P) return; var v = this.value.trim() || "Projeto sem nome"; IE.P.nome = v; IE.P.historico_projeto.push({ t: agora(), tipo: "renomear", nota: v }); IE.salvar(); });
     window.addEventListener("hashchange", IE.render);
     var boot = window.IE_BOOT || {}, abrirFinal = function () { if (!location.hash) location.hash = IE.P ? "base" : "projetos"; IE.render(); };
