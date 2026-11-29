@@ -1,7 +1,7 @@
 name: Validar estação profissional
 on:
   push:
-    branches: ['fix/estacao-profissional-entrada-20261129']
+    branches: ['main', 'fix/estacao-profissional-entrada-20261129']
   workflow_dispatch:
 concurrency:
   group: validar-estacao-${{ github.ref }}

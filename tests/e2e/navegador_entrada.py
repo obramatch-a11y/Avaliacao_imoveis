@@ -19,6 +19,8 @@ with sync_playwright() as p:
         pg.goto(ROOT + "/")
         pg.locator("#pNovo").wait_for()
         assert pg.locator("#view").count() == 1
+        assert pg.locator(".vm-brand").inner_text() == "Valormetra"
+        assert pg.locator(".vm-brand img").evaluate("(img) => img.complete && img.naturalWidth > 0")
         pg.screenshot(path=str(OUT / f"entrada-{w}.png"))
         pg.goto(ROOT + "/?legado=1")
         pg.screenshot(path=str(OUT / f"entrada-legada-{w}.png"))

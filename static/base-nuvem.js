@@ -37,7 +37,7 @@
 
   IE.mod.nuvem = function (v) {
     var P = IE.P;
-    pagina(v, '<h2>Configurações</h2><h3>Fontes de coleta</h3><table class="t"><thead><tr><th>Fonte</th><th>Situação</th><th>Motivo</th><th>Ação</th><th>Alternativa</th></tr></thead><tbody>' +
+    pagina(v, '<h2>Configurações</h2><div class="vm-band"><img src="/static/valormetra-data.svg" width="52" height="52" alt="" loading="lazy"><div><strong>Seu ambiente de trabalho</strong><p>Gerencie as fontes, o armazenamento e os recursos disponíveis.</p></div></div><h3>Fontes de coleta</h3><table class="t"><thead><tr><th>Fonte</th><th>Situação</th><th>Motivo</th><th>Ação</th><th>Alternativa</th></tr></thead><tbody>' +
       '<tr><td>Chaves na Mão</td><td><span class="stt ok">Disponível</span></td><td>Canal oficial (MCP)</td><td>–</td><td>–</td></tr>' +
       '<tr><td>OLX</td><td><span class="stt warn">Coleta automática instável</span></td><td>Bloqueia servidores em nuvem (HTTP 403)</td><td>Importar CSV ou colar dados em Pesquisa de mercado</td><td>Chaves na Mão</td></tr>' +
       '<tr><td>Coordenadas</td><td><span class="stt warn">Não fornecidas</span></td><td>As fontes não informam latitude e longitude</td><td>Informar ou importar coordenadas na Base amostral</td><td>–</td></tr>' +
