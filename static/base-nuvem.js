@@ -28,7 +28,7 @@
   D.garante = function () { return D.token && Date.now() < D.exp ? Promise.resolve() : D.conectar(); };
   D.api = function (url, opt) { return D.garante().then(function () { opt = opt || {}; opt.headers = Object.assign({ Authorization: "Bearer " + D.token }, opt.headers || {}); return fetch(url, opt); }).then(function (r) { if (r.status === 403) return r.json().catch(function () { return {}; }).then(function (j) { var m = (j.error && j.error.message) || ""; throw new Error(/has not been used|disabled/i.test(m) ? "A API do Google Drive não está ativada no projeto do Google Cloud (ative “Google Drive API”)." : "Acesso negado pelo Google: " + m); }); if (!r.ok) throw new Error("Erro do Google Drive (" + r.status + ")."); return r; }); };
   D.salvar = function (nome, texto, id) {
-    var b = "ie" + Math.random().toString(36).slice(2), meta = JSON.stringify(id ? { name: nome } : { name: nome, mimeType: "application/json", description: "Backup Inferência Estatística" });
+    var b = "ie" + Math.random().toString(36).slice(2), meta = JSON.stringify(id ? { name: nome } : { name: nome, mimeType: "application/json", description: "Backup ObraMatch Avalia" });
     var corpo = "--" + b + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + meta + "\r\n--" + b + "\r\nContent-Type: application/json\r\n\r\n" + texto + "\r\n--" + b + "--";
     return D.api("https://www.googleapis.com/upload/drive/v3/files" + (id ? "/" + id : "") + "?uploadType=multipart&fields=id,name,modifiedTime", { method: id ? "PATCH" : "POST", headers: { "Content-Type": "multipart/related; boundary=" + b }, body: corpo }).then(function (r) { return r.json(); });
   };
@@ -37,7 +37,7 @@
 
   IE.mod.nuvem = function (v) {
     var P = IE.P;
-    pagina(v, '<h2>Configurações</h2><div class="vm-band"><img src="/static/valormetra-data.svg" width="52" height="52" alt="" loading="lazy"><div><strong>Seu ambiente de trabalho</strong><p>Gerencie as fontes, o armazenamento e os recursos disponíveis.</p></div></div><h3>Fontes de coleta</h3><table class="t"><thead><tr><th>Fonte</th><th>Situação</th><th>Motivo</th><th>Ação</th><th>Alternativa</th></tr></thead><tbody>' +
+    pagina(v, '<h2>Configurações</h2><div class="vm-band"><img src="/static/obramatch-avalia-data.svg" width="52" height="52" alt="" loading="lazy"><div><strong>Seu ambiente de trabalho</strong><p>Gerencie as fontes, o armazenamento e os recursos disponíveis.</p></div></div><h3>Fontes de coleta</h3><table class="t"><thead><tr><th>Fonte</th><th>Situação</th><th>Motivo</th><th>Ação</th><th>Alternativa</th></tr></thead><tbody>' +
       '<tr><td>Chaves na Mão</td><td><span class="stt ok">Disponível</span></td><td>Canal oficial (MCP)</td><td>–</td><td>–</td></tr>' +
       '<tr><td>OLX</td><td><span class="stt warn">Coleta automática instável</span></td><td>Bloqueia servidores em nuvem (HTTP 403)</td><td>Importar CSV ou colar dados em Pesquisa de mercado</td><td>Chaves na Mão</td></tr>' +
       '<tr><td>Coordenadas</td><td><span class="stt warn">Não fornecidas</span></td><td>As fontes não informam latitude e longitude</td><td>Informar ou importar coordenadas na Base amostral</td><td>–</td></tr>' +
