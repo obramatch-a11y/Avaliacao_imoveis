@@ -16,6 +16,20 @@ def test_estacao_base_serve_shell_e_estaticos():
         assert c.get(f"/static/{f}").status_code == 200
 
 
+def test_entrada_principal_usa_estacao_e_preserva_legado():
+    r = c.get("/", follow_redirects=False)
+    assert r.status_code == 200 and 'id="view"' in r.text and "base-core.js" in r.text
+    legado = c.get("/?legado=1", follow_redirects=False)
+    assert legado.status_code == 200 and "base-core.js" not in legado.text
+
+
+def test_buscar_abre_pesquisa_na_estacao():
+    r = c.get("/buscar", follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/base#pesquisa"
+    legado = c.get("/buscar?legado=1", follow_redirects=False)
+    assert legado.status_code == 303 and legado.headers["location"] == "/?legado=1"
+
+
 def test_coleta_ausente_do_servidor_entrega_a_estacao():
     """Após reinício do servidor a coleta some da memória: a página não pode cair na inicial."""
     r = c.get("/coleta/naoexiste/resultado", follow_redirects=False)

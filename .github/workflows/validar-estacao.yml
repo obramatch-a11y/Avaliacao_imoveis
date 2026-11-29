@@ -1,0 +1,35 @@
+name: Validar estação profissional
+on:
+  push:
+    branches: ['fix/estacao-profissional-entrada-20261129']
+  workflow_dispatch:
+concurrency:
+  group: validar-estacao-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  regressao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt playwright
+      - name: Testes de regressão
+        run: python -m pytest -q
+      - name: Capturas e smoke em Chrome
+        run: |
+          PYTHONPATH=. python tests/e2e/servidor_sintetico.py > /tmp/ie-servidor.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat /tmp/ie-servidor.log' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8765/base >/dev/null && break; sleep 1; done
+          python tests/e2e/navegador_entrada.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-estacao-sinteticas
+          path: capturas-estacao/
+          if-no-files-found: ignore

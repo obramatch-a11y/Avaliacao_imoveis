@@ -215,7 +215,7 @@ def test_p0_valores_formatados_placeholders_neutros_e_parametros_vinculados():
     m.ULTIMA_COLETA[:] = m.normalizar_lista([{"fonte": "Chaves na Mão", "titulo": "Ap", "preco": "R$ 850.000", "bairro": "X", "area": "100", "quartos": "3", "url": "https://a/1", "fotos": []}], p)
     m.ULTIMA_META.clear(); m.ULTIMA_META.update({"params": p.model_dump(), "meta": {"quando": "27/11 00:20", "fontes": "Chaves na Mão"}})
     try:
-        corpo = TestClient(m.app).get("/").text
+        corpo = TestClient(m.app).get("/?legado=1").text
         assert "90.0–200.0 m²" in corpo.replace("90–200", "90.0–200.0") or "90" in corpo
         assert "R$ 0 – 600.000" in corpo and "Coleta 27/11 00:20 · Chaves na Mão" in corpo
         assert "850.000" in corpo and ">850000.0<" not in corpo  # o atributo data-valor (uso interno do JS) pode manter o número bruto
