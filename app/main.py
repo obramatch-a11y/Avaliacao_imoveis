@@ -464,7 +464,11 @@ async def api_exportar_xlsx(corpo: dict = Body(...)):
 
 
 @app.get("/", response_class=HTMLResponse)
-async def home(request: Request):
+async def home(request: Request, legado: int = 0):
+    # A entrada principal usa a mesma estação dos resultados. O fluxo antigo
+    # continua acessível explicitamente para preservar a compatibilidade.
+    if not legado:
+        return await estacao_base(request)
     return templates.TemplateResponse(
         "index.html",
         {
@@ -564,8 +568,9 @@ async def validacao_nacional(iniciar: int = 0, cidades: str = "", tipo_imovel: s
 
 
 @app.get("/buscar")
-async def buscar_get():
-    return RedirectResponse(url="/", status_code=303)
+async def buscar_get(legado: int = 0):
+    destino = "/?legado=1" if legado else "/base#pesquisa"
+    return RedirectResponse(url=destino, status_code=303)
 
 
 @app.post("/buscar", response_class=HTMLResponse)
