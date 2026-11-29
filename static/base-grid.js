@@ -70,7 +70,7 @@
     var inner = $(".gin", sc); inner.style.height = 30 + total * rh + "px"; inner.style.width = W + "px"; $(".ghead", sc).innerHTML = cabecalho(); $(".ghead", sc).style.width = W + "px";
     G.W = W; G.pinta();
     var vazio = $(".vazio", root); vazio.style.display = total ? "none" : "block";
-    vazio.innerHTML = P.amostras.length ? "Nenhuma amostra corresponde à busca ou aos filtros. <button class='btn sm' data-act='limpar'>Limpar filtros</button>" : "Base vazia. Use o módulo <b>Pesquisa de mercado</b> (coleta, importação ou cadastro manual).";
+    vazio.innerHTML = P.amostras.length ? "Nenhuma amostra corresponde à busca ou aos filtros. <button class='btn sm' data-act='limpar'>Limpar filtros</button>" : "<div class='vm-empty'><img src='/static/valormetra-data.svg' width='64' height='64' alt=''><strong>Base amostral vazia</strong><span>Use Pesquisa de mercado para coletar, importar ou cadastrar dados.</span></div>";
     IE.barraExtra = function () { return "<span><b>" + G.rows.length + "</b> exibidos</span>" + (selecao().length ? "<span><b>" + selecao().length + "</b> linha(s) marcada(s)</span>" : ""); }; IE.barra(); resumo();
   };
   G.pinta = function () {

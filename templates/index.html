@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%276%27 fill=%27%230b4a57%27/%3E%3Cpath d=%27M3 18c3 0 3-12 6-12s3 12 6 12 3-7 6-7%27 fill=%27none%27 stroke=%27%235eead4%27 stroke-width=%272%27 stroke-linecap=%27round%27/%3E%3C/svg%3E" />
-  <meta name="description" content="Inferência Estatística — Inteligência de dados aplicada à avaliação imobiliária." />
-  <title>Inferência Estatística — Inteligência de dados aplicada à avaliação imobiliária</title>
+  <link rel="icon" type="image/svg+xml" href="/static/valormetra-mark.svg" />
+  <meta name="description" content="Valormetra — Inteligência em avaliação imobiliária." />
+  <title>Valormetra — Inteligência em avaliação imobiliária</title>
   <script>
     /* Aplica tema/densidade/modo antes da primeira pintura (evita flash) */
     (function () {
@@ -348,8 +348,9 @@
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
     ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; }
   </style>
+<link rel="stylesheet" href="/static/valormetra.css?v=1" />
 </head>
-<body>
+<body class="vm-legacy">
   <a class="skip" href="#conteudo">Pular para o conteúdo</a>
   {% set tem = amostras is not none and amostras|length > 0 %}
   {% set cidade_ref = filtros.get('cidade', '') %}
@@ -359,10 +360,8 @@
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <button class="ib hide-s" id="bEsq" type="button" aria-label="Recolher navegação" title="Recolher/expandir navegação ( [ )" style="display:none">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
-    <div class="logo" aria-hidden="true">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19c3 0 3-14 6-14s3 14 6 14 3-9 8-9"/><path d="M2 19h20" opacity=".5"/></svg>
-    </div>
-    <div class="brand"><b>Inferência Estatística</b><span>Inteligência de dados aplicada à avaliação imobiliária</span></div>
+    <div class="logo" aria-hidden="true"><img src="/static/valormetra-mark.svg" width="32" height="32" alt=""></div>
+    <div class="brand"><b>Valormetra</b><span>Inteligência em avaliação imobiliária</span></div>
     <div class="proj">
       <strong id="projNome">{% if cidade_ref %}Coleta · {{ cidade_ref }}{% if filtros.get('bairro') %} / {{ filtros.get('bairro') }}{% endif %}{% else %}Nova coleta{% endif %}</strong>
       <span class="save" id="save" role="status"><i></i><span class="tx">Salvo neste aparelho</span></span>
@@ -396,6 +395,7 @@
     </aside>
 
     <main id="conteudo">
+      {% if not tem and not filtros %}<section class="vm-hero" aria-label="Valormetra"><div class="vm-hero-copy"><span class="vm-kicker">ESTAÇÃO PROFISSIONAL DE AVALIAÇÕES</span><h1>Dados precisos.<br>Valores fundamentados.</h1><p>Da pesquisa de mercado à inferência estatística: organize amostras, modele variáveis e documente sua avaliação em um só ambiente.</p><div class="vm-benefits"><span>01 · Pesquisar</span><span>02 · Qualificar</span><span>03 · Modelar</span></div></div><img src="/static/valormetra-city.svg" alt="" width="580" height="270" decoding="async"></section>{% endif %}
       <section class="card {% if tem %}compact{% endif %}" id="sec-param" aria-labelledby="t-param">
         <div class="resumo" id="resumo">
           <span class="pill"><b>{{ (filtros.get('tipo_imovel') or '')|capitalize }}</b></span>
