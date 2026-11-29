@@ -41,7 +41,17 @@ with sync_playwright() as p:
                 pg.evaluate("(m) => IE.ir(m)", mod)
                 pg.wait_for_function("(m) => IE.atual === m", arg=mod, timeout=3000)
                 assert pg.locator("#view").inner_text().strip()
+                if mod == "exploratoria":
+                    pg.wait_for_function("document.querySelector('#exR').textContent.trim() !== 'Calculando…'")
+                if mod == "matriz":
+                    pg.wait_for_function("document.querySelector('#mRes').textContent.trim() !== 'Montando…'")
                 pg.screenshot(path=str(OUT / f"mod-{mod}.png"))
+            # Troca imediata de abas: uma resposta atrasada não pode editar a tela atual.
+            pg.evaluate("IE.ir('matriz')")
+            pg.wait_for_function("IE.atual === 'matriz'")
+            pg.evaluate("IE.ir('base')")
+            pg.locator(".grow").first.wait_for()
+            pg.wait_for_timeout(400)
         pg.goto(ROOT + "/coleta/inexistente-visual/resultado")
         pg.locator("#rR").wait_for()
         pg.screenshot(path=str(OUT / f"recuperacao-{w}.png"))

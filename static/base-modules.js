@@ -165,9 +165,10 @@
   IE.mod.exploratoria = function (v) {
     var P = IE.P, vn = varsNum(), vc = varsCat(), usadas = P.amostras.filter(function (a) { return a.usar; }).length;
     pagina(v, '<h2>Análise exploratória</h2><p class="note">n = ' + usadas + " (amostras marcadas em Usar). Indicadores exploratórios; não eliminam outliers.</p><div id=\"exR\" class=\"note\">Calculando…</div>");
-    var regs = IE.registrosAnalise(true), nums = vn.map(function (x) { return x.campo; }), cats = vc.map(function (x) { return x.campo; });
+    var exAlvo = $("#exR", v), regs = IE.registrosAnalise(true), nums = vn.map(function (x) { return x.campo; }), cats = vc.map(function (x) { return x.campo; });
     if (!regs.length) { $("#exR", v).innerHTML = "Nenhuma amostra na análise."; return; }
     api("/api/exploratoria", { registros: regs, numericas: nums, categoricas: cats.concat(["fonte"]) }).then(function (x) {
+      if (!exAlvo.isConnected || IE.P !== P) return;
       if (!x.ok) { $("#exR", v).textContent = "Falha: " + (x.j.erro || ""); return; } var E = x.j, nome = {}; P.variaveis.forEach(function (o) { nome[o.campo] = o.nome; }); var nm = function (k) { return nome[k] || k; }; var h = "";
       var linhas = Object.keys(E.numericas).filter(function (k) { return E.numericas[k].n > 0; });
       h += '<div class="card" style="overflow:auto"><h3 style="margin-top:0">Estatística descritiva</h3><table class="t"><thead><tr><th>Variável</th><th class="n">n</th><th class="n">Média</th><th class="n">Mediana</th><th>Moda</th><th class="n">Mín.</th><th class="n">Máx.</th><th class="n">Amplitude</th><th class="n">Desvio-padrão</th><th class="n">Variância</th><th class="n">CV</th><th class="n">Q1</th><th class="n">Q3</th><th class="n">IIQ</th><th class="n">P10</th><th class="n">P90</th></tr></thead><tbody>' +
@@ -191,7 +192,7 @@
       }
       var fx = [[0, 60], [60, 90], [90, 120], [120, 160], [160, 220], [220, 1e9]]; var ar = regs.filter(function (r) { return r.area_privativa != null && r[yk] != null; }); $("#exF", v).innerHTML = C.box(fx.map(function (f) { return [f[1] > 1e8 ? "≥ " + f[0] + " m²" : f[0] + "–" + f[1] + " m²", ar.filter(function (r) { return r.area_privativa >= f[0] && r.area_privativa < f[1]; }).map(function (r) { return r[yk]; })]; }));
       ["exV", "dX", "dY", "exG"].forEach(function (id) { $("#" + id, v).addEventListener("change", pinta); }); pinta();
-    }).catch(function () { $("#exR", v).textContent = "Falha de rede ao calcular a análise exploratória."; });
+    }).catch(function () { if (exAlvo.isConnected && IE.P === P) exAlvo.textContent = "Falha de rede ao calcular a análise exploratória."; });
   };
   IE.registrar("exploratoria", "Análise exploratória", IE.mod.exploratoria);
 
@@ -213,11 +214,13 @@
   IE.mod.matriz = function (v) {
     var P = IE.P; pagina(v, '<h2>Matriz de modelagem</h2><p class="note">Amostras marcadas em Usar e completas nas variáveis escolhidas. As excluídas aparecem com o motivo.</p>' +
       '<div class="card"><h3 style="margin-top:0">Variáveis do modelo</h3><div id="mEsp" style="overflow:auto;max-height:46vh"></div></div><div class="card"><h3 style="margin-top:0">Suficiência amostral</h3><div id="mSuf"></div></div><div id="mRes" class="note">Montando…</div>');
-    var ultimo = null, tm = null;
-    function monta() { clearTimeout(tm); tm = setTimeout(function () {
+    var ultimo = null, tm = null, geracao = 0, alvo = $("#mRes", v), suf = $("#mSuf", v);
+    IE.sair = function () { clearTimeout(tm); geracao++; };
+    function monta() { clearTimeout(tm); var pedido = ++geracao; tm = setTimeout(function () {
+      if (!alvo.isConnected || IE.P !== P || pedido !== geracao) return;
       var ids = P.amostras.filter(function (a) { return a.usar; }).map(function (a) { return a.id; });
-      api("/api/matriz", { registros: IE.registrosAnalise(false), variaveis: especModelo(), ids_usados: ids }).then(function (x) { var r = $("#mRes", v); if (!x.ok) { r.innerHTML = '<div class="warnbox">' + esc(x.j.erro || "Erro") + "</div>"; $("#mSuf", v).innerHTML = ""; return; } var M = ultimo = x.j; r.className = "";
-        painelSuficiencia($("#mSuf", v), P.amostras.length, M.n_usados, M.colunas.length, M.excluidos.length);
+      api("/api/matriz", { registros: IE.registrosAnalise(false), variaveis: especModelo(), ids_usados: ids }).then(function (x) { if (!alvo.isConnected || IE.P !== P || pedido !== geracao) return; var r = alvo; if (!x.ok) { r.innerHTML = '<div class="warnbox">' + esc(x.j.erro || "Erro") + "</div>"; suf.innerHTML = ""; return; } var M = ultimo = x.j; r.className = "";
+        painelSuficiencia(suf, P.amostras.length, M.n_usados, M.colunas.length, M.excluidos.length);
         var pr = M.problemas, h = '<div class="card"><h3 style="margin-top:0">Situação da matriz</h3><p><span class="chip info">n = ' + M.n_usados + "</span> <span class='chip info'>k = " + M.colunas.length + "</span> <span class='chip'>assinatura " + M.assinatura + "</span> <span class='chip'>" + M.n_selecionados + " selecionadas</span></p>";
         if (pr.constantes.length) h += '<div class="warnbox">Variáveis constantes: ' + esc(pr.constantes.join(", ")) + "</div>"; if (pr.redundantes.length) h += '<div class="warnbox" style="margin-top:4px">Possíveis redundâncias (|r| ≥ 0,9): ' + pr.redundantes.map(function (c) { return esc(c.a) + " × " + esc(c.b) + " (" + nf2.format(c.r) + ")"; }).join("; ") + "</div>";
         if (pr.categorias_com_menos_de_3_dados.length) h += '<div class="warnbox" style="margin-top:4px">Categorias com menos de 3 dados: ' + esc(pr.categorias_com_menos_de_3_dados.join(", ")) + "</div>"; var au = pr.ausentes_por_variavel; if (Object.keys(au).length) h += '<div class="infobox" style="margin-top:4px">Valores ausentes (amostra fora da matriz): ' + Object.keys(au).map(function (k) { return esc(k) + " (" + au[k] + ")"; }).join(", ") + "</div>";
@@ -228,7 +231,7 @@
         $("#mCsv", r).addEventListener("click", function () { baixa("matriz_" + M.assinatura + ".csv", matrizCSV(M, $("#mDec", r).value), "text/csv;charset=utf-8"); }); $("#mDic", r).addEventListener("click", function () { baixa("dicionario_variaveis.csv", dicionarioCSV(), "text/csv;charset=utf-8"); });
         $("#mSalva", r).addEventListener("click", function () { var nota = prompt("Nota desta versão (opcional):", "") || ""; var nv = { versao: P.matrizes.length + 1, data: u.agora(), assinatura: M.assinatura, n: M.n_usados, k: M.colunas.length, ids: M.linhas.map(function (l) { return l.id; }), variaveis: JSON.parse(JSON.stringify(especModelo())), excluidos: M.excluidos.length, nota: nota, responsavel: IE.prefs.responsavel || "" }; P.matrizes.push(nv); P.historico_projeto.push({ t: u.agora(), tipo: "matriz", nota: "Versão " + nv.versao + " (" + nv.assinatura + ")" }); IE.salvar(); u.toast("Versão " + nv.versao + " salva"); monta(); });
         r.addEventListener("click", function (e) { var b = e.target.closest("button[data-rv]"); if (!b) return; var ver = P.matrizes[+b.dataset.rv]; if (b.dataset.a === "rep") { if (!confirm("Reproduzir a versão " + ver.versao + ": restaura as variáveis do modelo e as amostras marcadas como Usar. Continuar?")) return; P.variaveis = JSON.parse(JSON.stringify(ver.variaveis)); var set = {}; ver.ids.forEach(function (i) { set[i] = 1; }); var lote = []; P.amostras.forEach(function (a) { var al = !!set[a.id]; if (a.usar !== al) { lote.push({ id: a.id, k: "usar", de: a.usar, para: al }); a.usar = al; } }); IE.commit(lote); u.toast("Versão " + ver.versao + " restaurada"); IE.render(); } else if (b.dataset.a === "cmp") { var o = P.matrizes[+b.dataset.o]; comparaVersoes(ver, o, r); } });
-      }); }, 150); }
+      }).catch(function () { if (alvo.isConnected && IE.P === P && pedido === geracao) alvo.textContent = "Falha de rede ao montar a matriz."; }); }, 150); }
     function versoes() { var L = P.matrizes; if (!L.length) return '<p class="note">Nenhuma versão salva. Salve versões para poder reproduzir análises anteriores.</p>'; return '<table class="t"><thead><tr><th>Versão</th><th>Data</th><th class="n">n</th><th class="n">k</th><th>Assinatura</th><th>Nota</th><th></th></tr></thead><tbody>' + L.map(function (m, i) { return "<tr><td>v" + m.versao + "</td><td>" + u.dataBR(m.data) + '</td><td class="n">' + m.n + '</td><td class="n">' + m.k + "</td><td><code>" + m.assinatura + "</code></td><td>" + esc(m.nota) + '</td><td><button class="btn sm" data-rv="' + i + '" data-a="rep">Reproduzir</button>' + (i > 0 ? ' <button class="btn sm" data-rv="' + i + '" data-o="' + (i - 1) + '" data-a="cmp">Comparar com v' + L[i - 1].versao + "</button>" : "") + "</td></tr>"; }).join("") + '</tbody></table><div id="cmpV"></div>'; }
     function comparaVersoes(a, b, r) { var sa = {}, sb = {}; a.ids.forEach(function (i) { sa[i] = 1; }); b.ids.forEach(function (i) { sb[i] = 1; }); var so = b.ids.filter(function (i) { return !sa[i]; }), sn = a.ids.filter(function (i) { return !sb[i]; });
       function pap(vs) { var o = {}; vs.forEach(function (x) { if (x.papel !== "ignorar") o[x.nome] = x.papel + (x.transformacao !== "nenhuma" ? "/" + x.transformacao : ""); }); return o; } var pa = pap(a.variaveis), pb = pap(b.variaveis), nomes = Object.keys(Object.assign({}, pa, pb)).filter(function (k) { return pa[k] !== pb[k]; });
