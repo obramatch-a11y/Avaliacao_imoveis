@@ -6,7 +6,6 @@ from playwright.sync_api import sync_playwright
 ROOT = "http://127.0.0.1:8765"
 OUT = Path(os.environ.get("IE_CAPTURAS", "capturas-estacao"))
 OUT.mkdir(parents=True, exist_ok=True)
-BEFORE = os.environ.get("IE_ANTES") == "1"
 
 with sync_playwright() as p:
     b = p.chromium.launch(channel="chrome", args=["--no-sandbox"])
@@ -18,17 +17,17 @@ with sync_playwright() as p:
         errors = []
         pg.on("pageerror", lambda e: errors.append(str(e)))
         pg.goto(ROOT + "/")
-        if not BEFORE:
-            pg.locator("#pNovo").wait_for()
-            assert pg.locator("#view").count() == 1
+        pg.locator("#pNovo").wait_for()
+        assert pg.locator("#view").count() == 1
         pg.screenshot(path=str(OUT / f"entrada-{w}.png"))
-        if not BEFORE:
-            pg.goto(ROOT + "/buscar")
-            pg.locator("#pNovo").wait_for()
-            assert pg.locator("#pNovo").inner_text() == "Iniciar pesquisa"
-            pg.locator("#pNovo").click()
-            pg.locator("#fColeta").wait_for()
-            pg.screenshot(path=str(OUT / f"pesquisa-{w}.png"))
+        pg.goto(ROOT + "/?legado=1")
+        pg.screenshot(path=str(OUT / f"entrada-legada-{w}.png"))
+        pg.goto(ROOT + "/buscar")
+        pg.locator("#pNovo").wait_for()
+        assert pg.locator("#pNovo").inner_text() == "Iniciar pesquisa"
+        pg.locator("#pNovo").click()
+        pg.locator("#fColeta").wait_for()
+        pg.screenshot(path=str(OUT / f"pesquisa-{w}.png"))
         pg.goto(ROOT + "/coleta/teste1/resultado")
         pg.locator(".grow").first.wait_for(timeout=15000)
         assert pg.evaluate("IE.P.amostras.length") > 0
@@ -38,7 +37,7 @@ with sync_playwright() as p:
             pg.locator("#gInsp").click()
             pg.locator(".insp.on").wait_for()
             pg.screenshot(path=str(OUT / "inspecao.png"))
-            for mod in ["projetos", "avaliando", "pesquisa", "variaveis", "exploratoria", "matriz", "modelo", "geografia", "exportar", "banco", "ia", "config"]:
+            for mod in ["projetos", "avaliando", "pesquisa", "variaveis", "exploratoria", "matriz", "modelo", "geografia", "exportar", "banco", "ia", "nuvem"]:
                 pg.evaluate("(m) => IE.ir(m)", mod)
                 pg.wait_for_function("(m) => IE.atual === m", arg=mod, timeout=3000)
                 assert pg.locator("#view").inner_text().strip()
@@ -46,9 +45,8 @@ with sync_playwright() as p:
         pg.goto(ROOT + "/coleta/inexistente-visual/resultado")
         pg.locator("#rR").wait_for()
         pg.screenshot(path=str(OUT / f"recuperacao-{w}.png"))
-        if not BEFORE:
-            pg.locator("#rR").click()
-            pg.locator("#fColeta").wait_for()
+        pg.locator("#rR").click()
+        pg.locator("#fColeta").wait_for()
         assert not errors, errors
         ctx.close()
     b.close()
