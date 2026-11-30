@@ -673,6 +673,15 @@ async def api_simulacoes(corpo: dict = Body(...)):
         return JSONResponse({"erro": str(e)}, status_code=422)
 
 
+@app.post("/api/fatores")
+async def api_fatores(corpo: dict = Body(...)):
+    from app.fatores import homogeneizar
+    try:
+        return homogeneizar(corpo.get("registros") or [], corpo.get("ids_usados"), corpo.get("config") or {})
+    except ValueError as e:
+        return JSONResponse({"erro": str(e)}, status_code=422)
+
+
 @app.post("/api/exploratoria")
 async def api_exploratoria(corpo: dict = Body(...)):
     from app.modelagem import exploratoria

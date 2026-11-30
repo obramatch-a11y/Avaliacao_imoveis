@@ -290,6 +290,40 @@
     });
   };
   IE.registrar("modelo", "Modelagem", IE.mod.modelo);
+  IE.mod.fatores = function (v) {
+    var P = IE.P, av = P.avaliando || {}; P.fatores_cfg = P.fatores_cfg || {}; var C = P.fatores_cfg;
+    function inp(id, rot, val, ph) { return '<label class="f">' + rot + '<input id="' + id + '" value="' + esc(val == null ? "" : val) + '" placeholder="' + (ph || "") + '"></label>'; }
+    var bairros = {}; P.amostras.filter(function (a) { return a.usar; }).forEach(function (a) { var r = (IE.registrosAnalise(false).filter(function (x) { return x.id === a.id; })[0]) || {}; if (r.bairro) bairros[r.bairro] = 1; }); if (av.bairro) bairros[av.bairro] = 1;
+    var lista = Object.keys(bairros).sort(); var ind = C.indices || {};
+    pagina(v, '<h2>Tratamento por fatores</h2><div class="warnbox">Alternativa à regressão (útil com poucas amostras). Todos os fatores são decisão sua, com justificativa/fonte; o app não sugere números nem declara grau de fundamentação.' + ajuda("fatores") + '</div>' +
+      '<div class="card"><div class="grid2">' + inp("fA", "Área do avaliando (m²)", C.area || av.area_privativa) + inp("fB", "Bairro do avaliando", C.bairro || av.bairro) + inp("fD", "Data de referência (AAAA-MM-DD)", C.data_ref || new Date().toISOString().slice(0, 10)) + "</div></div>" +
+      '<div class="card"><h3 style="margin-top:0">Fator de oferta</h3><div class="grid2">' + inp("fOv", "Fator (ex.: 0,90)", C.ov, "vazio = não aplicar") + inp("fOj", "Justificativa / fonte", C.oj) + "</div></div>" +
+      '<div class="card"><h3 style="margin-top:0">Atualização de mercado</h3><div class="grid2">' + inp("fTv", "Taxa mensal (%)", C.tv, "vazio = não aplicar") + inp("fTj", "Justificativa / fonte (ex.: índice)", C.tj) + "</div></div>" +
+      '<div class="card"><h3 style="margin-top:0">Fator de área (transposição)</h3><div class="grid2">' + inp("fEv", "Expoente (amostra/avaliando)^expoente", C.ev, "vazio = não aplicar") + inp("fEj", "Justificativa / fonte", C.ej) + "</div></div>" +
+      '<div class="card"><h3 style="margin-top:0">Localização (índice por bairro)</h3><p class="note">Informe um índice por bairro (ex.: valor fiscal/planta de valores). Deixe todos vazios para não aplicar.</p><div class="grid2">' + lista.map(function (b, i) { return '<label class="f">' + esc(b) + '<input data-b="' + esc(b) + '" value="' + esc(ind[b] == null ? "" : ind[b]) + '"></label>'; }).join("") + "</div>" + inp("fLj", "Justificativa / fonte", C.lj) + "</div>" +
+      '<p><button class="btn pri" id="fGo">Calcular</button></p><div id="fRes"></div>');
+    $("#fGo", v).addEventListener("click", function () {
+      var g = function (id) { return $("#" + id, v).value.trim(); };
+      C.area = g("fA"); C.bairro = g("fB"); C.data_ref = g("fD"); C.ov = g("fOv"); C.oj = g("fOj"); C.tv = g("fTv"); C.tj = g("fTj"); C.ev = g("fEv"); C.ej = g("fEj"); C.lj = g("fLj");
+      var indices = {}; $$("input[data-b]", v).forEach(function (i) { var n = num(i.value); if (n != null) indices[i.dataset.b] = n; }); C.indices = {}; Object.keys(indices).forEach(function (k) { C.indices[k] = indices[k]; }); IE.salvar();
+      var cfg = { area_avaliando: num(C.area), bairro_avaliando: C.bairro, data_ref: C.data_ref };
+      if (num(C.ov) != null) cfg.oferta = { valor: num(C.ov), justificativa: C.oj };
+      if (num(C.tv) != null) cfg.atualizacao = { taxa_mensal_pct: num(C.tv), justificativa: C.tj };
+      if (num(C.ev) != null) cfg.area = { expoente: num(C.ev), justificativa: C.ej };
+      if (Object.keys(indices).length) cfg.localizacao = { indices: indices, justificativa: C.lj };
+      var ids = P.amostras.filter(function (a) { return a.usar; }).map(function (a) { return a.id; }), res = $("#fRes", v); res.innerHTML = '<p class="note">Calculando…</p>';
+      api("/api/fatores", { registros: IE.registrosAnalise(false), ids_usados: ids, config: cfg }).then(function (x) {
+        if (!x.ok) { res.innerHTML = '<div class="warnbox">' + esc(x.j.erro || "Erro") + "</div>"; return; }
+        var o = x.j; P.fatores_res = { cfg: cfg, o: o }; IE.salvar();
+        res.innerHTML = '<div class="card"><h3 style="margin-top:0">Resultado</h3>' + (o.atende_minimo ? "" : '<div class="warnbox">Menos de 5 dados efetivos após o saneamento (mínimo da norma para este tratamento).</div>') +
+          '<table class="t"><tbody><tr><td>Amostras / dentro de ±30% da média</td><td class="n">' + o.n + " / " + o.n_saneados + "</td></tr><tr><td>Média saneada (R$/m²)</td><td class='n'>" + nf2.format(o.media_saneada) + "</td></tr><tr><td>Coef. de variação saneado</td><td class='n'>" + (o.cv_saneado == null ? "–" : nf2.format(o.cv_saneado * 100) + "%") + "</td></tr><tr><td>Estimativa de valor</td><td class='n'><b>R$ " + nf2.format(o.estimativa_total) + "</b></td></tr><tr><td>Campo de arbítrio (±15%)</td><td class='n'>R$ " + nf2.format(o.arbitrio[0]) + " a R$ " + nf2.format(o.arbitrio[1]) + "</td></tr></tbody></table>" +
+          (o.avisos.length ? '<p class="note">' + o.avisos.map(esc).join("<br>") + "</p>" : "") + '<p class="note">' + esc(o.obs) + "</p></div>" +
+          '<div class="card" style="overflow:auto"><h3 style="margin-top:0">Amostras homogeneizadas</h3><table class="t"><thead><tr><th>ID</th><th>Bairro</th><th class="n">R$/m²</th><th class="n">Fator total</th><th class="n">Homogeneizado</th><th>±30%</th></tr></thead><tbody>' + o.linhas.map(function (l) { return "<tr><td>" + esc(l.id) + "</td><td>" + esc(l.bairro || "") + "</td><td class='n'>" + nf2.format(l.unitario) + "</td><td class='n'>" + nf4.format(l.produto) + "</td><td class='n'>" + nf2.format(l.homogeneizado) + "</td><td>" + (l.dentro_30 ? "sim" : "fora") + "</td></tr>"; }).join("") + "</tbody></table></div>";
+      });
+    });
+  };
+  IE.registrar("fatores", "Fatores", IE.mod.fatores);
+
 
   /* ================= Geografia ================= */
   function hav(a, b, c, d) { var R = 6371.0088, t = Math.PI / 180, dl = (c - a) * t, dn = (d - b) * t, x = Math.sin(dl / 2) ** 2 + Math.cos(a * t) * Math.cos(c * t) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.min(1, Math.sqrt(x))); }
@@ -514,6 +548,8 @@
       var o = est.escala_original, ms = est.escala_modelo, pr = est.amplitude_ic_relativa_escala_original, ar = num(P.avaliando && P.avaliando.area_privativa);
       c += rKv([["Estimativa de tendência central (" + dep.nome + ")", rMoney(o.estimativa) + (est.transformacao_dependente !== "nenhuma" ? " — retransformada; tende à mediana, não à média" : "")], ["Intervalo de confiança " + Math.round(ms.nivel_confianca * 100) + "% (valor médio)", rMoney(o.ic[0]) + " a " + rMoney(o.ic[1])], ["Intervalo de predição " + Math.round(ms.nivel_confianca * 100) + "% (preço individual)", rMoney(o.ip[0]) + " a " + rMoney(o.ip[1])],
         ["Amplitude do IC 80% / valor central", pr != null ? nf2.format(pr * 100) + "%" + (est.grau_precisao_ic80 ? " → Tabela 5: Grau " + est.grau_precisao_ic80 : " → acima de 50%: sem enquadramento; justificar com o diagnóstico de mercado") : "–"], ["Campo de arbítrio (±15%)", est.campo_arbitrio_15 ? rMoney(est.campo_arbitrio_15[0]) + " a " + rMoney(est.campo_arbitrio_15[1]) : ""]]);
+      var fr = P.fatores_res;
+      if (fr && fr.o) { var fo2 = fr.o; c += "<h2>Tratamento por fatores (complementar)</h2>" + rKv([["Fatores aplicados (informados pelo avaliador)", fo2.fatores_aplicados.length ? fo2.fatores_aplicados.join(", ") : "nenhum"], ["Amostras / dentro de ±30% da média", fo2.n + " / " + fo2.n_saneados], ["Média saneada (R$/m²)", nf2.format(fo2.media_saneada)], ["Estimativa de valor", rMoney(fo2.estimativa_total)], ["Campo de arbítrio (±15%)", rMoney(fo2.arbitrio[0]) + " a " + rMoney(fo2.arbitrio[1])]]) + "<p class='nota'>" + esc(fo2.obs) + (fo2.atende_minimo ? "" : " Menos de 5 dados efetivos: não atende o mínimo da norma para este tratamento.") + "</p>"; }
       var fo = P.fator_oferta;
       if (fo && fo.valor) c += rKv([["Fator de oferta informado pelo avaliador", nf2.format(fo.valor) + (fo.justificativa ? " — " + fo.justificativa : " — sem justificativa registrada")], ["Estimativa ajustada pelo fator de oferta", rMoney(o.estimativa * fo.valor)], ["IC " + Math.round(ms.nivel_confianca * 100) + "% ajustado", rMoney(o.ic[0] * fo.valor) + " a " + rMoney(o.ic[1] * fo.valor)]]) + "<p class='nota'>O fator é decisão do avaliador (NBR 14653-2, 8.2.1.3.5) e não altera o modelo estatístico; é aplicado ao resultado.</p>";
       if (ar && /unit|m²|m2/i.test(dep.nome || "")) c += "<p>Valor total indicativo (estimativa × área privativa de " + nf2.format(ar) + " m²): <b>" + rMoney(o.estimativa * ar) + "</b>. O arredondamento e a adoção do valor final são decisão do avaliador.</p>";
@@ -543,6 +579,7 @@
     cenario: "<b>Cenário recomendado (★).</b> É o que, entre os simulados, mais melhora os itens 2, 5 e 6 da norma. Serve de ponto de partida: antes de adotar, verifique se faz sentido de mercado e se você consegue justificar a mudança no laudo.",
     avaliando: "<b>Imóvel avaliando.</b> Sem os dados do imóvel que você está avaliando (área, bairro etc.), o app calcula o modelo mas não o valor estimado nem a verificação de extrapolação (item 4 da norma).",
     ok: "<b>Itens 2, 5 e 6 atendidos.</b> Isso é só uma parte da norma. Ainda dependem de você: itens 1 e 3 (caracterização do imóvel e identificação dos dados em campo), item 4 (extrapolação), coerência dos sinais das variáveis e a justificativa do valor final.",
+    fatores: "<b>Tratamento por fatores.</b> Cada amostra tem seu valor unitário corrigido por fatores (oferta, atualização no tempo, área, localização) para ficar comparável ao avaliando. Depois tira-se a média e descartam-se valores a mais de 30% dela. A NBR 14653-2 exige no mínimo 5 dados efetivos. Os fatores precisam de fonte: o app não tem números prontos.",
     fator_oferta: "<b>Fator de oferta.</b> Preços de anúncio costumam ser maiores que os de venda efetiva (margem de negociação). A NBR 14653-2 (8.2.1.3.5) manda considerar essa superestimativa e, quando possível, quantificá-la comparando com transações. Se você tiver essa base, informe o fator (ex.: 0,90 = 10% de desconto) e a fonte. O app não escolhe o número por você.",
     s_agrupar: "<b>Agrupar categorias.</b> Junta os bairros com poucos dados numa categoria “Outros”. Reduz colunas sem perder dados. Risco: misturar bairros muito diferentes.",
     s_sem: "<b>Retirar variável.</b> Tira a variável do modelo: o k cai e o modelo fica mais enxuto. Risco: perder poder de explicação; só retire se ela não faz sentido de mercado ou não ajuda (p-valor alto), e justifique.",
@@ -701,6 +738,6 @@
   IE.registrar("banco", "Banco local", IE.mod.banco);
 
   /* ordem final dos módulos */
-  var ordem = ["projetos", "avaliando", "pesquisa", "base", "variaveis", "exploratoria", "matriz", "modelo", "geografia", "exportar", "banco", "ia"];
+  var ordem = ["projetos", "avaliando", "pesquisa", "base", "variaveis", "exploratoria", "matriz", "modelo", "fatores", "geografia", "exportar", "banco", "ia"];
   IE.modulos.sort(function (a, b) { return ordem.indexOf(a.id) - ordem.indexOf(b.id); });
 })(window.IE);
