@@ -324,7 +324,7 @@ class OLXScraper(BaseScraper):
 
         async with httpx.AsyncClient(
             headers=self.HEADERS,
-            timeout=90.0 if (proxy_url or modelo_api) else 20.0,
+            timeout=90.0 if (proxy_url or modelo_api) else 10.0,   # sem canal próprio o OLX bloqueia a nuvem: falha rápido
             follow_redirects=True,
             proxy=proxy_url,
             verify=verificar_ssl,
@@ -338,7 +338,7 @@ class OLXScraper(BaseScraper):
                 url = self._montar_url(params, pagina, modo)
                 try:
                     alvo = modelo_api.replace("{url}", quote(url, safe="")) if modelo_api else url
-                    resp = await self._get_com_tentativas(client, alvo, pagina)
+                    resp = await self._get_com_tentativas(client, alvo, pagina, max_tentativas=4 if (proxy_url or modelo_api) else 1)
                     itens: list[dict] = []
                     self.debug["urls"].append(url)
                     if resp.status_code == 200:

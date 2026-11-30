@@ -13,6 +13,7 @@ Ordem de uso: MCP -> /.well-known/search (até 15 resultados, texto livre) -> le
 import asyncio
 import json
 import re
+import time
 from typing import Any
 
 import httpx
@@ -379,8 +380,10 @@ class ChavesNaMaoMCPScraper(OLXScraper):
             if cancelado and cancelado():
                 self.diagnostico.append(f"Coleta interrompida antes da página {pagina}.")
                 break
+            _t0 = time.monotonic()
             r = await chamar_busca(mcp, params, pagina)
             itens, total, formato = itens_do_resultado(r)
+            self.diagnostico.append(f"Página {pagina}: {time.monotonic() - _t0:.1f} s, {len(itens)} anúncio(s) recebidos")
             if total is not None:
                 self.total_declarado = total
             if pagina == 1:
@@ -407,7 +410,7 @@ class ChavesNaMaoMCPScraper(OLXScraper):
                 ao_progredir(pagina, coletados)
             if novos == 0 or len(itens) < TAMANHO_MAX:
                 break
-            await asyncio.sleep(1.0)
+            await asyncio.sleep(0.5)
 
     async def _por_busca_texto(self, client, params, coletados, vistos, ao_progredir):
         tipo = TIPOS.get(params.tipo_imovel, "apartamento")
