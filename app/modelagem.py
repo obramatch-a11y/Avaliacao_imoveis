@@ -91,6 +91,8 @@ def validar_especificacao(variaveis: list[dict]) -> None:
             mapa = v.get("mapa") or {}
             if not mapa or not v.get("justificativa"):
                 raise EspecificacaoInvalida(f"{nm}: variável ordinal exige mapa de códigos e justificativa técnica informados pelo avaliador")
+        if v["tipo"] == "proxy" and v.get("mapa") and v["papel"] != "ignorar" and not v.get("justificativa"):
+            raise EspecificacaoInvalida(f"{nm}: variável proxy por categoria exige a fonte do indicador (publicado ou de outro estudo de mercado) em 'justificativa' — NBR 14653-2, 3.77 e 8.2.1.2.2 b")
         if v["tipo"] == "derivada" and not (v.get("derivada") or {}).get("a"):
             raise EspecificacaoInvalida(f"{nm}: variável derivada exige a origem (campo a, operação e campo b)")
 
@@ -105,7 +107,7 @@ def montar_matriz(registros: list[dict], variaveis: list[dict], ids_usados: list
     # Variável de texto (ex.: bairro) marcada como proxy/geográfica: é categórica -> variáveis indicadoras, nunca número.
     # Em tipo numérico (contínua, discreta...) com texto, interrompe com mensagem clara em vez de descartar amostras em silêncio.
     for v in indep:
-        if v["tipo"] in ("nominal", "ordinal", "dicotomica", "derivada"):
+        if v["tipo"] in ("nominal", "ordinal", "dicotomica", "derivada") or (v["tipo"] == "proxy" and v.get("mapa")):
             continue
         vals = [_valor_bruto(r, v) for r in base]
         vals = [x for x in vals if x not in (None, "")]
@@ -156,7 +158,7 @@ def montar_matriz(registros: list[dict], variaveis: list[dict], ids_usados: list
                 continue
             v = c["var"]
             bruto = _valor_bruto(r, v)
-            if v["tipo"] == "ordinal":
+            if v["tipo"] == "ordinal" or (v["tipo"] == "proxy" and v.get("mapa")):
                 bruto = (v.get("mapa") or {}).get(str(bruto))
             x = _num(bruto)
             xraw[c["nome"]] = x
@@ -296,7 +298,7 @@ def ajustar_modelo(registros: list[dict], variaveis: list[dict], ids_usados: lis
             vs_col[c["nome"]] = (v, tv)
             r0 = _inverte(x0[c["nome"]], tv)
             if r0 is not None:
-                info.append({"nome": c["nome"], "minimo": min(raws), "maximo": max(raws), "valor": r0, "dicotomica": v["tipo"] == "dicotomica"})
+                info.append({"nome": c["nome"], "minimo": min(raws), "maximo": max(raws), "valor": r0, "dicotomica": v["tipo"] in ("dicotomica", "ordinal")})  # códigos alocados: extrapolação vedada (A.6)
 
         def estimar(orig: dict[str, float]) -> float | None:
             xx = dict(x0)

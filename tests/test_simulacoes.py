@@ -46,3 +46,40 @@ def test_endpoint():
     r = c.post("/api/simulacoes", json={"registros": regs, "variaveis": V})
     assert r.status_code == 200 and r.json()["cenarios"][0]["id"] == "base"
     assert c.post("/api/simulacoes", json={"registros": regs, "variaveis": []}).status_code in (422, 500)
+
+
+def test_codigos_alocados_substituem_indicadoras():
+    import random
+    random.seed(2)
+    b = ["B%d" % i for i in range(20)]
+    niv = {x: random.uniform(1500, 6000) for x in b}
+    regs = []
+    for i in range(80):
+        x = random.choice(b); a = random.uniform(50, 300)
+        regs.append({"id": i + 1, "area": a, "bairro": x, "vu": niv[x] + random.gauss(0, 300)})
+    V = [{"nome": "VU", "campo": "vu", "tipo": "continua", "papel": "dependente"}, {"nome": "Área", "campo": "area", "tipo": "continua", "papel": "independente"},
+         {"nome": "Bairro", "campo": "bairro", "tipo": "proxy", "papel": "independente"}]
+    r = simular(regs, V, None)
+    al = [c for c in r["cenarios"] if c["id"].startswith("alocado_Bairro_")]
+    assert len(al) == 4 and all(c["k"] == 2 and c["n"] == 80 for c in al)
+    assert all(c["aplica_variavel"]["tipo"] == "ordinal" and len(c["aplica_variavel"]["mapa"]) == len({r["bairro"] for r in regs}) for c in al)
+    # o código ordena os bairros pelo valor mediano
+    assert max(al[-1]["aplica_variavel"]["mapa"].values()) == 6
+    # e o modelo com o mapa aplicado roda no motor normal (ordinal exige justificativa)
+    from app.modelagem import ajustar_modelo
+    av = al[1]["aplica_variavel"]
+    V2 = [dict(v, tipo="ordinal", mapa=av["mapa"], justificativa=av["justificativa"]) if v["nome"] == "Bairro" else v for v in V]
+    m = ajustar_modelo(regs, V2, None)
+    assert m["modelo"]["k"] == 2 and m["modelo"]["r2_ajustado"] > 0.8
+
+
+def test_proxy_por_categoria_exige_fonte():
+    import pytest
+    from app.modelagem import EspecificacaoInvalida, ajustar_modelo
+    regs = [{"id": i, "area": 50 + i, "bairro": "A" if i % 2 else "B", "vu": 1000 + i} for i in range(20)]
+    V = [{"nome": "VU", "campo": "vu", "tipo": "continua", "papel": "dependente"}, {"nome": "Área", "campo": "area", "tipo": "continua", "papel": "independente"},
+         {"nome": "Bairro", "campo": "bairro", "tipo": "proxy", "papel": "independente", "mapa": {"A": 3200, "B": 4100}}]
+    with pytest.raises(EspecificacaoInvalida):
+        ajustar_modelo(regs, V, None)
+    V[2]["justificativa"] = "Renda média por bairro — IBGE (exemplo)"
+    assert ajustar_modelo(regs, V, None)["modelo"]["k"] == 2

@@ -58,6 +58,78 @@ def _p_por_variavel(m: dict) -> dict[str, float]:
     return out
 
 
+def _mediana(v: list[float]) -> float:
+    s_ = sorted(v); n = len(s_)
+    return s_[n // 2] if n % 2 else (s_[n // 2 - 1] + s_[n // 2]) / 2
+
+
+def _agrupa_1d(valores: list[float], k: int) -> list[int]:
+    """Partição ótima (mínima soma de quadrados dentro dos grupos) de valores ORDENADOS em k grupos contíguos (programação dinâmica).
+    Devolve o rótulo 0..k-1 de cada posição."""
+    n = len(valores)
+    pre, pre2 = [0.0], [0.0]
+    for x in valores:
+        pre.append(pre[-1] + x); pre2.append(pre2[-1] + x * x)
+
+    def sse(i, j):  # [i, j)
+        m = j - i
+        return pre2[j] - pre2[i] - (pre[j] - pre[i]) ** 2 / m
+    INF = float("inf")
+    d = [[INF] * (n + 1) for _ in range(k + 1)]; cut = [[0] * (n + 1) for _ in range(k + 1)]
+    d[0][0] = 0.0
+    for g in range(1, k + 1):
+        for j in range(g, n + 1):
+            for i in range(g - 1, j):
+                c = d[g - 1][i] + sse(i, j)
+                if c < d[g][j]:
+                    d[g][j], cut[g][j] = c, i
+    rot, j = [0] * n, n
+    for g in range(k, 0, -1):
+        i = cut[g][j]
+        for t in range(i, j):
+            rot[t] = g - 1
+        j = i
+    return rot
+
+
+def _cenarios_alocados(registros, variaveis, ids_usados, selec, dep):
+    """Para cada variável de texto com muitas categorias, propõe códigos alocados (A.6) por análise de agrupamento do valor mediano por categoria."""
+    out = []
+    ycampo = dep.get("campo") or dep.get("tecnico") or dep["nome"]
+    for v in variaveis:
+        if v["papel"] != "independente" or v["tipo"] not in ("nominal", "proxy", "geografica") or v.get("mapa"):
+            continue
+        campo = v.get("campo") or v.get("tecnico") or v["nome"]
+        por: dict[str, list[float]] = {}
+        for r in selec:
+            x, y = r.get(campo), r.get(ycampo)
+            try:
+                y = float(y)
+            except (TypeError, ValueError):
+                continue
+            if x not in (None, "") and y == y:
+                por.setdefault(str(x), []).append(y)
+        if len(por) < 6:
+            continue
+        cats = sorted(por, key=lambda c: (_mediana(por[c]), c))
+        meds = [_mediana(por[c]) for c in cats]
+        for k in (3, 4, 5, 6):
+            if k >= len(cats):
+                break
+            rot = _agrupa_1d(meds, k)
+            mapa = {c: rot[i] + 1 for i, c in enumerate(cats)}
+            grupos = {str(g + 1): [c for i, c in enumerate(cats) if rot[i] == g] for g in range(k)}
+            just = (f"Códigos alocados (NBR 14653-2, A.6) construídos por análise de agrupamento do valor mediano por {v['nome']} em {k} grupos, "
+                    f"em ordem crescente de valor (1 = menor). Critérios a conferir pelo avaliador; extrapolação vedada.")
+            vs = [dict(w, tipo="ordinal", mapa=mapa, justificativa=just, referencia=None) if w["nome"] == v["nome"] else w for w in variaveis]
+            m = _roda(registros, vs, ids_usados)
+            out.append((f"alocado_{v['nome']}_{k}", f"{v['nome']} como código alocado em {k} grupos",
+                        f"substitui as {len(cats)} indicadoras de {v['nome']} por UMA variável de código (1 a {k}), por agrupamento do valor mediano", m,
+                        {"aplica_variavel": {"nome": v["nome"], "tipo": "ordinal", "mapa": mapa, "justificativa": just}, "grupos_codigos": {kk: vv[:30] for kk, vv in grupos.items()},
+                         "categorias_com_menos_de_3_dados": sorted(c for c in cats if len(por[c]) < 3)[:30]}))
+    return out
+
+
 def simular(registros: list[dict], variaveis: list[dict], ids_usados: list[Any] | None) -> dict:
     base = _roda(registros, variaveis, ids_usados)
     if base is None:
@@ -106,6 +178,10 @@ def simular(registros: list[dict], variaveis: list[dict], ids_usados: list[Any] 
         add("agrupar", "Agrupar categorias com poucos dados",
             "; ".join(f"{k}: {len(v)} categorias com menos de ni dados viram 'Outros'" for k, v in grupos.items()), m_g,
             extra={"agrupamentos": {k: v[:25] for k, v in grupos.items()}})
+
+    # 1b) código alocado por agrupamento (A.6) — a alternativa da norma às dezenas de indicadoras
+    for cid, tit, oq, m_, ex in _cenarios_alocados(registros, variaveis, ids_usados, selec, next(v for v in variaveis if v["papel"] == "dependente")):
+        add(cid, tit, oq, m_, extra=ex)
 
     # 2) remover cada variável independente isoladamente
     if len(indep) > 1:
