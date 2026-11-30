@@ -26,7 +26,10 @@ Propriedades: invariância à reordenação, mudança de escala, equivalência d
 | 10.000 | 2,5 s | ~16 MB |
 
 ## Limitações e itens NÃO verificados
-- **NBR 14653 (1 e 2):** sem acesso ao texto; multiplicadores 3/4/6·(k+1) e amplitudes 50/40/30% do IC 80% permanecem **não verificados**; não se declara conformidade. Mínimo por variável independente não implementado.
+- **NBR 14653 — verificado contra os textos fornecidos** (Parte 1:2019, 2ª ed.; Parte 2:2011; Parte 3:2019, rural, fora do escopo do app): Tabela 1 itens 2 (6/4/3·(k+1)), 4, 5 (10/20/30 %), 6 (1/2/5 %); Tabela 2; Tabela 5 (30/40/50 %); Anexo A.2 (n ≥ 3(k+1); ni por característica); item 8.2.1.5 (campo de arbítrio ±15 %). Itens 2 e Tabela 5 já estavam corretos; itens 4, 5, 6, A.2 (ni) e campo de arbítrio **não existiam** e foram implementados em `app/nbr14653.py` (testes `tests/test_nbr14653_2.py`, valores calculados à mão).
+- **Interpretação registrada (item 4):** a redação "não sejam superiores a 100 % do limite amostral superior" é ambígua; adotado: até 2× o máximo e no mínimo 0,5× o mínimo. O avaliador deve confirmar.
+- **Itens que a norma atribui ao avaliador e o app NÃO verifica:** 1 (caracterização do imóvel), 3 (identificação dos dados, fotos, características observadas no local), 9.2.1.1 (laudo completo, coerência/elasticidades, endereços/fontes), pontuação mínima da Tabela 2 (16/10/6). O app mostra apenas o teto imposto pelos itens quantitativos e **não declara grau nem conformidade**.
+- A.2: a norma não fixa como contar k com variáveis dicotômicas; o app conta cada coluna do modelo (cada dummy) como variável independente.
 - Não comparados: R, Excel, JMP, Minitab, Gretl, SISDEA. Sem equivalência declarada.
 - Sem Shapiro–Wilk, Anderson–Darling, White, resíduos externamente studentizados, DFFITS/DFBETAS, Spearman, autocorrelação espacial.
 - Durbin–Watson depende da ordem das linhas (dados de corte transversal): valor sem interpretação temporal.

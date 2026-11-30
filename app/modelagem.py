@@ -16,6 +16,7 @@ import math
 from typing import Any
 
 from app import estatistica as E
+from app import nbr14653 as N
 
 TIPOS = {"continua", "discreta", "nominal", "ordinal", "dicotomica", "derivada", "proxy", "geografica"}
 PAPEIS = {"dependente", "independente", "ignorar"}
@@ -144,6 +145,7 @@ def montar_matriz(registros: list[dict], variaveis: list[dict], ids_usados: list
         if y is None:
             motivos.append(f"{dep['nome']} ausente ou fora do domínio da transformação")
         xs: dict[str, float] = {}
+        xraw: dict[str, float] = {}
         for c in colunas_x:
             if c["tipo"] == "indicadora":
                 bruto = _valor_bruto(r, next(v for v in indep if v["nome"] == c["origem"]))
@@ -157,6 +159,7 @@ def montar_matriz(registros: list[dict], variaveis: list[dict], ids_usados: list
             if v["tipo"] == "ordinal":
                 bruto = (v.get("mapa") or {}).get(str(bruto))
             x = _num(bruto)
+            xraw[c["nome"]] = x
             x = _transforma(x, v.get("transformacao", "nenhuma")) if x is not None else None
             if x is None:
                 motivos.append(f"{v['nome']} ausente ou fora do domínio da transformação")
@@ -168,7 +171,7 @@ def montar_matriz(registros: list[dict], variaveis: list[dict], ids_usados: list
                 motivos.append("variável independente incompleta")
             excluidos.append({"id": r.get("id"), "motivos": motivos})
         else:
-            linhas.append({"id": r.get("id"), "y": y, "x": xs})
+            linhas.append({"id": r.get("id"), "y": y, "x": xs, "xraw": xraw})
 
     nomes_x = [c["nome"] for c in colunas_x]
     cols = {nm: [l["x"][nm] for l in linhas] for nm in nomes_x}
@@ -240,6 +243,26 @@ def ajustar_modelo(registros: list[dict], variaveis: list[dict], ids_usados: lis
     n, p = mod["n"], mod["k"] + 1
     saida["observacoes_influentes"] = [o["id"] for o in saida["observacoes"] if o["cook"] > 4.0 / n or o["alavancagem"] > 2.0 * p / n]
     saida["alertas_modelo"] = []
+    # --- NBR 14653-2:2011: critérios quantitativos (ver app/nbr14653.py) ---
+    por_nome = {v["nome"]: v for v in variaveis}
+    cont_ni: dict[str, int] = {}
+    for c in mat["colunas"]:
+        if c["tipo"] == "indicadora":
+            cont_ni[c["nome"]] = int(sum(l["x"][c["nome"]] for l in mat["linhas"]))
+    for origem in {c["origem"] for c in mat["colunas"] if c["tipo"] == "indicadora"}:
+        dums = [c["nome"] for c in mat["colunas"] if c["tipo"] == "indicadora" and c["origem"] == origem]
+        ref = next(c["referencia"] for c in mat["colunas"] if c["tipo"] == "indicadora" and c["origem"] == origem)
+        cont_ni[f"{origem}={ref} (referência)"] = mat["n_usados"] - sum(cont_ni[d] for d in dums)
+    for c in mat["colunas"]:
+        if c["tipo"] == "dicotomica":
+            uns = int(sum(l["x"][c["nome"]] for l in mat["linhas"]))
+            cont_ni[f"{c['nome']}=1"] = uns; cont_ni[f"{c['nome']}=0"] = mat["n_usados"] - uns
+    g2, g5, g6 = N.grau_item2(mod["n"], mod["k"]), N.grau_item5(mod["p_valores"][1:]), N.grau_item6(mod["F_p_valor"])
+    saida["nbr14653_2"] = {"item2": g2, "item5": g5, "item6": g6, "pior_p_regressor": max(mod["p_valores"][1:]) if mod["k"] else None,
+                           "micronumerosidade_ni": N.micronumerosidade(mod["n"], cont_ni), "contagens_ni": cont_ni, "item4": None}
+    saida["nbr14653_2"]["resumo"] = N.resumo_fundamentacao(g2, "n/d", g5, g6)
+    if saida["nbr14653_2"]["micronumerosidade_ni"]:
+        saida["alertas_modelo"].extend(saida["nbr14653_2"]["micronumerosidade_ni"])
     if mod.get("numero_condicao") and mod["numero_condicao"] > 1e6:
         saida["alertas_modelo"].append(f"Número de condição elevado ({mod['numero_condicao']:.1e}): variáveis quase colineares; coeficientes e erros-padrão podem ser instáveis.")
     if any(v > 10 for v in mod["vif"].values()):
@@ -261,9 +284,38 @@ def ajustar_modelo(registros: list[dict], variaveis: list[dict], ids_usados: lis
         t = mat["dependente"]["transformacao"]
         conv = {k: (_inverte(v, t) if isinstance(v, float) else _inverte_intervalo(v, t) if isinstance(v, list) else v) for k, v in pr.items()
                 if k in ("estimativa", "ic", "ip")}
+        ic_o, est_o = conv.get("ic"), conv.get("estimativa")
+        ampl_o = ((ic_o[1] - ic_o[0]) / est_o) if (ic_o and None not in ic_o and est_o) else None
+        # item 4: extrapolação em medidas originais (antes das transformações)
+        info, vs_col = [], {}
+        for c in mat["colunas"]:
+            if c["tipo"] == "indicadora":
+                continue
+            v = por_nome[c["origem"]]; tv = v.get("transformacao", "nenhuma")
+            raws = [l["xraw"][c["nome"]] for l in mat["linhas"]]
+            vs_col[c["nome"]] = (v, tv)
+            r0 = _inverte(x0[c["nome"]], tv)
+            if r0 is not None:
+                info.append({"nome": c["nome"], "minimo": min(raws), "maximo": max(raws), "valor": r0, "dicotomica": v["tipo"] == "dicotomica"})
+
+        def estimar(orig: dict[str, float]) -> float | None:
+            xx = dict(x0)
+            for nm, val in orig.items():
+                v, tv = vs_col[nm]
+                tr = _transforma(val, tv)
+                if tr is None:
+                    return None
+                xx[nm] = tr
+            return _inverte(E.predizer(mod, xx, nivel_confianca)["estimativa"], t)
+        it4 = N.item4_extrapolacao(info, estimar) if len(info) == len(vs_col) else {"grau": None, "motivo": "valor do avaliando fora do domínio da transformação"}
+        g4 = it4["grau"]
+        saida["nbr14653_2"]["item4"] = it4
+        saida["nbr14653_2"]["resumo"] = N.resumo_fundamentacao(g2, g4, g5, g6)
         saida["estimativa"] = {"escala_modelo": pr, "escala_original": conv, "transformacao_dependente": t,
                                "extrapolacao": E.extrapolacao(cols, x0),
-                               "grau_precisao_ic80": E.grau_precisao(pr["amplitude_ic_relativa"]) if t == "nenhuma" else None,
+                               "amplitude_ic_relativa_escala_original": ampl_o,
+                               "grau_precisao_ic80": N.grau_precisao(ampl_o),
+                               "campo_arbitrio_15": [0.85 * est_o, 1.15 * est_o] if est_o is not None else None,
                                "nota": "Na escala original o valor retransformado de ln/raiz/inversa/quadrado tende à mediana, não à média."}
     return saida
 
