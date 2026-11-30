@@ -7,9 +7,11 @@ os cenários mostram o efeito de cada mudança para que ele escolha, com a justi
 from __future__ import annotations
 
 import copy
+import re
 from typing import Any
 
-from app.modelagem import EspecificacaoInvalida, ajustar_modelo
+from app.diagnosticos_extra import boxcox, chauvenet
+from app.modelagem import EspecificacaoInvalida, ajustar_modelo, montar_matriz
 
 MAX_N = 3000          # acima disso só os cenários mais baratos
 MAX_REMOCOES = 14
@@ -143,6 +145,8 @@ def simular(registros: list[dict], variaveis: list[dict], ids_usados: list[Any] 
         d = {"id": cid, "titulo": titulo, "o_que_muda": o_que, "viavel": True, **_resumo(m)}
         if variaveis_removidas:
             d["remove_variaveis"] = variaveis_removidas
+            if any(re.search(r"bairro|local|zona|regi|distr|geogr", x, re.I) for x in variaveis_removidas):
+                d["perde_localizacao"] = True   # a norma pede que a localização seja considerada; não sugerir como melhor caminho
         if extra:
             d.update(extra)
         cen.append(d)
@@ -196,11 +200,56 @@ def simular(registros: list[dict], variaveis: list[dict], ids_usados: list[Any] 
         add("sem_influentes", "Sem observações influentes", f"retira as amostras {', '.join('#'+str(i) for i in inf)} (confira cada uma antes de retirar)", _roda(registros, variaveis, ids),
             extra={"retira_amostras": inf})
 
-    # 4) transformar a dependente em ln
+    # 4) transformação da dependente sugerida por Box–Cox (ou ln, se não houver sugestão)
     dep = next(v for v in variaveis if v["papel"] == "dependente")
+    bc = None
     if dep.get("transformacao", "nenhuma") == "nenhuma" and not barato:
-        vs = [dict(w, transformacao="ln") if w["papel"] == "dependente" else w for w in variaveis]
-        add("dep_ln", "Dependente em logaritmo natural", "usa ln do valor unitário (interpretação em %)", _roda(registros, vs, ids_usados), extra={"muda_dependente_para": "ln"})
+        try:
+            mat = montar_matriz(registros, variaveis, ids_usados)
+            ys = [l["y"] for l in mat["linhas"]]
+            cols = {c["nome"]: [l["x"][c["nome"]] for l in mat["linhas"]] for c in mat["colunas"]}
+            bc = boxcox(ys, cols)
+        except (EspecificacaoInvalida, ValueError):
+            bc = None
+        usa = {"ln": "ln", "raiz": "raiz", "inversa": "inversa", "quadrado": "quadrado"}.get((bc or {}).get("sugerida"), "ln")
+        vs = [dict(w, transformacao=usa) if w["papel"] == "dependente" else w for w in variaveis]
+        tit = {"ln": "Dependente em logaritmo natural", "raiz": "Dependente em raiz quadrada", "inversa": "Dependente em inversa", "quadrado": "Dependente ao quadrado"}[usa]
+        extra = {"muda_dependente_para": usa}
+        if bc:
+            extra["box_cox"] = {"lambda": round(bc["lambda"], 2), "intervalo95": bc["intervalo95"], "sugerida": bc["sugerida"]}
+        add("dep_transf", tit, f"usa {usa} do valor unitário" + (f" (Box–Cox: λ ≈ {bc['lambda']:.2f})" if bc else ""), _roda(registros, vs, ids_usados), extra=extra)
+
+    # 4b) valores atípicos da dependente (Chauvenet)
+    ych = [(r["id"], float(r.get(dep.get("campo") or dep.get("tecnico") or dep["nome"]))) for r in selec if isinstance(r.get(dep.get("campo") or dep.get("tecnico") or dep["nome"]), (int, float))]
+    atip = chauvenet([v for _, v in ych], [i for i, _ in ych]) if ych else []
+    if atip and len(atip) <= max(2, len(ych) // 10):
+        ids = [r["id"] for r in selec if r["id"] not in set(atip)]
+        add("sem_chauvenet", "Sem valores atípicos (Chauvenet)", f"retira {', '.join('#'+str(i) for i in atip)} da variável dependente (confira os anúncios)", _roda(registros, variaveis, ids), extra={"retira_amostras": atip})
+
+    # 4c) melhor subconjunto de variáveis (todas as combinações; Cp de Mallows)
+    if 2 <= len(indep) <= 7 and not barato:
+        import itertools
+        import time
+        t0, achados = time.time(), []
+        full = base
+        s2full = full["modelo"]["sq_residuos"] / max(1, full["modelo"]["gl_residuos"])
+        for r_ in range(1, len(indep)):
+            for sub in itertools.combinations(indep, r_):
+                if time.time() - t0 > 6:
+                    break
+                nomes = {w["nome"] for w in sub}
+                vs = [dict(w, papel="ignorar") if (w["papel"] == "independente" and w["nome"] not in nomes) else w for w in variaveis]
+                m_ = _roda(registros, vs, ids_usados)
+                if m_ is None or m_["modelo"]["n"] != full["modelo"]["n"]:
+                    continue
+                p_ = m_["modelo"]["k"] + 1
+                cp = m_["modelo"]["sq_residuos"] / s2full - (m_["modelo"]["n"] - 2 * p_) if s2full > 0 else None
+                achados.append((m_, [w["nome"] for w in indep if w["nome"] not in nomes], cp))
+        if achados:
+            m_, removidas, cp = max(achados, key=lambda t: (_pontos(_resumo(t[0])), t[0]["modelo"]["r2_ajustado"]))
+            if _pontos(_resumo(m_)) > _pontos(_resumo(base)) or m_["modelo"]["r2_ajustado"] > base["modelo"]["r2_ajustado"] + 0.02:
+                add("subconjunto", "Melhor subconjunto de variáveis", f"mantém {', '.join(w['nome'] for w in indep if w['nome'] not in removidas)}; retira {', '.join(removidas)} (testadas {len(achados)} combinações)", m_, removidas,
+                    extra={"cp_mallows": round(cp, 2) if cp is not None else None, "combinacoes_testadas": len(achados)})
 
     # 5) eliminação regressiva: parte do melhor entre atual e agrupado e tira, uma a uma, a variável menos significativa
     if len(indep) > 1:
@@ -224,7 +273,7 @@ def simular(registros: list[dict], variaveis: list[dict], ids_usados: list[Any] 
                 "retira, uma a uma, as variáveis menos significativas (p > 0,30): " + ", ".join(retiradas), m_b, retiradas,
                 extra={"agrupa_categorias": bool(regs_b is regs2)})
 
-    ok = [c for c in cen if c["viavel"] and c["id"] != "base"]
+    ok = [c for c in cen if c["viavel"] and c["id"] != "base" and not c.get("perde_localizacao")]
     ordem = sorted(ok, key=lambda c: (-_pontos(c), -c["r2_aj"]))
     return {"base": cen[0], "cenarios": cen, "melhor_sugerido": ordem[0]["id"] if ordem and _pontos(ordem[0]) > _pontos(cen[0]) else None,
             "aviso": "Simulações exploratórias: mostram o efeito de cada mudança nos critérios quantitativos; a escolha, a coerência econômica e a justificativa são do avaliador."}

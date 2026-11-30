@@ -24,7 +24,7 @@ def test_cenarios_basicos():
     regs, V = _base()
     r = simular(regs, V, None)
     ids = [c["id"] for c in r["cenarios"]]
-    assert ids[0] == "base" and "agrupar" in ids and "sem_Área" in ids and "dep_ln" in ids
+    assert ids[0] == "base" and "agrupar" in ids and "sem_Área" in ids and "dep_transf" in ids
     ag = next(c for c in r["cenarios"] if c["id"] == "agrupar")
     base = r["base"]
     assert ag["k"] < base["k"]            # agrupar reduz colunas
@@ -83,3 +83,19 @@ def test_proxy_por_categoria_exige_fonte():
         ajustar_modelo(regs, V, None)
     V[2]["justificativa"] = "Renda média por bairro — IBGE (exemplo)"
     assert ajustar_modelo(regs, V, None)["modelo"]["k"] == 2
+
+
+def test_boxcox_detecta_log_e_chauvenet():
+    import math
+    import random
+    from app.diagnosticos_extra import boxcox, chauvenet
+    random.seed(5)
+    x = [random.uniform(1, 10) for _ in range(120)]
+    y = [math.exp(0.3 * a + random.gauss(0, 0.15)) * 1000 for a in x]
+    r = boxcox(y, {"x": x})
+    assert r and abs(r["lambda"]) <= 0.5 and r["sugerida"] in ("ln", "raiz", "inversa da raiz")
+    yl = [3 * a + random.gauss(0, 4) + 50 for a in x]
+    assert boxcox(yl, {"x": x})["sugerida"] == "nenhuma"
+    assert chauvenet([10, 11, 10, 12, 11, 10, 11, 90], list(range(8))) == [7]
+    assert chauvenet([10, 11, 10, 12, 11, 10, 11, 12], list(range(8))) == []
+    assert boxcox([1, -2, 3], {"x": [1, 2, 3]}) is None
