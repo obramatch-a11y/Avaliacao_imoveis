@@ -189,3 +189,4 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 .top .projnome:hover,.top .projnome:focus{background-color:#323b45!important;border-color:#4a5560!important;outline:none}
 
 [data-theme=dark]{--ok-bg:#1c3a2f;--info-bg:#1b3442}
+.ch .lb{font-size:9px;fill:#c2410c;font-weight:600}
