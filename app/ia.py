@@ -250,6 +250,10 @@ def montar_prompt_texto(tipo: str, dados) -> str:
     if tipo == "explicar":
         tarefa = ("Explique o resultado desta regressão para um leigo, em até 8 frases curtas: o que o R² significa aqui, quais variáveis parecem pesar mais (pelos coeficientes e p-valores), "
                   "o que os testes de normalidade e heterocedasticidade indicam e o que PROVAVELMENTE falta ou pode ser melhorado (sugestões como hipóteses a verificar). Termine com uma lista de 3 a 5 verificações sugeridas.")
+    elif tipo == "parecer":
+        tarefa = ("Escreva um PARECER TÉCNICO PRELIMINAR em até 6 parágrafos curtos sobre a base amostral e o modelo: (1) qualidade e quantidade dos dados e retiradas; (2) variáveis e categorias com poucos dados; "
+                  "(3) ajuste (R², significância, pressupostos); (4) pontos fracos e o que PODE melhorar (hipóteses a verificar, não conclusões); (5) precisão da estimativa, se houver. "
+                  "Não declare grau de fundamentação nem conformidade com a NBR. Termine com 'Verificações sugeridas ao avaliador' (3 a 6 itens).")
     else:
         tarefa = ("Redija um RASCUNHO de dois blocos para o laudo: (1) 'Metodologia' (Método Comparativo Direto, regressão linear múltipla, tamanho da amostra e variáveis do modelo) e "
                   "(2) 'Análise do modelo' (R², R² ajustado, significância, pressupostos). Marque colchetes [CONFERIR] onde o engenheiro deve confirmar algo que não está nos dados (ex.: data de referência, grau de fundamentação).")
