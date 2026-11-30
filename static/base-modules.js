@@ -581,7 +581,9 @@
     var P = IE.P, urlIni = null; alvo.innerHTML = '<p class="note">Calculando o modelo e as simulações…</p>';
     function links(url, rot) { return '<p style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn pri" href="' + url + '" target="_blank" rel="noopener">' + rot + '</a><a class="btn" href="' + url + '" download="relatorio_avaliacao_' + IE.slug(P.nome) + '.html">Baixar (.html)</a></p>'; }
     function gera(ctx) { return URL.createObjectURL(new Blob([htmlDoc("Relatório de avaliação — " + P.nome, htmlRelatorioCompleto(ctx), "Relatório de avaliação")], { type: "text/html;charset=utf-8" })); }
-    modeloParaRelatorio().then(function (ctx) {
+    var tent = 0;
+    function tenta() { return modeloParaRelatorio().catch(function (e) { var rede = /failed to fetch|networkerror|load failed/i.test(String(e && e.message)); if (rede && tent < 5) { tent++; alvo.innerHTML = '<p class="note">O servidor está acordando ou publicando a nova versão. Tentando de novo em 10 s… (tentativa ' + tent + " de 5)</p>"; return new Promise(function (ok) { setTimeout(ok, 10000); }).then(tenta); } throw rede ? new Error("Sem conexão com o servidor (ele pode estar reiniciando por uma atualização). Aguarde um minuto e toque de novo em “Relatório completo de avaliação”.") : e; }); }
+    tenta().then(function (ctx) {
       var t0 = Date.now(), urlPrev = gera(ctx), zona = document.createElement("div"), msg = document.createElement("div"), timer;
       alvo.innerHTML = ""; alvo.appendChild(zona); zona.appendChild(msg); var lk = document.createElement("div"); zona.appendChild(lk);
       msg.innerHTML = '<div class="infobox"><b>Relatório prévio pronto</b> (cálculos e simulações, sem os textos da IA). <span id="rcIA">A IA está analisando… 0 s</span><br><span class="note">Você já pode abrir o prévio. Quando a IA terminar, o relatório completo aparece aqui — não precisa ficar nesta tela.</span></div>';
