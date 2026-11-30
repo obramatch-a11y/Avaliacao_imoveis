@@ -226,27 +226,41 @@ async def analisar_fotos(urls: list[str]) -> tuple[list[dict], str, int]:
 MAX_DADOS = 16000
 
 
+_RE_NUM = re.compile(r"\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?")
+# limites e constantes citados da própria norma/estatística (não são dados do projeto)
+_CONST = {0.01, 0.02, 0.05, 0.10, 0.15, 0.20, 0.30, 0.5, 1.64, 1.96, 3, 4, 6, 10, 20, 30, 80, 90, 95, 100, 14653, 2011}
+
+
+def _para_float(tok: str) -> float | None:
+    t = tok.replace(".", "").replace(",", ".") if re.fullmatch(r"\d{1,3}(?:\.\d{3})+(?:,\d+)?", tok) else tok.replace(",", ".")
+    try:
+        return float(t)
+    except ValueError:
+        return None
+
+
 def _numeros(txt: str) -> list[float]:
-    return [float(x.replace(",", ".")) for x in re.findall(r"\d+(?:[.,]\d+)?", str(txt)) if x.replace(",", ".").replace(".", "", 1).isdigit()]
+    return [v for v in (float(x) for x in re.findall(r"-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?", str(txt))) if v == v]
 
 
 def numeros_fora(texto: str, dados) -> list[str]:
-    """Números do texto gerado que NÃO aparecem nos dados enviados (aviso de possível invenção)."""
+    """Números do texto gerado que NÃO aparecem nos dados enviados (aviso de possível invenção). Entende o formato pt-BR (1.234,56)."""
     base = _numeros(json.dumps(dados, ensure_ascii=False))
     fora = []
-    for m in re.findall(r"\d+(?:[.,]\d+)?", texto):
-        v = float(m.replace(",", ".")) if m.replace(",", ".").replace(".", "", 1).isdigit() else None
-        if v is None or (v == int(v) and v <= 12) or 1900 <= v <= 2100 and v == int(v):
+    for m in _RE_NUM.findall(texto):
+        v = _para_float(m)
+        if v is None or (v == int(v) and (v <= 12 or 1900 <= v <= 2100)) or v in _CONST:
             continue
-        d = len(m.replace(",", ".").split(".")[1]) if re.search(r"[.,]\d", m) else 0
-        if not any(round(x, d) == round(v, d) or round(x * 100, d) == round(v, d) or round(x * 100, 0) == round(v, 0) and d == 0 for x in base):
+        d = len(re.split(r"[.,]", m)[-1]) if re.search(r"[.,]\d{1,2}$|,\d+$", m) and not re.fullmatch(r"\d{1,3}(?:\.\d{3})+", m) else 0
+        tol = 10 ** (-d)
+        if not any(abs(x - v) < tol or abs(x * 100 - v) < tol or abs(abs(x) - v) < tol for x in base):
             fora.append(m)
     return sorted(set(fora))[:12]
 
 
 def montar_prompt_texto(tipo: str, dados) -> str:
     base = ("Você auxilia um engenheiro avaliador (NBR 14653, Método Comparativo Direto) escrevendo em português do Brasil. Use SOMENTE os números e fatos do JSON abaixo; "
-            "NÃO invente números, normas, limites ou conclusões. Não escolha nem aprove o modelo: o julgamento é do engenheiro. Seja claro e curto.\n\n")
+            "NÃO invente números, normas, limites ou conclusões. Não escolha nem aprove o modelo: o julgamento é do engenheiro. Seja claro e curto. Escreva em texto simples: sem LaTeX, sem símbolos $ e sem Markdown de título; use R² (não R^2) e vírgula decimal.\n\n")
     if tipo == "explicar":
         tarefa = ("Explique o resultado desta regressão para um leigo, em até 8 frases curtas: o que o R² significa aqui, quais variáveis parecem pesar mais (pelos coeficientes e p-valores), "
                   "o que os testes de normalidade e heterocedasticidade indicam e o que PROVAVELMENTE falta ou pode ser melhorado (sugestões como hipóteses a verificar). Termine com uma lista de 3 a 5 verificações sugeridas.")
