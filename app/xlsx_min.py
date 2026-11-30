@@ -23,6 +23,8 @@ def _celula(ref: str, v, estilo: int = 0) -> str:
     if isinstance(v, bool):
         return f'<c r="{ref}" t="inlineStr"{st}><is><t>{"sim" if v else "não"}</t></is></c>'
     if isinstance(v, (int, float)):
+        if v != v or v in (float("inf"), float("-inf")):
+            return ""   # NaN/∞ não são números válidos em OOXML: célula vazia, nunca valor inventado
         return f'<c r="{ref}"{st}><v>{v!r}</v></c>'
     t = escape(_ILEGAL.sub("", str(v)))
     return f'<c r="{ref}" t="inlineStr"{st}><is><t xml:space="preserve">{t}</t></is></c>'

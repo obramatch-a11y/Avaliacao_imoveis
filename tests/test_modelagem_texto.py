@@ -32,3 +32,11 @@ def test_retransformacao_inversa_mantem_ordem_do_intervalo():
     assert M._inverte_intervalo([-0.01, 0.02], "inversa") == [None, None]
     assert M._inverte_intervalo([1.0, 2.0], "ln")[0] < M._inverte_intervalo([1.0, 2.0], "ln")[1]
     assert M._inverte_intervalo([2.0, 3.0], "raiz") == [4.0, 9.0]
+
+
+def test_xlsx_nan_e_inf_viram_celula_vazia():
+    import io, zipfile
+    from app.xlsx_min import gerar_xlsx
+    z = zipfile.ZipFile(io.BytesIO(gerar_xlsx([{"nome": "a", "cabecalho": ["x", "y", "z"], "linhas": [[float("nan"), float("inf"), 1.5]]}])))
+    xml = z.read("xl/worksheets/sheet1.xml").decode()
+    assert "nan" not in xml and "inf" not in xml and "<v>1.5</v>" in xml
