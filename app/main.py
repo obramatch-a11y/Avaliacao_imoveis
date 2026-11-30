@@ -218,7 +218,7 @@ async def api_ia_texto(request: Request, corpo: dict = Body(...)):
         texto, fora = await ia.gerar_texto(tipo, dados)
     except Exception as e:  # noqa: BLE001
         return _ia_erro(e)
-    return {"texto": texto, "numeros_fora": fora, "modelo": ia.modelo()}
+    return {"texto": texto, "numeros_fora": fora, "modelo": ia.modelo(), "provedor": ia.ULTIMO_PROVEDOR}
 
 
 @app.post("/auth/sair")

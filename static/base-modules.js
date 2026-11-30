@@ -736,7 +736,7 @@
       assistente(alvo, ctx);
       var d = dadosConsultor(ctx), aviso = "";
       /* uma chamada por vez (a cota gratuita da IA é pequena): primeiro a ficha, depois o parecer */
-      return pedeIA("ficha", d).then(function (r) { ctx.fichaIA = r.texto; pintaFicha(r.texto); }, function (e) { aviso = e.message; pintaFicha(null, true); }).then(function () {
+      return pedeIA("ficha", d).then(function (r) { ctx.fichaIA = r.texto; if (r.provedor) u.toast("IA respondeu por: " + r.provedor); pintaFicha(r.texto); }, function (e) { aviso = e.message; pintaFicha(null, true); }).then(function () {
         if (/cota/i.test(aviso)) return null; return pedeIA("consultor", d).then(function (r) { return r; }, function (e) { aviso = aviso || e.message; return null; });
       }).then(function (r0) {
         clearInterval(timer);
