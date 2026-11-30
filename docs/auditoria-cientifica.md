@@ -11,6 +11,7 @@ Escopo desta rodada: motor OLS (`app/estatistica.py`, `app/modelagem.py`), estat
 | P1 | Retransformação de intervalo para dependente 1/y trocava a ordem dos limites e aceitava intervalo contendo 0 | limites reordenados; intervalo com 0 → indefinido | `test_retransformacao_inversa_*` |
 | P2 | Mediana errada (n par) no relatório e no histograma | média dos dois centrais | (verificado por inspeção; lógica idêntica à do módulo de saneamento) |
 | P2 | Coordenadas fora de ±90/±180 geravam distâncias | validação e aviso de inversão lat/lon | — |
+| P3 | CSV: texto iniciado por `=`, `+`, `-`, `@` virava fórmula no Excel | prefixo `'` (números preservados) | verificado em Node |
 | P3 | xlsx com NaN/∞ gerava XML inválido | célula vazia | `test_xlsx_nan_*` |
 
 ## Validação contra referência independente (tolerância: erro relativo 1e-6 / absoluto 1e-8 × escala; p-valores 1e-5)
@@ -32,8 +33,7 @@ Propriedades: invariância à reordenação, mudança de escala, equivalência d
 - Retransformação de ln/raiz/1/y tende à mediana (aviso na tela); sem correção de viés (escolha do avaliador).
 - Leitura de números: "1.234" é lido como 1234 (convenção brasileira); "2.500" m² seria 2500.
 - Extrapolação é sinalizada, não bloqueada.
-- CSV não neutraliza células iniciadas por `=`, `+`, `-`, `@` (injeção de fórmula ao abrir no Excel).
-- Exportações PDF/Excel/CSV não foram comparadas célula a célula com o motor nesta rodada.
+- Exportações: o CSV/relatório e o motor usam a mesma função de valor (`IE.valor`), o que foi verificado no código; comparação célula a célula executada não foi feita.
 
 ## Como reproduzir
 `pip install pytest numpy scipy statsmodels` e `pytest tests/auditoria` (dependências só no ambiente de teste; produção continua em Python puro).
