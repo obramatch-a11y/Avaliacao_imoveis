@@ -1,0 +1,154 @@
+"""Simulações de melhoria do modelo (apoio à decisão do avaliador).
+
+Cada cenário refaz o ajuste com o MESMO motor determinístico (`ajustar_modelo`) e informa os critérios quantitativos da
+NBR 14653-2:2011 que dependem só dos dados (itens 2, 5 e 6). Nada aqui decide pelo avaliador nem declara grau de fundamentação:
+os cenários mostram o efeito de cada mudança para que ele escolha, com a justificativa técnica que a norma exige.
+"""
+from __future__ import annotations
+
+import copy
+from typing import Any
+
+from app.modelagem import EspecificacaoInvalida, ajustar_modelo
+
+MAX_N = 3000          # acima disso só os cenários mais baratos
+MAX_REMOCOES = 14
+LIMITE_P_ITEM5 = 0.30  # maior p-valor tolerado na Tabela 1, item 5 (Grau I)
+
+
+def _ni(n: int) -> float:
+    return 3 if n <= 30 else 0.1 * n if n <= 100 else 10
+
+
+def _resumo(m: dict) -> dict:
+    mo, nb = m["modelo"], m["nbr14653_2"]
+    vif = [v for v in (mo.get("vif") or {}).values() if v is not None]
+    return {
+        "n": mo["n"], "k": mo["k"], "n_sobre_k1": round(mo["n"] / (mo["k"] + 1), 2),
+        "r2": round(mo["r2"], 4), "r2_aj": round(mo["r2_ajustado"], 4), "F_p": mo["F_p_valor"], "pior_p": nb["pior_p_regressor"],
+        "item2": nb["item2"], "item5": nb["item5"], "item6": nb["item6"], "teto": nb["resumo"].get("teto_pelos_itens_quantitativos"),
+        "jb_p": mo["normalidade"]["p_valor"], "bp_p": (mo.get("heterocedasticidade_bp") or {}).get("p_valor"), "dw": mo["durbin_watson"],
+        "vif_max": round(max(vif), 2) if vif else None, "categorias_ralas": len(nb["micronumerosidade_ni"]),
+        "influentes": len(m["observacoes_influentes"]),
+    }
+
+
+_ORD = {"III": 3, "II": 2, "I": 1, None: 0}
+
+
+def _pontos(r: dict) -> int:
+    """Soma dos graus (III=3, II=2, I=1, não atende=0) dos itens 2, 5 e 6 — usado só para ordenar sugestões."""
+    return sum(_ORD.get(r.get(k), 0) for k in ("item2", "item5", "item6"))
+
+
+def _roda(regs, vars_, ids, extra=None) -> dict | None:
+    try:
+        return ajustar_modelo(regs, vars_, ids, None, 0.80)
+    except (EspecificacaoInvalida, ValueError, ZeroDivisionError):
+        return None
+
+
+def _p_por_variavel(m: dict) -> dict[str, float]:
+    """Menor p-valor de cada variável original (para nominais, o melhor entre as indicadoras)."""
+    mo, out = m["modelo"], {}
+    por_origem = {c["nome"]: c["origem"] for c in m["matriz"]["colunas"]}
+    for nome, p in zip(mo["nomes"][1:], mo["p_valores"][1:]):
+        o = por_origem.get(nome, nome)
+        out[o] = min(out.get(o, 1.0), p)
+    return out
+
+
+def simular(registros: list[dict], variaveis: list[dict], ids_usados: list[Any] | None) -> dict:
+    base = _roda(registros, variaveis, ids_usados)
+    if base is None:
+        raise EspecificacaoInvalida("não foi possível ajustar o modelo atual para simular melhorias")
+    cen: list[dict] = []
+    barato = base["modelo"]["n"] > MAX_N
+
+    def add(cid, titulo, o_que, m, variaveis_removidas=None, extra=None):
+        if m is None:
+            cen.append({"id": cid, "titulo": titulo, "o_que_muda": o_que, "viavel": False}); return
+        d = {"id": cid, "titulo": titulo, "o_que_muda": o_que, "viavel": True, **_resumo(m)}
+        if variaveis_removidas:
+            d["remove_variaveis"] = variaveis_removidas
+        if extra:
+            d.update(extra)
+        cen.append(d)
+
+    add("base", "Modelo atual", "nada", base)
+    indep = [v for v in variaveis if v["papel"] == "independente"]
+    usados = set(ids_usados) if ids_usados is not None else None
+    selec = [r for r in registros if usados is None or r.get("id") in usados]
+
+    # 1) agrupar categorias com poucos dados (micronumerosidade, A.2 a)
+    regs2, vars2, grupos = copy.deepcopy(registros), copy.deepcopy(variaveis), {}
+    for v in indep:
+        if v["tipo"] not in ("nominal", "proxy", "geografica"):
+            continue
+        campo = v.get("campo") or v.get("tecnico") or v["nome"]
+        cont: dict[str, int] = {}
+        for r in selec:
+            x = r.get(campo)
+            if x not in (None, ""):
+                cont[str(x)] = cont.get(str(x), 0) + 1
+        lim = _ni(sum(cont.values()))
+        ralas = sorted(c for c, q in cont.items() if q < lim)
+        if len(ralas) >= 2:
+            grupos[v["nome"]] = ralas
+            for r in regs2:
+                if str(r.get(campo)) in ralas:
+                    r[campo] = "Outros (agrupado)"
+            for w in vars2:
+                if w["nome"] == v["nome"]:
+                    w.pop("referencia", None)
+    m_g = _roda(regs2, vars2, ids_usados) if grupos else None
+    if grupos:
+        add("agrupar", "Agrupar categorias com poucos dados",
+            "; ".join(f"{k}: {len(v)} categorias com menos de ni dados viram 'Outros'" for k, v in grupos.items()), m_g,
+            extra={"agrupamentos": {k: v[:25] for k, v in grupos.items()}})
+
+    # 2) remover cada variável independente isoladamente
+    if len(indep) > 1:
+        for v in indep[:MAX_REMOCOES]:
+            vs = [dict(w, papel="ignorar") if w["nome"] == v["nome"] else w for w in variaveis]
+            add(f"sem_{v['nome']}", f"Sem a variável {v['nome']}", f"retira {v['nome']} do modelo", _roda(registros, vs, ids_usados), [v["nome"]])
+
+    # 3) retirar observações influentes sinalizadas
+    inf = base["observacoes_influentes"]
+    if inf and len(inf) <= max(3, base["modelo"]["n"] // 10):
+        ids = [r["id"] for r in selec if r["id"] not in set(inf)]
+        add("sem_influentes", "Sem observações influentes", f"retira as amostras {', '.join('#'+str(i) for i in inf)} (confira cada uma antes de retirar)", _roda(registros, variaveis, ids),
+            extra={"retira_amostras": inf})
+
+    # 4) transformar a dependente em ln
+    dep = next(v for v in variaveis if v["papel"] == "dependente")
+    if dep.get("transformacao", "nenhuma") == "nenhuma" and not barato:
+        vs = [dict(w, transformacao="ln") if w["papel"] == "dependente" else w for w in variaveis]
+        add("dep_ln", "Dependente em logaritmo natural", "usa ln do valor unitário (interpretação em %)", _roda(registros, vs, ids_usados), extra={"muda_dependente_para": "ln"})
+
+    # 5) eliminação regressiva: parte do melhor entre atual e agrupado e tira, uma a uma, a variável menos significativa
+    if len(indep) > 1:
+        regs_b, vars_b, m_b = (regs2, vars2, m_g) if (m_g and _pontos(_resumo(m_g)) >= _pontos(_resumo(base))) else (registros, variaveis, base)
+        retiradas: list[str] = []
+        for _ in range(MAX_REMOCOES):
+            ps = _p_por_variavel(m_b)
+            if len(ps) <= 1:
+                break
+            pior = max(ps, key=ps.get)
+            if ps[pior] <= LIMITE_P_ITEM5:
+                break
+            retiradas.append(pior)
+            vars_b = [dict(w, papel="ignorar") if w["nome"] == pior else w for w in vars_b]
+            novo = _roda(regs_b, vars_b, ids_usados)
+            if novo is None:
+                retiradas.pop(); break
+            m_b = novo
+        if retiradas:
+            add("regressiva", "Eliminação regressiva" + (" (com categorias agrupadas)" if regs_b is regs2 else ""),
+                "retira, uma a uma, as variáveis menos significativas (p > 0,30): " + ", ".join(retiradas), m_b, retiradas,
+                extra={"agrupa_categorias": bool(regs_b is regs2)})
+
+    ok = [c for c in cen if c["viavel"] and c["id"] != "base"]
+    ordem = sorted(ok, key=lambda c: (-_pontos(c), -c["r2_aj"]))
+    return {"base": cen[0], "cenarios": cen, "melhor_sugerido": ordem[0]["id"] if ordem and _pontos(ordem[0]) > _pontos(cen[0]) else None,
+            "aviso": "Simulações exploratórias: mostram o efeito de cada mudança nos critérios quantitativos; a escolha, a coerência econômica e a justificativa são do avaliador."}

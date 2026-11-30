@@ -223,7 +223,7 @@ async def analisar_fotos(urls: list[str]) -> tuple[list[dict], str, int]:
 
 
 # ---------------------------------------------------------------- texto (explicação / laudo)
-MAX_DADOS = 8000
+MAX_DADOS = 16000
 
 
 def _numeros(txt: str) -> list[float]:
@@ -250,6 +250,17 @@ def montar_prompt_texto(tipo: str, dados) -> str:
     if tipo == "explicar":
         tarefa = ("Explique o resultado desta regressão para um leigo, em até 8 frases curtas: o que o R² significa aqui, quais variáveis parecem pesar mais (pelos coeficientes e p-valores), "
                   "o que os testes de normalidade e heterocedasticidade indicam e o que PROVAVELMENTE falta ou pode ser melhorado (sugestões como hipóteses a verificar). Termine com uma lista de 3 a 5 verificações sugeridas.")
+    elif tipo == "consultor":
+        tarefa = ("Você é um consultor sênior apoiando o engenheiro na DECISÃO. O JSON traz o modelo atual ('modelo') e SIMULAÇÕES já calculadas ('cenarios', cada uma com id, o que muda e os critérios resultantes). "
+                  "Escreva em português, tom direto e conversado, em quatro partes com estes títulos: "
+                  "'Onde o modelo está falhando' (cite os itens da Tabela 1 da NBR 14653-2 que não atendem e por quê, com os números do JSON); "
+                  "'O que eu faria, em ordem' (3 a 5 passos; para cada um cite o cenário pelo id e o EFEITO medido nos cenários — n, k, R² ajustado, graus dos itens 2, 5 e 6 — sem inventar números e sem prometer o que nenhum cenário mostrou); "
+                  "'O que você precisa decidir' (escolhas que são do engenheiro: coerência dos sinais, agrupar bairros por critério de mercado, retirar amostras só com justificativa, mudar a variável); "
+                  "'O que falta coletar ou conferir' (dados concretos: mais amostras em quais categorias, quais variáveis do imóvel conferir em campo). "
+                  "Se nenhum cenário resolver, diga claramente que o modelo não sustenta o valor e o que seria preciso. Não declare grau de fundamentação nem conformidade com a norma; fale em 'itens quantitativos'.")
+    elif tipo == "conversa":
+        tarefa = ("O JSON traz o modelo ('modelo'), simulações ('cenarios') e a conversa ('historico' e 'pergunta'). Responda a 'pergunta' do engenheiro em até 8 frases, com base apenas nesses dados; "
+                  "se ele pedir algo que não está nas simulações, diga o que precisaria ser simulado e sugira como (ele pode usar os botões do aplicativo). Sem inventar números, sem declarar conformidade com a norma.")
     elif tipo == "parecer":
         tarefa = ("Escreva um PARECER TÉCNICO PRELIMINAR em até 6 parágrafos curtos sobre a base amostral e o modelo: (1) qualidade e quantidade dos dados e retiradas; (2) variáveis e categorias com poucos dados; "
                   "(3) ajuste (R², significância, pressupostos); (4) pontos fracos e o que PODE melhorar (hipóteses a verificar, não conclusões); (5) precisão da estimativa, se houver. "
@@ -261,5 +272,5 @@ def montar_prompt_texto(tipo: str, dados) -> str:
 
 
 async def gerar_texto(tipo: str, dados) -> tuple[str, list[str]]:
-    txt = (await _gemini([{"text": montar_prompt_texto(tipo, dados)}], json_mode=False)).strip()[:5000]
+    txt = (await _gemini([{"text": montar_prompt_texto(tipo, dados)}], json_mode=False)).strip()[:7000]
     return txt, numeros_fora(txt, dados)

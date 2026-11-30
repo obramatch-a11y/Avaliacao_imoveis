@@ -204,7 +204,7 @@ async def api_ia_texto(request: Request, corpo: dict = Body(...)):
     """Explica o modelo ou redige rascunho do laudo, a partir de NÚMEROS agregados (sem dados de cliente)."""
     tipo = corpo.get("tipo")
     dados = corpo.get("dados")
-    if tipo not in ("explicar", "laudo", "parecer") or not isinstance(dados, (dict, list)):
+    if tipo not in ("explicar", "laudo", "parecer", "consultor", "conversa") or not isinstance(dados, (dict, list)):
         return JSONResponse({"erro": "Pedido inválido."}, status_code=422)
     import json as _json
     if len(_json.dumps(dados, ensure_ascii=False)) > ia.MAX_DADOS:
@@ -657,6 +657,16 @@ async def api_modelo(corpo: dict = Body(...)):
     try:
         return ajustar_modelo(corpo.get("registros") or [], corpo.get("variaveis") or [], corpo.get("ids_usados"),
                               corpo.get("avaliando"), float(corpo.get("nivel_confianca") or 0.80))
+    except (EspecificacaoInvalida, ValueError) as e:
+        return JSONResponse({"erro": str(e)}, status_code=422)
+
+
+@app.post("/api/simulacoes")
+async def api_simulacoes(corpo: dict = Body(...)):
+    from app.modelagem import EspecificacaoInvalida
+    from app.simulacoes import simular
+    try:
+        return simular(corpo.get("registros") or [], corpo.get("variaveis") or [], corpo.get("ids_usados"))
     except (EspecificacaoInvalida, ValueError) as e:
         return JSONResponse({"erro": str(e)}, status_code=422)
 

@@ -399,7 +399,7 @@
       return api("/api/modelo", Object.assign({}, env, { avaliando: temAv ? av.x0 : null, nivel_confianca: nc })).then(function (x) {
         if (!x.ok) throw new Error(x.j.erro || "Não foi possível ajustar o modelo.");
         IE.ultimoModelo = { R: x.j, nc: nc, dep: (x.j.dependente && x.j.dependente.nome) || "", t: Date.now() };
-        return { R: x.j, av: av, temAv: temAv, nc: nc, ia: null };
+        return api("/api/simulacoes", env).then(function (sm) { return { R: x.j, av: av, temAv: temAv, nc: nc, ia: null, sim: sm.ok ? sm.j : null, env: env }; });
       });
     });
   }
@@ -423,6 +423,11 @@
     if (R.estimativa) d.estimativa = { central: f(R.estimativa.escala_original.estimativa), ic80: R.estimativa.escala_original.ic, amplitude_ic: f(R.estimativa.amplitude_ic_relativa_escala_original), grau_precisao: R.estimativa.grau_precisao_ic80 };
     return d;
   }
+  function dadosConsultor(ctx) {
+    var f = function (x) { return typeof x === "number" ? Math.round(x * 10000) / 10000 : x; };
+    return { modelo: dadosParaIA(ctx), cenarios: ctx.sim ? ctx.sim.cenarios.map(function (c) { return c.viavel === false ? { id: c.id, titulo: c.titulo, viavel: false } : { id: c.id, titulo: c.titulo, o_que_muda: c.o_que_muda, n: c.n, k: c.k, r2_aj: f(c.r2_aj), F_p: f(c.F_p), pior_p_regressor: f(c.pior_p), item2: c.item2 || "não atende", item5: c.item5 || "não atende", item6: c.item6 || "não atende", categorias_ralas: c.categorias_ralas, jb_p: f(c.jb_p), influentes: c.influentes }; }) : [] };
+  }
+  function grauTxt(g) { return g ? "Grau\u00a0" + g : "não\u00a0atende"; }
   function pedeIA(tipo, dados) {
     var ac = new AbortController(), tm = setTimeout(function () { ac.abort(); }, 25000);
     return fetch("/api/ia/texto", { method: "POST", signal: ac.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo: tipo, dados: dados }) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.erro || j.detail || "A IA não respondeu."); return j; }); })
@@ -441,11 +446,20 @@
     c += est ? rKpis([["Estimativa central", rMoney(est.escala_original.estimativa), dep.nome], ["IC " + Math.round(ctx.nc * 100) + "% (valor médio)", rMoney(est.escala_original.ic[0]) + " a " + rMoney(est.escala_original.ic[1])], ["Amplitude do IC", est.amplitude_ic_relativa_escala_original != null ? nf2.format(est.amplitude_ic_relativa_escala_original * 100) + "%" : "–", est.grau_precisao_ic80 ? "Tabela 5: Grau " + est.grau_precisao_ic80 : "sem enquadramento"], ["Modelo", "R² aj. " + nf4.format(m.r2_ajustado), "n = " + m.n + " · k = " + m.k]])
       : rKpis([["Amostras no modelo", String(m.n), P.amostras.length + " coletadas"], ["Variáveis (k)", String(m.k)], ["R² ajustado", nf4.format(m.r2_ajustado), "R² " + nf4.format(m.r2)], ["Teste F", "p = " + pf(m.F_p_valor), "estimativa não calculada"]]);
     c += '<div class="aviso">Documento gerado a partir dos dados e das decisões registradas no projeto. Os números vêm do motor de cálculo determinístico; textos de IA, quando presentes, estão identificados como rascunho e dependem de conferência do avaliador. Este relatório não declara grau de fundamentação nem conformidade com a ABNT NBR 14653.</div>';
-    if (ctx.ia && (ctx.ia.parecer || ctx.ia.laudo)) {
-      c += H2("Análise assistida por inteligência artificial (rascunho)") + '<div class="aviso"><b>Rascunho gerado por IA a partir dos números agregados do modelo — não revisado.</b> A IA não calcula, não escolhe o modelo e não aprova amostras; confira cada afirmação com as seções seguintes.' + (ctx.ia.fora.length ? "<br><b>Atenção:</b> números no texto que não constam nos dados enviados: " + esc(ctx.ia.fora.join(", ")) + "." : "") + "</div>";
-      if (ctx.ia.parecer) c += "<h3>Parecer sobre os dados e o modelo</h3>" + textoHtml(ctx.ia.parecer);
-      if (ctx.ia.laudo) c += "<h3>Texto de metodologia e análise do modelo</h3>" + textoHtml(ctx.ia.laudo);
+    var teto = nb && nb.resumo && nb.resumo.teto_pelos_itens_quantitativos, falhas = [];
+    if (nb) { if (!nb.item2) falhas.push("item 2 (quantidade de dados)"); if (!nb.item5) falhas.push("item 5 (significância dos regressores)"); if (!nb.item6) falhas.push("item 6 (teste F)"); }
+    if (falhas.length) c += '<div class="aviso" style="border-color:#c0392b;background:#fdecea"><b>Situação do modelo:</b> não atende aos critérios quantitativos mínimos da NBR 14653-2:2011 — ' + esc(falhas.join("; ")) + ". Sem a revisão indicada a seguir, este modelo não deve ser apresentado como fundamento do valor.</div>";
+    else if (nb) c += '<div class="aviso"><b>Situação do modelo:</b> atende aos itens quantitativos 2, 5 e 6 (teto de enquadramento pelos itens quantitativos: Grau ' + esc(teto || "–") + "). Itens 1, 3 e 4 e a pontuação da Tabela 2 dependem do avaliador.</div>";
+    var sim = ctx.sim, cn = sim ? sim.cenarios : [];
+    c += H2("Diagnóstico e caminhos de melhoria");
+    if (cn.length > 1) {
+      c += "<p>Simulações feitas com o mesmo motor de cálculo, uma mudança por vez. Elas mostram o efeito sobre os itens quantitativos; <b>a escolha e a justificativa técnica são do avaliador</b>.</p>" +
+        rTab(["Cenário", "n", "k", "R² aj.", "Item 2", "Item 5", "Item 6", "Efeito"], cn.map(function (x, i) { return x.viavel === false ? [esc(x.titulo), "", "", "", "", "", "", "inviável"] : [(i ? "" : "<b>") + esc(x.titulo) + (i ? "" : "</b>") + (sim.melhor_sugerido === x.id ? " ★" : ""), x.n, x.k, nf4.format(x.r2_aj), grauTxt(x.item2), grauTxt(x.item5), grauTxt(x.item6), esc(x.o_que_muda === "nada" ? "situação atual" : x.o_que_muda)]; }), [1, 2, 3]) +
+        "<p class='nota'>★ = cenário que mais melhora os itens quantitativos entre os simulados. Retirar variáveis ou amostras exige justificativa técnica e coerência econômica (NBR 14653-2, 9.2.1.5 e 9.2.2).</p>";
     }
+    if (ctx.ia && ctx.ia.parecer) c += '<h3>Parecer do assistente (IA)</h3><div class="aviso"><b>Rascunho gerado por IA a partir dos números do modelo e das simulações — requer conferência.</b> A IA não calcula, não escolhe o modelo nem aprova amostras.' + (ctx.ia.fora.length ? "<br><b>Atenção:</b> números no texto que não constam nos dados enviados: " + esc(ctx.ia.fora.join(", ")) + "." : "") + "</div>" + textoHtml(ctx.ia.parecer);
+    else c += "<p class='nota'>Parecer do assistente de IA não disponível nesta geração.</p>";
+    if (ctx.ia && ctx.ia.laudo) c += "<h3>Texto sugerido de metodologia e análise (rascunho de IA)</h3>" + textoHtml(ctx.ia.laudo);
     var A = P.avaliando || {}, pares = Object.keys(A).filter(function (k) { return k !== "extras" && typeof A[k] !== "object"; }).map(function (k) { return [paramRot(k), A[k] == null ? "" : String(A[k])]; });
     Object.keys(A.extras || {}).forEach(function (k) { pares.push([paramRot(k), String(A.extras[k])]); });
     c += H2("Imóvel avaliando") + (rKv(pares) || "<p>Dados do imóvel avaliando não preenchidos.</p>");
@@ -471,7 +485,9 @@
       ["Homocedasticidade (Breusch–Pagan)", bp ? "LM = " + nf2.format(bp.estatistica) + " · p = " + pf(bp.p_valor) : "–"], ["Autocorrelação (Durbin–Watson, resíduos ordenados pelos ajustados — A.2.1.4)", nf2.format(m.durbin_watson)],
       ["Observações influentes sinalizadas (Cook > 4/n ou alavancagem > 2p/n)", R.observacoes_influentes.length ? "#" + R.observacoes_influentes.join(", #") + " — sinalizadas; nenhuma removida automaticamente" : "nenhuma"], ["Número de condição", m.numero_condicao != null ? m.numero_condicao.toExponential(2) : "–"]]);
     var alertas = (R.alertas_modelo || []);
-    if (alertas.length) c += "<h3>Alertas do modelo</h3><ul>" + alertas.map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("") + "</ul>";
+    var ralas = alertas.filter(function (a) { return /pede ni/.test(a); }), outros = alertas.filter(function (a) { return !/pede ni/.test(a); });
+    if (ralas.length) outros.unshift(ralas.length + " categoria(s) com menos dados que o mínimo ni do Anexo A.2 (alínea a) — ver lista no anexo.");
+    if (outros.length) c += "<h3>Alertas do modelo</h3><ul>" + outros.map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("") + "</ul>";
     c += "<p class='nota'>Um p-valor não significativo não prova que o pressuposto foi atendido; a análise gráfica dos resíduos faz parte do exame do avaliador.</p>";
     if (nb) {
       var it4 = nb.item4, rs = nb.resumo;
@@ -493,18 +509,47 @@
     var hist = (P.historico_projeto || []).filter(function (h) { return h.tipo === "modelo" || h.tipo === "estado" || h.tipo === "exclusao" || h.tipo === "validacao"; });
     if (hist.length) c += "<h3>Decisões registradas no projeto</h3>" + rTab(["Data", "Tipo", "Registro"], hist.map(function (h) { return [esc(dataBR(h.t)), esc(h.tipo), esc(h.nota || "")]; }));
     c += H2("Rastreabilidade") + rKv([["Assinatura da matriz do modelo", R.matriz.assinatura], ["Amostras utilizadas no modelo", String(m.n)], ["Variáveis independentes (colunas)", String(m.k)], ["Nível de confiança", Math.round(ctx.nc * 100) + "%"], ["Gerado em", new Date().toISOString()], ["Versão do aplicativo", IE.versao || "não identificada"], ["Cálculo", "motor estatístico determinístico (mínimos quadrados por decomposição QR), validado contra statsmodels em bases sintéticas"]]);
-    return c + anexoFontes(us);
+    var ni = nb && nb.contagens_ni ? nb.contagens_ni : {}, lim = m.n <= 30 ? 3 : m.n <= 100 ? 0.1 * m.n : 10, rl = Object.keys(ni).filter(function (k) { return ni[k] < lim; });
+    if (rl.length) c += "<h2>Anexo — Categorias com poucos dados (NBR 14653-2, A.2 a)</h2><p class='nota'>Mínimo exigido: ni ≥ " + nf2.format(lim) + " para n = " + m.n + ".</p>" + rTab(["Categoria", "Dados"], rl.map(function (k) { return [esc(k), ni[k]]; }), [1]);
+    c += anexoFontes(us);
+    c += '<h2>Conclusão e responsabilidade técnica</h2><p style="min-height:70px;border:1px dashed #9aa3b2;border-radius:4px;padding:8px">&nbsp;</p><table class="kvt"><tbody><tr><th>Engenheiro avaliador</th><td>&nbsp;</td></tr><tr><th>CREA / ART nº</th><td>&nbsp;</td></tr><tr><th>Local e data</th><td>&nbsp;</td></tr><tr><th>Assinatura</th><td style="height:38px">&nbsp;</td></tr></tbody></table>';
+    return c;
+  }
+  /* Assistente de decisão: simulações aplicáveis + conversa com a IA (usa só números agregados) */
+  function assistente(alvo, ctx) {
+    var cn = (ctx.sim && ctx.sim.cenarios || []).filter(function (x) { return x.id !== "base" && x.viavel !== false; }), hist = [];
+    if (!cn.length) return;
+    var box = document.createElement("div"); box.className = "card"; box.style.marginTop = "10px";
+    box.innerHTML = '<h3 style="margin-top:0">Assistente de decisão</h3><p class="note">Cada linha é uma simulação já calculada. “Aplicar” altera as variáveis do modelo neste projeto (registrado no histórico) e você gera o relatório de novo.</p>' +
+      cn.map(function (x, i) { return '<div style="border-top:1px solid var(--line,#d3d9e3);padding:8px 0"><b>' + esc(x.titulo) + (ctx.sim.melhor_sugerido === x.id ? " ★" : "") + '</b><div class="note">' + esc(x.o_que_muda) + "<br>n = " + x.n + " · k = " + x.k + " · R² aj. " + nf4.format(x.r2_aj) + " · item 2: " + grauTxt(x.item2) + " · item 5: " + grauTxt(x.item5) + " · item 6: " + grauTxt(x.item6) + "</div>" + (x.remove_variaveis && x.remove_variaveis.length ? '<button class="btn sm" data-ap="' + i + '">Aplicar (retirar ' + esc(x.remove_variaveis.join(", ")) + ")</button>" : "") + "</div>"; }).join("") +
+      '<h4>Pergunte ao assistente</h4><div id="asLog" class="note" style="max-height:260px;overflow:auto"></div><div style="display:flex;gap:6px;margin-top:6px"><input id="asQ" placeholder="ex.: o que preciso coletar para chegar ao Grau II?" style="flex:1"><button class="btn pri" id="asGo">Perguntar</button></div>';
+    alvo.appendChild(box);
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-ap]"); if (!b) return; var x = cn[+b.getAttribute("data-ap")];
+      if (!confirm("Retirar do modelo: " + x.remove_variaveis.join(", ") + "?\n\nA justificativa técnica (e a coerência econômica) continua sendo sua.")) return;
+      IE.P.variaveis.forEach(function (v) { if (x.remove_variaveis.indexOf(v.nome) >= 0) v.papel = "ignorar"; });
+      IE.P.historico_projeto.push({ t: new Date().toISOString(), tipo: "modelo", nota: "Cenário aplicado (" + x.titulo + "): variáveis retiradas — " + x.remove_variaveis.join(", ") });
+      IE.salvar(); u.toast("Cenário aplicado. Gere o relatório de novo para ver o resultado."); b.disabled = true;
+    });
+    function envia() {
+      var q = $("#asQ", box).value.trim(); if (!q) return; var log = $("#asLog", box), go = $("#asGo", box);
+      log.insertAdjacentHTML("beforeend", "<p><b>Você:</b> " + esc(q) + "</p>"); $("#asQ", box).value = ""; go.disabled = true; log.scrollTop = log.scrollHeight;
+      var d = dadosConsultor(ctx); d.historico = hist.slice(-6); d.pergunta = q;
+      pedeIA("conversa", d).then(function (r) { hist.push({ voce: q, assistente: r.texto.slice(0, 600) }); log.insertAdjacentHTML("beforeend", "<p><b>Assistente (IA):</b> " + esc(r.texto).replace(/\n/g, "<br>") + "</p>"); }, function (er) { log.insertAdjacentHTML("beforeend", "<p><i>" + esc(er.message) + "</i></p>"); }).then(function () { go.disabled = false; log.scrollTop = log.scrollHeight; });
+    }
+    $("#asGo", box).addEventListener("click", envia); $("#asQ", box).addEventListener("keydown", function (e) { if (e.key === "Enter") envia(); });
   }
   function relatorioCompleto(alvo) {
     var P = IE.P; alvo.innerHTML = '<p class="note">Calculando o modelo e montando o relatório…</p>';
     modeloParaRelatorio().then(function (ctx) {
       alvo.innerHTML = '<p class="note">Modelo ajustado. Pedindo a análise à IA (rascunho)…</p>';
       var d = dadosParaIA(ctx), aviso = "";
-      return Promise.all([pedeIA("parecer", d).catch(function (e) { aviso = e.message; return null; }), pedeIA("laudo", d).catch(function (e) { aviso = aviso || e.message; return null; })]).then(function (r) {
+      return Promise.all([pedeIA("consultor", dadosConsultor(ctx)).catch(function (e) { aviso = e.message; return null; }), pedeIA("laudo", d).catch(function (e) { aviso = aviso || e.message; return null; })]).then(function (r) {
         ctx.ia = { parecer: r[0] && r[0].texto, laudo: r[1] && r[1].texto, fora: [].concat((r[0] && r[0].numeros_fora) || [], (r[1] && r[1].numeros_fora) || []) };
         if (!r[0] && !r[1]) ctx.ia = null;
         var html = htmlDoc("Relatório de avaliação — " + P.nome, htmlRelatorioCompleto(ctx), "Relatório de avaliação"), url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
         alvo.innerHTML = '<div class="infobox"><b>Relatório pronto.</b> ' + (ctx.ia ? "Inclui análise assistida por IA (rascunho a conferir). " : "Sem texto de IA" + (aviso ? " (" + esc(aviso) + ")" : "") + ". ") + 'Abra para conferir e imprimir ou salvar em PDF.</div><p style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn pri" href="' + url + '" target="_blank" rel="noopener">Abrir relatório</a><a class="btn" href="' + url + '" download="relatorio_avaliacao_' + IE.slug(P.nome) + '.html">Baixar (.html)</a></p>';
+        assistente(alvo, ctx);
       });
     }).catch(function (e) { alvo.innerHTML = '<div class="warnbox">' + esc(e.message) + "</div>"; });
   }

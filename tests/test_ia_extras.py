@@ -58,7 +58,7 @@ def test_rota_texto_exige_login_e_avisa_numeros(monkeypatch):
     assert c.post("/api/ia/texto", json={"tipo": "explicar", "dados": {"r2": 0.3}}).status_code == 401
     _login(monkeypatch)
     assert c.post("/api/ia/texto", json={"tipo": "xx", "dados": {}}).status_code == 422
-    assert c.post("/api/ia/texto", json={"tipo": "explicar", "dados": {"x": "a" * 9000}}).status_code == 422
+    assert c.post("/api/ia/texto", json={"tipo": "explicar", "dados": {"x": "a" * 17000}}).status_code == 422
     _falso_gemini(monkeypatch, "O R² é 0,3 e o erro foi 999,5.")
     j = c.post("/api/ia/texto", json={"tipo": "explicar", "dados": {"r2": 0.3}}).json()
     assert "999,5" in j["numeros_fora"] and "SEGREDO" not in json.dumps(j)
