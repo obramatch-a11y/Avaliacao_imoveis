@@ -48,7 +48,7 @@ def test_ols_completo(seed, n, k):
     assert close(m["alavancagem"], infl.hat_matrix_diag)
     assert close(m["distancia_cook"], infl.cooks_distance[0])
     assert close(m["residuos_padronizados"], infl.resid_studentized_internal)
-    assert close(m["durbin_watson"], durbin_watson(f.resid))
+    assert close(m["durbin_watson"], durbin_watson(f.resid[np.argsort(f.fittedvalues, kind="stable")]))  # NBR 14653-2, A.2.1.4: ordenado pelos ajustados
     jb = jarque_bera(f.resid)
     assert close(m["normalidade"]["jarque_bera"], jb[0]) and close(m["normalidade"]["p_valor"], jb[1], rtol=1e-5, atol=1e-10)
     lm, lmp, _, _ = het_breuschpagan(f.resid, Xc)

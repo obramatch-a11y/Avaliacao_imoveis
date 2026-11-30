@@ -296,7 +296,11 @@ def regressao(y: Sequence[float], colunas: dict[str, Sequence[float]], nivel_con
     stud = [res[r] / (sigma * math.sqrt(max(1.0 - hat[r], 1e-12))) for r in range(n)]
     cook = [(stud[r] ** 2 / p) * (hat[r] / max(1.0 - hat[r], 1e-12)) for r in range(n)]
     dw_den = sum(e * e for e in res)
-    dw = sum((res[i] - res[i - 1]) ** 2 for i in range(1, n)) / dw_den if dw_den > 0 else None
+    # NBR 14653-2:2011, A.2.1.4: o exame de autocorrelação é precedido do pré-ordenamento das amostras pelos valores ajustados
+    # (a ordem das linhas na base é arbitrária e não tem significado em dados de corte transversal).
+    ordem = sorted(range(n), key=lambda i: (fit[i], i))
+    ro = [res[i] for i in ordem]
+    dw = sum((ro[i] - ro[i - 1]) ** 2 for i in range(1, n)) / dw_den if dw_den > 0 else None
 
     # Normalidade dos resíduos: Jarque–Bera
     m2 = sum(e * e for e in res) / n

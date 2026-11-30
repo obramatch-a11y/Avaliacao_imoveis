@@ -41,7 +41,9 @@ def test_diagnosticos(m):
     for a, b in zip(m["distancia_cook"], REF["cook"]): prox(a, b, 1e-6)
     for a, b in zip(m["residuos_padronizados"], REF["stud_int"]): prox(a, b, 1e-6)
     for a, b in zip(m["vif"].values(), REF["vif"]): prox(a, b, 1e-6)
-    prox(m["durbin_watson"], REF["dw"])
+    # NBR 14653-2:2011, A.2.1.4: DW sobre os resíduos pré-ordenados pelos valores ajustados (a referência REF["dw"] usa a ordem original das linhas)
+    ro = [r for _, r in sorted(zip(m["ajustados"], m["residuos"]))]
+    prox(m["durbin_watson"], sum((ro[i] - ro[i - 1]) ** 2 for i in range(1, len(ro))) / sum(r * r for r in ro))
     prox(m["heterocedasticidade_bp"]["estatistica"], REF["bp"][0], 1e-6); prox(m["heterocedasticidade_bp"]["p_valor"], REF["bp"][1], 1e-5)
     prox(m["normalidade"]["jarque_bera"], REF["jb"][0], 1e-6); prox(m["normalidade"]["p_valor"], REF["jb"][1], 1e-6)
     prox(m["normalidade"]["assimetria"], REF["jb"][2], 1e-6); prox(m["normalidade"]["curtose"], REF["jb"][3], 1e-6)

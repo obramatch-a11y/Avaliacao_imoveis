@@ -32,7 +32,7 @@ Propriedades: invariância à reordenação, mudança de escala, equivalência d
 - A.2: a norma não fixa como contar k com variáveis dicotômicas; o app conta cada coluna do modelo (cada dummy) como variável independente.
 - Não comparados: R, Excel, JMP, Minitab, Gretl, SISDEA. Sem equivalência declarada.
 - Sem Shapiro–Wilk, Anderson–Darling, White, resíduos externamente studentizados, DFFITS/DFBETAS, Spearman, autocorrelação espacial.
-- Durbin–Watson depende da ordem das linhas (dados de corte transversal): valor sem interpretação temporal.
+- Durbin–Watson agora é calculado com os resíduos ordenados pelos valores ajustados, como pede a NBR 14653-2:2011, A.2.1.4 (antes dependia da ordem arbitrária das linhas — P1 corrigido).
 - Retransformação de ln/raiz/1/y tende à mediana (aviso na tela); sem correção de viés (escolha do avaliador).
 - Leitura de números: "1.234" é lido como 1234 (convenção brasileira); "2.500" m² seria 2500.
 - Extrapolação é sinalizada, não bloqueada.
