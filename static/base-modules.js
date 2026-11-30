@@ -424,7 +424,9 @@
     return d;
   }
   function pedeIA(tipo, dados) {
-    return fetch("/api/ia/texto", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo: tipo, dados: dados }) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.erro || j.detail || "A IA não respondeu."); return j; }); });
+    var ac = new AbortController(), tm = setTimeout(function () { ac.abort(); }, 25000);
+    return fetch("/api/ia/texto", { method: "POST", signal: ac.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo: tipo, dados: dados }) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.erro || j.detail || "A IA não respondeu."); return j; }); })
+      .catch(function (e) { throw new Error(e && e.name === "AbortError" ? "a IA demorou demais" : (e && e.message) || "a IA não respondeu"); }).then(function (j) { clearTimeout(tm); return j; }, function (e) { clearTimeout(tm); throw e; });
   }
   function textoHtml(t) { /* texto simples da IA → parágrafos, listas e negrito (sempre escapado) */
     var out = [], lista = false, fecha = function () { if (lista) { out.push("</ul>"); lista = false; } };
