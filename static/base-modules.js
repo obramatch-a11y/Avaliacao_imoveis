@@ -8,6 +8,36 @@
   var ROT = { dependente: "Dependente", independente: "Independente", ignorar: "Fora do modelo" };
 
   /* ---------------- gráficos SVG ---------------- */
+  function comoMelhorar(m, nb, R) {
+    var out = [], pf2 = function (x) { return x == null ? "–" : (x < 0.0001 ? "< 0,0001" : nf4.format(x)); }, k = m.k, n = m.n;
+    var vars = m.nomes.map(function (nm, i) { return { nm: nm, p: m.p_valores[i] }; }).slice(1).sort(function (a, b) { return b.p - a.p; });
+    var fracas = vars.filter(function (x) { return x.p > 0.30; }), fortes = vars.slice().reverse().filter(function (x) { return x.p <= 0.10; });
+    var obs = (R.observacoes || []).slice().sort(function (a, b) { return Math.abs(b.padronizado) - Math.abs(a.padronizado); }), top = obs.filter(function (o) { return Math.abs(o.padronizado) > 2 || (R.observacoes_influentes || []).indexOf(o.id) >= 0; }).slice(0, 6);
+    var li = function (a) { return "<ul style='margin:4px 0 0 18px'>" + a.map(function (x) { return "<li>" + x + "</li>"; }).join("") + "</ul>"; };
+    var cab = function (t, alvo) { return "<details" + (alvo ? " open" : "") + " style='margin-top:6px'><summary style='cursor:pointer;font-weight:700;color:#17357f'>" + t + "</summary><div style='background:#eef3ff;border-left:3px solid #17357f;padding:8px 10px;margin:4px 0;line-height:1.5'>"; };
+    if (nb.item6 !== "III") {
+      var alvo6 = nb.item6 ? "Grau III (p ≤ 0,01)" : "Grau I (p ≤ 0,05)";
+      var acoes = [];
+      acoes.push("<b>Veja os pontos fora do padrão</b>" + (top.length ? " (" + top.map(function (o) { return "#" + o.id; }).join(", ") + ", nos gráficos acima)" : "") + ". Preços muito acima ou abaixo dos demais, por erro de anúncio ou imóvel diferente, derrubam o teste. Confira cada um; se for erro, retire com justificativa.");
+      acoes.push("<b>Teste uma transformação do preço</b> (logaritmo ou Box–Cox). Quando os preços têm cauda longa, isso costuma melhorar muito o ajuste. No <b>Relatório completo</b> o assistente simula e mostra o resultado com botão Aplicar.");
+      if (fracas.length) acoes.push("<b>Troque ou retire variáveis fracas:</b> " + fracas.slice(0, 5).map(function (x) { return esc(x.nm) + " (p " + pf2(x.p) + ")"; }).join("; ") + ". Elas não ajudam a explicar o preço e só ocupam espaço do modelo.");
+      acoes.push("<b>Procure uma variável que explique mais:</b> " + (fortes.length ? "hoje as mais úteis são " + fortes.slice(0, 3).map(function (x) { return esc(x.nm); }).join(", ") + ". " : "nenhuma variável se destaca hoje. ") + "Pense no que realmente muda o preço desse tipo de imóvel (padrão, vagas, andar, idade, localização) e inclua se tiver o dado em todas as amostras.");
+      acoes.push("<b>Trate a localização do jeito certo:</b> se o bairro entrou como muitas variáveis, use proxy (índice de valor por bairro) ou códigos alocados, que agrupam bairros parecidos.");
+      acoes.push("<b>Dados mais parecidos entre si:</b> misturar tipos, padrões ou regiões muito diferentes enfraquece o modelo. Filtrar para um grupo mais homogêneo ajuda mais do que aumentar a quantidade.");
+      out.push(cab("Como melhorar o Teste F (item 6)", !nb.item6) + "<p style='margin:0'>O teste F verifica se as variáveis, juntas, explicam o preço melhor que a média. Aqui p = <b>" + pf2(m.F_p_valor) + "</b> e R² ajustado = <b>" + nf2.format(m.r2_ajustado) + "</b>. Meta: " + alvo6 + ". Quanto mais alto o p, menos o modelo explica. Experimente, nesta ordem:</p>" + li(acoes) + "</div></details>");
+    }
+    if (nb.item5 !== "III" && vars.length) {
+      var pior = vars[0], alvo5 = nb.item5 ? "Grau III (todas com p ≤ 0,10)" : "Grau I (todas com p ≤ 0,30)";
+      var lista = vars.filter(function (x) { return x.p > (nb.item5 ? 0.10 : 0.30); }).slice(0, 6);
+      out.push(cab("Como melhorar a significância dos regressores (item 5)", !nb.item5) + "<p style='margin:0'>Cada variável precisa justificar sua presença, e basta <b>uma</b> fraca para o item cair. A pior hoje é <b>" + esc(pior.nm) + "</b> (p = " + pf2(pior.p) + "). Meta: " + alvo5 + ".</p>" + li(["<b>Variáveis acima do limite:</b> " + lista.map(function (x) { return esc(x.nm) + " (p " + pf2(x.p) + ")"; }).join("; ") + ".", "<b>Retire a pior</b> (com justificativa) e veja se as demais melhoram; repita uma por vez, sempre pela mais fraca.", "Se for uma categoria de bairro ou de tipologia, <b>agrupe com outra parecida</b> ou use proxy/códigos alocados.", "Se a variável é importante tecnicamente mas aparece fraca, pode faltar variação nos dados: <b>colete amostras</b> em que ela seja diferente."]) + "</div></details>");
+    }
+    if (nb.item2 !== "III") {
+      var kIII = Math.floor(n / 6) - 1, kII = Math.floor(n / 4) - 1;
+      out.push(cab("Como melhorar a quantidade mínima de dados (item 2)", !nb.item2) + "<p style='margin:0'>Você tem n = <b>" + n + "</b> amostras e k = <b>" + k + "</b> variáveis. Para Grau III é preciso n ≥ 6(k+1) = " + 6 * (k + 1) + ".</p>" + li(["<b>Tire variáveis:</b> com n = " + n + ", até " + Math.max(kIII, 0) + " variável(is) permite(m) Grau III e até " + Math.max(kII, 0) + " permite(m) Grau II.", "<b>Ou colete mais amostras:</b> faltam " + Math.max(6 * (k + 1) - n, 0) + " para o Grau III com as variáveis atuais.", "Cada categoria de bairro ou de tipologia conta como uma variável: agrupar categorias reduz k."]) + "</div></details>");
+    }
+    var it4 = nb.item4; if (it4 && it4.extrapoladas && it4.extrapoladas.length) out.push(cab("Como melhorar a extrapolação (item 4)", true) + "<p style='margin:0'>O imóvel avaliando tem valor fora do que existe nas amostras em: <b>" + it4.extrapoladas.map(esc).join(", ") + "</b>.</p>" + li(["<b>Confira os dados do avaliando:</b> um número digitado errado (ex.: área ou idade) causa isso.", "<b>Colete amostras</b> com valor parecido ao do avaliando nessas variáveis.", "Se não houver como, a norma limita o grau; documente a limitação no relatório."]) + "</div></details>");
+    return out.length ? '<div style="margin-top:8px"><b>O que fazer para melhorar</b> <span class="note">(toque para abrir)</span>' + out.join("") + "</div>" : "";
+  }
   function infoPt(id) {
     var a = (IE.P.amostras || []).filter(function (x) { return String(x.id) === String(id); })[0]; if (!a) return "#" + id;
     var g = function (k) { var v = IE.valor(a, k); return v == null || v === "" ? null : v; }, p = ["#" + id];
@@ -295,6 +325,7 @@
               "<tr><td>5 · Significância dos regressores (bicaudal)</td><td>" + G(nb.item5) + "</td><td class='note'>maior p-valor: " + pf(nb.pior_p_regressor) + " · limites 10% / 20% / 30%</td></tr>" +
               "<tr><td>6 · Teste F</td><td>" + G(nb.item6) + "</td><td class='note'>p = " + pf(m.F_p_valor) + " · limites 1% / 2% / 5%</td></tr></tbody></table>" +
               "<p class='note'>Teto pelos itens quantitativos: <b>" + (rs.teto_pelos_itens_quantitativos ? "Grau " + rs.teto_pelos_itens_quantitativos : "nenhum grau") + "</b>. " + esc(rs.aviso) + "</p>" +
+              comoMelhorar(m, nb, R) +
               (nb.micronumerosidade_ni.length ? '<div class="warnbox">' + nb.micronumerosidade_ni.map(esc).join("<br>") + "</div>" : "") + "</div>"; }
           else h += '<div class="infobox">Para obter a estimativa, preencha no módulo <b>Imóvel avaliando</b> os valores de todas as variáveis do modelo' + (av.falta.length ? " (faltam: " + esc(av.falta.join(", ")) + ")" : "") + ".</div>";
           h += '<p><button class="btn" id="moSalva">Salvar este modelo para comparação</button> <span class="note">' + esc(R.aviso_metodologico) + "</span></p>";
