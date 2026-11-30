@@ -195,6 +195,21 @@ def _fotos(d: dict) -> list[str]:
     return saida[:30]
 
 
+def _bruto(d: dict) -> dict:
+    """Campos do anúncio como a fonte entregou (sem fotos nem textos longos), para conferência na inspeção."""
+    saida: dict = {}
+    for k, v in d.items():
+        if str(k).lower() in ("images", "photos", "fotos", "pictures", "description", "descricao", "descrição", "body", "text", "about"):
+            continue
+        if isinstance(v, (str, int, float, bool)) or v is None:
+            saida[str(k)[:40]] = v if not isinstance(v, str) else v[:200]
+        elif isinstance(v, dict):
+            saida[str(k)[:40]] = {str(a)[:30]: (b if not isinstance(b, str) else b[:100]) for a, b in list(v.items())[:12] if isinstance(b, (str, int, float, bool)) or b is None}
+        elif isinstance(v, list):
+            saida[str(k)[:40]] = [x for x in v[:8] if isinstance(x, (str, int, float, bool))]
+    return saida
+
+
 def registro_de_item(d: dict) -> dict:
     """Um anúncio do MCP -> o dicionário bruto que o normalizador do app entende."""
     loc = _chave(d, "location", "localizacao", "localização", "address", "endereco", "local")
@@ -230,6 +245,7 @@ def registro_de_item(d: dict) -> dict:
         "descricao": str(_chave(d, "description", "descricao", "descrição", "body", "text", "about") or "")[:3000],
         "url": url,
         "fotos": _fotos(d),
+        "bruto": _bruto(d),
     }
 
 

@@ -221,3 +221,12 @@ def test_p0_valores_formatados_placeholders_neutros_e_parametros_vinculados():
         assert "850.000" in corpo and ">850000.0<" not in corpo  # o atributo data-valor (uso interno do JS) pode manter o número bruto
     finally:
         m.ULTIMA_COLETA.clear(); m.ULTIMA_META.clear()
+
+
+def test_registro_guarda_dado_bruto_da_fonte():
+    """Rastreabilidade: o que a fonte entregou (ex.: bedrooms) fica visível ao lado do valor interpretado."""
+    from app.scrapers.chaves_mcp import registro_de_item
+    r = registro_de_item({"title": "Apto", "url": "https://x/imovel/a-1", "priceBRL": 500000, "area": 60, "bedrooms": "2 a 3",
+                          "location": {"neighborhood": "Boa Viagem", "city": "Recife"}, "images": ["a.jpg"], "description": "texto longo"})
+    assert r["bruto"]["bedrooms"] == "2 a 3" and r["bruto"]["location"]["neighborhood"] == "Boa Viagem"
+    assert "images" not in r["bruto"] and "description" not in r["bruto"]

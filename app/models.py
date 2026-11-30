@@ -42,6 +42,7 @@ class AmostraMercado(BaseModel):
     alerta_saneamento: str = "OK"
     titulo_anuncio: str = ""
     descricao_anuncio: str = ""
+    bruto_fonte: dict = Field(default_factory=dict)   # campos escalares exatamente como a fonte os entregou (rastreabilidade)
     url_anuncio: str = ""
     fotos: list[str] = Field(default_factory=list)
     fora_filtros: bool = False
