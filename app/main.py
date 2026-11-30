@@ -204,7 +204,7 @@ async def api_ia_texto(request: Request, corpo: dict = Body(...)):
     """Explica o modelo ou redige rascunho do laudo, a partir de NÚMEROS agregados (sem dados de cliente)."""
     tipo = corpo.get("tipo")
     dados = corpo.get("dados")
-    if tipo not in ("explicar", "laudo", "parecer", "consultor", "conversa") or not isinstance(dados, (dict, list)):
+    if tipo not in ("explicar", "laudo", "parecer", "consultor", "conversa", "ficha") or not isinstance(dados, (dict, list)):
         return JSONResponse({"erro": "Pedido inválido."}, status_code=422)
     import json as _json
     if len(_json.dumps(dados, ensure_ascii=False)) > ia.MAX_DADOS:
