@@ -284,7 +284,7 @@
   IE.registrar("modelo", "Modelagem", IE.mod.modelo);
 
   /* ================= Geografia ================= */
-  function hav(a, b, c, d) { var R = 6371.0088, t = Math.PI / 180, dl = (c - a) * t, dn = (d - b) * t, x = Math.sin(dl / 2) ** 2 + Math.cos(a * t) * Math.cos(c * t) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); }
+  function hav(a, b, c, d) { var R = 6371.0088, t = Math.PI / 180, dl = (c - a) * t, dn = (d - b) * t, x = Math.sin(dl / 2) ** 2 + Math.cos(a * t) * Math.cos(c * t) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.min(1, Math.sqrt(x))); }
   IE.mod.geografia = function (v) {
     var P = IE.P, A = P.avaliando, com = P.amostras.filter(function (a) { return num(a.latitude) != null && num(a.longitude) != null; }), tem = com.length;
     var h = '<h2>Geografia</h2><p class="note">As fontes não informam coordenadas: informe ou importe latitude e longitude na Base amostral. Distância em linha reta (Haversine, 6.371 km).</p>' +
@@ -297,8 +297,9 @@
     h += '<div class="card"><h3 style="margin-top:0">Gerar variável de distância</h3><div class="grid2" style="max-width:640px"><label class="f">Nome do ponto de referência<input id="gNome" placeholder="ex.: Praia de Boa Viagem"></label><label class="f">Latitude<input id="gLat" inputmode="decimal"></label><label class="f">Longitude<input id="gLon" inputmode="decimal"></label><label class="f">Precisão das coordenadas<input id="gPrec" placeholder="ex.: ±20 m, ponto no mapa"></label></div><p><button class="btn pri" id="gGera">Criar variável “Distância a …” (km, linha reta)</button></p><p class="note">Registra o método e a precisão na descrição da variável. Amostras sem coordenadas ficam sem valor (e fora do modelo se a variável for usada).</p></div>';
     pagina(v, h);
     $("#gGera", v).addEventListener("click", function () { var nome = $("#gNome", v).value.trim(), la = u.parseNum($("#gLat", v).value), lo = u.parseNum($("#gLon", v).value); if (!nome || la == null || lo == null) return u.toast("Informe nome, latitude e longitude.", true);
+      if (Math.abs(la) > 90 || Math.abs(lo) > 180) return u.toast("Coordenadas fora do intervalo válido (latitude ±90, longitude ±180). Confira se latitude e longitude não foram invertidas.", true);
       var vr = IE.novaVariavel("Distância a " + nome, "geografica", "km"); vr.origem = "geografica"; vr.descricao = "Distância em linha reta (Haversine, R=6.371 km) ao ponto '" + nome + "' (" + la + ", " + lo + "). Precisão: " + ($("#gPrec", v).value || "não informada") + ". Não é distância por percurso."; vr.regra = "haversine"; if (P.variaveis.some(function (o) { return o.campo === vr.campo; })) return u.toast("Já existe uma variável com esse nome.", true);
-      var lote = [], n = 0; P.amostras.forEach(function (a) { var al = num(a.latitude), ao = num(a.longitude); if (al != null && ao != null) { IE.setVal(a, vr.campo, Math.round(hav(al, ao, la, lo) * 1000) / 1000, lote); n++; } }); P.variaveis.push(vr); P.colunas.push(vr.campo);
+      var lote = [], n = 0; P.amostras.forEach(function (a) { var al = num(a.latitude), ao = num(a.longitude); if (al != null && ao != null && Math.abs(al) <= 90 && Math.abs(ao) <= 180) { IE.setVal(a, vr.campo, Math.round(hav(al, ao, la, lo) * 1000) / 1000, lote); n++; } }); P.variaveis.push(vr); P.colunas.push(vr.campo);
       if (num(A.latitude) != null) { A.extras = A.extras || {}; A.extras[vr.campo] = Math.round(hav(num(A.latitude), num(A.longitude), la, lo) * 1000) / 1000; } IE.commit(lote); u.toast("Variável criada: " + n + " amostras com distância calculada"); });
   };
   IE.registrar("geografia", "Geografia", IE.mod.geografia);

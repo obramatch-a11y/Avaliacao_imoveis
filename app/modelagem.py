@@ -202,6 +202,18 @@ def _inverte(y: float, t: str) -> float | None:
     return None
 
 
+def _inverte_intervalo(iv: list[float], t: str) -> list[float | None]:
+    """Retransforma os limites de um intervalo preservando a ordem [inferior, superior].
+    1/y é decrescente (limites trocam de lugar) e não é definida se o intervalo contém 0 (então não há intervalo finito)."""
+    lo, hi = iv
+    if t == "inversa" and lo <= 0.0 <= hi:
+        return [None, None]
+    a, b = _inverte(lo, t), _inverte(hi, t)
+    if a is not None and b is not None and a > b:
+        a, b = b, a
+    return [a, b]
+
+
 def ajustar_modelo(registros: list[dict], variaveis: list[dict], ids_usados: list[Any] | None = None,
                    avaliando: dict | None = None, nivel_confianca: float = 0.80) -> dict:
     """Monta a matriz, ajusta o OLS e devolve diagnósticos, suficiência amostral e (se informado) a estimativa do avaliando."""
@@ -247,7 +259,7 @@ def ajustar_modelo(registros: list[dict], variaveis: list[dict], ids_usados: lis
         x0 = {nm: float(avaliando[nm]) for nm in nomes}
         pr = E.predizer(mod, x0, nivel_confianca)
         t = mat["dependente"]["transformacao"]
-        conv = {k: (_inverte(v, t) if isinstance(v, float) else [_inverte(a, t) for a in v] if isinstance(v, list) else v) for k, v in pr.items()
+        conv = {k: (_inverte(v, t) if isinstance(v, float) else _inverte_intervalo(v, t) if isinstance(v, list) else v) for k, v in pr.items()
                 if k in ("estimativa", "ic", "ip")}
         saida["estimativa"] = {"escala_modelo": pr, "escala_original": conv, "transformacao_dependente": t,
                                "extrapolacao": E.extrapolacao(cols, x0),

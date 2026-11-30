@@ -9,7 +9,7 @@
     (function () { try { var p = JSON.parse(localStorage.getItem("ie2-prefs") || "{}"); var t = p.tema || "auto";
       document.documentElement.setAttribute("data-theme", t === "auto" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : t); } catch (e) {} })();
   </script>
-  <link rel="stylesheet" href="/static/base.css?v=32" />
+  <link rel="stylesheet" href="/static/base.css?v=33" />
   <link rel="stylesheet" href="/static/obramatch-avalia.css?v=2" />
 </head>
 <body>
@@ -27,10 +27,10 @@
   <footer class="bar" id="bar" aria-live="polite"></footer>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script>window.IE_BOOT = {{ boot|tojson }};</script>
-  <script src="/static/base-db.js?v=32"></script>
-  <script src="/static/base-core.js?v=32"></script>
-  <script src="/static/base-grid.js?v=32"></script>
-  <script src="/static/base-modules.js?v=32"></script>
-  <script src="/static/base-nuvem.js?v=32"></script>
+  <script src="/static/base-db.js?v=33"></script>
+  <script src="/static/base-core.js?v=33"></script>
+  <script src="/static/base-grid.js?v=33"></script>
+  <script src="/static/base-modules.js?v=33"></script>
+  <script src="/static/base-nuvem.js?v=33"></script>
 </body>
 </html>

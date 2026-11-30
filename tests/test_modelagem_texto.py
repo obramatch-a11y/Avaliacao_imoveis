@@ -25,3 +25,10 @@ def test_bairro_texto_vira_indicadoras_e_nao_exclui_amostras(tipo):
 def test_texto_em_variavel_numerica_falha_com_mensagem():
     with pytest.raises(M.EspecificacaoInvalida, match="apenas texto"):
         M.montar_matriz(_base(), _vars("continua"))
+
+
+def test_retransformacao_inversa_mantem_ordem_do_intervalo():
+    assert M._inverte_intervalo([0.01, 0.02], "inversa") == [50.0, 100.0]
+    assert M._inverte_intervalo([-0.01, 0.02], "inversa") == [None, None]
+    assert M._inverte_intervalo([1.0, 2.0], "ln")[0] < M._inverte_intervalo([1.0, 2.0], "ln")[1]
+    assert M._inverte_intervalo([2.0, 3.0], "raiz") == [4.0, 9.0]
