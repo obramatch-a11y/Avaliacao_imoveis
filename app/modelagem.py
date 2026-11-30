@@ -228,6 +228,8 @@ def ajustar_modelo(registros: list[dict], variaveis: list[dict], ids_usados: lis
     n, p = mod["n"], mod["k"] + 1
     saida["observacoes_influentes"] = [o["id"] for o in saida["observacoes"] if o["cook"] > 4.0 / n or o["alavancagem"] > 2.0 * p / n]
     saida["alertas_modelo"] = []
+    if mod.get("numero_condicao") and mod["numero_condicao"] > 1e6:
+        saida["alertas_modelo"].append(f"Número de condição elevado ({mod['numero_condicao']:.1e}): variáveis quase colineares; coeficientes e erros-padrão podem ser instáveis.")
     if any(v > 10 for v in mod["vif"].values()):
         saida["alertas_modelo"].append("VIF acima de 10: indício de multicolinearidade.")
     if mod["normalidade"]["p_valor"] < 0.05:

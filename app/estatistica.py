@@ -219,12 +219,52 @@ def _xtx(X: list[list[float]]) -> list[list[float]]:
     return out
 
 
+def _mqo_qr(X: list[list[float]], Y: Sequence[float]) -> tuple[list[float], list[list[float]], list[float], float]:
+    """Mínimos quadrados por Gram–Schmidt modificado com reortogonalização (QR), com colunas equilibradas.
+    Equivalente matematicamente a (X'X)^-1 X'y, porém sem formar X'X (cuja condição é o quadrado da de X).
+    Devolve (beta, (X'X)^-1, alavancagens h_ii, número de condição de X equilibrado). Levanta ModeloSingular se
+    houver colinearidade numérica (componente ortogonal de uma coluna < 1e-10 do seu comprimento)."""
+    n, p = len(X), len(X[0])
+    norm = [math.sqrt(sum(X[r][c] ** 2 for r in range(n))) for c in range(p)]
+    if any(v == 0.0 for v in norm):
+        raise ModeloSingular("variáveis perfeitamente colineares ou constantes")
+    Q: list[list[float]] = []
+    R = [[0.0] * p for _ in range(p)]
+    for j in range(p):
+        v = [X[r][j] / norm[j] for r in range(n)]
+        for _ in range(2):
+            for i in range(j):
+                q = Q[i]
+                d = sum(q[r] * v[r] for r in range(n))
+                R[i][j] += d
+                v = [v[r] - d * q[r] for r in range(n)]
+        rjj = math.sqrt(sum(x * x for x in v))
+        if rjj < 1e-10:
+            raise ModeloSingular("variáveis perfeitamente colineares, constantes ou numericamente colineares")
+        R[j][j] = rjj
+        Q.append([x / rjj for x in v])
+    qty = [sum(Q[j][r] * Y[r] for r in range(n)) for j in range(p)]
+    bs = [0.0] * p
+    for i in range(p - 1, -1, -1):
+        bs[i] = (qty[i] - sum(R[i][j] * bs[j] for j in range(i + 1, p))) / R[i][i]
+    Ri = [[0.0] * p for _ in range(p)]
+    for c in range(p):
+        for i in range(c, -1, -1):
+            Ri[i][c] = ((1.0 if i == c else 0.0) - sum(R[i][j] * Ri[j][c] for j in range(i + 1, c + 1))) / R[i][i]
+    inv_s = [[sum(Ri[i][t] * Ri[j][t] for t in range(max(i, j), p)) for j in range(p)] for i in range(p)]
+    inv = [[inv_s[i][j] / (norm[i] * norm[j]) for j in range(p)] for i in range(p)]
+    beta = [bs[i] / norm[i] for i in range(p)]
+    hat = [sum(Q[j][r] ** 2 for j in range(p)) for r in range(n)]
+    cond = math.sqrt(sum(x * x for l in R for x in l)) * math.sqrt(sum(x * x for l in Ri for x in l))
+    return beta, inv, hat, cond
+
+
 # ---------------------------------------------------------------------------------------------
 # Regressão linear múltipla
 # ---------------------------------------------------------------------------------------------
 
 
-def regressao(y: Sequence[float], colunas: dict[str, Sequence[float]], nivel_confianca: float = 0.80) -> dict:
+def regressao(y: Sequence[float], colunas: dict[str, Sequence[float]], nivel_confianca: float = 0.80, _vif: bool = True) -> dict:
     """Mínimos quadrados ordinários com intercepto. `colunas`: nome -> valores (já codificados/transformados)."""
     nomes = list(colunas)
     k = len(nomes)
@@ -236,9 +276,7 @@ def regressao(y: Sequence[float], colunas: dict[str, Sequence[float]], nivel_con
         raise ValueError(f"dados insuficientes: n={n} deve ser maior que k+1={p}")
     X = [[1.0] + [float(colunas[nm][i]) for nm in nomes] for i in range(n)]
     Y = [float(v) for v in y]
-    XtX_inv = _inversa(_xtx(X))
-    Xty = [sum(X[r][c] * Y[r] for r in range(n)) for c in range(p)]
-    beta = [sum(XtX_inv[i][j] * Xty[j] for j in range(p)) for i in range(p)]
+    beta, XtX_inv, hat, cond = _mqo_qr(X, Y)
     fit = [sum(X[r][c] * beta[c] for c in range(p)) for r in range(n)]
     res = [Y[r] - fit[r] for r in range(n)]
     gl = n - p
@@ -255,7 +293,6 @@ def regressao(y: Sequence[float], colunas: dict[str, Sequence[float]], nivel_con
     pvals = [t_sf2(t, gl) for t in tvals]
     tcrit = t_ppf(1.0 - (1.0 - nivel_confianca) / 2.0, gl)
     F = (sqreg / k) / s2 if k > 0 and s2 > 0 else float("nan")
-    hat = [sum(X[r][i] * sum(XtX_inv[i][j] * X[r][j] for j in range(p)) for i in range(p)) for r in range(n)]
     stud = [res[r] / (sigma * math.sqrt(max(1.0 - hat[r], 1e-12))) for r in range(n)]
     cook = [(stud[r] ** 2 / p) * (hat[r] / max(1.0 - hat[r], 1e-12)) for r in range(n)]
     dw_den = sum(e * e for e in res)
@@ -285,11 +322,11 @@ def regressao(y: Sequence[float], colunas: dict[str, Sequence[float]], nivel_con
 
     # VIF
     vif = {}
-    if k >= 2:
+    if k >= 2 and _vif:
         for i, nm in enumerate(nomes):
             outras = {o: colunas[o] for o in nomes if o != nm}
             try:
-                r2i = regressao(list(colunas[nm]), outras, nivel_confianca)["r2"]
+                r2i = regressao(list(colunas[nm]), outras, nivel_confianca, _vif=False)["r2"]
                 vif[nm] = 1.0 / (1.0 - r2i) if r2i < 1.0 else float("inf")
             except (ModeloSingular, ValueError):
                 vif[nm] = float("inf")
@@ -302,7 +339,7 @@ def regressao(y: Sequence[float], colunas: dict[str, Sequence[float]], nivel_con
         "erro_padrao_regressao": sigma, "F": F, "F_p_valor": f_sf(F, k, gl) if k > 0 and F == F else None,
         "sq_regressao": sqreg, "sq_residuos": sqres, "sq_total": sqt,
         "ajustados": fit, "residuos": res, "residuos_padronizados": stud, "alavancagem": hat, "distancia_cook": cook,
-        "durbin_watson": dw,
+        "durbin_watson": dw, "numero_condicao": cond,
         "normalidade": {"jarque_bera": jb, "p_valor": chi2_sf(jb, 2), "assimetria": assim, "curtose": curt,
                         "pct_dentro_1dp": dentro_1dp, "pct_dentro_1_64dp": dentro_165, "pct_dentro_1_96dp": dentro_196},
         "heterocedasticidade_bp": bp, "vif": vif,
@@ -313,9 +350,7 @@ def regressao(y: Sequence[float], colunas: dict[str, Sequence[float]], nivel_con
 def regressao_simples_r2(y: list[float], X: list[list[float]]) -> float:
     """R² da regressão de y sobre X (X já com intercepto)."""
     n, p = len(y), len(X[0])
-    inv = _inversa(_xtx(X))
-    xty = [sum(X[r][c] * y[r] for r in range(n)) for c in range(p)]
-    b = [sum(inv[i][j] * xty[j] for j in range(p)) for i in range(p)]
+    b = _mqo_qr(X, y)[0]
     fit = [sum(X[r][c] * b[c] for c in range(p)) for r in range(n)]
     my = sum(y) / n
     sqt = sum((v - my) ** 2 for v in y)
