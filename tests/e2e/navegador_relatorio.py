@@ -26,7 +26,7 @@ with sync_playwright() as p:
         if (v.campo === 'bairro') { v.papel = 'independente'; v.tipo = 'nominal'; v.referencia = 'Pina'; } }); IE.salvar(); location.hash = 'exportar'; }""")
     pg.wait_for_selector("#xRelC", timeout=10000)
     pg.click("#xRelC")
-    pg.wait_for_selector("text=Relatório pronto", timeout=30000)
+    pg.wait_for_selector("text=Relatório prévio pronto", timeout=30000)
     href = pg.get_attribute("#xRelR a.btn.pri", "href")
     html = pg.evaluate("(u) => fetch(u).then(r => r.text())", href)
     for sec in ["Imóvel avaliando", "Pesquisa de mercado", "Base amostral", "Variáveis do modelo", "Modelo de regressão", "Pressupostos e diagnósticos",

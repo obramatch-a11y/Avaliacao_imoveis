@@ -429,9 +429,7 @@
   }
   function grauTxt(g) { return g ? "Grau\u00a0" + g : "não\u00a0atende"; }
   function pedeIA(tipo, dados) {
-    var ac = new AbortController(), tm = setTimeout(function () { ac.abort(); }, 25000);
-    return fetch("/api/ia/texto", { method: "POST", signal: ac.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo: tipo, dados: dados }) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.erro || j.detail || "A IA não respondeu."); return j; }); })
-      .catch(function (e) { throw new Error(e && e.name === "AbortError" ? "a IA demorou demais" : (e && e.message) || "a IA não respondeu"); }).then(function (j) { clearTimeout(tm); return j; }, function (e) { clearTimeout(tm); throw e; });
+    return fetch("/api/ia/texto", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo: tipo, dados: dados }) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.erro || j.detail || "A IA não respondeu."); return j; }); }, function () { throw new Error("falha de conexão com a IA"); });
   }
   function textoHtml(t) { /* texto simples da IA → parágrafos, listas e negrito (sempre escapado) */
     var out = [], lista = false, fecha = function () { if (lista) { out.push("</ul>"); lista = false; } };
@@ -540,16 +538,23 @@
     $("#asGo", box).addEventListener("click", envia); $("#asQ", box).addEventListener("keydown", function (e) { if (e.key === "Enter") envia(); });
   }
   function relatorioCompleto(alvo) {
-    var P = IE.P; alvo.innerHTML = '<p class="note">Calculando o modelo e montando o relatório…</p>';
+    var P = IE.P, urlIni = null; alvo.innerHTML = '<p class="note">Calculando o modelo e as simulações…</p>';
+    function links(url, rot) { return '<p style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn pri" href="' + url + '" target="_blank" rel="noopener">' + rot + '</a><a class="btn" href="' + url + '" download="relatorio_avaliacao_' + IE.slug(P.nome) + '.html">Baixar (.html)</a></p>'; }
+    function gera(ctx) { return URL.createObjectURL(new Blob([htmlDoc("Relatório de avaliação — " + P.nome, htmlRelatorioCompleto(ctx), "Relatório de avaliação")], { type: "text/html;charset=utf-8" })); }
     modeloParaRelatorio().then(function (ctx) {
-      alvo.innerHTML = '<p class="note">Modelo ajustado. Pedindo a análise à IA (rascunho)…</p>';
-      var d = dadosParaIA(ctx), aviso = "";
-      return Promise.all([pedeIA("consultor", dadosConsultor(ctx)).catch(function (e) { aviso = e.message; return null; }), pedeIA("laudo", d).catch(function (e) { aviso = aviso || e.message; return null; })]).then(function (r) {
+      var t0 = Date.now(), urlPrev = gera(ctx), zona = document.createElement("div"), msg = document.createElement("div"), timer;
+      alvo.innerHTML = ""; alvo.appendChild(zona); zona.appendChild(msg); var lk = document.createElement("div"); zona.appendChild(lk);
+      msg.innerHTML = '<div class="infobox"><b>Relatório prévio pronto</b> (cálculos e simulações, sem os textos da IA). <span id="rcIA">A IA está analisando… 0 s</span><br><span class="note">Você já pode abrir o prévio. Quando a IA terminar, o relatório completo aparece aqui — não precisa ficar nesta tela.</span></div>';
+      lk.innerHTML = links(urlPrev, "Abrir relatório prévio");
+      assistente(alvo, ctx);
+      timer = setInterval(function () { var e = document.getElementById("rcIA"); if (e) e.textContent = "A IA está analisando… " + Math.round((Date.now() - t0) / 1000) + " s"; }, 1000);
+      var d = dadosConsultor(ctx), aviso = "";
+      return Promise.all([pedeIA("consultor", d).catch(function (e) { aviso = e.message; return null; }), pedeIA("laudo", dadosParaIA(ctx)).catch(function (e) { aviso = aviso || e.message; return null; })]).then(function (r) {
+        clearInterval(timer);
+        if (!r[0] && !r[1]) { msg.innerHTML = '<div class="warnbox">A IA não respondeu (' + esc(aviso) + "). O relatório prévio acima está completo nos cálculos; tente de novo mais tarde para incluir o parecer.</div>"; return; }
         ctx.ia = { parecer: r[0] && r[0].texto, laudo: r[1] && r[1].texto, fora: [].concat((r[0] && r[0].numeros_fora) || [], (r[1] && r[1].numeros_fora) || []) };
-        if (!r[0] && !r[1]) ctx.ia = null;
-        var html = htmlDoc("Relatório de avaliação — " + P.nome, htmlRelatorioCompleto(ctx), "Relatório de avaliação"), url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
-        alvo.innerHTML = '<div class="infobox"><b>Relatório pronto.</b> ' + (ctx.ia ? "Inclui análise assistida por IA (rascunho a conferir). " : "Sem texto de IA" + (aviso ? " (" + esc(aviso) + ")" : "") + ". ") + 'Abra para conferir e imprimir ou salvar em PDF.</div><p style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn pri" href="' + url + '" target="_blank" rel="noopener">Abrir relatório</a><a class="btn" href="' + url + '" download="relatorio_avaliacao_' + IE.slug(P.nome) + '.html">Baixar (.html)</a></p>';
-        assistente(alvo, ctx);
+        msg.innerHTML = '<div class="infobox"><b>Relatório completo pronto</b> — inclui o parecer do assistente de IA (rascunho a conferir) em ' + Math.round((Date.now() - t0) / 1000) + " s.</div>";
+        lk.innerHTML = links(gera(ctx), "Abrir relatório completo");
       });
     }).catch(function (e) { alvo.innerHTML = '<div class="warnbox">' + esc(e.message) + "</div>"; });
   }
