@@ -273,6 +273,8 @@ def ajustar_modelo(registros: list[dict], variaveis: list[dict], ids_usados: lis
         saida["alertas_modelo"].append("Jarque–Bera rejeita normalidade dos resíduos a 5% (avaliar o conjunto dos diagnósticos).")
     if mod["heterocedasticidade_bp"] and mod["heterocedasticidade_bp"]["p_valor"] < 0.05:
         saida["alertas_modelo"].append("Breusch–Pagan indica heterocedasticidade a 5%.")
+    if mod.get("heterocedasticidade_white") and mod["heterocedasticidade_white"]["p_valor"] < 0.05:
+        saida["alertas_modelo"].append("White indica heterocedasticidade a 5% (veja os erros-padrão robustos HC3 e a transformação da dependente).")
     if mod["F_p_valor"] is not None and mod["F_p_valor"] > 0.05:
         saida["alertas_modelo"].append("Teste F não significativo a 5%: o modelo, em conjunto, não se distingue de uma constante.")
     saida["aviso_metodologico"] = ("Resultados exploratórios/diagnósticos determinísticos. A escolha do modelo, a coerência econômica dos sinais, "

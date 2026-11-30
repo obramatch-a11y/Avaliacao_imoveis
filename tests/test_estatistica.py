@@ -86,3 +86,19 @@ def test_suficiencia_nbr14653_2_exemplo_do_briefing():
     assert s["minimos"] == {"I": 21, "II": 28, "III": 42} and s["deficit"]["III"] == 2 and s["grau_quantitativo_maximo"] == "II"
     assert E.suficiencia(10, 9, k=3)["alertas"] and E.suficiencia(10, 9, k=3)["grau_quantitativo_maximo"] is None
     assert E.grau_precisao(0.28) == "III" and E.grau_precisao(0.45) == "I" and E.grau_precisao(0.6) is None
+
+
+def test_white_e_hc3_batem_com_statsmodels():
+    np = pytest.importorskip("numpy"); sm = pytest.importorskip("statsmodels.api")
+    from statsmodels.stats.diagnostic import het_white
+    import random
+    from app.estatistica import regressao
+    random.seed(3); n = 60
+    x1 = [random.uniform(40, 200) for _ in range(n)]; x2 = [random.choice([0, 1]) for _ in range(n)]; x3 = [random.uniform(0, 10) for _ in range(n)]
+    y = [1000 + 8 * a + 300 * b + 20 * c + random.gauss(0, 50 + a) for a, b, c in zip(x1, x2, x3)]
+    r = regressao(y, {"a": x1, "b": x2, "c": x3})
+    X = sm.add_constant(np.column_stack([x1, x2, x3])); m = sm.OLS(y, X).fit()
+    lm, p, _, _ = het_white(m.resid, X)
+    assert r["heterocedasticidade_white"]["estatistica"] == pytest.approx(lm, rel=1e-6)
+    assert r["heterocedasticidade_white"]["p_valor"] == pytest.approx(p, rel=1e-6)
+    assert r["robusto_hc3"]["erros_padrao"] == pytest.approx(list(m.get_robustcov_results("HC3").bse), rel=1e-6)

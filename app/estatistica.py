@@ -324,6 +324,28 @@ def regressao(y: Sequence[float], colunas: dict[str, Sequence[float]], nivel_con
         except ModeloSingular:
             bp = None
 
+    # Heterocedasticidade: White (com termos quadráticos e cruzados; colunas redundantes são removidas pelo posto)
+    white = None
+    if k >= 1 and _vif:
+        try:
+            white = _white(X, res, n)
+        except (ModeloSingular, ValueError, ZeroDivisionError):
+            white = None
+
+    # Erros-padrão robustos HC3 (MacKinnon–White), complementares ao MQO
+    hc3 = None
+    try:
+        w = [(res[r] / max(1.0 - hat[r], 1e-12)) ** 2 for r in range(n)]
+        # meat = X' diag(w) X ; cov = inv * meat * inv
+        meat = [[sum(X[r][i] * X[r][j] * w[r] for r in range(n)) for j in range(p)] for i in range(p)]
+        tmp = [[sum(XtX_inv[i][a] * meat[a][j] for a in range(p)) for j in range(p)] for i in range(p)]
+        cov = [[sum(tmp[i][a] * XtX_inv[a][j] for a in range(p)) for j in range(p)] for i in range(p)]
+        se3 = [math.sqrt(max(cov[i][i], 0.0)) for i in range(p)]
+        t3 = [(beta[i] / se3[i]) if se3[i] > 0 else float("inf") for i in range(p)]
+        hc3 = {"erros_padrao": se3, "t": t3, "p_valores": [t_sf2(t, gl) for t in t3]}
+    except (ZeroDivisionError, ValueError):
+        hc3 = None
+
     # VIF
     vif = {}
     if k >= 2 and _vif:
@@ -346,9 +368,41 @@ def regressao(y: Sequence[float], colunas: dict[str, Sequence[float]], nivel_con
         "durbin_watson": dw, "numero_condicao": cond,
         "normalidade": {"jarque_bera": jb, "p_valor": chi2_sf(jb, 2), "assimetria": assim, "curtose": curt,
                         "pct_dentro_1dp": dentro_1dp, "pct_dentro_1_64dp": dentro_165, "pct_dentro_1_96dp": dentro_196},
-        "heterocedasticidade_bp": bp, "vif": vif,
+        "heterocedasticidade_bp": bp, "heterocedasticidade_white": white, "robusto_hc3": hc3, "vif": vif,
         "_XtX_inv": XtX_inv,
     }
+
+
+def _white(X: list[list[float]], res: list[float], n: int) -> dict | None:
+    """Teste de White (LM = n·R² da regressão de e² sobre regressores, quadrados e produtos cruzados)."""
+    p = len(X[0])
+    if p - 1 > 8:  # muitos regressores: nº de termos explode; White não é calculado
+        return None
+    cols = [[X[r][i] * X[r][j] for r in range(n)] for i in range(1, p) for j in range(i, p)]
+    aceitas, base = [], []  # base: vetores ortonormais (Gram–Schmidt) para detectar redundância pelo posto
+
+    def tenta(c):
+        v = list(c)
+        for q in base:
+            d = sum(a * b for a, b in zip(v, q))
+            v = [a - d * b for a, b in zip(v, q)]
+        nv = math.sqrt(sum(a * a for a in v)); n0 = math.sqrt(sum(a * a for a in c))
+        if n0 == 0 or nv <= 1e-9 * n0:
+            return False
+        base.append([a / nv for a in v]); aceitas.append(list(c)); return True
+
+    for i in range(p):
+        tenta([X[r][i] for r in range(n)])
+    for c in cols:
+        if len(aceitas) >= n - 2:
+            break
+        tenta(c)
+    gl = len(aceitas) - 1
+    if gl < 1 or len(aceitas) >= n - 1:
+        return None
+    M = [[aceitas[j][r] for j in range(len(aceitas))] for r in range(n)]
+    lm = n * regressao_simples_r2([e * e for e in res], M)
+    return {"estatistica": lm, "gl": gl, "p_valor": chi2_sf(lm, gl)}
 
 
 def regressao_simples_r2(y: list[float], X: list[list[float]]) -> float:
