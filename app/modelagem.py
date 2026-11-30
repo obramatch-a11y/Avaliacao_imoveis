@@ -100,7 +100,19 @@ def montar_matriz(registros: list[dict], variaveis: list[dict], ids_usados: list
     usados = set(ids_usados) if ids_usados is not None else None
     base = [r for r in registros if usados is None or r.get("id") in usados]
     dep = next(v for v in variaveis if v["papel"] == "dependente")
-    indep = [v for v in variaveis if v["papel"] == "independente"]
+    indep = [dict(v) for v in variaveis if v["papel"] == "independente"]
+    # Variável de texto (ex.: bairro) marcada como proxy/geográfica: é categórica -> variáveis indicadoras, nunca número.
+    # Em tipo numérico (contínua, discreta...) com texto, interrompe com mensagem clara em vez de descartar amostras em silêncio.
+    for v in indep:
+        if v["tipo"] in ("nominal", "ordinal", "dicotomica", "derivada"):
+            continue
+        vals = [_valor_bruto(r, v) for r in base]
+        vals = [x for x in vals if x not in (None, "")]
+        if vals and all(_num(x) is None for x in vals):
+            if v["tipo"] in ("proxy", "geografica"):
+                v["tipo_declarado"] = v["tipo"]; v["tipo"] = "nominal"
+            else:
+                raise EspecificacaoInvalida(f"{v['nome']}: variável do tipo '{v['tipo']}' contém apenas texto; defina o tipo como nominal (variáveis indicadoras) ou corrija os dados")
 
     # categorias das nominais (somente entre registros selecionados)
     colunas_x: list[dict] = []

@@ -1,0 +1,27 @@
+import pytest
+from app import modelagem as M
+
+
+def _base():
+    bairros = ["A", "B", "C"]
+    return [{"id": i, "valor_total": 100000 + 1000 * i + (5000 if bairros[i % 3] == "B" else 0), "area_privativa": 50 + i, "bairro": bairros[i % 3]} for i in range(30)]
+
+
+def _vars(tipo_bairro, tipo_area="continua"):
+    return [
+        {"nome": "Preço", "campo": "valor_total", "tipo": "continua", "papel": "dependente"},
+        {"nome": "Área", "campo": "area_privativa", "tipo": tipo_area, "papel": "independente"},
+        {"nome": "Bairro", "campo": "bairro", "tipo": tipo_bairro, "papel": "independente"},
+    ]
+
+
+@pytest.mark.parametrize("tipo", ["nominal", "proxy", "geografica"])
+def test_bairro_texto_vira_indicadoras_e_nao_exclui_amostras(tipo):
+    m = M.montar_matriz(_base(), _vars(tipo))
+    assert m["n_usados"] == 30 and m["excluidos"] == []
+    assert [c["nome"] for c in m["colunas"] if c["tipo"] == "indicadora"] == ["Bairro=B", "Bairro=C"]
+
+
+def test_texto_em_variavel_numerica_falha_com_mensagem():
+    with pytest.raises(M.EspecificacaoInvalida, match="apenas texto"):
+        M.montar_matriz(_base(), _vars("continua"))
