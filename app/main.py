@@ -302,7 +302,7 @@ def normalizar_lista(brutos: list[dict], params: BuscaImovelInput) -> list[Amost
             idx=len(normalizados) + 1,
             raw=item,
             uf=params.uf,
-            cidade=params.cidade,
+            cidade=item.get("_cidade") or params.cidade,
             tipo_imovel=params.tipo_imovel,
             finalidade=params.finalidade,
         )
@@ -346,6 +346,31 @@ def _resposta_resultado(request: Request, normalizados, params, diagnostico, col
 
 
 JOBS: dict[str, dict] = {}
+MAX_LOCAIS = 12
+
+
+def expandir_locais(cidade: str, bairro: str) -> list[tuple[str, str]]:
+    """Cidades separadas por ';'. Bairros separados por ';' ou ','; um grupo 'Cidade: b1, b2' vale só para essa cidade,
+    e bairros sem cidade valem para todas. Sem bairro, busca a cidade inteira."""
+    cidades = [c.strip() for c in re.split(r"[;\n]", cidade or "") if c.strip()]
+    chave = lambda t: re.sub(r"\s+", " ", t.strip().lower())
+    por_cidade: dict[str, list[str]] = {}
+    gerais: list[str] = []
+    for grupo in re.split(r"[;\n]", bairro or ""):
+        grupo = grupo.strip()
+        if not grupo:
+            continue
+        if ":" in grupo:
+            c, resto = grupo.split(":", 1)
+            por_cidade.setdefault(chave(c), []).extend(b.strip() for b in resto.split(",") if b.strip())
+        else:
+            gerais.extend(b.strip() for b in grupo.split(",") if b.strip())
+    saida: list[tuple[str, str]] = []
+    for c in cidades:
+        bs = por_cidade.get(chave(c), []) + gerais
+        bs = list(dict.fromkeys(bs)) or [""]
+        saida += [(c, b) for b in bs]
+    return saida
 
 
 async def _rodar_job(job_id: str):
@@ -360,7 +385,23 @@ async def _rodar_job(job_id: str):
         ]
 
     try:
-        brutos, diag = await coletar_fontes(job["params"], job["fontes"], ao_progredir=progresso, cancelado=lambda: job["cancelar"], chave_api=job.get("chave"))
+        locais = expandir_locais(job["params"].cidade, job["params"].bairro or "")
+        brutos, diag, acum = [], [], []
+        for i, (cid, bai) in enumerate(locais, 1):
+            if job["cancelar"]:
+                break
+            job["local"] = f"{cid}{' / ' + bai if bai else ''} ({i}/{len(locais)})"
+            p_i = job["params"].model_copy(update={"cidade": cid, "bairro": bai})
+
+            def prog_i(pagina, coletados, _c=cid, _b=bai):
+                progresso(pagina, acum + [dict(x, _cidade=_c) for x in coletados])
+
+            b_i, d_i = await coletar_fontes(p_i, job["fontes"], ao_progredir=prog_i, cancelado=lambda: job["cancelar"], chave_api=job.get("chave"))
+            b_i = [dict(x, _cidade=cid) for x in b_i]
+            acum += b_i
+            brutos += b_i
+            rotulo = f"[{cid}{' / ' + bai if bai else ''}] " if len(locais) > 1 else ""
+            diag += [rotulo + d for d in d_i]
         job["resultado"] = normalizar_lista(brutos, job["params"])
         job["diagnostico"] = diag
         job["estado"] = "interrompida" if job["cancelar"] else "concluida"
@@ -393,6 +434,8 @@ async def iniciar_coleta(
         )
     except Exception:
         return JSONResponse({"erro": "Confira os campos informados (UF com 2 letras e cidade)."}, status_code=422)
+    if len(expandir_locais(cidade, bairro)) > MAX_LOCAIS:
+        return JSONResponse({"erro": f"Muitos locais: no máximo {MAX_LOCAIS} combinações de cidade e bairro por coleta."}, status_code=422)
     for antigo in [k for k, j in JOBS.items() if time.time() - j["inicio"] > 3600]:
         JOBS.pop(antigo, None)
     job_id = uuid.uuid4().hex[:12]
@@ -413,7 +456,7 @@ async def status_coleta(job_id: str):
     return {
         "estado": j["estado"], "pagina": j["pagina"], "paginas": j["params"].limite_paginas,
         "encontrados": j["encontrados"], "fontes": len(j["fontes"]), "previa": j["previa"], "erro": j["erro"],
-        "segundos": int(time.time() - j["inicio"]),
+        "segundos": int(time.time() - j["inicio"]), "local": j.get("local", ""),
     }
 
 
