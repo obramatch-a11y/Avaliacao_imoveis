@@ -83,7 +83,7 @@ def test_503_tenta_de_novo_e_usa_modelo_leve(monkeypatch):
             return R(200 if "lite" in url else 503)
     monkeypatch.setattr(httpx, "AsyncClient", Cli)
     itens, rej = asyncio.run(ia.extrair(TXT))
-    assert itens[0]["campo"] == "suites" and len(chamadas) == 4 and "lite" in chamadas[-1]
+    assert itens[0]["campo"] == "suites" and len(chamadas) == 2 and "lite" in chamadas[-1]
 
 
 def test_descricao_do_anuncio_chega_na_amostra():

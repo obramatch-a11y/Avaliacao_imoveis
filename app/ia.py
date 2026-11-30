@@ -24,7 +24,7 @@ _global: list[float] = []
 
 
 def disponivel() -> bool:
-    return bool((os.getenv("GEMINI_API_KEY") or "").strip())
+    return bool(_chaves_gemini()) or any((os.getenv(e) or "").strip() for e, *_ in ALTERNATIVOS)
 
 
 def modelo() -> str:
@@ -98,29 +98,112 @@ def validar_itens(texto: str, itens) -> tuple[list[dict], int]:
     return ok, rej
 
 
+_esfria: dict[str, float] = {}  # tentativa -> instante até o qual ela é pulada (cota/chave inválida)
+ULTIMO_PROVEDOR = ""
+
+
+def _chaves_gemini() -> list[str]:
+    """GEMINI_API_KEY e, opcionalmente, GEMINI_API_KEYS (lista separada por vírgula, ex.: de outros projetos gratuitos)."""
+    brutas = [(os.getenv("GEMINI_API_KEY") or "")] + (os.getenv("GEMINI_API_KEYS") or "").split(",")
+    return list(dict.fromkeys(k.strip() for k in brutas if k.strip()))
+
+
+def _modelos_gemini() -> list[str]:
+    extra = [m.strip() for m in (os.getenv("GEMINI_MODELS") or "").split(",") if m.strip()]
+    return list(dict.fromkeys([modelo(), "gemini-flash-lite-latest"] + extra))
+
+
+# Provedores alternativos gratuitos, compatíveis com a API da OpenAI (só texto). Opcionais: sem a chave, são ignorados.
+ALTERNATIVOS = (
+    ("GROQ_API_KEY", "https://api.groq.com/openai/v1/chat/completions", "GROQ_MODEL", "llama-3.3-70b-versatile", "Groq"),
+    ("OPENROUTER_API_KEY", "https://openrouter.ai/api/v1/chat/completions", "OPENROUTER_MODEL", "meta-llama/llama-3.3-70b-instruct:free", "OpenRouter"),
+    ("MISTRAL_API_KEY", "https://api.mistral.ai/v1/chat/completions", "MISTRAL_MODEL", "mistral-small-latest", "Mistral"),
+)
+
+
+def _tentativas(so_texto: bool) -> list[dict]:
+    t = []
+    for k in _chaves_gemini():
+        for m in _modelos_gemini():
+            t.append({"id": f"gemini:{m}:{k[-6:]}", "tipo": "gemini", "chave": k, "modelo": m, "nome": f"Gemini ({m})"})
+    if so_texto:
+        for env, url, menv, padrao, nome in ALTERNATIVOS:
+            k = (os.getenv(env) or "").strip()
+            if k:
+                m = (os.getenv(menv) or padrao).strip()
+                t.append({"id": f"{nome}:{m}", "tipo": "openai", "chave": k, "url": url, "modelo": m, "nome": nome})
+    return t
+
+
+async def _chamar(tt: dict, partes: list[dict], json_mode: bool, timeout: float, max_tokens: int | None) -> httpx.Response:
+    async with httpx.AsyncClient(timeout=timeout) as cli:
+        if tt["tipo"] == "gemini":
+            cfg = {"temperature": 0}
+            if json_mode:
+                cfg["responseMimeType"] = "application/json"
+            if max_tokens:
+                cfg["maxOutputTokens"] = max_tokens
+            return await cli.post(f"https://generativelanguage.googleapis.com/v1beta/models/{tt['modelo']}:generateContent",
+                                  headers={"x-goog-api-key": tt["chave"]}, json={"contents": [{"parts": partes}], "generationConfig": cfg})
+        corpo = {"model": tt["modelo"], "temperature": 0, "messages": [{"role": "user", "content": "\n".join(p.get("text", "") for p in partes)}]}
+        if max_tokens:
+            corpo["max_tokens"] = min(max_tokens, 6000)
+        if json_mode:
+            corpo["response_format"] = {"type": "json_object"}
+        return await cli.post(tt["url"], headers={"Authorization": f"Bearer {tt['chave']}"}, json=corpo)
+
+
+def _texto_resposta(tt: dict, r: httpx.Response) -> str:
+    j = r.json()
+    if tt["tipo"] == "gemini":
+        ps = (j.get("candidates") or [{}])[0].get("content", {}).get("parts", [])
+        return "".join(p.get("text", "") for p in ps).strip()
+    return str(((j.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
+
+
 async def _gemini(partes: list[dict], json_mode: bool = True, timeout: float = 45.0, max_tokens: int | None = None) -> str:
-    """Chamada comum ao Gemini com chave do operador. 503 = alta demanda: tenta de novo e cai para o modelo leve."""
-    chave = (os.getenv("GEMINI_API_KEY") or "").strip()
-    cfg = {"temperature": 0}
-    if json_mode:
-        cfg["responseMimeType"] = "application/json"
-    if max_tokens:
-        cfg["maxOutputTokens"] = max_tokens
-    corpo = {"contents": [{"parts": partes}], "generationConfig": cfg}
-    r = None
-    for mdl, espera in ((modelo(), 0), (modelo(), 2.5), (modelo(), 2.5), ("gemini-flash-lite-latest", 1)):
-        if espera:
-            await asyncio.sleep(espera)
-        async with httpx.AsyncClient(timeout=timeout) as cli:
-            r = await cli.post(f"https://generativelanguage.googleapis.com/v1beta/models/{mdl}:generateContent", headers={"x-goog-api-key": chave}, json=corpo)
-        if r.status_code != 503:
+    """Chamada de IA com reserva: tenta cada chave/modelo do Gemini e, se houver chave, Groq/OpenRouter/Mistral (só texto).
+    429 (cota) ou chave recusada põe a tentativa em descanso; 503/erro passa para a próxima. Só falha se TODAS falharem."""
+    global ULTIMO_PROVEDOR
+    so_texto = all("text" in p for p in partes)
+    tentativas = _tentativas(so_texto)
+    if not tentativas:
+        raise RuntimeError("sem_chave")
+    visto: set[int] = set()
+    for rodada in range(2):
+        if rodada:
+            await asyncio.sleep(2.5)  # alta demanda: uma segunda volta rápida
+        for tt in tentativas:
+            if _esfria.get(tt["id"], 0) > time.time():
+                continue
+            try:
+                r = await _chamar(tt, partes, json_mode, timeout, max_tokens)
+            except httpx.HTTPError:
+                visto.add(0)
+                continue
+            if r.status_code == 200:
+                try:
+                    txt = _texto_resposta(tt, r)
+                except (ValueError, KeyError, IndexError, TypeError):
+                    txt = ""
+                if txt:
+                    ULTIMO_PROVEDOR = tt["nome"]
+                    return txt
+                visto.add(1)
+                continue
+            visto.add(r.status_code)
+            if r.status_code == 429:
+                _esfria[tt["id"]] = time.time() + (3600 if "PerDay" in r.text or "per day" in r.text.lower() else 90)
+            elif r.status_code in (401, 403):
+                _esfria[tt["id"]] = time.time() + 3600
+            elif r.status_code == 404:
+                _esfria[tt["id"]] = time.time() + 86400
+        if not (visto & {503, 500, 502, 504, 0}):
             break
-    if r.status_code == 429:
+    if 429 in visto or all(_esfria.get(t["id"], 0) > time.time() for t in tentativas):
         raise RuntimeError("cota")
-    if r.status_code != 200:
-        raise RuntimeError(f"http_{r.status_code}")
-    ps = (r.json().get("candidates") or [{}])[0].get("content", {}).get("parts", [])
-    return "".join(p.get("text", "") for p in ps).strip()
+    codigo = next((c for c in sorted(visto) if c > 1), 0)
+    raise RuntimeError(f"http_{codigo}" if codigo else "formato")
 
 
 def _json(bruto: str) -> dict:
