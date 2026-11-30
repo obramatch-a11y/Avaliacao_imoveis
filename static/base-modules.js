@@ -2,7 +2,7 @@
 (function (IE) {
   "use strict";
   var u = IE.u, $ = u.$, $$ = u.$$, esc = u.esc, num = u.num, nf0 = u.nf0, nf2 = u.nf2, nf4 = u.nf4, dataBR = u.dataBR;
-  function api(url, corpo) { return fetch(url, corpo ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) } : undefined).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }); }
+  function api(url, corpo) { return fetch(url, corpo ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) } : undefined).then(function (r) { return r.text().then(function (t) { var j; try { j = JSON.parse(t); } catch (e) { throw new Error("servidor reiniciando: resposta em página em vez de dados (HTTP " + r.status + ")"); } return { ok: r.ok, j: j }; }); }); }
   function baixa(nome, conteudo, tipo) { var b = new Blob([conteudo], { type: tipo || "text/plain" }), a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = nome; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
   function pagina(v, html) { v.innerHTML = '<div class="page">' + html + "</div>"; return v.firstChild; }
   var ROT = { dependente: "Dependente", independente: "Independente", ignorar: "Fora do modelo" };
@@ -582,7 +582,7 @@
     function links(url, rot) { return '<p style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn pri" href="' + url + '" target="_blank" rel="noopener">' + rot + '</a><a class="btn" href="' + url + '" download="relatorio_avaliacao_' + IE.slug(P.nome) + '.html">Baixar (.html)</a></p>'; }
     function gera(ctx) { return URL.createObjectURL(new Blob([htmlDoc("Relatório de avaliação — " + P.nome, htmlRelatorioCompleto(ctx), "Relatório de avaliação")], { type: "text/html;charset=utf-8" })); }
     var tent = 0;
-    function tenta() { return modeloParaRelatorio().catch(function (e) { var rede = /failed to fetch|networkerror|load failed/i.test(String(e && e.message)); if (rede && tent < 5) { tent++; alvo.innerHTML = '<p class="note">O servidor está acordando ou publicando a nova versão. Tentando de novo em 10 s… (tentativa ' + tent + " de 5)</p>"; return new Promise(function (ok) { setTimeout(ok, 10000); }).then(tenta); } throw rede ? new Error("Sem conexão com o servidor (ele pode estar reiniciando por uma atualização). Aguarde um minuto e toque de novo em “Relatório completo de avaliação”.") : e; }); }
+    function tenta() { return modeloParaRelatorio().catch(function (e) { var rede = /failed to fetch|networkerror|load failed|servidor reiniciando/i.test(String(e && e.message)); if (rede && tent < 5) { tent++; alvo.innerHTML = '<p class="note">O servidor está acordando ou publicando a nova versão. Tentando de novo em 10 s… (tentativa ' + tent + " de 5)</p>"; return new Promise(function (ok) { setTimeout(ok, 10000); }).then(tenta); } throw rede ? new Error("Sem conexão com o servidor (ele pode estar reiniciando por uma atualização). Aguarde um minuto e toque de novo em “Relatório completo de avaliação”.") : e; }); }
     tenta().then(function (ctx) {
       var t0 = Date.now(), urlPrev = gera(ctx), zona = document.createElement("div"), msg = document.createElement("div"), timer;
       alvo.innerHTML = ""; alvo.appendChild(zona); zona.appendChild(msg); var lk = document.createElement("div"); zona.appendChild(lk);
