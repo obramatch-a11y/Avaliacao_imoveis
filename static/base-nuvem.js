@@ -169,6 +169,7 @@
     function gerar(tipo) { var R = $("#iaTxtR", v), d = dadosModelo(); if (!d) { R.innerHTML = '<div class="infobox">Ajuste um modelo primeiro: abra o módulo <b>Modelo</b>, escolha as variáveis e toque em ajustar. Depois volte aqui.</div>'; return; }
       R.innerHTML = '<p class="note">Escrevendo…</p>';
       fetch("/api/ia/texto", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo: tipo, dados: d }) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.erro || "Falha na IA."); return j; }); }).then(function (j) {
+        IE.textoIA = { texto: j.texto, tipo: tipo, t: Date.now(), projeto: IE.P && IE.P.id };
         R.innerHTML = '<div class="warnbox"><b>Rascunho gerado por IA.</b> Confira cada número com a tela do Modelo. A responsabilidade técnica é sua.' + (j.numeros_fora.length ? "<br><b>Atenção:</b> estes números aparecem no texto mas não nos dados do modelo: " + esc(j.numeros_fora.join(", ")) + "." : "") + '</div><div class="card" style="white-space:pre-wrap;padding:10px">' + esc(j.texto) + '</div><p><button class="btn" id="iaCopia">Copiar texto</button></p>';
         $("#iaCopia", R).addEventListener("click", function () { (navigator.clipboard ? navigator.clipboard.writeText(j.texto) : Promise.reject()).then(function () { u.toast("Texto copiado."); }, function () { u.toast("Não consegui copiar; selecione o texto.", true); }); });
       }).catch(function (e) { R.innerHTML = '<div class="warnbox">' + esc(e.message) + "</div>"; }); }
