@@ -98,18 +98,20 @@ def validar_itens(texto: str, itens) -> tuple[list[dict], int]:
     return ok, rej
 
 
-async def _gemini(partes: list[dict], json_mode: bool = True) -> str:
+async def _gemini(partes: list[dict], json_mode: bool = True, timeout: float = 45.0, max_tokens: int | None = None) -> str:
     """Chamada comum ao Gemini com chave do operador. 503 = alta demanda: tenta de novo e cai para o modelo leve."""
     chave = (os.getenv("GEMINI_API_KEY") or "").strip()
     cfg = {"temperature": 0}
     if json_mode:
         cfg["responseMimeType"] = "application/json"
+    if max_tokens:
+        cfg["maxOutputTokens"] = max_tokens
     corpo = {"contents": [{"parts": partes}], "generationConfig": cfg}
     r = None
     for mdl, espera in ((modelo(), 0), (modelo(), 2.5), (modelo(), 2.5), ("gemini-flash-lite-latest", 1)):
         if espera:
             await asyncio.sleep(espera)
-        async with httpx.AsyncClient(timeout=45.0) as cli:
+        async with httpx.AsyncClient(timeout=timeout) as cli:
             r = await cli.post(f"https://generativelanguage.googleapis.com/v1beta/models/{mdl}:generateContent", headers={"x-goog-api-key": chave}, json=corpo)
         if r.status_code != 503:
             break
@@ -290,5 +292,7 @@ def montar_prompt_texto(tipo: str, dados) -> str:
 
 
 async def gerar_texto(tipo: str, dados) -> tuple[str, list[str]]:
-    txt = (await _gemini([{"text": montar_prompt_texto(tipo, dados)}], json_mode=False)).strip()[:7000]
+    txt = (await _gemini([{"text": montar_prompt_texto(tipo, dados)}], json_mode=False, timeout=90.0, max_tokens=8000)).strip()[:7000]
+    if not txt:
+        raise RuntimeError("formato")
     return txt, numeros_fora(txt, dados)

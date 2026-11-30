@@ -170,7 +170,9 @@ def _ia_erro(e: Exception):
     if isinstance(e, RuntimeError):
         msg = "A cota gratuita da IA está esgotada no momento. Tente mais tarde." if str(e) == "cota" else "A IA não respondeu como esperado. Tente novamente."
     else:
-        msg = "Falha de rede ao consultar a IA."
+        import logging
+        logging.getLogger("uvicorn.error").warning("IA: %s: %s", type(e).__name__, str(e)[:200])
+        msg = f"Falha ao consultar a IA ({type(e).__name__}). Tente de novo."
     return JSONResponse({"erro": msg}, status_code=502)
 
 
