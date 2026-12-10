@@ -247,8 +247,8 @@ def ler_tabelas_html(html: str) -> dict:
             if not cel:
                 continue
             cab = [c.lower() for c in cel]
-            if any(c.startswith(("baixo", "normal", "alto")) for c in cab[1:]):
-                cols = ["B" if c.startswith("baixo") else "N" if c.startswith("normal") else "A" if c.startswith("alto") else None for c in cab[1:]]
+            if any(re.search(r"baixo|normal|alto", c) for c in cab[1:]) and not re.search(r"\d,\d\d", " ".join(cab)):
+                cols = ["B" if "baixo" in c else "N" if "normal" in c else "A" if "alto" in c else None for c in cab[1:]]
                 continue
             rot = re.sub(r"[\s\-–]", "", cel[0]).upper()
             if rot not in _ROT:
@@ -313,12 +313,17 @@ async def _paggo(cli, uf: str, log) -> dict | None:
     m = re.search(r"Tabela completa de (janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro) de (20\d\d)", txt, re.I)
     if m:
         mes = f"{m.group(2)}-{_MESES[m.group(1).lower()]:02d}"
-    if len(tab) < 5:
+    if len(tab) < len(PROJETOS):
         limpo = re.sub(r"\s+", " ", re.sub(r"<script.*?</script>|<style.*?</style>", " ", r.text, flags=re.S | re.I))
         limpo = re.sub(r"<[^>]+>", " ", limpo)
         i = limpo.lower().find("tabela completa de")
         trecho = limpo[i:] if i >= 0 else limpo
-        tab = ler_tabela_texto_linhas(trecho[:20000])  # 1ª ocorrência de cada projeto = tabela onerada
+        extra = ler_tabela_texto_linhas(trecho[:20000])  # 1ª ocorrência de cada projeto = tabela onerada
+        tab = {k: tab.get(k, extra.get(k)) for k in PROJETOS if k in tab or k in extra}
+        faltam = [k for k in PROJETOS if k not in tab]
+        if faltam:
+            j = r.text.find("CAL")
+            log(f"Paggo {uf}: faltaram {faltam}; HTML perto de CAL: {r.text[max(0, j - 400):j + 600] if j >= 0 else 'CAL não aparece'}")
     if len(tab) < 5:
         k = r.text.find("2.") if False else r.text.find("R-1")
         log(f"Paggo {uf}: tabela não reconhecida ({len(tab)} projetos); HTML perto de R-1: {r.text[max(0, k - 300):k + 700] if k >= 0 else 'R-1 não aparece no HTML'}")
