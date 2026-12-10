@@ -205,6 +205,13 @@ async def buscar(uf: str, log, estado: dict) -> dict:
                 res = await _cbic(cli, uf, log)
                 if res:
                     return res
+            try:
+                res = await _paggo(cli, uf, log)
+            except Exception as e:  # noqa: BLE001
+                res = None
+                log(f"Paggo {uf}: {type(e).__name__}")
+            if res:
+                return res
             raise LookupError("sem_fonte" if not f else "boletim_nao_encontrado")
         for u in urls:
             r = await cli.get(u)
@@ -220,3 +227,62 @@ async def buscar(uf: str, log, estado: dict) -> dict:
                 return {"uf": uf, "mes": ler_mes(txt), "projetos": tab, "fonte": f"{f['nome']}, boletim oficial do CUB/m² (NBR 12.721)", "url": u}
             log(f"{u}: tabela não reconhecida ({len(tab)} projetos)")
     raise LookupError("tabela_nao_reconhecida")
+
+
+# ---- Reserva para estados sem fonte oficial acessível: Paggo (republica a tabela completa dos Sinduscons; robots.txt libera uso automatizado)
+PAGGO_SLUG = {"AC": "acre", "AL": "alagoas", "AP": "amapa", "AM": "amazonas", "BA": "bahia", "CE": "ceara", "DF": "distrito-federal", "ES": "espirito-santo",
+              "GO": "goias", "MA": "maranhao", "MT": "mato-grosso", "MS": "mato-grosso-do-sul", "MG": "minas-gerais", "PA": "para", "PB": "paraiba", "PR": "parana",
+              "PE": "pernambuco", "PI": "piaui", "RJ": "rio-de-janeiro", "RN": "rio-grande-do-norte", "RS": "rio-grande-do-sul", "RO": "rondonia", "RR": "roraima",
+              "SC": "santa-catarina", "SP": "sao-paulo", "SE": "sergipe", "TO": "tocantins"}
+_ROT = {"R1": "R1", "PP4": "PP4", "R8": "R8", "R16": "R16", "PIS": "PIS", "CAL8": "CAL8", "CSL8": "CSL8", "CSL16": "CSL16", "GI": "GI", "RP1Q": "RP1Q"}
+
+
+def ler_tabelas_html(html: str) -> dict:
+    """Tabelas HTML com linhas 'Projeto | Baixo | Normal | Alto' (ou 'Normal | Alto'). Usa só a primeira ocorrência de cada projeto (tabela onerada vem primeiro)."""
+    out: dict = {}
+    for tab in re.findall(r"<table.*?</table>", html, re.I | re.S):
+        cols = None
+        for tr in re.findall(r"<tr.*?</tr>", tab, re.I | re.S):
+            cel = [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", c)).strip() for c in re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", tr, re.I | re.S)]
+            if not cel:
+                continue
+            cab = [c.lower() for c in cel]
+            if any(c.startswith(("baixo", "normal", "alto")) for c in cab[1:]):
+                cols = ["B" if c.startswith("baixo") else "N" if c.startswith("normal") else "A" if c.startswith("alto") else None for c in cab[1:]]
+                continue
+            rot = re.sub(r"[\s\-–]", "", cel[0]).upper()
+            if rot not in _ROT:
+                continue
+            vals = cel[1:]
+            for k, v in enumerate(vals):
+                m = re.fullmatch(r"(?:R\$\s*)?(\d{1,2}\.\d{3},\d{2}|\d{3},\d{2})", v)
+                if not m:
+                    continue
+                if rot in ("PIS", "GI", "RP1Q"):
+                    out.setdefault(rot, _num(m.group(1)))
+                    break
+                pad = cols[k] if cols and k < len(cols) else None
+                if pad and pad in _PADROES.get(rot, ""):
+                    out.setdefault(f"{rot}-{pad}", _num(m.group(1)))
+    return {k: out[k] for k in PROJETOS if k in out}
+
+
+async def _paggo(cli, uf: str, log) -> dict | None:
+    slug = PAGGO_SLUG.get(uf)
+    if not slug:
+        return None
+    url = f"https://www.paggo.com.br/indices/cub/{slug}"
+    r = await cli.get(url, timeout=15.0)
+    if r.status_code != 200:
+        log(f"Paggo {uf}: HTTP {r.status_code}")
+        return None
+    tab = ler_tabelas_html(r.text)
+    txt = re.sub(r"<[^>]+>", " ", r.text)
+    mes = None
+    m = re.search(r"Tabela completa de (janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro) de (20\d\d)", txt, re.I)
+    if m:
+        mes = f"{m.group(2)}-{_MESES[m.group(1).lower()]:02d}"
+    if len(tab) < 5:
+        log(f"Paggo {uf}: tabela não reconhecida ({len(tab)} projetos, {len(r.text)} bytes)")
+        return None
+    return {"uf": uf, "mes": mes or ler_mes(txt), "projetos": tab, "fonte": f"Sinduscon-{uf}, valores republicados por paggo.com.br (fonte não oficial; confira no Sinduscon)", "url": url, "nao_oficial": True}

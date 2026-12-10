@@ -192,3 +192,14 @@ def test_cbic_confere_sinduscon_e_tabela(monkeypatch):
     monkeypatch.setattr(cub, "pdf_texto", lambda b: txt_ok.replace("DF", "MT"))
     vistos.clear()
     assert asyncio.run(cub._cbic(C(), "DF", lambda d: None)) is None  # PDF de outro Sinduscon é rejeitado
+
+
+def test_paggo_tabela_html():
+    from app.cub import ler_tabelas_html
+    h = ("<h2>Tabela completa de outubro de 2026</h2><table><tr><th>Projeto padrão</th><th>Baixo</th><th>Normal</th><th>Alto</th></tr>"
+         "<tr><td>R-1</td><td>2.057,99<br><small>0,1%</small></td><td>2.355,79</td><td>3.227,77</td></tr><tr><td>PP-4</td><td>1.897,98</td><td>2.262,52</td><td>–</td></tr>"
+         "<tr><td>R-8</td><td>1.810,17</td><td>2.037,34</td><td>2.596,00</td></tr><tr><td>R-16</td><td>–</td><td>1.989,28</td><td>2.581,72</td></tr><tr><td>PIS</td><td>1.379,53</td><td>–</td><td>–</td></tr></table>"
+         "<table><tr><th>Projeto</th><th>Normal</th><th>Alto</th></tr><tr><td>CSL-8</td><td>1.988,56</td><td>2.220,59</td></tr><tr><td>GI</td><td>1.164,02</td></tr></table>"
+         "<table><tr><th>Projeto</th><th>Baixo</th><th>Normal</th><th>Alto</th></tr><tr><td>R-1</td><td>1.960,27</td><td>2.322,94</td><td>3.079,63</td></tr></table>")
+    t = ler_tabelas_html(h)
+    assert t["R1-N"] == 2355.79 and t["R16-N"] == 1989.28 and t["R8-A"] == 2596.00 and t["PIS"] == 1379.53 and t["CSL8-A"] == 2220.59 and t["GI"] == 1164.02 and "PP4-A" not in t
