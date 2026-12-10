@@ -1,0 +1,121 @@
+"""CUB/m² por projeto-padrão (NBR 12.721), lido dos boletins oficiais dos Sinduscons estaduais.
+
+Cada fonte devolve o texto do boletim mais recente; `ler_tabela` extrai os valores de todos os projetos-padrão.
+"""
+from __future__ import annotations
+
+import io
+import re
+
+PROJETOS = ["R1-B", "R1-N", "R1-A", "PP4-B", "PP4-N", "R8-B", "R8-N", "R8-A", "R16-N", "R16-A", "PIS", "RP1Q",
+            "CAL8-N", "CAL8-A", "CSL8-N", "CSL8-A", "CSL16-N", "CSL16-A", "GI"]
+# quantas ocorrências (sem sufixo B/N/A) cada rótulo tem numa tabela padrão, e quais padrões, do menor para o maior valor
+_PADROES = {"R1": "BNA", "PP4": "BN", "R8": "BNA", "R16": "NA", "CAL8": "NA", "CSL8": "NA", "CSL16": "NA", "PIS": "", "RP1Q": "", "GI": ""}
+_MESES = {m: i + 1 for i, m in enumerate(["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"])}
+_RE = re.compile(r"(?<![A-Z0-9])(R\s?-?\s?16|R\s?-?\s?1|R\s?-?\s?8|PP\s?-?\s?4|PIS|RP1Q|CAL\s?-?\s?8|CSL\s?-?\s?16|CSL\s?-?\s?8|GI)"
+                 r"(?:\s?-\s?([BNA])|\s?([BNA])(?=\s))?(?![0-9])\s*[|:]?\s*(?:R\$\s*)?(\d{1,2}\.\d{3},\d{2}|\d{3},\d{2})(?![0-9])")
+
+
+def _num(s: str) -> float:
+    return float(s.replace(".", "").replace(",", "."))
+
+
+def ler_mes(texto: str) -> str | None:
+    t = texto.lower()
+    m = re.search(r"(janeiro|fevereiro|março|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\s*(?:/|de)\s*(20\d\d)", t)
+    if m:
+        nome = m.group(1).replace("marco", "março")
+        return f"{m.group(2)}-{_MESES[nome]:02d}"
+    return None
+
+
+def ler_tabela(texto: str) -> dict:
+    """{projeto: valor} a partir do texto de um boletim. Sem sufixo explícito, os padrões são atribuídos pela ordem dos valores
+    (baixo < normal < alto), o que vale qualquer que seja a ordem das colunas no PDF."""
+    explicitos: dict = {}
+    soltos: dict = {}
+    for m in _RE.finditer(texto):
+        rot = re.sub(r"[\s-]", "", m.group(1)).upper()
+        suf = m.group(2) or m.group(3)
+        v = _num(m.group(4))
+        if not 300 <= v <= 20000:
+            continue
+        if suf and _PADROES.get(rot) and suf in _PADROES[rot]:
+            explicitos.setdefault(f"{rot}-{suf}", v)
+        else:
+            soltos.setdefault(rot, []).append(v)
+    out = dict(explicitos)
+    for rot, vals in soltos.items():
+        pads = _PADROES[rot]
+        if not pads:
+            out.setdefault(rot, vals[0])
+            continue
+        vals = sorted(vals[: len(pads)])  # primeira tabela do boletim
+        if len(vals) == len(pads):
+            for p, v in zip(pads, vals):
+                out.setdefault(f"{rot}-{p}", v)
+    return {k: out[k] for k in PROJETOS if k in out}
+
+
+def pdf_texto(dados: bytes) -> str:
+    from pypdf import PdfReader
+    r = PdfReader(io.BytesIO(dados))
+    return "\n".join((p.extract_text() or "") for p in r.pages[:4])
+
+
+# Fontes oficiais conhecidas. tipo "wp": site WordPress, busca o PDF mais recente na biblioteca pública de mídia.
+# tipo "pe": Sinduscon-PE publica em /cub/download/<id>/cubSemDeson, com id crescente.
+FONTES = {
+    "PE": {"tipo": "pe", "base": "https://www.sindusconpe.com.br", "nome": "Sinduscon-PE"},
+    "AL": {"tipo": "wp", "base": "https://sinduscon.fiea.com.br", "busca": "RELATORIO DO CUB", "filtro": r"cub", "evita": r"deson", "nome": "Sinduscon-AL"},
+    "PR": {"tipo": "wp", "base": "https://sindusconpr.com.br", "busca": "Tabela CUB", "filtro": r"tabela-cub", "evita": r"deson", "nome": "Sinduscon-PR"},
+}
+
+
+async def _wp_pdf_recente(cli, f: dict) -> list[str]:
+    r = await cli.get(f["base"] + "/wp-json/wp/v2/media", params={"search": f["busca"], "per_page": 20, "orderby": "date", "order": "desc"})
+    r.raise_for_status()
+    urls = []
+    for it in r.json():
+        u = it.get("source_url") or ""
+        if u.lower().endswith(".pdf") and re.search(f["filtro"], u, re.I) and not re.search(f.get("evita", "$^"), u, re.I):
+            urls.append(u)
+    return urls[:4]
+
+
+async def _pe_pdf_recente(cli, f: dict, inicio: int) -> list[str]:
+    """Procura, do id mais alto para o mais baixo, o boletim mais recente publicado (sem desoneração)."""
+    for i in range(inicio, inicio - 40, -1):
+        u = f"{f['base']}/cub/download/{i}/cubSemDeson"
+        r = await cli.get(u)
+        if r.status_code == 200 and r.content[:4] == b"%PDF":
+            return [u]
+    return []
+
+
+async def buscar(uf: str, log, estado: dict) -> dict:
+    import httpx
+    f = FONTES.get(uf)
+    if not f:
+        raise LookupError("sem_fonte")
+    async with httpx.AsyncClient(timeout=25.0, follow_redirects=True, headers={"User-Agent": "ObraMatchAvalia/1.0 (consulta mensal do CUB)"}) as cli:
+        if f["tipo"] == "wp":
+            urls = await _wp_pdf_recente(cli, f)
+        else:
+            urls = await _pe_pdf_recente(cli, f, estado.get("pe_id", 100) + 6)
+        if not urls:
+            raise LookupError("boletim_nao_encontrado")
+        for u in urls:
+            r = await cli.get(u)
+            if r.status_code != 200 or r.content[:4] != b"%PDF":
+                log(f"{u}: HTTP {r.status_code}")
+                continue
+            txt = pdf_texto(r.content)
+            tab = ler_tabela(txt)
+            if len(tab) >= 5:
+                m = re.search(r"/download/(\d+)/", u)
+                if m:
+                    estado["pe_id"] = int(m.group(1))
+                return {"uf": uf, "mes": ler_mes(txt), "projetos": tab, "fonte": f"{f['nome']}, boletim oficial do CUB/m² (NBR 12.721)", "url": u}
+            log(f"{u}: tabela não reconhecida ({len(tab)} projetos)")
+    raise LookupError("tabela_nao_reconhecida")

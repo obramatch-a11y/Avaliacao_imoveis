@@ -807,55 +807,35 @@ _MES_ABREV = {"jan": 1, "fev": 2, "mar": 3, "abr": 4, "mai": 5, "jun": 6, "jul":
 _CACHE_CUB: dict = {}
 
 
-def _parse_cub_tabela(html: str) -> list:
-    """Extrai (mês, valor R$/m²) de uma tabela 'Mês/Ano | Valor' em HTML ou texto."""
-    t = re.sub(r"<[^>]+>", " ", html)
-    t = re.sub(r"\s+", " ", t)
-    out, vistos = [], set()
-    for m in re.finditer(r"\b(Jan|Fev|Mar|Abr|Mai|Jun|Jul|Ago|Set|Out|Nov|Dez)[a-z]*\s*/\s*(\d{2,4})\s*\|?\s*(?:R\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2})", t, re.I):
-        ano = int(m.group(2)); ano = ano + 2000 if ano < 100 else ano
-        chave = f"{ano}-{_MES_ABREV[m.group(1).lower()]:02d}"
-        valor = float(m.group(3).replace(".", "").replace(",", "."))
-        if chave in vistos or not (300 <= valor <= 20000):
-            continue
-        vistos.add(chave)
-        out.append({"mes": chave, "valor": valor})
-    out.sort(key=lambda x: x["mes"])
-    return out
+_ESTADO_CUB: dict = {}
 
 
 @app.get("/api/custos/cub")
-async def api_custos_cub(uf: str = ""):
-    """CUB R$/m² (R8-N) por UF. Lê a tabela publicada pelo agregador myside.com.br (origem: Sinduscon estadual); fonte NÃO oficial."""
+async def api_custos_cub(uf: str = "", projeto: str = ""):
+    """CUB/m² de todos os projetos-padrão da UF, lido do boletim oficial do Sinduscon; o R8-N cai para o agregador se o boletim falhar."""
     import time
+    from app import cub
     uf = uf.strip().upper()
     if uf not in _UF_IBGE:
         return JSONResponse({"erro": "Informe a sigla da UF (ex.: AL)."}, status_code=422)
     c = _CACHE_CUB.get(uf)
     if c and time.time() - c[0] < 6 * 3600:
         return c[1]
-    url = f"https://myside.com.br/guia-imoveis/cub-{uf.lower()}"
+    motivo = ""
     try:
-        async with httpx.AsyncClient(timeout=20.0, follow_redirects=True, headers={"User-Agent": "ObraMatchAvalia/1.0 (consulta de referencia de custos)"}) as cli:
-            r = await cli.get(url)
-    except Exception as e:
-        _log_custos("CUB", uf, False, type(e).__name__ + ": " + str(e))
-        if c:
-            return {**c[1], "desatualizado": True}
-        return JSONResponse({"erro": "Não consegui consultar o CUB agora. Tente de novo mais tarde."}, status_code=503)
-    if r.status_code != 200:
-        _log_custos("CUB", uf, False, f"HTTP {r.status_code} em {url}")
-        if c:
-            return {**c[1], "desatualizado": True}
-        return JSONResponse({"erro": f"A fonte do CUB respondeu {r.status_code}. Tente de novo mais tarde."}, status_code=503)
-    meses = _parse_cub_tabela(r.text)
-    if not meses:
-        _log_custos("CUB", uf, False, f"HTTP 200 mas tabela não reconhecida ({len(r.text)} bytes)")
-        return JSONResponse({"erro": "Abri a fonte, mas não reconheci a tabela do CUB desta UF."}, status_code=502)
-    _log_custos("CUB", uf, True, f"{len(meses)} meses, último {meses[-1]['mes']} = {meses[-1]['valor']}")
-    res = {"uf": uf, "padrao": "R8-N", "fonte": f"CUB-{uf} (Sinduscon-{uf}), via myside.com.br — fonte não oficial; confira no sindicato", "meses": meses}
-    _CACHE_CUB[uf] = (time.time(), res)
-    return res
+        res = await cub.buscar(uf, lambda d: _log_custos("CUB", uf, False, d), _ESTADO_CUB)
+        _log_custos("CUB", uf, True, f"{res['mes']}: {len(res['projetos'])} projetos de {res['url']}")
+        _CACHE_CUB[uf] = (time.time(), res)
+        return res
+    except LookupError as e:
+        motivo = {"sem_fonte": "ainda não tenho o boletim oficial do Sinduscon deste estado", "boletim_nao_encontrado": "não achei o boletim mais recente no site do Sinduscon", "tabela_nao_reconhecida": "abri o boletim, mas não reconheci a tabela"}.get(str(e), str(e))
+        _log_custos("CUB", uf, False, motivo)
+    except Exception as e:  # noqa: BLE001
+        motivo = "o site do Sinduscon não respondeu"
+        _log_custos("CUB", uf, False, type(e).__name__ + ": " + str(e)[:200])
+    if c:
+        return {**c[1], "desatualizado": True}
+    return JSONResponse({"erro": f"Não consegui o CUB de {uf}: {motivo}. Tente de novo mais tarde.", "motivo": motivo}, status_code=503)
 
 
 @app.get("/api/custos/estados")

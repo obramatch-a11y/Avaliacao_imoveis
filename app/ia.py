@@ -365,11 +365,11 @@ def montar_prompt_texto(tipo: str, dados) -> str:
                   "'Como ler o resultado' (explique em linguagem simples o que significam os valores calculados e as diferenças entre métodos). "
                   "NÃO sugira valores de mercado (custo, lucro, taxa, fatores, vida útil): quem informa é o avaliador, com fonte. Não declare grau de fundamentação nem conformidade com a norma.")
     elif tipo == "custos_relatorio":
-        tarefa = ("Redija o texto de um RELATÓRIO FINAL dos métodos EVOLUTIVO e INVOLUTIVO para o laudo, em português técnico e claro, usando apenas o JSON. Estrutura: "
-                  "'Método evolutivo' (parcelas: terreno, benfeitorias, custo de reedição, depreciação pelo critério de Ross-Heidecke com idade, vida útil e estado de conservação informados, fator de comercialização e sua justificativa, valor resultante); "
-                  "'Método involutivo' (projeto hipotético e sua justificativa, VGV, custos, lucro, prazos e taxa informados, valor residual do terreno e a leitura da sensibilidade); "
-                  "'Comparação' (diferença percentual entre os métodos, quando houver, em tom neutro, sem escolher qual vale mais); "
-                  "'Fontes e premissas' (liste as fontes e justificativas informadas; marque [CONFERIR] onde faltar). Não invente números nem fontes, não declare grau de fundamentação nem conformidade com a NBR 14653.")
+        tarefa = ("O app já montou o relatório com tabelas e valores. Escreva SÓ a seção de ANÁLISE TÉCNICA, em 3 a 5 parágrafos curtos, em português técnico e claro. "
+                  "Use os valores já formatados em 'resumo' (ex.: 'R$ 150.000,00'), copiando-os exatamente; nunca escreva números crus como 150000 ou 0.39075. "
+                  "Comente apenas os métodos que existem em 'resumo' (se não houver involutivo, não fale dele nem escreva [CONFERIR] sobre ele). "
+                  "Aborde: o que o resultado representa, o peso do terreno e da depreciação no valor, a coerência das premissas informadas (idade, vida útil, estado, fonte do custo e do fator de comercialização) e, se houver os dois métodos, a diferença entre eles em tom neutro. "
+                  "Aponte em uma frase final o que o avaliador deve conferir, só se houver lacuna real (ex.: justificativa genérica como 'Teste'). Não invente números nem fontes, não declare grau de fundamentação nem conformidade com a NBR 14653.")
     elif tipo == "ficha":
         tarefa = ("Escreva uma FICHA RESUMO para o engenheiro bater o olho e agir. Formato exato, texto simples: primeira linha 'Veredito:' com UMA frase (o modelo sustenta ou não um valor e por quê, com 1 ou 2 números). "
                   "Depois a linha 'Faça agora:' e de 3 a 5 itens numerados, cada um com no máximo 22 palavras, em ordem de prioridade, começando com verbo (ex.: 'Troque…', 'Colete…', 'Confira…'); cite o cenário pelo id e o efeito medido quando houver. "

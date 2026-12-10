@@ -135,28 +135,32 @@ def test_log_custos_registra_falha_cub(monkeypatch):
     assert reg[0]["fonte"] == "CUB" and reg[0]["ok"] is False
 
 
-def test_parse_cub_tabela_e_endpoint(monkeypatch):
+def test_cub_boletim_oficial_todos_os_projetos(monkeypatch):
     from fastapi.testclient import TestClient
-    from app import main
-    html = "<table><tr><td>Out/26</td><td>2.251,90</td><td>0,52%</td></tr><tr><td>Set/26</td><td>2.240,23</td></tr><tr><td>Set/26</td><td>2.240,23</td></tr></table>"
-    m = main._parse_cub_tabela(html)
-    assert [x["mes"] for x in m] == ["2026-09", "2026-10"] and m[-1]["valor"] == 2251.90
+    from app import main, cub
+    txt = ("correspondentes ao mês de Outubro/2026. R-1 2.065,08 -0,09% R-1 2.390,78 0,03% R-1 2.957,51 0,18% PP-4 1.871,87 PP-4 2.320,73 R-8 2.403,32 "
+           "R-8 1.767,11 R-8 1.945,88 R-16 2.472,10 PIS 1.395,51 R-16 1.894,91 CAL-8 2.290,67 CAL-8 2.469,92 CSL-8 1.929,73 CSL-8 2.137,04 "
+           "CSL-16 2.576,35 CSL-16 2.843,97 RP1Q 1.906,89 GI 1.066,36")
+    t = cub.ler_tabela(txt)
+    assert len(t) == 19 and t["R1-N"] == 2390.78 and t["R8-A"] == 2403.32 and t["R16-N"] == 1894.91 and t["GI"] == 1066.36
+    assert cub.ler_mes(txt) == "2026-10"
     main._CACHE_CUB.clear()
+    monkeypatch.setattr(cub, "pdf_texto", lambda b: txt)
 
     class R:
-        status_code = 200
-        text = html
+        def __init__(self, url):
+            self.status_code = 200 if url.endswith("/98/cubSemDeson") else 404
+            self.content = b"%PDF-1.4"
 
     class C:
         def __init__(self, **k): pass
         async def __aenter__(self): return self
         async def __aexit__(self, *a): pass
-        async def get(self, url): return R()
+        async def get(self, url, **k): return R(url)
 
     monkeypatch.setattr(main.httpx, "AsyncClient", C)
-    j = TestClient(main.app).get("/api/custos/cub?uf=pe").json()
-    assert j["meses"][-1]["valor"] == 2251.90 and "não oficial" in j["fonte"]
-
+    j = TestClient(main.app).get("/api/custos/cub?uf=PE").json()
+    assert j["mes"] == "2026-10" and j["projetos"]["R1-A"] == 2957.51 and "/98/" in j["url"]
 
 def test_prompt_ia_custos_nao_sugere_valores():
     from app import ia
