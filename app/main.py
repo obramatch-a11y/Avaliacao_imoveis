@@ -743,6 +743,26 @@ async def api_involutivo(corpo: dict = Body(...)):
         return JSONResponse({"erro": str(e)}, status_code=422)
 
 
+_LOG_CUSTOS: list = []
+
+
+def _log_custos(fonte: str, uf: str, ok: bool, detalhe: str):
+    """Registra tentativas de busca de custos (memória + arquivo), para diagnóstico."""
+    reg = {"quando": datetime.utcnow().isoformat(timespec="seconds") + "Z", "fonte": fonte, "uf": uf, "ok": ok, "detalhe": detalhe[:300]}
+    _LOG_CUSTOS.append(reg)
+    del _LOG_CUSTOS[:-200]
+    try:
+        with open(os.path.join(os.environ.get("TMPDIR", "/tmp"), "custos_busca.log"), "a", encoding="utf-8") as f:
+            f.write(json.dumps(reg, ensure_ascii=False) + "\n")
+    except OSError:
+        pass
+
+
+@app.get("/api/custos/log")
+async def api_custos_log():
+    return {"registros": _LOG_CUSTOS[-100:][::-1]}
+
+
 _UF_IBGE = {"RO": 11, "AC": 12, "AM": 13, "RR": 14, "PA": 15, "AP": 16, "TO": 17, "MA": 21, "PI": 22, "CE": 23, "RN": 24, "PB": 25, "PE": 26, "AL": 27, "SE": 28, "BA": 29, "MG": 31, "ES": 32, "RJ": 33, "SP": 35, "PR": 41, "SC": 42, "RS": 43, "MS": 50, "MT": 51, "GO": 52, "DF": 53}
 _MESES_PT = ["", "janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
 _CACHE_SINAPI: dict = {}
@@ -764,7 +784,8 @@ async def api_custos_sinapi(uf: str = ""):
             r = await cli.get(url)
             r.raise_for_status()
             dados = r.json()[1:]
-    except Exception:
+    except Exception as e:
+        _log_custos("SINAPI-IBGE", uf, False, type(e).__name__ + ": " + str(e))
         return JSONResponse({"erro": "Não consegui consultar o IBGE agora. Digite o valor manualmente ou tente de novo mais tarde."}, status_code=503)
     meses = []
     for d in dados:
@@ -776,9 +797,37 @@ async def api_custos_sinapi(uf: str = ""):
     meses.sort(key=lambda m: m["mes"])
     if not meses:
         return JSONResponse({"erro": "O IBGE não retornou valores para esta UF."}, status_code=404)
+    _log_custos("SINAPI-IBGE", uf, True, f"{len(meses)} meses, último {meses[-1]['mes']} = {meses[-1]['valor']}")
     res = {"uf": uf, "fonte": "IBGE/SIDRA, tabela 2296 (SINAPI), custo médio por m²", "meses": meses}
     _CACHE_SINAPI[uf] = (time.time(), res)
     return res
+
+
+@app.get("/api/custos/cub")
+async def api_custos_cub(uf: str = ""):
+    """Tentativa de leitura do portal oficial do CUB (cub.org.br). Diagnóstico: informa se o site responde a partir do servidor."""
+    from urllib.parse import urljoin
+    uf = uf.strip().upper()
+    if uf not in _UF_IBGE:
+        return JSONResponse({"erro": "Informe a sigla da UF (ex.: AL)."}, status_code=422)
+    base = "https://www.cub.org.br/"
+    try:
+        async with httpx.AsyncClient(timeout=20.0, follow_redirects=True, headers={"User-Agent": "ObraMatchAvalia/1.0 (consulta de referencia de custos)"}) as cli:
+            r = await cli.get(base)
+    except Exception as e:
+        _log_custos("CUB", uf, False, type(e).__name__ + ": " + str(e))
+        return JSONResponse({"ok": False, "erro": "O portal do CUB não respondeu a partir do servidor (" + type(e).__name__ + "). Digite o valor manualmente."}, status_code=503)
+    if r.status_code != 200:
+        _log_custos("CUB", uf, False, f"HTTP {r.status_code}")
+        return JSONResponse({"ok": False, "erro": f"O portal do CUB respondeu {r.status_code}. Digite o valor manualmente."}, status_code=503)
+    achados = []
+    for h in re.findall(r'href=["\']([^"\']+)["\']', r.text):
+        if re.search(r"pdf|cub|" + uf.lower(), h, re.I):
+            u = urljoin(base, h)
+            if u not in achados:
+                achados.append(u)
+    _log_custos("CUB", uf, True, f"HTTP 200, {len(r.text)} bytes, {len(achados)} links")
+    return {"ok": True, "status": r.status_code, "tamanho": len(r.text), "links": achados[:40], "obs": "Portal acessível. A leitura automática dos valores ainda depende da estrutura das páginas; confira os links."}
 
 
 @app.get("/api/custos/estados")

@@ -115,3 +115,21 @@ def test_sinapi_ibge_endpoint(monkeypatch):
     j = cl.get("/api/custos/sinapi?uf=pe").json()
     assert j["meses"][-1]["valor"] == 1799.75 and j["meses"][-1]["mes"] == "2026-10"
     assert cl.get("/api/custos/sinapi?uf=XX").status_code == 422
+
+
+def test_log_custos_registra_falha_cub(monkeypatch):
+    from fastapi.testclient import TestClient
+    from app import main
+    main._LOG_CUSTOS.clear()
+
+    class C:
+        def __init__(self, **k): pass
+        async def __aenter__(self): return self
+        async def __aexit__(self, *a): pass
+        async def get(self, url): raise main.httpx.ConnectError("x")
+
+    monkeypatch.setattr(main.httpx, "AsyncClient", C)
+    cl = TestClient(main.app)
+    assert cl.get("/api/custos/cub?uf=AL").status_code == 503
+    reg = cl.get("/api/custos/log").json()["registros"]
+    assert reg[0]["fonte"] == "CUB" and reg[0]["ok"] is False
