@@ -828,7 +828,7 @@ async def api_custos_cub(uf: str = "", projeto: str = ""):
         _CACHE_CUB[uf] = (time.time(), res)
         return res
     except LookupError as e:
-        motivo = {"sem_fonte": "não achei o boletim do Sinduscon deste estado nem no portal da CBIC (o caso ficou registrado para correção)", "boletim_nao_encontrado": "não achei o boletim mais recente no site do Sinduscon", "tabela_nao_reconhecida": "abri o boletim, mas não reconheci a tabela"}.get(str(e), str(e))
+        motivo = {"sem_fonte": "este estado não publica no portal da CBIC e o site do Sinduscon local ainda não está ligado ao app", "boletim_nao_encontrado": "não achei o boletim mais recente no site do Sinduscon", "tabela_nao_reconhecida": "abri o boletim, mas não reconheci a tabela"}.get(str(e), str(e))
         _log_custos("CUB", uf, False, motivo)
     except Exception as e:  # noqa: BLE001
         motivo = "o site do Sinduscon não respondeu"
