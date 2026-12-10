@@ -140,7 +140,11 @@ async def _cbic(cli, uf: str, log) -> dict | None:
         tab = ler_tabela(re.sub(r"<[^>]+>", " ", r.text))
         if len(tab) >= 5:
             return {"uf": uf, "mes": ler_mes(re.sub(r"<[^>]+>", " ", r.text)), "projetos": tab, "fonte": "CBIC — portal oficial do CUB/m² (cub.org.br)", "url": base}
-        log(f"CBIC {base}: página sem tabela; links: " + " ".join(_links(r.text, base)[:25]))
+        h = r.text
+        forms = re.findall(r"<form[^>]*>", h, re.I)
+        sels = [(m.group(1), re.findall(r'<option[^>]*value=["\']?([^"\'>\s]*)', m.group(2), re.I)[:8]) for m in re.finditer(r'<select[^>]*name=["\']?([^"\'>\s]+)[^>]*>(.*?)</select>', h, re.I | re.S)]
+        js = re.findall(r'(?:url|action|ajax|fetch|\.php|\.aspx|/api/)[^"\'<>]{0,80}', h, re.I)[:12]
+        log(f"CBIC {base}: sem tabela; forms={forms[:3]} selects={sels[:4]} js={js}")
     return None
 
 
