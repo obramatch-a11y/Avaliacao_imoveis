@@ -51,10 +51,12 @@
     it.push({ n: "Pontos influentes", v: String(R.observacoes_influentes.length), c: R.observacoes_influentes.length ? "me" : "ok" });
     return IE.G.painel(it);
   }
+  function fmtOrig(R) { var t = R.matriz && R.matriz.dependente && R.matriz.dependente.transformacao, f = { ln: Math.exp, raiz: function (v) { return v * v; }, inversa: function (v) { return v ? 1 / v : NaN; }, quadrado: function (v) { return v >= 0 ? Math.sqrt(v) : NaN; } }[t];
+    return f ? function (v) { var x = f(v); return isFinite(x) ? nf0.format(x) : ""; } : null; }
   function graficosModelo(R, doc) {
     var m = R.modelo, G = IE.G, est = R.estimativa, h = painelDecisao(R), un = (R.dependente && R.dependente.nome) || (R.matriz.dependente && R.matriz.dependente.nome) || "";
     if (est) h += G.estimativa(valoresOriginais(R), est.escala_original, un);
-    h += G.importancia(m.nomes, m.t, m.p_valores, m.gl_residuos) + "<div class=\"gpair\">" + G.obsAjust(R.observacoes, infoPt) + G.qq(R.observacoes) + "</div>" + G.cook(R.observacoes, m.n, m.k + 1, infoPt);
+    h += G.importancia(m.nomes, m.t, m.p_valores, m.gl_residuos) + "<div class=\"gpair\">" + G.obsAjust(R.observacoes, infoPt, fmtOrig(R), un) + G.qq(R.observacoes) + "</div>" + G.cook(R.observacoes, m.n, m.k + 1, infoPt);
     return h;
   }
   function infoPt(id) {
