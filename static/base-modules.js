@@ -664,8 +664,9 @@
     return { modelo: dadosParaIA(ctx), cenarios: ctx.sim ? ctx.sim.cenarios.map(function (c) { return c.viavel === false ? { id: c.id, titulo: c.titulo, viavel: false } : { id: c.id, titulo: c.titulo, o_que_muda: c.o_que_muda, n: c.n, k: c.k, r2_aj: f(c.r2_aj), F_p: f(c.F_p), pior_p_regressor: f(c.pior_p), item2: c.item2 || "não atende", item5: c.item5 || "não atende", item6: c.item6 || "não atende", categorias_ralas: c.categorias_ralas, jb_p: f(c.jb_p), influentes: c.influentes, box_cox: c.box_cox, retira_amostras: c.retira_amostras, perde_localizacao: c.perde_localizacao || undefined, cp_mallows: c.cp_mallows }; }) : [] };
   }
   function grauTxt(g) { return g ? "Grau\u00a0" + g : "não\u00a0atende"; }
-  function pedeIA(tipo, dados) {
-    return fetch("/api/ia/texto", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo: tipo, dados: dados }) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.erro || j.detail || "A IA não respondeu."); return j; }); }, function () { throw new Error("falha de conexão com a IA"); });
+  function pedeIA(tipo, dados, tent) { tent = tent || 0;
+    return fetch("/api/ia/texto", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tipo: tipo, dados: dados }) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.erro || j.detail || "A IA não respondeu."); return j; }); },
+      function () { if (tent < 2) return new Promise(function (ok) { setTimeout(ok, 5000); }).then(function () { return pedeIA(tipo, dados, tent + 1); }); throw new Error("o servidor não respondeu (pode estar reiniciando ou atualizando). Espere um minuto e toque de novo"); });
   }
   function limpaIA(t) { return String(t || "").replace(/\$([^$\n]{0,60}[\\^_{][^$\n]{0,60})\$/g, "$1").replace(/\^2/g, "²").replace(/\\(?:times|cdot)/g, "×").replace(/\\(?:ge|geq)/g, "≥").replace(/\\(?:le|leq)/g, "≤").replace(/[{}]/g, "").replace(/\*\*\*/g, "**"); }
   function textoHtml(t) { t = limpaIA(t); /* texto simples da IA → parágrafos, listas e negrito (sempre escapado) */
