@@ -725,6 +725,68 @@ async def api_fatores(corpo: dict = Body(...)):
         return JSONResponse({"erro": str(e)}, status_code=422)
 
 
+@app.post("/api/custos/evolutivo")
+async def api_evolutivo(corpo: dict = Body(...)):
+    from app.custos import evolutivo
+    try:
+        return evolutivo(corpo)
+    except ValueError as e:
+        return JSONResponse({"erro": str(e)}, status_code=422)
+
+
+@app.post("/api/custos/involutivo")
+async def api_involutivo(corpo: dict = Body(...)):
+    from app.custos import involutivo
+    try:
+        return involutivo(corpo)
+    except ValueError as e:
+        return JSONResponse({"erro": str(e)}, status_code=422)
+
+
+_UF_IBGE = {"RO": 11, "AC": 12, "AM": 13, "RR": 14, "PA": 15, "AP": 16, "TO": 17, "MA": 21, "PI": 22, "CE": 23, "RN": 24, "PB": 25, "PE": 26, "AL": 27, "SE": 28, "BA": 29, "MG": 31, "ES": 32, "RJ": 33, "SP": 35, "PR": 41, "SC": 42, "RS": 43, "MS": 50, "MT": 51, "GO": 52, "DF": 53}
+_MESES_PT = ["", "janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
+_CACHE_SINAPI: dict = {}
+
+
+@app.get("/api/custos/sinapi")
+async def api_custos_sinapi(uf: str = ""):
+    """Custo médio SINAPI (R$/m²) por UF, direto da API oficial do IBGE (SIDRA, tabela 2296)."""
+    import time
+    uf = uf.strip().upper()
+    if uf not in _UF_IBGE:
+        return JSONResponse({"erro": "Informe a sigla da UF (ex.: PE)."}, status_code=422)
+    c = _CACHE_SINAPI.get(uf)
+    if c and time.time() - c[0] < 6 * 3600:
+        return c[1]
+    url = f"https://apisidra.ibge.gov.br/values/t/2296/n3/{_UF_IBGE[uf]}/v/48/p/last%2012/f/c"
+    try:
+        async with httpx.AsyncClient(timeout=20.0) as cli:
+            r = await cli.get(url)
+            r.raise_for_status()
+            dados = r.json()[1:]
+    except Exception:
+        return JSONResponse({"erro": "Não consegui consultar o IBGE agora. Digite o valor manualmente ou tente de novo mais tarde."}, status_code=503)
+    meses = []
+    for d in dados:
+        try:
+            v, p = float(d["V"]), str(d["D3C"])
+            meses.append({"mes": f"{p[:4]}-{p[4:6]}", "nome": f"{_MESES_PT[int(p[4:6])]} {p[:4]}", "valor": v})
+        except (KeyError, ValueError):
+            continue
+    meses.sort(key=lambda m: m["mes"])
+    if not meses:
+        return JSONResponse({"erro": "O IBGE não retornou valores para esta UF."}, status_code=404)
+    res = {"uf": uf, "fonte": "IBGE/SIDRA, tabela 2296 (SINAPI), custo médio por m²", "meses": meses}
+    _CACHE_SINAPI[uf] = (time.time(), res)
+    return res
+
+
+@app.get("/api/custos/estados")
+async def api_custos_estados():
+    from app.custos import HEIDECKE
+    return {"estados": [{"codigo": k, "nome": n, "coef": c} for k, (n, c) in HEIDECKE.items()]}
+
+
 @app.post("/api/exploratoria")
 async def api_exploratoria(corpo: dict = Body(...)):
     from app.modelagem import exploratoria

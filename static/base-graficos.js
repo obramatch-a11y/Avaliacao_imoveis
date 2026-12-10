@@ -128,6 +128,23 @@
         "O ponto é a mediana e o traço vai do menor ao maior valor do grupo. Grupos com poucas amostras são pouco confiáveis; os que se sobrepõem muito podem ser agrupados (códigos alocados).");
     },
 
+
+    /* Composição do valor evolutivo: terreno, benfeitorias depreciadas e depreciação */
+    composicao: function (r) {
+      var partes = [["Terreno", r.terreno, AZ], ["Benfeitorias (reedição)", r.custo_reedicao_total, VD], ["Depreciação", r.depreciacao_total, "#d19a1c"]], tot = r.terreno + r.custo_novo_total;
+      if (!(tot > 0)) return ""; var W = 540, H = 86, L = 8, sx = function (x) { return L + x / tot * (W - 2 * L); }, x = L, s = "";
+      partes.forEach(function (p) { var w = sx(p[1]) - L; if (w < 0.5) return; s += '<rect x="' + x + '" y="22" width="' + w + '" height="26" fill="' + p[2] + '" opacity=".85"/><text x="' + (x + w / 2) + '" y="40" text-anchor="middle" style="fill:#fff;font-weight:600">' + (w > 60 ? nf0.format(p[1] / tot * 100) + "%" : "") + '</text><text x="' + x + '" y="64">' + esc(p[0]) + '</text><text x="' + x + '" y="76">' + nf0.format(p[1]) + "</text>"; x += w; });
+      return fig("Como o valor se compõe (custo novo total + terreno)", '<svg class="g" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Composição do valor">' + s + "</svg>", "A depreciação é a parte do custo novo que já foi consumida; o restante entra no valor.");
+    },
+
+    /* Pares de valores (A × B) de métodos diferentes */
+    metodos: function (rows) {
+      var R2 = rows.filter(function (r) { return isFinite(r[1]) && isFinite(r[2]); }); if (!R2.length) return "";
+      var mx = Math.max.apply(null, [].concat.apply([], R2.map(function (r) { return [r[1], r[2]]; }))) * 1.12, W = 540, rh = 44, H = R2.length * rh + 18, L = 12, sx = function (x) { return L + Math.max(0, x) / mx * (W - L - 90); }, s = "";
+      R2.forEach(function (r, i) { var y = 8 + i * rh; s += '<text x="' + L + '" y="' + (y + 9) + '" class="t">' + esc(r[0]) + '</text><rect x="' + L + '" y="' + (y + 14) + '" width="' + Math.max(1, sx(r[1]) - L) + '" height="9" fill="' + AZ + '" opacity=".85"/><text x="' + (sx(r[1]) + 4) + '" y="' + (y + 22) + '">A ' + nf0.format(r[1]) + '</text><rect x="' + L + '" y="' + (y + 26) + '" width="' + Math.max(1, sx(r[2]) - L) + '" height="9" fill="' + VD + '" opacity=".85"/><text x="' + (sx(r[2]) + 4) + '" y="' + (y + 34) + '">B ' + nf0.format(r[2]) + "</text>"; });
+      return fig("Valores lado a lado", '<svg class="g" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Comparação entre métodos">' + s + "</svg>", "Azul = A, verde = B, conforme a tabela acima.");
+    },
+
     /* Painel de decisão: um semáforo por critério, em linguagem direta */
     painel: function (itens) {
       return '<div class="gpills">' + itens.map(function (i) { return '<span class="gpill ' + i.c + '" title="' + esc(i.t || "") + '">' + esc(i.n) + ": " + esc(i.v) + "</span>"; }).join("") + "</div>";

@@ -265,7 +265,7 @@ window.IE = window.IE || {};
   IE.emit = function (ev, d) { (ouvintes[ev] || []).forEach(function (f) { try { f(d); } catch (e) { console.error(e); } }); };
   IE.modulos = []; IE.mod = {};
   IE.TABS = [["avaliando", "Imóvel avaliando"], ["pesquisa", "Pesquisa de mercado"], ["base", "Base amostral"], ["variaveis", "Variáveis"], ["analise", "Análise estatística"], ["exportar", "Exportação"]];
-  IE.SUB = ["exploratoria", "matriz", "modelo", "fatores", "geografia"]; IE.SUBN = { exploratoria: "Análise exploratória", matriz: "Matriz de dados", modelo: "Modelagem", fatores: "Fatores", geografia: "Geografia" };
+  IE.SUB = ["exploratoria", "matriz", "modelo", "fatores", "custos", "geografia"]; IE.SUBN = { exploratoria: "Análise exploratória", matriz: "Matriz de dados", modelo: "Modelagem", fatores: "Fatores", custos: "Evolutivo/Involutivo", geografia: "Geografia" };
   IE.RAIL = ["projetos", "banco", "ia", "nuvem"];
   IE.ICONES = { projetos: "M2 4.5h4l1.2 1.5H14v6.5H2z", avaliando: "M2.5 8 8 3l5.5 5M4 7.5V13h8V7.5", pesquisa: "M7 3a4 4 0 100 8 4 4 0 000-8zM10 10l3.5 3.5", base: "M2 3h12v10H2zM2 6.5h12M6 3v10",
     variaveis: "M3 5h10M3 11h10M6 3v4M10 9v4", exploratoria: "M3 13V8M7 13V4M11 13V6M2 13.5h12", matriz: "M2.5 2.5h11v11h-11zM6.2 2.5v11M9.8 2.5v11M2.5 6.2h11M2.5 9.8h11", modelo: "M2 13h12M3 11l3-3 2.5 2L13 4",

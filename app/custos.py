@@ -1,0 +1,144 @@
+"""Métodos evolutivo e involutivo (NBR 14653-1/-2) e depreciação de Ross-Heidecke.
+Nenhum parâmetro de mercado (custo, BDI, lucro, taxas, fatores) tem valor padrão: tudo é informado e justificado pelo avaliador."""
+from __future__ import annotations
+import math
+
+# Coeficientes de Heidecke por estado de conservação (Dantas, quadro 3.4; Moreira/Fiker, tabela de Ross-Heidecke)
+HEIDECKE = {
+    "a": ("Novo", 0.0),
+    "b": ("Entre novo e regular", 0.00032),
+    "c": ("Regular", 0.0252),
+    "d": ("Entre regular e reparos simples", 0.0809),
+    "e": ("Reparos simples", 0.181),
+    "f": ("Entre reparos simples e importantes", 0.332),
+    "g": ("Reparos importantes", 0.526),
+    "h": ("Entre reparos importantes e sem valor", 0.752),
+    "i": ("Sem valor (demolição)", 1.0),
+}
+
+
+def _f(x):
+    try:
+        v = float(str(x).replace(",", ".")) if isinstance(x, str) else float(x)
+        return v if math.isfinite(v) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def ross(idade: float, vida_util: float) -> float:
+    """Depreciação de Ross como fração do custo depreciável: (α² + α)/2, α = idade/vida útil (limitado a 1)."""
+    if vida_util <= 0:
+        raise ValueError("A vida útil deve ser maior que zero.")
+    a = min(max(idade / vida_util, 0.0), 1.0)
+    return (a * a + a) / 2.0
+
+
+def ross_heidecke(idade: float, vida_util: float, estado: str) -> float:
+    """Coeficiente misto d = ross + (1 - ross)·c, em fração do custo depreciável."""
+    if estado not in HEIDECKE:
+        raise ValueError("Estado de conservação inválido (use a a i).")
+    r = ross(idade, vida_util)
+    return r + (1.0 - r) * HEIDECKE[estado][1]
+
+
+def _exige(d: dict, campos: list[tuple[str, str]], bloco: str):
+    falta = [rot for k, rot in campos if _f(d.get(k)) is None]
+    if falta:
+        raise ValueError(f"{bloco}: informe " + ", ".join(falta) + ".")
+
+
+def _just(d: dict, rot: str):
+    if not str(d.get("justificativa") or "").strip():
+        raise ValueError(f"{rot}: informe a justificativa/fonte.")
+
+
+def evolutivo(cfg: dict) -> dict:
+    """Valor = (terreno + benfeitorias depreciadas) × fator de comercialização."""
+    t = cfg.get("terreno") or {}
+    vt = _f(t.get("valor"))
+    if vt is None:
+        a, u = _f(t.get("area")), _f(t.get("valor_unitario"))
+        if a is None or u is None:
+            raise ValueError("Terreno: informe o valor total ou a área e o valor unitário (R$/m²).")
+        vt = a * u
+    if vt < 0:
+        raise ValueError("Terreno: valor negativo.")
+    _just(t, "Terreno")
+    bens = cfg.get("benfeitorias") or []
+    if not bens:
+        raise ValueError("Informe ao menos uma benfeitoria.")
+    linhas, soma_ca, soma_cn = [], 0.0, 0.0
+    for i, b in enumerate(bens, 1):
+        rot = f"Benfeitoria {i}"
+        _exige(b, [("area", "a área (m²)"), ("custo_unitario", "o custo unitário (R$/m²)"), ("residual_pct", "o valor residual (%)"), ("idade", "a idade (anos)"), ("vida_util", "a vida útil (anos)")], rot)
+        _just(b, rot + " (custo unitário)")
+        if b.get("estado") not in HEIDECKE:
+            raise ValueError(f"{rot}: escolha o estado de conservação.")
+        area, cu, res, idade, vida = (_f(b[k]) for k in ("area", "custo_unitario", "residual_pct", "idade", "vida_util"))
+        if not 0 <= res <= 100:
+            raise ValueError(f"{rot}: o residual deve estar entre 0 e 100%.")
+        cn = area * cu
+        cd = cn * (1 - res / 100.0)
+        d = ross_heidecke(idade, vida, b["estado"])
+        dep = d * cd
+        ca = cn - dep
+        soma_cn += cn
+        soma_ca += ca
+        linhas.append({"descricao": b.get("descricao") or f"Benfeitoria {i}", "area": area, "custo_unitario": cu, "custo_novo": cn, "custo_depreciavel": cd,
+                       "idade": idade, "vida_util": vida, "estado": b["estado"], "estado_nome": HEIDECKE[b["estado"]][0], "coef_ross": ross(idade, vida),
+                       "coef_heidecke": HEIDECKE[b["estado"]][1], "coef_depreciacao": d, "depreciacao": dep, "custo_reedicao": ca})
+    fc = cfg.get("comercializacao") or {}
+    f = _f(fc.get("valor"))
+    if f is None or f <= 0:
+        raise ValueError("Fator de comercialização: informe o valor (use 1,00 se não houver diferença, justificando).")
+    _just(fc, "Fator de comercialização")
+    base = vt + soma_ca
+    total = base * f
+    return {"terreno": vt, "benfeitorias": linhas, "custo_novo_total": soma_cn, "custo_reedicao_total": soma_ca, "depreciacao_total": soma_cn - soma_ca,
+            "subtotal": base, "fator_comercializacao": f, "valor": total,
+            "participacao": {"terreno": vt / base if base else None, "benfeitorias": soma_ca / base if base else None},
+            "obs": "Resultado informativo; grau de fundamentação/precisão não é declarado pelo app. Parâmetros e justificativas são do avaliador (NBR 14653-1, método evolutivo)."}
+
+
+CAMPOS_INV = [("area_vendavel", "a área vendável (m²)"), ("preco_venda_m2", "o preço de venda (R$/m²)"), ("area_construida", "a área construída (m²)"),
+              ("custo_m2", "o custo de construção (R$/m²)"), ("outras_despesas_pct", "as demais despesas da obra (%)"), ("despesas_venda_pct", "as despesas de venda e impostos (%)"),
+              ("lucro_pct", "o lucro do empreendedor (% do VGV)"), ("prazo_obra_meses", "o prazo médio de desembolso da obra (meses)"),
+              ("prazo_receb_meses", "o prazo médio de recebimento (meses)"), ("taxa_mensal_pct", "a taxa de desconto mensal (%)"), ("aquisicao_pct", "os custos de aquisição do terreno (%)")]
+
+
+def _terreno_inv(c: dict, preco_f: float = 1.0, custo_f: float = 1.0) -> dict:
+    i = c["taxa_mensal_pct"] / 100.0
+    vgv = c["area_vendavel"] * c["preco_venda_m2"] * preco_f
+    receita = vgv * (1 - c["despesas_venda_pct"] / 100.0)
+    custo = c["area_construida"] * c["custo_m2"] * custo_f * (1 + c["outras_despesas_pct"] / 100.0)
+    vp_r = receita / (1 + i) ** c["prazo_receb_meses"]
+    vp_c = custo / (1 + i) ** c["prazo_obra_meses"]
+    lucro = vgv * c["lucro_pct"] / 100.0
+    terreno = (vp_r - vp_c - lucro) / (1 + c["aquisicao_pct"] / 100.0)
+    return {"vgv": vgv, "receita_liquida": receita, "custo_obra": custo, "vp_receita": vp_r, "vp_custo": vp_c, "lucro": lucro, "terreno": terreno}
+
+
+def involutivo(cfg: dict) -> dict:
+    """Valor residual do terreno a partir de um empreendimento hipotético (VGV − custos − lucro, a valor presente)."""
+    _exige(cfg, CAMPOS_INV, "Involutivo")
+    _just(cfg.get("justificativa_projeto") and {"justificativa": cfg["justificativa_projeto"]} or {}, "Projeto hipotético (aproveitamento eficiente)")
+    c = {k: float(_f(cfg[k])) for k, _ in CAMPOS_INV}
+    for k in ("area_vendavel", "preco_venda_m2", "area_construida", "custo_m2"):
+        if c[k] <= 0:
+            raise ValueError(f"Involutivo: {k} deve ser maior que zero.")
+    for k in ("prazo_obra_meses", "prazo_receb_meses"):
+        if c[k] < 0:
+            raise ValueError("Os prazos não podem ser negativos.")
+    if c["taxa_mensal_pct"] < 0 or c["taxa_mensal_pct"] > 20:
+        raise ValueError("Taxa mensal fora do intervalo plausível (0 a 20%).")
+    base = _terreno_inv(c)
+    var = [-0.2, -0.1, 0.0, 0.1, 0.2]
+    grade = [[_terreno_inv(c, 1 + p, 1 + q)["terreno"] for p in var] for q in var]
+    a_t = _f(cfg.get("area_terreno"))
+    out = dict(base)
+    out.update({"valor_terreno": base["terreno"], "viavel": base["terreno"] > 0, "valor_m2_terreno": (base["terreno"] / a_t) if a_t and a_t > 0 else None,
+                "sensibilidade": {"variacoes": var, "linhas_custo": var, "colunas_preco": var, "terreno": grade},
+                "obs": "Resultado informativo; depende do projeto hipotético e dos parâmetros informados (NBR 14653-1, método involutivo). Terreno ≤ 0 indica empreendimento inviável nas premissas."})
+    if base["terreno"] <= 0:
+        out["alerta"] = "Com estas premissas o empreendimento não comporta valor de terreno positivo. Revise preço de venda, custo, lucro ou prazos."
+    return out
