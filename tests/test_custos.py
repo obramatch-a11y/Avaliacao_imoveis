@@ -213,3 +213,20 @@ def test_paggo_json_embutido():
     html = '<script>self.__next_f.push([1,"{\\\\"onerado\\\\":{\\\\"padroes\\\\":{' + corpo + '}},\\\\"desonerado\\\\":{\\\\"padroes\\\\":{\\\\"R1_N\\\\":{\\\\"valor\\\\":1.0}}}"])</script>'
     t = ler_json_paggo(html)
     assert len(t) == len(PROJETOS) and t["R1-N"] == 2355.79 and t["GI"] == 1164.02 and t["CAL8-A"] == 2574.68
+
+
+def test_evolutivo_area_relativa_condominio():
+    cfg = {"terreno": {"area": 1000, "valor_unitario": 500, "justificativa": "x", "fracao_ideal_pct": 2},
+           "benfeitorias": [{"area": 80, "area_comum": 20, "coef_equiv": 0.5, "custo_unitario": 2000, "justificativa": "x", "residual_pct": 0, "idade": 0, "vida_util": 50, "estado": "a"}],
+           "comercializacao": {"valor": 1, "justificativa": "x"}}
+    r = evolutivo(cfg)
+    assert r["terreno_inteiro"] == 500000 and r["terreno"] == 10000 and r["area_relativa_terreno"] == 20
+    b = r["benfeitorias"][0]
+    assert b["area_equivalente"] == 50 and b["custo_novo"] == 100000
+    cfg["terreno"]["fracao_ideal_pct"] = 120
+    with pytest.raises(ValueError):
+        evolutivo(cfg)
+    cfg["terreno"]["fracao_ideal_pct"] = None
+    cfg["benfeitorias"][0]["coef_equiv"] = 0
+    with pytest.raises(ValueError):
+        evolutivo(cfg)

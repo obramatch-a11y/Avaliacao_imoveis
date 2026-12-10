@@ -63,6 +63,15 @@ def evolutivo(cfg: dict) -> dict:
         vt = a * u
     if vt < 0:
         raise ValueError("Terreno: valor negativo.")
+    # unidade em condomínio/prédio: só a parte do terreno que cabe à unidade (fração ideal = área relativa do terreno)
+    fi = _f(t.get("fracao_ideal_pct"))
+    terreno_inteiro, area_rel_terreno = vt, None
+    if fi is not None:
+        if not 0 < fi <= 100:
+            raise ValueError("Terreno: a fração ideal deve estar entre 0 e 100% (ex.: 0,85% ou 12,5%).")
+        vt = terreno_inteiro * fi / 100.0
+        a_t = _f(t.get("area"))
+        area_rel_terreno = a_t * fi / 100.0 if a_t is not None else None
     _just(t, "Terreno")
     bens = cfg.get("benfeitorias") or []
     if not bens:
@@ -77,14 +86,21 @@ def evolutivo(cfg: dict) -> dict:
         area, cu, res, idade, vida = (_f(b[k]) for k in ("area", "custo_unitario", "residual_pct", "idade", "vida_util"))
         if not 0 <= res <= 100:
             raise ValueError(f"{rot}: o residual deve estar entre 0 e 100%.")
-        cn = area * cu
+        ac = _f(b.get("area_comum")) or 0.0
+        ce = _f(b.get("coef_equiv"))
+        if ac < 0:
+            raise ValueError(f"{rot}: a área comum não pode ser negativa.")
+        if ce is not None and ce <= 0:
+            raise ValueError(f"{rot}: o coeficiente de equivalência deve ser maior que zero.")
+        area_eq = (area + ac) * (ce if ce is not None else 1.0)  # área relativa de construção (privativa + comum rateada) × equivalência de custo
+        cn = area_eq * cu
         cd = cn * (1 - res / 100.0)
         d = ross_heidecke(idade, vida, b["estado"])
         dep = d * cd
         ca = cn - dep
         soma_cn += cn
         soma_ca += ca
-        linhas.append({"descricao": b.get("descricao") or f"Benfeitoria {i}", "area": area, "custo_unitario": cu, "custo_novo": cn, "custo_depreciavel": cd,
+        linhas.append({"descricao": b.get("descricao") or f"Benfeitoria {i}", "area": area, "area_comum": ac, "coef_equiv": ce, "area_equivalente": area_eq, "custo_unitario": cu, "custo_novo": cn, "custo_depreciavel": cd,
                        "idade": idade, "vida_util": vida, "estado": b["estado"], "estado_nome": HEIDECKE[b["estado"]][0], "coef_ross": ross(idade, vida),
                        "coef_heidecke": HEIDECKE[b["estado"]][1], "coef_depreciacao": d, "depreciacao": dep, "custo_reedicao": ca})
     fc = cfg.get("comercializacao") or {}
@@ -94,7 +110,7 @@ def evolutivo(cfg: dict) -> dict:
     _just(fc, "Fator de comercialização")
     base = vt + soma_ca
     total = base * f
-    return {"terreno": vt, "benfeitorias": linhas, "custo_novo_total": soma_cn, "custo_reedicao_total": soma_ca, "depreciacao_total": soma_cn - soma_ca,
+    return {"terreno": vt, "terreno_inteiro": terreno_inteiro, "fracao_ideal_pct": fi, "area_relativa_terreno": area_rel_terreno, "benfeitorias": linhas, "custo_novo_total": soma_cn, "custo_reedicao_total": soma_ca, "depreciacao_total": soma_cn - soma_ca,
             "subtotal": base, "fator_comercializacao": f, "valor": total,
             "participacao": {"terreno": vt / base if base else None, "benfeitorias": soma_ca / base if base else None},
             "obs": "Resultado informativo; grau de fundamentação/precisão não é declarado pelo app. Parâmetros e justificativas são do avaliador (NBR 14653-1, método evolutivo)."}
