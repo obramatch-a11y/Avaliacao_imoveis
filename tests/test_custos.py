@@ -203,3 +203,13 @@ def test_paggo_tabela_html():
          "<table><tr><th>Projeto</th><th>Baixo</th><th>Normal</th><th>Alto</th></tr><tr><td>R-1</td><td>1.960,27</td><td>2.322,94</td><td>3.079,63</td></tr></table>")
     t = ler_tabelas_html(h)
     assert t["R1-N"] == 2355.79 and t["R16-N"] == 1989.28 and t["R8-A"] == 2596.00 and t["PIS"] == 1379.53 and t["CSL8-A"] == 2220.59 and t["GI"] == 1164.02 and "PP4-A" not in t
+
+
+def test_paggo_json_embutido():
+    from app.cub import ler_json_paggo, PROJETOS
+    cods = {"R1_B": 2057.99, "R1_N": 2355.79, "R1_A": 3227.77, "PP4_B": 1897.98, "PP4_N": 2262.52, "R8_B": 1810.17, "R8_N": 2037.34, "R8_A": 2596, "R16_N": 1989.28,
+            "R16_A": 2581.72, "PIS": 1379.53, "CAL8_N": 2357.9, "CAL8_A": 2574.68, "CSL8_N": 1988.56, "CSL8_A": 2220.59, "CSL16_N": 2661.05, "CSL16_A": 2966.09, "RP1Q": 2060.17, "GI": 1164.02}
+    corpo = ",".join(f'\\\\"{k}\\\\":{{\\\\"valor\\\\":{v},\\\\"var_mes\\\\":0.1}}' for k, v in cods.items())
+    html = '<script>self.__next_f.push([1,"{\\\\"onerado\\\\":{\\\\"padroes\\\\":{' + corpo + '}},\\\\"desonerado\\\\":{\\\\"padroes\\\\":{\\\\"R1_N\\\\":{\\\\"valor\\\\":1.0}}}"])</script>'
+    t = ler_json_paggo(html)
+    assert len(t) == len(PROJETOS) and t["R1-N"] == 2355.79 and t["GI"] == 1164.02 and t["CAL8-A"] == 2574.68

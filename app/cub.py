@@ -237,6 +237,22 @@ PAGGO_SLUG = {"AC": "acre", "AL": "alagoas", "AP": "amapa", "AM": "amazonas", "B
 _ROT = {"R1": "R1", "PP4": "PP4", "R8": "R8", "R16": "R16", "PIS": "PIS", "CAL8": "CAL8", "CSL8": "CSL8", "CSL16": "CSL16", "GI": "GI", "RP1Q": "RP1Q"}
 
 
+def ler_json_paggo(html: str) -> dict:
+    """Dados embutidos na página: "onerado":{"padroes":{"R1_B":{"valor":2057.99,...}}} (às vezes com aspas escapadas).
+    Usa o bloco 'onerado'; a primeira ocorrência de cada padrão é a onerada."""
+    t = html.replace('\\\\"', '"').replace('\\"', '"')
+    i = t.find('"onerado"')
+    if i >= 0:
+        t = t[i:]
+    out: dict = {}
+    for cod, v in re.findall(r'"(R1_[BNA]|PP4_[BN]|R8_[BNA]|R16_[NA]|PIS|RP1Q|CAL8_[NA]|CSL8_[NA]|CSL16_[NA]|GI)"\s*:\s*\{\s*"valor"\s*:\s*([\d.]+)', t):
+        k = cod.replace("_", "-")
+        val = float(v)
+        if 300 <= val <= 20000:
+            out.setdefault(k, val)
+    return {k: out[k] for k in PROJETOS if k in out}
+
+
 def ler_tabelas_html(html: str) -> dict:
     """Tabelas HTML com linhas 'Projeto | Baixo | Normal | Alto' (ou 'Normal | Alto'). Usa só a primeira ocorrência de cada projeto (tabela onerada vem primeiro)."""
     out: dict = {}
@@ -307,7 +323,9 @@ async def _paggo(cli, uf: str, log) -> dict | None:
     if r.status_code != 200:
         log(f"Paggo {uf}: HTTP {r.status_code}")
         return None
-    tab = ler_tabelas_html(r.text)
+    tab = ler_json_paggo(r.text)
+    if len(tab) < len(PROJETOS):
+        tab = {**ler_tabelas_html(r.text), **tab}
     txt = re.sub(r"<[^>]+>", " ", r.text)
     mes = None
     m = re.search(r"Tabela completa de (janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro) de (20\d\d)", txt, re.I)
