@@ -126,25 +126,77 @@ def _links(html: str, base: str) -> list[str]:
     return vistos
 
 
+def _form_campos(h: str) -> tuple[dict, dict]:
+    """Campos do primeiro formulário POST: selects (nome -> opções) e inputs (nome -> valor)."""
+    m = re.search(r"<form[^>]*method=[\"']?post[\"']?[^>]*>(.*?)</form>", h, re.I | re.S)
+    corpo = m.group(1) if m else h
+    sels = {}
+    for sm in re.finditer(r"<select[^>]*name=[\"']?([^\"'>\s]+)[^>]*>(.*?)</select>", corpo, re.I | re.S):
+        sels[sm.group(1)] = re.findall(r"<option[^>]*value=[\"']?([^\"'>]*)", sm.group(2), re.I)
+    ins = {}
+    for im in re.finditer(r"<input[^>]*>", corpo, re.I):
+        tag = im.group(0)
+        n = re.search(r"name=[\"']?([^\"'>\s]+)", tag, re.I)
+        if n and not re.search(r"type=[\"']?(checkbox|radio)", tag, re.I):
+            v = re.search(r"value=[\"']?([^\"'>]*)", tag, re.I)
+            ins[n.group(1)] = v.group(1) if v else ""
+    return sels, ins
+
+
 async def _cbic(cli, uf: str, log) -> dict | None:
-    """Portal oficial da CBIC (cub.org.br), que reúne os CUBs estaduais."""
-    for base in (f"http://www.cub.org.br/cub-m2-estadual/{uf}/", "http://www.cub.org.br/cub-m2-estadual"):
+    """Portal oficial da CBIC (cub.org.br): envia o formulário 'Tabela do CUB/m²' para a UF e lê a tabela devolvida (HTML ou PDF)."""
+    import datetime as dt
+    url = "http://www.cub.org.br/cub-m2-estadual"
+    try:
+        r = await cli.get(url, timeout=12.0)
+    except Exception as e:  # noqa: BLE001
+        log(f"CBIC: {type(e).__name__}")
+        return None
+    sels, ins = _form_campos(r.text)
+    hoje = dt.date.today()
+    tentativas = []
+    for atras in range(0, 4):
+        a, m = hoje.year, hoje.month - atras
+        while m < 1:
+            m += 12; a -= 1
+        tentativas.append((a, m))
+    vistos = set()
+    for a, m in tentativas:
+        dados = dict(ins)
+        for nome, ops in sels.items():
+            ops2 = [o for o in ops if o not in ("", "--", "-1", "0")]
+            if nome == "uf":
+                dados[nome] = uf
+            elif nome == "relatorio":
+                dados[nome] = "tabela-cub-m2"
+            elif nome == "ano":
+                dados[nome] = str(a)
+            elif "mes" in nome.lower():
+                alvo = [o for o in ops2 if o.lstrip("0") == str(m)]
+                dados[nome] = alvo[0] if alvo else (f"{m:02d}" if not ops2 else ops2[-1])
+            else:
+                dados[nome] = ops2[0] if ops2 else (ops[0] if ops else "")
+        chave = tuple(sorted(dados.items()))
+        if chave in vistos:
+            continue
+        vistos.add(chave)
         try:
-            r = await cli.get(base, timeout=12.0)
+            r2 = await cli.post(url, data=dados, timeout=20.0)
         except Exception as e:  # noqa: BLE001
-            log(f"CBIC {base}: {type(e).__name__}")
+            log(f"CBIC POST {dados}: {type(e).__name__}")
             continue
-        if r.status_code != 200:
-            log(f"CBIC {base}: HTTP {r.status_code}")
-            continue
-        tab = ler_tabela(re.sub(r"<[^>]+>", " ", r.text))
+        tipo = r2.headers.get("content-type", "")
+        if r2.content[:4] == b"%PDF":
+            txt = pdf_texto(r2.content)
+        else:
+            txt = re.sub(r"<[^>]+>", " ", r2.text)
+        tab = ler_tabela(txt)
         if len(tab) >= 5:
-            return {"uf": uf, "mes": ler_mes(re.sub(r"<[^>]+>", " ", r.text)), "projetos": tab, "fonte": "CBIC — portal oficial do CUB/m² (cub.org.br)", "url": base}
-        h = r.text
-        forms = re.findall(r"<form[^>]*>", h, re.I)
-        sels = [(m.group(1), re.findall(r'<option[^>]*value=["\']?([^"\'>\s]*)', m.group(2), re.I)[:8]) for m in re.finditer(r'<select[^>]*name=["\']?([^"\'>\s]+)[^>]*>(.*?)</select>', h, re.I | re.S)]
-        js = re.findall(r'(?:url|action|ajax|fetch|\.php|\.aspx|/api/)[^"\'<>]{0,80}', h, re.I)[:12]
-        log(f"CBIC {base}: sem tabela; forms={forms[:3]} selects={sels[:4]} js={js}")
+            mes = ler_mes(txt) or f"{a}-{m:02d}"
+            return {"uf": uf, "mes": mes, "projetos": tab, "fonte": "CBIC — portal oficial do CUB/m² (cub.org.br), dados do Sinduscon estadual", "url": url + f" (UF {uf})"}
+        trecho = re.sub(r"\s+", " ", txt)
+        k = trecho.find("R-1")
+        log(f"CBIC POST {dados}: HTTP {r2.status_code} {tipo[:30]} {len(r2.content)}B, {len(tab)} projetos; trecho: {trecho[max(0, k - 200):k + 300] if k >= 0 else trecho[:400]}; selects={ {n: o[:6] for n, o in sels.items()} }")
     return None
 
 

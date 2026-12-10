@@ -168,3 +168,10 @@ def test_prompt_ia_custos_nao_sugere_valores():
         p = ia.montar_prompt_texto(t, {"evolutivo_resultado": {"valor": 1000}})
         assert "NÃO sugira valores de mercado" in p or "Não invente números" in p
         assert "grau de fundamentação" in p
+
+
+def test_form_campos_cbic():
+    from app.cub import _form_campos
+    h = '<form action="" method="POST"><select name="uf"><option value="--">--</option><option value="AL">AL</option></select><select name="relatorio"><option value="tabela-cub-m2">x</option></select><input type="hidden" name="tk" value="9"><input type="submit" name="enviar" value="Gerar"></form>'
+    s, i = _form_campos(h)
+    assert s["uf"] == ["--", "AL"] and i == {"tk": "9", "enviar": "Gerar"}
