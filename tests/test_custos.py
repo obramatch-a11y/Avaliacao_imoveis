@@ -170,8 +170,25 @@ def test_prompt_ia_custos_nao_sugere_valores():
         assert "grau de fundamentação" in p
 
 
-def test_form_campos_cbic():
-    from app.cub import _form_campos
-    h = '<form action="" method="POST"><select name="uf"><option value="--">--</option><option value="AL">AL</option></select><select name="relatorio"><option value="tabela-cub-m2">x</option></select><input type="hidden" name="tk" value="9"><input type="submit" name="enviar" value="Gerar"></form>'
-    s, i = _form_campos(h)
-    assert s["uf"] == ["--", "AL"] and i == {"tk": "9", "enviar": "Gerar"}
+def test_cbic_confere_sinduscon_e_tabela(monkeypatch):
+    import asyncio
+    from app import cub
+    pag = "<input type='hidden' name='csrfmiddlewaretoken' value='tk1' /><select id=\"sinduscon\" name=\"sinduscon\"><option value=\"8\">Sinduscon-DF</option></select>"
+    txt_ok = "Sinduscon-DF Outubro/2026 R-1 2.065,08 R-1 2.390,78 R-1 2.957,51 PP-4 1.871,87 PP-4 2.320,73 R-8 2.403,32 R-8 1.767,11 R-8 1.945,88 R-16 2.472,10"
+    vistos = []
+
+    class R:
+        def __init__(self, c, t=""): self.content, self.text = c, t
+
+    class C:
+        async def get(self, url, **k): return R(b"", pag)
+        async def post(self, url, data=None, **k):
+            vistos.append(data["mes"])
+            return R(b"%PDF" if len(vistos) == 2 else b"<html>", "Erro: Relatório ainda não foi publicado")
+
+    monkeypatch.setattr(cub, "pdf_texto", lambda b: txt_ok)
+    r = asyncio.run(cub._cbic(C(), "DF", lambda d: None))
+    assert r["projetos"]["R1-N"] == 2390.78 and r["sinduscon"] == "Sinduscon-DF" and len(vistos) == 2
+    monkeypatch.setattr(cub, "pdf_texto", lambda b: txt_ok.replace("DF", "MT"))
+    vistos.clear()
+    assert asyncio.run(cub._cbic(C(), "DF", lambda d: None)) is None  # PDF de outro Sinduscon é rejeitado
