@@ -30,7 +30,7 @@ with sync_playwright() as p:
     href = pg.get_attribute("#xRelR a.btn.pri", "href")
     html = pg.evaluate("(u) => fetch(u).then(r => r.text())", href)
     for sec in ["Imóvel avaliando", "Pesquisa de mercado", "Base amostral", "Variáveis do modelo", "Modelo de regressão", "Pressupostos e diagnósticos",
-                "Critérios quantitativos — ABNT NBR 14653-2:2011", "Estimativa de valor", "Considerações do avaliador", "Pressupostos, ressalvas e fatores limitantes", "Rastreabilidade"]:
+                "Critérios quantitativos — ABNT NBR 14653-2:2011", "Estimativa de valor", "Gráficos de apoio à decisão", "Considerações do avaliador", "Pressupostos, ressalvas e fatores limitantes", "Rastreabilidade"]:
         ok(sec in html, "seção: " + sec)
     ok("Contratante Teste" in html, "dados do projeto no relatório")
     ok("Intervalo de predição" in html and "Campo de arbítrio" in html, "estimativa com IC, IP e campo de arbítrio")
