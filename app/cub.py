@@ -143,6 +143,46 @@ def _form_campos(h: str) -> tuple[dict, dict]:
     return sels, ins
 
 
+async def _cbic_sinduscon(cli, html: str, url: str, uf: str, log) -> list:
+    """O campo 'sinduscon' é preenchido por JavaScript conforme a UF: descobre a chamada e devolve os ids do(s) Sinduscon(s) da UF."""
+    from urllib.parse import urljoin
+    fontes = [html]
+    for src in re.findall(r'<script[^>]*src=["\']([^"\']+)["\']', html, re.I)[:12]:
+        if "jquery" in src.lower() or "bootstrap" in src.lower():
+            continue
+        try:
+            rs = await cli.get(urljoin(url, src), timeout=10.0)
+            if rs.status_code == 200:
+                fontes.append(rs.text)
+        except Exception:  # noqa: BLE001
+            pass
+    trechos = []
+    for f in fontes:
+        for m in re.finditer(r"sinduscon", f, re.I):
+            trechos.append(f[max(0, m.start() - 160): m.start() + 220])
+    urls = []
+    for t in trechos:
+        for u in re.findall(r'["\']((?:/|https?://)[^"\']*(?:sinduscon|ajax|json|api)[^"\']*)["\']', t, re.I):
+            if u not in urls:
+                urls.append(u)
+    for u in urls:
+        alvo = urljoin(url, u)
+        for tent in (alvo.replace("{uf}", uf), alvo.rstrip("/") + "/" + uf + "/", alvo + ("&" if "?" in alvo else "?") + "uf=" + uf):
+            try:
+                rj = await cli.get(tent, timeout=10.0, headers={"X-Requested-With": "XMLHttpRequest", "Referer": url})
+            except Exception:  # noqa: BLE001
+                continue
+            if rj.status_code != 200:
+                continue
+            ids = re.findall(r'(?:value=["\']?|"(?:id|pk|value)"\s*:\s*"?)(\d+)', rj.text)
+            ids = [i for i in ids if i not in ("-1", "0")]
+            if ids:
+                log(f"CBIC: sinduscon de {uf} via {tent}: {ids[:5]}")
+                return list(dict.fromkeys(ids))
+    log("CBIC: lista de sinduscon não encontrada; trechos JS: " + " ‖ ".join(re.sub(r"\s+", " ", t) for t in trechos[:4])[:1200])
+    return []
+
+
 async def _cbic(cli, uf: str, log) -> dict | None:
     """Portal oficial da CBIC (cub.org.br): envia o formulário 'Tabela do CUB/m²' para a UF e lê a tabela devolvida (HTML ou PDF)."""
     import datetime as dt
@@ -153,6 +193,9 @@ async def _cbic(cli, uf: str, log) -> dict | None:
         log(f"CBIC: {type(e).__name__}")
         return None
     sels, ins = _form_campos(r.text)
+    sind = await _cbic_sinduscon(cli, r.text, url, uf, log)
+    if sind:
+        sels["sinduscon"] = sind
     hoje = dt.date.today()
     tentativas = []
     for atras in range(0, 4):
@@ -181,7 +224,7 @@ async def _cbic(cli, uf: str, log) -> dict | None:
             continue
         vistos.add(chave)
         try:
-            r2 = await cli.post(url, data=dados, timeout=20.0)
+            r2 = await cli.post(url, data=dados, timeout=20.0, headers={"Referer": url})
         except Exception as e:  # noqa: BLE001
             log(f"CBIC POST {dados}: {type(e).__name__}")
             continue
@@ -195,6 +238,9 @@ async def _cbic(cli, uf: str, log) -> dict | None:
             mes = ler_mes(txt) or f"{a}-{m:02d}"
             return {"uf": uf, "mes": mes, "projetos": tab, "fonte": "CBIC — portal oficial do CUB/m² (cub.org.br), dados do Sinduscon estadual", "url": url + f" (UF {uf})"}
         trecho = re.sub(r"\s+", " ", txt)
+        erros = re.findall(r'class="errorlist[^"]*"[^>]*>(.*?)</ul>', r2.text, re.S)
+        if erros:
+            log("CBIC: formulário recusado: " + re.sub(r"<[^>]+>", " ", " | ".join(erros))[:300])
         k = trecho.find("R-1")
         log(f"CBIC POST {dados}: HTTP {r2.status_code} {tipo[:30]} {len(r2.content)}B, {len(tab)} projetos; trecho: {trecho[max(0, k - 200):k + 300] if k >= 0 else trecho[:400]}; selects={ {n: o[:6] for n, o in sels.items()} }")
     return None
