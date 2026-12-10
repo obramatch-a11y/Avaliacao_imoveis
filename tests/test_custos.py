@@ -156,3 +156,11 @@ def test_parse_cub_tabela_e_endpoint(monkeypatch):
     monkeypatch.setattr(main.httpx, "AsyncClient", C)
     j = TestClient(main.app).get("/api/custos/cub?uf=pe").json()
     assert j["meses"][-1]["valor"] == 2251.90 and "não oficial" in j["fonte"]
+
+
+def test_prompt_ia_custos_nao_sugere_valores():
+    from app import ia
+    for t in ("custos_ajuda", "custos_relatorio"):
+        p = ia.montar_prompt_texto(t, {"evolutivo_resultado": {"valor": 1000}})
+        assert "NÃO sugira valores de mercado" in p or "Não invente números" in p
+        assert "grau de fundamentação" in p
