@@ -318,8 +318,7 @@ async def _paggo(cli, uf: str, log) -> dict | None:
         limpo = re.sub(r"<[^>]+>", " ", limpo)
         i = limpo.lower().find("tabela completa de")
         trecho = limpo[i:] if i >= 0 else limpo
-        corte = re.search(r"desonerad", trecho[200:], re.I)
-        tab = ler_tabela_texto_linhas(trecho[: 200 + corte.start()] if corte else trecho[:6000])
+        tab = ler_tabela_texto_linhas(trecho[:20000])  # 1ª ocorrência de cada projeto = tabela onerada
     if len(tab) < 5:
         k = r.text.find("2.") if False else r.text.find("R-1")
         log(f"Paggo {uf}: tabela não reconhecida ({len(tab)} projetos); HTML perto de R-1: {r.text[max(0, k - 300):k + 700] if k >= 0 else 'R-1 não aparece no HTML'}")
