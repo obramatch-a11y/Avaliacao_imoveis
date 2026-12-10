@@ -93,18 +93,86 @@ async def _pe_pdf_recente(cli, f: dict, inicio: int) -> list[str]:
     return []
 
 
+_MES3 = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"]
+
+
+def _al_candidatos(hoje=None) -> list[str]:
+    """Sinduscon-AL: RELATORIO-DO-CUB-NORMAL-<MÊS>-<AA>.pdf em /wp-content/uploads/sites/3/<ano>/<mês de upload>/."""
+    import datetime as dt
+    hoje = hoje or dt.date.today()
+    out = []
+    for atras in range(0, 4):
+        a, m = hoje.year, hoje.month - atras
+        while m < 1:
+            m += 12; a -= 1
+        nome = f"RELATORIO-DO-CUB-NORMAL-{_MES3[m - 1]}-{a % 100:02d}"
+        for d in (0, 1, -1, 2):
+            ua, um = a, m + d
+            if um > 12: um -= 12; ua += 1
+            if um < 1: um += 12; ua -= 1
+            for suf in ("", "-1"):
+                out.append(f"https://sinduscon.fiea.com.br/wp-content/uploads/sites/3/{ua}/{um:02d}/{nome}{suf}.pdf")
+    return out
+
+
+def _links(html: str, base: str) -> list[str]:
+    from urllib.parse import urljoin
+    vistos = []
+    for h in re.findall(r'href=["\']([^"\']+)["\']', html):
+        if re.search(r"pdf|relat|cub|tabela|download", h, re.I):
+            u = urljoin(base, h)
+            if u not in vistos:
+                vistos.append(u)
+    return vistos
+
+
+async def _cbic(cli, uf: str, log) -> dict | None:
+    """Portal oficial da CBIC (cub.org.br), que reúne os CUBs estaduais."""
+    for base in (f"http://www.cub.org.br/cub-m2-estadual/{uf}/", "http://www.cub.org.br/cub-m2-estadual"):
+        try:
+            r = await cli.get(base)
+        except Exception as e:  # noqa: BLE001
+            log(f"CBIC {base}: {type(e).__name__}")
+            continue
+        if r.status_code != 200:
+            log(f"CBIC {base}: HTTP {r.status_code}")
+            continue
+        tab = ler_tabela(re.sub(r"<[^>]+>", " ", r.text))
+        if len(tab) >= 5:
+            return {"uf": uf, "mes": ler_mes(re.sub(r"<[^>]+>", " ", r.text)), "projetos": tab, "fonte": "CBIC — portal oficial do CUB/m² (cub.org.br)", "url": base}
+        log(f"CBIC {base}: página sem tabela; links: " + " ".join(_links(r.text, base)[:25]))
+    return None
+
+
 async def buscar(uf: str, log, estado: dict) -> dict:
     import httpx
     f = FONTES.get(uf)
-    if not f:
-        raise LookupError("sem_fonte")
     async with httpx.AsyncClient(timeout=25.0, follow_redirects=True, headers={"User-Agent": "ObraMatchAvalia/1.0 (consulta mensal do CUB)"}) as cli:
-        if f["tipo"] == "wp":
-            urls = await _wp_pdf_recente(cli, f)
-        else:
-            urls = await _pe_pdf_recente(cli, f, estado.get("pe_id", 100) + 6)
+        urls = []
+        if f:
+            try:
+                if f["tipo"] == "wp":
+                    urls = await _wp_pdf_recente(cli, f)
+                else:
+                    urls = await _pe_pdf_recente(cli, f, estado.get("pe_id", 100) + 6)
+            except Exception as e:  # noqa: BLE001
+                log(f"{f['nome']}: {type(e).__name__}: {str(e)[:120]}")
+            if not urls and uf == "AL":
+                for u in _al_candidatos():
+                    try:
+                        r = await cli.head(u)
+                    except Exception:  # noqa: BLE001
+                        continue
+                    if r.status_code == 200:
+                        urls = [u]
+                        break
+                else:
+                    log("Sinduscon-AL: nenhum relatório nos endereços esperados")
         if not urls:
-            raise LookupError("boletim_nao_encontrado")
+            res = await _cbic(cli, uf, log)
+            if res:
+                return res
+            raise LookupError("sem_fonte" if not f else "boletim_nao_encontrado")
         for u in urls:
             r = await cli.get(u)
             if r.status_code != 200 or r.content[:4] != b"%PDF":

@@ -748,7 +748,7 @@ _LOG_CUSTOS: list = []
 
 def _log_custos(fonte: str, uf: str, ok: bool, detalhe: str):
     """Registra tentativas de busca de custos (memória + arquivo), para diagnóstico."""
-    reg = {"quando": datetime.utcnow().isoformat(timespec="seconds") + "Z", "fonte": fonte, "uf": uf, "ok": ok, "detalhe": detalhe[:300]}
+    reg = {"quando": datetime.utcnow().isoformat(timespec="seconds") + "Z", "fonte": fonte, "uf": uf, "ok": ok, "detalhe": detalhe[:1500]}
     _LOG_CUSTOS.append(reg)
     del _LOG_CUSTOS[:-200]
     try:
@@ -828,7 +828,7 @@ async def api_custos_cub(uf: str = "", projeto: str = ""):
         _CACHE_CUB[uf] = (time.time(), res)
         return res
     except LookupError as e:
-        motivo = {"sem_fonte": "ainda não tenho o boletim oficial do Sinduscon deste estado", "boletim_nao_encontrado": "não achei o boletim mais recente no site do Sinduscon", "tabela_nao_reconhecida": "abri o boletim, mas não reconheci a tabela"}.get(str(e), str(e))
+        motivo = {"sem_fonte": "não achei o boletim do Sinduscon deste estado nem no portal da CBIC (o caso ficou registrado para correção)", "boletim_nao_encontrado": "não achei o boletim mais recente no site do Sinduscon", "tabela_nao_reconhecida": "abri o boletim, mas não reconheci a tabela"}.get(str(e), str(e))
         _log_custos("CUB", uf, False, motivo)
     except Exception as e:  # noqa: BLE001
         motivo = "o site do Sinduscon não respondeu"
