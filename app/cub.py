@@ -130,7 +130,7 @@ async def _cbic(cli, uf: str, log) -> dict | None:
     """Portal oficial da CBIC (cub.org.br), que reúne os CUBs estaduais."""
     for base in (f"http://www.cub.org.br/cub-m2-estadual/{uf}/", "http://www.cub.org.br/cub-m2-estadual"):
         try:
-            r = await cli.get(base)
+            r = await cli.get(base, timeout=12.0)
         except Exception as e:  # noqa: BLE001
             log(f"CBIC {base}: {type(e).__name__}")
             continue
@@ -147,7 +147,7 @@ async def _cbic(cli, uf: str, log) -> dict | None:
 async def buscar(uf: str, log, estado: dict) -> dict:
     import httpx
     f = FONTES.get(uf)
-    async with httpx.AsyncClient(timeout=25.0, follow_redirects=True, headers={"User-Agent": "ObraMatchAvalia/1.0 (consulta mensal do CUB)"}) as cli:
+    async with httpx.AsyncClient(timeout=15.0, follow_redirects=True, headers={"User-Agent": "ObraMatchAvalia/1.0 (consulta mensal do CUB)"}) as cli:
         urls = []
         if f:
             try:
@@ -158,16 +158,20 @@ async def buscar(uf: str, log, estado: dict) -> dict:
             except Exception as e:  # noqa: BLE001
                 log(f"{f['nome']}: {type(e).__name__}: {str(e)[:120]}")
             if not urls and uf == "AL":
-                for u in _al_candidatos():
+                import asyncio
+                cand = _al_candidatos()
+
+                async def tenta(u):
                     try:
-                        r = await cli.head(u)
-                    except Exception:  # noqa: BLE001
-                        continue
-                    if r.status_code == 200:
-                        urls = [u]
-                        break
-                else:
-                    log("Sinduscon-AL: nenhum relatório nos endereços esperados")
+                        r = await cli.head(u, timeout=8.0)
+                        return r.status_code
+                    except Exception as e:  # noqa: BLE001
+                        return type(e).__name__
+                cods = await asyncio.gather(*[tenta(u) for u in cand])
+                urls = [u for u, c in zip(cand, cods) if c == 200][:1]
+                if not urls:
+                    from collections import Counter
+                    log("Sinduscon-AL: relatório não encontrado nos endereços esperados; respostas: " + str(dict(Counter(map(str, cods)))))
         if not urls:
             res = await _cbic(cli, uf, log)
             if res:
