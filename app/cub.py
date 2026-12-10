@@ -267,6 +267,37 @@ def ler_tabelas_html(html: str) -> dict:
     return {k: out[k] for k in PROJETOS if k in out}
 
 
+def ler_tabela_texto_linhas(texto: str) -> dict:
+    """Tabela em texto corrido 'R-1 2.057,99 2.355,79 3.227,77 PP-4 1.897,98 2.262,52 – ...' (colunas na ordem do padrão).
+    Percentuais (variações) são ignorados; usa só a primeira ocorrência de cada projeto."""
+    tokens = re.findall(r"R\$?\s*-?\s*16|CSL\s*-?\s*16|CSL\s*-?\s*8|CAL\s*-?\s*8|PP\s*-?\s*4|R\s*-\s*1(?!\d)|R\s*-\s*8|R1(?!\d)|R8|R16|PIS|RP1Q|GI|-?\d{1,2}\.\d{3},\d{2}%?|-?\d{1,3},\d{1,4}\s*%|\d{3},\d{2}%?", texto)
+    out: dict = {}
+    atual, vals = None, []
+
+    def fecha():
+        if not atual or atual in {k.split("-")[0] for k in out} | {k for k in out}:
+            return
+        pads = _PADROES.get(atual, "")
+        if not pads:
+            if vals:
+                out[atual] = vals[0]
+            return
+        if len(vals) >= len(pads):
+            for p, v in zip(pads, vals):
+                out[f"{atual}-{p}"] = v
+    for t in tokens:
+        t2 = re.sub(r"[\s\-$]", "", t).upper()
+        if t2 in _PADROES or t2.replace("R", "R", 1) in _PADROES:
+            fecha()
+            atual, vals = t2, []
+        elif not t.strip().endswith("%") and atual:
+            v = _num(t.strip().lstrip("-"))
+            if 300 <= v <= 20000 and len(vals) < 3:
+                vals.append(v)
+    fecha()
+    return {k: out[k] for k in PROJETOS if k in out}
+
+
 async def _paggo(cli, uf: str, log) -> dict | None:
     slug = PAGGO_SLUG.get(uf)
     if not slug:
@@ -283,6 +314,14 @@ async def _paggo(cli, uf: str, log) -> dict | None:
     if m:
         mes = f"{m.group(2)}-{_MESES[m.group(1).lower()]:02d}"
     if len(tab) < 5:
-        log(f"Paggo {uf}: tabela não reconhecida ({len(tab)} projetos, {len(r.text)} bytes)")
+        limpo = re.sub(r"\s+", " ", re.sub(r"<script.*?</script>|<style.*?</style>", " ", r.text, flags=re.S | re.I))
+        limpo = re.sub(r"<[^>]+>", " ", limpo)
+        i = limpo.lower().find("tabela completa de")
+        trecho = limpo[i:] if i >= 0 else limpo
+        corte = re.search(r"desonerad", trecho[200:], re.I)
+        tab = ler_tabela_texto_linhas(trecho[: 200 + corte.start()] if corte else trecho[:6000])
+    if len(tab) < 5:
+        k = r.text.find("2.") if False else r.text.find("R-1")
+        log(f"Paggo {uf}: tabela não reconhecida ({len(tab)} projetos); HTML perto de R-1: {r.text[max(0, k - 300):k + 700] if k >= 0 else 'R-1 não aparece no HTML'}")
         return None
     return {"uf": uf, "mes": mes or ler_mes(txt), "projetos": tab, "fonte": f"Sinduscon-{uf}, valores republicados por paggo.com.br (fonte não oficial; confira no Sinduscon)", "url": url, "nao_oficial": True}
