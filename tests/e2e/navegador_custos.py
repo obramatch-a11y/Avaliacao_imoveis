@@ -4,7 +4,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome", headless=True, args=["--no-sandbox"]); pg = b.new_page(viewport={"width": 1000, "height": 1800}); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto("http://127.0.0.1:8765/coleta/teste1/resultado"); pg.wait_for_function("window.IE && IE.P && IE.P.amostras.length>0", timeout=20000)
     pg.evaluate("()=>{location.hash='custos'}"); pg.wait_for_selector("#passos", timeout=10000); pg.evaluate("()=>document.querySelectorAll('details').forEach(d=>d.open=true)")
-    pg.fill("#rV", "2300"); pg.fill("#rF", "SindusCon teste"); pg.fill("#rU", "PE"); pg.fill("#rM", "2026-10"); pg.click("#rAdd")
+    pg.select_option("#rProj", "R8-N"); pg.fill("#rV", "2300"); pg.fill("#rF", "SindusCon teste"); pg.fill("#rU", "PE"); pg.fill("#rM", "2026-10"); pg.click("#rAdd")
     pg.fill("#tA", "300"); pg.fill("#tU", "1000"); pg.fill("#tJ", "comparativo teste")
     pg.select_option("#bs0", "0"); pg.fill("#ba0", "120"); pg.fill("#br0", "20"); pg.fill("#bi0", "20"); pg.fill("#bv0", "60"); pg.select_option("#be0", "c")
     pg.fill("#cF", "1"); pg.fill("#cJ", "sem diferença"); pg.click("#eGo"); pg.wait_for_selector("#eRes table", timeout=10000)
