@@ -803,31 +803,59 @@ async def api_custos_sinapi(uf: str = ""):
     return res
 
 
+_MES_ABREV = {"jan": 1, "fev": 2, "mar": 3, "abr": 4, "mai": 5, "jun": 6, "jul": 7, "ago": 8, "set": 9, "out": 10, "nov": 11, "dez": 12}
+_CACHE_CUB: dict = {}
+
+
+def _parse_cub_tabela(html: str) -> list:
+    """Extrai (mês, valor R$/m²) de uma tabela 'Mês/Ano | Valor' em HTML ou texto."""
+    t = re.sub(r"<[^>]+>", " ", html)
+    t = re.sub(r"\s+", " ", t)
+    out, vistos = [], set()
+    for m in re.finditer(r"\b(Jan|Fev|Mar|Abr|Mai|Jun|Jul|Ago|Set|Out|Nov|Dez)[a-z]*\s*/\s*(\d{2,4})\s*\|?\s*(?:R\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2})", t, re.I):
+        ano = int(m.group(2)); ano = ano + 2000 if ano < 100 else ano
+        chave = f"{ano}-{_MES_ABREV[m.group(1).lower()]:02d}"
+        valor = float(m.group(3).replace(".", "").replace(",", "."))
+        if chave in vistos or not (300 <= valor <= 20000):
+            continue
+        vistos.add(chave)
+        out.append({"mes": chave, "valor": valor})
+    out.sort(key=lambda x: x["mes"])
+    return out
+
+
 @app.get("/api/custos/cub")
 async def api_custos_cub(uf: str = ""):
-    """Tentativa de leitura do portal oficial do CUB (cub.org.br). Diagnóstico: informa se o site responde a partir do servidor."""
-    from urllib.parse import urljoin
+    """CUB R$/m² (R8-N) por UF. Lê a tabela publicada pelo agregador myside.com.br (origem: Sinduscon estadual); fonte NÃO oficial."""
+    import time
     uf = uf.strip().upper()
     if uf not in _UF_IBGE:
         return JSONResponse({"erro": "Informe a sigla da UF (ex.: AL)."}, status_code=422)
-    base = "https://www.cub.org.br/"
+    c = _CACHE_CUB.get(uf)
+    if c and time.time() - c[0] < 6 * 3600:
+        return c[1]
+    url = f"https://myside.com.br/guia-imoveis/cub-{uf.lower()}"
     try:
         async with httpx.AsyncClient(timeout=20.0, follow_redirects=True, headers={"User-Agent": "ObraMatchAvalia/1.0 (consulta de referencia de custos)"}) as cli:
-            r = await cli.get(base)
+            r = await cli.get(url)
     except Exception as e:
         _log_custos("CUB", uf, False, type(e).__name__ + ": " + str(e))
-        return JSONResponse({"ok": False, "erro": "O portal do CUB não respondeu a partir do servidor (" + type(e).__name__ + "). Digite o valor manualmente."}, status_code=503)
+        if c:
+            return {**c[1], "desatualizado": True}
+        return JSONResponse({"erro": "Não consegui consultar o CUB agora. Tente de novo mais tarde."}, status_code=503)
     if r.status_code != 200:
-        _log_custos("CUB", uf, False, f"HTTP {r.status_code}")
-        return JSONResponse({"ok": False, "erro": f"O portal do CUB respondeu {r.status_code}. Digite o valor manualmente."}, status_code=503)
-    achados = []
-    for h in re.findall(r'href=["\']([^"\']+)["\']', r.text):
-        if re.search(r"pdf|cub|" + uf.lower(), h, re.I):
-            u = urljoin(base, h)
-            if u not in achados:
-                achados.append(u)
-    _log_custos("CUB", uf, True, f"HTTP 200, {len(r.text)} bytes, {len(achados)} links")
-    return {"ok": True, "status": r.status_code, "tamanho": len(r.text), "links": achados[:40], "obs": "Portal acessível. A leitura automática dos valores ainda depende da estrutura das páginas; confira os links."}
+        _log_custos("CUB", uf, False, f"HTTP {r.status_code} em {url}")
+        if c:
+            return {**c[1], "desatualizado": True}
+        return JSONResponse({"erro": f"A fonte do CUB respondeu {r.status_code}. Tente de novo mais tarde."}, status_code=503)
+    meses = _parse_cub_tabela(r.text)
+    if not meses:
+        _log_custos("CUB", uf, False, f"HTTP 200 mas tabela não reconhecida ({len(r.text)} bytes)")
+        return JSONResponse({"erro": "Abri a fonte, mas não reconheci a tabela do CUB desta UF."}, status_code=502)
+    _log_custos("CUB", uf, True, f"{len(meses)} meses, último {meses[-1]['mes']} = {meses[-1]['valor']}")
+    res = {"uf": uf, "padrao": "R8-N", "fonte": f"CUB-{uf} (Sinduscon-{uf}), via myside.com.br — fonte não oficial; confira no sindicato", "meses": meses}
+    _CACHE_CUB[uf] = (time.time(), res)
+    return res
 
 
 @app.get("/api/custos/estados")

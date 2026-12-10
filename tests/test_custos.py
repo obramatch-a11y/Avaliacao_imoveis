@@ -133,3 +133,26 @@ def test_log_custos_registra_falha_cub(monkeypatch):
     assert cl.get("/api/custos/cub?uf=AL").status_code == 503
     reg = cl.get("/api/custos/log").json()["registros"]
     assert reg[0]["fonte"] == "CUB" and reg[0]["ok"] is False
+
+
+def test_parse_cub_tabela_e_endpoint(monkeypatch):
+    from fastapi.testclient import TestClient
+    from app import main
+    html = "<table><tr><td>Out/26</td><td>2.251,90</td><td>0,52%</td></tr><tr><td>Set/26</td><td>2.240,23</td></tr><tr><td>Set/26</td><td>2.240,23</td></tr></table>"
+    m = main._parse_cub_tabela(html)
+    assert [x["mes"] for x in m] == ["2026-09", "2026-10"] and m[-1]["valor"] == 2251.90
+    main._CACHE_CUB.clear()
+
+    class R:
+        status_code = 200
+        text = html
+
+    class C:
+        def __init__(self, **k): pass
+        async def __aenter__(self): return self
+        async def __aexit__(self, *a): pass
+        async def get(self, url): return R()
+
+    monkeypatch.setattr(main.httpx, "AsyncClient", C)
+    j = TestClient(main.app).get("/api/custos/cub?uf=pe").json()
+    assert j["meses"][-1]["valor"] == 2251.90 and "não oficial" in j["fonte"]
