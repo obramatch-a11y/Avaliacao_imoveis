@@ -10,6 +10,7 @@ function save(){
   try{localStorage.setItem(key,JSON.stringify(state));$("storage").textContent="Respostas e notas salvas neste navegador. Baixe uma cópia para guardar."}
   catch{$("storage").textContent="Gravação local indisponível. Baixe o caderno antes de sair."}
 }
+state.stars=state.stars||{};
 const solved=i=>state.answers[i]===lessons[i].certa;
 const number=i=>String(i+1).padStart(2,"0");
 function progress(){
@@ -18,11 +19,11 @@ function progress(){
   lessons.forEach((l,i)=>{
     const ok=solved(i);if(ok)n++;
     const b=document.createElement("button");
-    b.innerHTML="<i>"+(ok?"✓":number(i))+"</i>"+l.nome;
+    b.innerHTML="<i>"+(ok?"✓":number(i))+"</i>"+(state.stars[i]?"★ ":"")+l.nome;
     if(ok)b.className="done";
     if(i===state.i)b.setAttribute("aria-current","step");
     b.onclick=()=>go(i);$("modules").append(b);
-    $("choose").add(new Option((ok?"✓ ":"")+number(i)+" · "+l.nome,i,false,i===state.i));
+    $("choose").add(new Option((ok?"✓ ":"")+number(i)+" · "+(state.stars[i]?"★ ":"")+l.nome,i,false,i===state.i));
   });
   $("progress").max=lessons.length;$("progress").value=n;
   $("count").textContent=n+" de "+lessons.length;
@@ -49,8 +50,13 @@ function go(i,scroll=true){
   '<div class="task"><b>Agora é sua vez</b><p>'+l.pratica+'</p>'+
   (l.acao?'<button id="try">'+act[l.acao]+'</button> ':'')+
   (l.solucao?'<details><summary>Conferir raciocínio</summary><p>'+l.solucao+'</p></details>':'')+
-  '<button id="write">Anotar</button></div><h3>'+l.pergunta+'</h3><div class="answers"></div><div id="feedback" role="status"></div>'+
+  '<button id="star"></button> <button id="write">Anotar</button></div><h3>'+l.pergunta+'</h3><div class="answers"></div><div id="feedback" role="status"></div>'+
   '<div class="navrow"><button id="prev" '+(i===0?"disabled":"")+'>Anterior</button><button class="primary" id="next"></button></div><small>Você pode avançar e voltar. O progresso conta as questões resolvidas corretamente.</small>';
+  function star(){
+    $("star").textContent=state.stars[i]?"Remover dos favoritos":"Favoritar aula";
+    $("star").setAttribute("aria-pressed",!!state.stars[i]);
+  }
+  star();$("star").onclick=()=>{state.stars[i]=!state.stars[i];star();progress();save()};
   $("notes").value=state.notes[i]||"";
   l.op.forEach((answer,j)=>{
     const b=document.createElement("button");b.textContent="ABC"[j]+" · "+answer;

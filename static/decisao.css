@@ -24,3 +24,14 @@
 .decisao .insight b{font-size:16px}
 .decisao h3{margin:0 0 8px;font-size:18px}
 }
+.decisao .plot svg{margin:auto}
+.decisao .plot-tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.decisao :is(button,select){min-height:44px}
+.decisao details{overflow:auto;max-height:42dvh}
+.decisao summary{padding:10px 0;cursor:pointer;font-weight:600}
+.decisao table{font:14px system-ui;width:100%;font-variant-numeric:tabular-nums;text-align:right}
+.decisao :is(th,td){padding:6px;border-bottom:1px solid var(--line,#dce3ec)}
+.decisao:fullscreen,.decisao.wide-chart{overflow:auto;border-radius:0;margin:0;padding:20px}
+.decisao.wide-chart{position:fixed;inset:0;z-index:1000}
+@media(max-width:540px){.decisao .modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.decisao .modes button{padding:5px;font-size:14px}.decisao select{font-size:16px}}
+@media print{.decisao .plot-tools{display:none}}

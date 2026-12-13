@@ -19,3 +19,7 @@ Base Git 788a1f7. Python 3.12, NumPy 2.3.5, SciPy 1.17.0, Statsmodels 0.15.0. In
 ## Residência prática — 13/12/2026
 Cada acerto vale dois pontos. O avanço exige nota superior a sete por escolha pedagógica. A justificativa é obrigatória e fica fora da nota. Sete variantes numéricas cíclicas. Tolerância absoluta inferior a 0,005 na unidade solicitada.
 No primeiro cenário de Candeias, 28 − 4 = 24 graus residuais. Ajuste de 70.000 + 72 × 5.100 + 24.000 − 8 × 1.800 = 446.800. Resíduo de 484.800 − 446.800 = 38.000. Em Boa Viagem, 180.000 ÷ 500.000 = 36%. O teste erra deliberadamente a classificação de precisão e espera 8/10. A primeira execução falhou por capitalização visual no seletor da aprovação. A conferência do conteúdo textual resolveu a divergência sem mudar o gabarito. Esses testes cobrem exercícios e não certificam o motor de avaliação.
+
+## V3 · 13/12/2026
+
+O script tests/e2e/tempo_modelo.py comparou o JSON completo de /api/modelo com a base 6d85621, em processos independentes. SHA-256 idêntico antes e depois para 8, 48 e 1.000 observações. R² respectivo de 0,7405826471, 0,9844619287 e 0,9861174249. Tempos locais de uma chamada antes e depois em ms de 30,7 e 11,6, 8,2 e 7,6, 46,3 e 40,0. Incluem TestClient. Não caracterizam ganho de desempenho nem tempo de rede ou partida do Render. A simulação 48 → 47 verifica a integridade da base por serialização. O cálculo profissional permanece no servidor.

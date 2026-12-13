@@ -51,7 +51,7 @@
       fmt = fmt || function (v) { return nf0.format(v); };
       var P = obs.filter(function (o) { return isFinite(o.y) && isFinite(o.ajustado); }); if (P.length < 3) return "";
       var vs = P.map(function (o) { return o.y; }).concat(P.map(function (o) { return o.ajustado; })), a = Math.min.apply(null, vs), b = Math.max.apply(null, vs), p = (b - a) * 0.05; a -= p; b += p;
-      var W = Math.min(380, lar()), H = 300, L = 58, B = 30, T = 12, R = 14, sx = function (x) { return L + (x - a) / (b - a || 1) * (W - L - R); }, sy = function (y) { return H - B - (y - a) / (b - a || 1) * (H - B - T); }, s = "";
+      var W = Math.min(380, lar()), H = W - 30, L = 58, B = 30, T = 12, R = 14, sx = function (x) { return L + (x - a) / (b - a || 1) * (W - L - R); }, sy = function (y) { return H - B - (y - a) / (b - a || 1) * (H - B - T); }, s = "";
       s += '<line x1="' + sx(a) + '" y1="' + sy(a) + '" x2="' + sx(b) + '" y2="' + sy(b) + '" stroke="' + VD + '" stroke-width="1.6" stroke-dasharray="5 4"/>';
       s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + (H - B) + '" y2="' + (H - B) + '" stroke="' + LN + '"/><line x1="' + L + '" x2="' + L + '" y1="' + T + '" y2="' + (H - B) + '" stroke="' + LN + '"/>';
       for (var i = 0; i <= 4; i++) { var v = a + (b - a) * i / 4; s += '<text x="' + (L - 4) + '" y="' + (sy(v) + 3) + '" text-anchor="end">' + fmt(v) + '</text><text x="' + sx(v) + '" y="' + (H - B + 13) + '" text-anchor="middle">' + (i % 2 === 0 ? fmt(v) : "") + "</text>"; }

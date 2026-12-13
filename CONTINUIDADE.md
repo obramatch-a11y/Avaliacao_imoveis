@@ -15,3 +15,6 @@ O estudo em /static/estudo.html usa aulas.js para os textos, trilha.js para a na
 ## 13/12/2026 — Treinamento
 Base 9cf9e6d. Arquivos static/residencia.{html,css,js}, static/casos.js e links em static/estudo.html e static/base-modules.js com versão atualizada em templates/base.html. Progresso exclusivo do navegador em obramatch.residencia.v1. O TXT é para leitura e não restaura o estado. A limpeza dos dados do navegador apaga o histórico. Para reverter a interface, reverta o commit sem apagar o armazenamento.
 Execute PYTHONPATH=. CHROME=/caminho/chromium python tests/e2e/residencia.py com Playwright. Chromium simulado em dez larguras, de 320 a 1920 px, com retomada e nova tentativa. Fluxo completo em 390 e 1366. Suíte Python com 264 testes aprovados e 24 avisos. Falta validar em aparelhos físicos.
+
+## V3 · 13/12/2026
+Consultar docs/v3/README.md, referências e capturas. Preservar os projetos ao reimplantar. A simulação é temporária. A comparação sinaliza metadados ausentes em modelos antigos. O comando Ctrl+K abre a busca de módulos.

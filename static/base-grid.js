@@ -64,11 +64,49 @@
         (d.tipo !== "usar" && d.tipo !== "foto" ? '<span class="fl" data-act="filtro" title="Filtrar coluna">▾</span>' : "") + '<span class="rs" data-act="rs"></span></div>'; });
     return h;
   };
+  function cards(){
+    const wrap=$("#samples",G.raiz),visible=!!G.cards&&G.rows.length>0;
+    wrap.hidden=!visible;
+    $(".gscroll",G.raiz).classList.toggle("in-table",visible);
+    $("#gCards",G.raiz).textContent=G.cards?"Tabela":"Cartões";
+    wrap.replaceChildren();
+    if(!visible)return;
+    let page=0;
+    function draw(){
+      wrap.replaceChildren();
+      const nav=document.createElement("div");nav.className="pages";
+      const label=document.createElement("span");
+      label.textContent=(page*24+1)+"–"+Math.min((page+1)*24,G.rows.length)+" de "+G.rows.length;
+      for(const d of [-1,1]){
+        const b=document.createElement("button");b.className="btn";b.textContent=d===1?"Próxima":"Anterior";
+        b.disabled=d===1?(page+1)*24>=G.rows.length:!page;
+        b.onclick=()=>{page+=d;draw();wrap.scrollTop=0;wrap.focus()};
+        nav.append(b);if(d<0)nav.append(label);
+      }
+      wrap.append(nav);
+      for(const a of G.rows.slice(page*24,page*24+24)){
+        const b=document.createElement("button");b.className="sample";
+        const label=document.createElement("span"),price=document.createElement("strong"),detail=document.createElement("small");
+        if(a.fotos?.[0]&&/^(https?:|data:image)/i.test(a.fotos[0])){
+          const img=new Image();img.alt="";img.loading="lazy";img.referrerPolicy="no-referrer";
+          img.onerror=()=>img.remove();img.src=a.fotos[0];b.append(img);
+        }
+        label.textContent="#"+a.id+" · "+(a.bairro||a.endereco||a.fonte||"Local pendente");
+        const unit=IE.valor(a,"valor_unitario");
+        price.textContent=(a.valor_total!=null?"R$ "+u.nf2.format(a.valor_total):"Valor pendente")+" · "+(a.area_privativa!=null?u.nf2.format(a.area_privativa)+" m²":"Área pendente");
+        detail.textContent=(unit!=null?"R$ "+u.nf2.format(unit)+"/m² · ":"")+(a.usar?"Habilitado":"Fora do modelo")+" · "+IE.estado(a).estado;
+        b.append(label,price,detail);
+        b.onclick=()=>{G.abrirInsp(a.id);$(".insp .hd button",G.raiz)?.focus()};
+        wrap.append(b);
+      }
+    }
+    draw();
+  }
   G.render = function () {
     var root = G.raiz; if (!root) return; var sc = $(".gscroll", root), P = IE.P; IE.calcVisao();
     var rh = altura(), total = G.rows.length, W = G.cols.reduce(function (s, k) { return s + largura(k); }, 0);
     var inner = $(".gin", sc); inner.style.height = 30 + total * rh + "px"; inner.style.width = W + "px"; $(".ghead", sc).innerHTML = cabecalho(); $(".ghead", sc).style.width = W + "px";
-    G.W = W; G.pinta();
+    G.W = W; G.pinta(); cards();
     var vazio = $(".vazio", root); vazio.style.display = total ? "none" : "block";
     $(".wsmain", root).classList.toggle("starting", !P.amostras.length);
     vazio.innerHTML = P.amostras.length ? "Nenhuma amostra corresponde à busca ou aos filtros. <button class='btn sm' data-act='limpar'>Limpar filtros</button>" : "<div class='vm-empty'><img src='/static/obramatch-avalia-data.svg' width='64' height='64' alt=''><strong>Monte sua base amostral</strong><span>Pesquise ou importe imóveis comparáveis, ou cadastre o primeiro imóvel manualmente.</span><div class='start-actions'><a class='btn pri' href='#pesquisa'>Pesquisar ou importar</a><button class='btn' id='firstSample'>+ Cadastrar amostra</button></div></div>";
@@ -294,21 +332,24 @@
       if (P.meta) pills += '<span class="chip" title="Coleta registrada">' + esc(P.meta.quando) + " · " + esc(P.meta.fontes) + "</span>"; } else pills = '<span class="chip">Base manual/importada</span>';
     v.innerHTML = '<div class="ws"><div class="wsmain"><header class="base-title"><div><small>BASE AMOSTRAL</small><strong>' + esc(P.nome) + '</strong></div><a href="#pesquisa">Pesquisar imóveis</a></header><div class="sumario"><span class="rot">Coleta</span> ' + pills + '<span class="kpis" style="margin-left:auto"></span></div>' +
       '<div class="tool"><input type="search" id="gBusca" placeholder="Buscar imóvel" aria-label="Buscar na base"><select id="gEst" aria-label="Filtrar por situação"><option value="">Todas as situações</option><option value="__usar">Na análise</option><option value="__fora">Fora da análise</option>' + IE.ESTADOS.map(function (s) { return "<option>" + s + "</option>"; }).join("") + '</select>' +
-      '<button class="btn pri" id="gAdd">+ Amostra</button><button class="btn" id="gMore" aria-expanded="false" aria-controls="gridActions">Opções ▾</button><div id="gridActions"><button class="btn" id="gCols"  data-pop>Colunas</button><button class="btn" id="gVis" data-pop>Visões</button><select id="gDens" aria-label="Densidade"><option value="compacto">Compacta</option><option value="confortavel">Normal</option><option value="fotografico">Com fotos</option></select>' +
+      '<button class="btn" id="gCards">Cartões</button><button class="btn pri" id="gAdd">+ Amostra</button><button class="btn" id="gMore" aria-expanded="false" aria-controls="gridActions">Opções ▾</button><div id="gridActions"><button class="btn" id="gCols"  data-pop>Colunas</button><button class="btn" id="gVis" data-pop>Visões</button><select id="gDens" aria-label="Densidade"><option value="compacto">Compacta</option><option value="confortavel">Normal</option><option value="fotografico">Com fotos</option></select>' +
       '<button class="btn" id="gUndo" title="Desfazer (Ctrl+Z)">↶</button><button class="btn" id="gRedo" title="Refazer (Ctrl+Y)">↷</button><button class="btn" id="gNova" data-pop>+ Variável</button><span class="vsep"></span>' +
       '<button class="btn" id="gUsar">Incluir</button><button class="btn" id="gTirar">Retirar</button><button class="btn" id="gEstM" data-pop>Situação</button><button class="btn" id="gInsp">Painel</button><button class="btn" id="gAj" title="Atalhos">?</button></div></div>' +
-      '<div class="gridwrap"><div class="gscroll" tabindex="0" role="grid" aria-label="Planilha de amostras (setas navegam, Enter edita, Ctrl+C/V copia e cola)"><div class="ghead"></div><div class="gin"></div></div><div class="vazio note" style="display:none;padding:20px"></div></div></div><aside class="insp" aria-label="Painel de inspeção do imóvel"></aside></div>';
+      '<div class="gridwrap"><div hidden tabindex="-1" id="samples"></div><div class="gscroll" tabindex="0" role="grid" aria-label="Planilha de amostras (setas navegam, Enter edita, Ctrl+C/V copia e cola)"><div class="ghead"></div><div class="gin"></div></div><div class="vazio note" style="display:none;padding:20px"></div></div></div><aside class="insp" aria-label="Painel de inspeção do imóvel"></aside></div>';
     $("#gMore", v).onclick = function () {
       this.setAttribute("aria-expanded", String($("#gridActions", v).classList.toggle("expanded")));
     };
+    if(G.project!==P.id){G.project=P.id;G.busca="";G.filtroEstado="";G.cards=false}
+    $("#gBusca",v).value=G.busca;$("#gEst",v).value=G.filtroEstado;
+    $("#gCards",v).onclick=()=>{G.cards=!G.cards;G.render()};
     G.raiz = v; $("#gDens", v).value = P.densidade;
-    var sc = $(".gscroll", v); sc.addEventListener("scroll", function () { if (!G._raf) G._raf = requestAnimationFrame(function () { G._raf = 0; G.pinta(true); }); }); new ResizeObserver(function () { G.pinta(); }).observe(sc);
+    var sc = $(".gscroll", v); sc.addEventListener("scroll", function () { if (!G._raf) G._raf = requestAnimationFrame(function () { G._raf = 0; G.pinta(true); }); }); const observer=new ResizeObserver(function () { if(sc.isConnected)G.pinta(); });observer.observe(sc);
     sc.addEventListener("keydown", teclado); sc.addEventListener("paste", function (e) { if (G.edit) return; e.preventDefault(); colar((e.clipboardData || window.clipboardData).getData("text")); });
     var down = false;
     sc.addEventListener("mousedown", function (e) { var c = e.target.closest(".gc"); if (!c || e.target.matches("input,a,button")) return; var row = c.closest(".grow"), r = +row.dataset.r, ci = +c.dataset.c; if (G.edit) fechaEdicao(true); down = true;
       if (e.shiftKey && G.sel) { ativa(r, ci, true); } else if (G.cols[ci] === "id") { G.sel = { r1: r, c1: 0, r2: r, c2: G.cols.length - 1 }; G.act = { r: r, c: ci }; G.pinta(); } else ativa(r, ci); });
     sc.addEventListener("mouseover", function (e) { if (!down) return; var c = e.target.closest(".gc"); if (!c) return; var r = +c.closest(".grow").dataset.r; G.sel.r2 = r; G.sel.c2 = +c.dataset.c; G.pinta(); });
-    document.addEventListener("mouseup", function () { down = false; });
+    const release=()=>{down=false};document.addEventListener("mouseup",release);
     sc.addEventListener("dblclick", function (e) { var c = e.target.closest(".gc"); if (!c || e.target.matches("input,a")) return; abreEdicao(+c.closest(".grow").dataset.r, +c.dataset.c, null); });
     sc.addEventListener("click", function (e) { var t = e.target;
       if (t.matches('input[data-act="usar"]')) { var id = +t.closest(".grow").dataset.id, ids = selecao(); var alvo = ids.indexOf(id) >= 0 && ids.length > 1 ? ids : [id]; IE.definirUsar(alvo, t.checked); G.render(); return; }
@@ -321,7 +362,7 @@
     sc.addEventListener("dragstart", function (e) { var g = e.target.closest(".gh"); if (!g) return; arrasta = g.dataset.k; e.dataTransfer.setData("text/plain", arrasta); e.dataTransfer.effectAllowed = "move"; });
     sc.addEventListener("dragover", function (e) { if (arrasta && e.target.closest(".gh")) e.preventDefault(); });
     sc.addEventListener("drop", function (e) { var g = e.target.closest(".gh"); if (!g || !arrasta || g.dataset.k === arrasta) return; e.preventDefault(); var cols = ordenadas(), i = cols.indexOf(arrasta), j = cols.indexOf(g.dataset.k); if (j < fix()) return u.toast("Não é possível soltar sobre colunas fixas."); cols.splice(i, 1); cols.splice(j, 0, arrasta); IE.P.colunas = cols; arrasta = null; IE.salvar(); G.render(); });
-    v.addEventListener("click", function (e) { var b = e.target.closest("[data-act='limpar']"); if (b) { IE.P.filtros = {}; G.busca = ""; G.filtroEstado = ""; $("#gBusca", v).value = ""; $("#gEst", v).value = ""; IE.salvar(); G.render(); } });
+    $(".ws",v).addEventListener("click", function (e) { var b = e.target.closest("[data-act='limpar']"); if (b) { IE.P.filtros = {}; G.busca = ""; G.filtroEstado = ""; $("#gBusca", v).value = ""; $("#gEst", v).value = ""; IE.salvar(); G.render(); } });
     $("#gBusca", v).addEventListener("input", function () { G.busca = this.value; G.render(); }); $("#gEst", v).addEventListener("change", function () { G.filtroEstado = this.value; G.render(); });
     $("#gDens", v).addEventListener("change", function () { P.densidade = this.value; aplicaDens(); IE.salvar(); G.render(); });
     $("#gCols", v).addEventListener("click", function () { popColunas(this); }); $("#gVis", v).addEventListener("click", function () { popVisoes(this); }); $("#gNova", v).addEventListener("click", function () { popNovaVar(this); });
@@ -333,9 +374,16 @@
     $("#gEstM", v).addEventListener("click", function () { var ids = selecao(); if (!ids.length) return u.toast("Selecione linhas na planilha."); popEstado(ids, this); });
     $("#gInsp", v).addEventListener("click", function () { if (G.inspOn) { G.inspOn = false; G.inspId = null; $(".insp", v).classList.remove("on"); G.pinta(); } else { var r = G.rows[G.act.r]; if (r) G.abrirInsp(r.id); } });
     $("#gAj", v).addEventListener("click", function () { var p = pop(this, '<h5>Atalhos da planilha</h5><p class="note" style="line-height:1.9"><span class="kbd">↑↓←→</span> navegar · <span class="kbd">Shift</span>+setas selecionar intervalo<br><span class="kbd">Enter</span>/<span class="kbd">F2</span> ou digitar: editar · <span class="kbd">Esc</span> cancelar<br><span class="kbd">Ctrl+C</span>/<span class="kbd">V</span>/<span class="kbd">X</span>: copiar, colar (do Excel), recortar<br><span class="kbd">Ctrl+D</span> preencher para baixo · <span class="kbd">Del</span> limpar<br><span class="kbd">Ctrl+Z</span>/<span class="kbd">Y</span> desfazer/refazer · <span class="kbd">Espaço</span> incluir/retirar da análise<br><span class="kbd">J</span>/<span class="kbd">K</span> próxima/anterior com painel aberto · <span class="kbd">/</span> buscar · <span class="kbd">I</span> painel<br>Clique no cabeçalho: ordenar · ▾ filtrar · arraste para reordenar · borda para redimensionar</p>', 380); });
-    v.addEventListener("keydown", function (e) { if (G.edit || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === "/") { e.preventDefault(); $("#gBusca", v).focus(); } else if (e.key.toLowerCase() === "i" && !e.ctrlKey) { $("#gInsp", v).click(); } else if (G.inspOn && (e.key.toLowerCase() === "j" || e.key.toLowerCase() === "k")) { var j = G.act.r + (e.key.toLowerCase() === "j" ? 1 : -1); ativa(j, G.act.c); } });
-    IE.on("dados", dadosHandler); G.dados = true; if (!G._rs) { G._rs = true; var _m = mob(); window.addEventListener("resize", function () { if (G.raiz && mob() !== _m) { _m = mob(); aplicaDens(); G.render(); } }); } IE.sair = function () { G.raiz = null; document.body.removeAttribute("data-dens"); fechaPop(); };
-    G.render(); setTimeout(G.focoGrade, 0);
+    $(".ws",v).addEventListener("keydown", function (e) { if (G.edit || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === "/") { e.preventDefault(); $("#gBusca", v).focus(); } else if (e.key.toLowerCase() === "i" && !e.ctrlKey) { $("#gInsp", v).click(); } else if (G.inspOn && (e.key.toLowerCase() === "j" || e.key.toLowerCase() === "k")) { var j = G.act.r + (e.key.toLowerCase() === "j" ? 1 : -1); ativa(j, G.act.c); } });
+    if(!G.dados) IE.on("dados", dadosHandler); G.dados = true; if (!G._rs) { G._rs = true; var _m = mob(); window.addEventListener("resize", function () { if (G.raiz && mob() !== _m) { _m = mob(); aplicaDens(); G.render(); } }); } IE.sair = function () { observer.disconnect();document.removeEventListener("mouseup",release);G.raiz = null; document.body.removeAttribute("data-dens"); fechaPop(); };
+    G.render();
+    if(IE.point?.project===P.id && IE.porId(IE.point.id)){
+      const i=G.rows.findIndex(a=>a.id===IE.point.id);
+      if(i>=0)ativa(i,1);
+      else u.toast("O comparável está fora do filtro atual.");
+      G.abrirInsp(IE.point.id);
+      IE.point=null;
+    }else setTimeout(G.focoGrade, 0);
   };
   function dadosHandler() { if (G.raiz && IE.atual === "base") { G.render(); if (G.inspOn) painelInspecao(); } }
   IE.registrar("base", "Base amostral", IE.mod.base);

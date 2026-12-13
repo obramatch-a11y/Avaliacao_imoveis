@@ -15,3 +15,6 @@ Dez aulas sobre o caso urbano, com decisões comentadas, navegação livre, cade
 
 ## 13/12/2026 — Residência prática
 Acesso pela estação e pela aba de estudo. Quatro casos fictícios com correções por questão, autoavaliação escrita, impressão e caderno em TXT. Preserva as aulas anteriores e os projetos.
+
+## V3 · 13/12/2026
+Busca, navegação móvel, próxima ação, cartões, gráficos interativos, exportação de figuras, diagnóstico, simulação por ID e Academia. Evidências em docs/v3.

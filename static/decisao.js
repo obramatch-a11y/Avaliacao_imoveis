@@ -2,16 +2,18 @@
 "use strict";
 const fmt = v => Number.isFinite(v)?v.toLocaleString("pt-BR",{maximumFractionDigits:Math.abs(v)<1?4:2}):"indisponível";
 const tick = v => v.toLocaleString("pt-BR",{notation:"compact",maximumSignificantDigits:4});
-const span = values => values.reduce(([a,b],x)=>[Math.min(a,x),Math.max(b,x)],[Infinity,-Infinity]);
+const extent = values => values.reduce(([a,b],x)=>[Math.min(a,x),Math.max(b,x)],[Infinity,-Infinity]);
+const span = values => {const [a,b]=extent(values),margin=Math.max(1,Math.abs(a)*0.05);return a===b?[a-margin,b+margin]:[a,b]};
 const option = (sel,text,value)=>sel.add(new Option(text,value));
 window.painelGraficos = function(root,R,describe){
   const m=R.modelo, data=R.observacoes, dep=R.matriz.dependente;
   const curves=R.curvas||{}, loo=m.validacao_loo, unit=R.unidade_y||"";
   const scale=dep.nome+" · "+(dep.transformacao==="nenhuma"?(unit||"escala original"):dep.transformacao+" (escala ajustada)");
-  const modes=["Efeito e elasticidade","Influência","Previsão sem o imóvel"];
+  const modes=["Efeito e elasticidade","Influência","Previsão sem o imóvel","Observado × ajustado","Resíduos","Escala × localização","Cook","Alavancagem"];
   root.className="decisao";
   root.innerHTML='<h3>Investigar o modelo</h3><div class="modes"></div><div class="opts"></div><div class="insight"></div><div class="key"></div><div class="plot"></div><div class="detail"></div><div class="key foot"></div>';
   const q=s=>root.querySelector("."+s);
+  let selected=null;
   let mode=Object.values(curves).some(g=>g.length)?0:1;
   function select(label){
     const l=document.createElement("label"),s=document.createElement("select");
@@ -22,10 +24,12 @@ window.painelGraficos = function(root,R,describe){
     q("insight").replaceChildren(b,document.createElement("br"),body);
   }
   function chart(points,kind,index,change,discrete=false){
-    const W=Math.max(238,q("plot").clientWidth),H=W<450?235:282,L=W<450?61:84,T=17,B=H-29,E=W-26;
-    const range=kind===2?span(points.flatMap(p=>[p.x,p.y])):null;
+    const equal=kind===2||kind===3;
+    const W=Math.max(190,Math.min(equal?590:1280,q("plot").clientWidth)),L=W<450?63:84,E=W-20,T=17,H=equal?E-L+46:W<450?235:300,B=H-29;
+    const ref=kind===6?4/m.n:kind===7?2*(m.k+1)/m.n:0;
+    const range=equal?span(points.flatMap(p=>[p.x,p.y])):null;
     const [xmin,xmax]=range||span(points.map(p=>p.x).concat(kind===1?[0,2*(m.k+1)/m.n]:[]));
-    const [ymin,ymax]=range||span(points.flatMap(p=>[p.y,p.lo,p.hi].filter(Number.isFinite)).concat(kind===1?[-2.3,2.3]:[]));
+    const [ymin,ymax]=range||span(points.flatMap(p=>[p.y,p.lo,p.hi].filter(Number.isFinite)).concat(kind===1?[-2.3,2.3]:kind>=4?[0,ref]:[]));
     const X=x=>L+(x-xmin)/(xmax-xmin||1)*(E-L), Y=y=>B-(y-ymin)/(ymax-ymin||1)*(B-T);
     const pos=p=>X(p.x)+","+Y(p.y);
     const line=(a,b,c,d,color="currentColor",opacity=".16",dash="")=>'<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+color+'" opacity="'+opacity+'" stroke-dasharray="'+dash+'"/>';
@@ -50,20 +54,87 @@ window.painelGraficos = function(root,R,describe){
     }else if(kind===1){
       for(const y of [-2,2])svg+=line(L,Y(y),E,Y(y),"var(--coral)",".8","5 4");
       const h=X(2*(m.k+1)/m.n);svg+=line(h,T,h,B,"var(--coral)",".8","5 4")+line(L,Y(0),E,Y(0));
-    }else svg+=line(L,B,E,T,"var(--ink)",".7","6 4");
+    }else if(kind>=4)svg+=line(L,Y(ref),E,Y(ref),"var(--coral)",".9","5 4");
+    else svg+=line(L,B,E,T,"var(--ink)",".7","6 4");
     if(kind||discrete) points.forEach(p=>{svg+='<circle cx="'+X(p.x)+'" cy="'+Y(p.y)+'" r="'+(p.flag?5:3.6)+'" fill="'+(p.flag?"var(--coral)":"var(--ink)")+'" opacity=".76"/>'});
     svg+='<circle class="marker" r="7" stroke="var(--coral)" stroke-width="3" fill="white"/></svg>';
-    q("plot").innerHTML=svg;
+    q("plot").innerHTML=svg; q("plot").firstChild.style.maxWidth=W+"px";
     const marker=q("marker");
     function focus(i){
-      const pt=points[i];marker.setAttribute("cx",X(pt.x));marker.setAttribute("cy",Y(pt.y));change(i);
+      const pt=points[i];
+      if(pt.o){
+        selected=pt.o.id;
+        root.dispatchEvent(new CustomEvent("comparavel",{detail:selected}));
+      }
+      marker.setAttribute("cx",X(pt.x));marker.setAttribute("cy",Y(pt.y));change(i);
     }
-    q("plot").querySelector("svg").onclick=e=>{
-      const r=e.currentTarget.getBoundingClientRect();
-      const d=p=>Math.hypot(X(p.x)-(e.clientX-r.left)*W/r.width,Y(p.y)-(e.clientY-r.top)*H/r.height);
-      focus(points.reduce((best,p,i)=>d(p)<d(points[best])?i:best,0));
+    const picture=q("plot").querySelector("svg");
+    picture.onclick=e=>{
+      const matrix=picture.getScreenCTM();
+      if(!matrix)return;
+      let best=-1,limit=e.pointerType==="touch"?22:10;
+      points.forEach((p,i)=>{
+        const loc=new DOMPoint(X(p.x),Y(p.y)).matrixTransform(matrix);
+        const d=Math.hypot(loc.x-e.clientX,loc.y-e.clientY);
+        if(d<limit){best=i;limit=d}
+      });
+      if(best>=0)focus(best);
     };
-    focus(index);return focus;
+    const tools=document.createElement("div");
+    tools.className="plot-tools";
+    const action=(label,fn)=>{
+      const button=document.createElement("button");button.type="button";button.textContent=label;
+      button.onclick=fn;tools.append(button);return button;
+    };
+    action("Ampliar",async()=>{
+      try{if(document.fullscreenElement)await document.exitFullscreen();else await root.requestFullscreen()}
+      catch{root.classList.toggle("wide-chart")}
+    }).textContent=document.fullscreenElement===root||root.classList.contains("wide-chart")?"Reduzir":"Ampliar";
+    const save=(blob,ext)=>{
+      const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="grafico-"+kind+"."+ext;
+      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    };
+    function exportPlot(png){
+      const clone=picture.cloneNode(true),style=getComputedStyle(root);
+      clone.setAttribute("xmlns","http://www.w3.org/2000/svg");
+      clone.setAttribute("width",W);clone.setAttribute("height",H+94);
+      clone.setAttribute("viewBox","0 0 "+W+" "+(H+94));
+      clone.style.cssText="font:12px sans-serif;background:"+style.backgroundColor+";color:"+style.color;
+      const lines=[modes[kind],...q("key").textContent.match(new RegExp(".{1,"+Math.floor(W/7)+"}(?:\\s|$)","g"))||[]];
+      lines.forEach((s,i)=>{
+        const text=document.createElementNS(clone.namespaceURI,"text");text.setAttribute("x",4);text.setAttribute("y",H+17+i*16);
+        text.setAttribute("fill","currentColor");text.textContent=s;clone.append(text);
+      });
+      const blob=new Blob([new XMLSerializer().serializeToString(clone).replaceAll("var(--ink)",style.getPropertyValue("--ink")).replaceAll("var(--coral)",style.getPropertyValue("--coral"))],{type:"image/svg+xml;charset=utf-8"});
+      if(!png)return save(blob,"svg");
+      const img=new Image(),canvas=document.createElement("canvas");
+      img.onload=()=>{
+        canvas.width=W*2;canvas.height=(H+94)*2;
+        canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(img.src);
+        canvas.toBlob(b=>{if(b)save(b,"png");else tools.append("Falha ao converter. Use SVG.")});
+      };
+      img.onerror=()=>{URL.revokeObjectURL(img.src);tools.append("Falha ao converter. Use SVG.")};
+      img.src=URL.createObjectURL(blob);
+    }
+    action("SVG",()=>exportPlot(false));action("PNG",()=>exportPlot(true));
+    const rows=document.createElement("details");
+    rows.innerHTML="<summary>Dados do gráfico ("+points.length+")</summary>";
+    rows.ontoggle=()=>{
+      if(!rows.open||rows.querySelector("table"))return;
+      const table=document.createElement("table");
+      table.innerHTML="<thead><tr><th>"+(kind?"Imóvel":"Ponto")+"</th><th>Horizontal</th><th>Vertical</th>"+(kind?"":"<th>IC inf.</th><th>IC sup.</th>")+"</tr></thead>";
+      const body=table.createTBody();
+      points.forEach((p,i)=>{
+        const tr=body.insertRow(),button=document.createElement("button");
+        button.textContent="#"+(p.o?.id??i+1);button.onclick=()=>focus(i);
+        tr.insertCell().append(button);
+        for(const x of kind?[p.x,p.y]:[p.x,p.y,p.lo,p.hi])tr.insertCell().textContent=fmt(x);
+      });
+      rows.append(table);
+    };
+    q("plot").append(tools,rows);
+    const prior=points.findIndex(p=>p.o&&p.o.id===selected);
+    focus(prior<0?index:prior);return focus;
   }
   function draw(){
     Array.from(q("modes").children).forEach((b,i)=>b.setAttribute("aria-pressed",String(i===mode)));
@@ -94,6 +165,31 @@ window.painelGraficos = function(root,R,describe){
       }
       function options(){variable.replaceChildren();curves[anchor.value].forEach((s,i)=>option(variable,s.nome,i));render()}
       anchor.onchange=options;variable.onchange=render;options();return;
+    }
+    if(mode>=3){
+      const specs=[
+        ["Observado","Ajustado",o=>o.y,o=>o.ajustado,"A diagonal representa ajuste exato. Verifique desvios nos extremos e compare com a previsão por retirada."],
+        ["Ajustado","Resíduo",o=>o.ajustado,o=>o.y-o.ajustado,"Busque curvatura ou dispersão crescente em torno do zero. Confira a especificação antes de alterar variáveis."],
+        ["Ajustado","√|studentizado interno|",o=>o.ajustado,o=>Math.sqrt(Math.abs(o.padronizado)),"Uma tendência crescente merece investigação da variância. A figura isolada não confirma heterocedasticidade."],
+        ["Ordem na amostra","Distância de Cook",(_,i)=>i+1,o=>o.cook,"A linha em 4/n é uma referência de triagem. Confira a origem dos dados e simule a retirada antes de decidir."],
+        ["Ordem na amostra","Alavancagem",(_,i)=>i+1,o=>o.alavancagem,"Perfis raros podem ter alta alavancagem. Compare os atributos com os demais imóveis. A linha indica 2p/n."]
+      ];
+      const [xname,yname,x,y,guide]=specs[mode-3];
+      const ps=data.map((o,i)=>({o,x:x(o,i),y:y(o,i),flag:mode===6?o.cook>4/m.n:mode===7?o.alavancagem>2*(m.k+1)/m.n:Math.abs(o.padronizado)>2}));
+      if(!ps.length||ps.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.y)||([5,6].includes(mode)&&p.o.alavancagem>=1-1e-10))){
+        note("Diagnóstico indisponível","Confira dados ausentes e alavancagem unitária.");return;
+      }
+      const sel=select("Selecionar comparável");
+      ps.forEach(({o},i)=>option(sel,"#"+o.id,i));
+      q("key").textContent="Horizontal · "+xname+" / Vertical · "+yname+" · "+scale;
+      q("foot").textContent=guide+" Laranja indica "+(mode>=6?"valor acima da linha de referência.":"|resíduo studentizado interno| > 2.");
+      q("detail").innerHTML='<output class="read"></output>';
+      const focus=chart(ps,mode,0,i=>{
+        const p=ps[i];sel.selectedIndex=i;
+        note("#"+p.o.id+" · "+yname+" "+fmt(p.y),xname+" "+fmt(p.x)+" · "+ps.filter(pt=>pt.flag).length+" de "+ps.length+" para conferir pela triagem.");
+        q("read").textContent=describe(p.o.id);
+      });
+      sel.onchange=()=>focus(sel.selectedIndex);return;
     }
     const influence=mode===1;
     if(influence && data.some(d=>d.alavancagem>=1-1e-10)){note("Influência não identificável","Há alavancagem unitária. Confira categorias com um único imóvel antes de interpretar Cook.");return;}

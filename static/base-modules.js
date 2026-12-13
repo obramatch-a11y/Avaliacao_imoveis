@@ -121,11 +121,102 @@
   function especModelo() { return IE.P.variaveis.map(function (v) { return Object.assign({}, v); }); }
 
   /* ================= Projetos ================= */
+  function decision(root,R){
+    const m=R.modelo,estimate=R.estimativa,loo=m.validacao_loo;
+    const panel=document.createElement("section");
+    panel.className="card diagnosis";
+    panel.innerHTML="<h3>Diagnóstico da avaliação</h3>";
+    const info=document.createElement("p");
+    info.textContent=estimate?"Ajuste central · "+nf2.format(estimate.escala_original.estimativa)+" "+(R.unidade_y||"")+" · IC "+Math.round(m.nivel_confianca*100)+"% de "+estimate.escala_original.ic.map(x=>Number.isFinite(x)?nf2.format(x):"indisponível").join(" a "):"Estimativa indisponível. Confira as variáveis do avaliando.";
+    panel.append(info);
+    const entries=[];
+    function add(priority,text,action,go){entries.push({priority,text,action,go})}
+    const outside=Object.entries(estimate?.extrapolacao||{}).filter(([,e])=>e.dentro===false).map(([name])=>name);
+    if(!estimate)add(0,"Faltam condições para estimar o valor.","Revisar imóvel",()=>IE.ir("avaliando"));
+    if(outside.length)add(1,"Fora dos limites observados em "+outside.join(", ")+". Procure dados próximos ao perfil.","Ver amostra",()=>IE.ir("exploratoria"));
+    const excluded=IE.P.amostras.length-m.n;
+    add(excluded?1:3,m.n+" usados de "+IE.P.amostras.length+" cadastrados. "+(excluded?"Confira exclusões e campos ausentes.":"Confira a cobertura dos atributos."),"Qualidade da amostra",()=>IE.ir("exploratoria"));
+    const flagged=R.observacoes.filter(o=>o.cook>4/m.n);
+    add(flagged.length?1:3,flagged.length+" com Cook acima de 4/n ("+nf4.format(4/m.n)+"). Referência exploratória. Verifique as fontes.","Ver influência",()=>{root.querySelectorAll(".modes button")[1].click();root.scrollIntoView()});
+    add(loo?3:2,loo?"Por retirada individual, MAE "+nf4.format(loo.mae)+" e RMSE "+nf4.format(loo.rmse)+" na escala do ajuste.":"Previsão por retirada indisponível. Revise o posto da matriz.",loo?"Investigar erros":"Abrir matriz",()=>{if(!loo)return IE.ir("matriz");root.querySelectorAll(".modes button")[2].click();root.scrollIntoView()});
+    if(R.nbr14653_2)add(2,"Fundamentação e precisão exigem conferências separadas. Consulte as lacunas por grau.","Revisão normativa",()=>document.querySelector("#normas").scrollIntoView());
+    entries.sort((a,b)=>a.priority-b.priority).forEach(({priority,text,action,go})=>{
+      const row=document.createElement("div"),tag=document.createElement("b"),p=document.createElement("span"),btn=document.createElement("button");
+      tag.textContent=["Crítico","Atenção","Não verificado","Informativo"][priority];
+      tag.style.color=["var(--bad)","var(--warn)","var(--muted)","var(--accent)"][priority];
+      p.textContent=text;btn.textContent=action;btn.className="btn";btn.onclick=go;
+      row.append(tag,p,btn);panel.append(row);
+    });
+    root.before(panel);
+  }
+  function inspector(root,R,body,isLive){
+    const box=document.createElement("section");
+    box.className="card inspector";
+    root.after(box);
+    let seq=0;
+    function select(id){
+      const a=IE.porId(id),o=R.observacoes.find(row=>row.id===id);
+      if(!a||!o)return;
+      const ticket=++seq;
+      IE.point={project:IE.P.id,id};
+      document.querySelectorAll("#moRes .gpt[data-id]").forEach(el=>el.classList.toggle("linked",el.dataset.id===String(id)));
+      box.innerHTML='<h3>Inspetor de comparáveis · #'+esc(String(id))+'</h3><p></p><div class="metrics"></div><div class="inspect-actions"><a class="btn" href="#base">Abrir ficha</a><a class="btn" href="#geografia">Mapa</a><button class="btn pri">Simular sem este imóvel</button></div><output aria-live="polite"></output>';
+      box.querySelector("p").textContent=[a.endereco,a.bairro,a.fonte,R.matriz.dependente.nome,R.matriz.dependente.transformacao].filter(Boolean).join(" · ");
+      const cells=(holder,values)=>values.forEach(([label,x])=>{
+        const cell=document.createElement("div"),b=document.createElement("b");
+        b.textContent=Number.isFinite(x)?nf4.format(x):"—";cell.append(label,b);holder.append(cell);
+      });
+      cells(box.querySelector(".metrics"),[["Observado",o.y],["Ajustado",o.ajustado],["Resíduo",o.y-o.ajustado],["Studentizado interno",o.padronizado],["Alavancagem",o.alavancagem],["Cook",o.cook]]);
+      const out=box.querySelector("output"),btn=box.querySelector("button");
+      btn.onclick=async()=>{
+        if(!isLive()){out.textContent="Dados alterados. Refaça o ajuste.";return}
+        btn.disabled=true;out.textContent="Recalculando sem o comparável…";
+        try{
+          const response=await api("/api/modelo",{...body,graficos:false,ids_usados:body.ids_usados.filter(k=>k!==id),registros:body.registros.filter(r=>r.id!==id)});
+          if(ticket!==seq||!out.isConnected)return;
+          if(!isLive())throw Error("Projeto alterado. Ajuste novamente.");
+          if(!response.ok)throw Error(response.j.erro||"Revise o posto e a quantidade de dados.");
+          const S=response.j,A=R.modelo,B=S.modelo;
+          if(B.n!==A.n-1||JSON.stringify(A.nomes)!==JSON.stringify(B.nomes))throw Error("A retirada mudou a composição do modelo. Comparação suspensa.");
+          out.textContent="Cenário temporário · projeto preservado. Confira a fonte antes de decidir. O enquadramento exige revisão profissional.";
+          const tab=document.createElement("table");tab.className="t";
+          tab.innerHTML="<thead><tr><th>Indicador</th><th>Original</th><th>Simulado</th></tr></thead>";
+          const row=(k,a,b)=>{const tr=tab.tBodies[0].insertRow(-1);[k,a,b].forEach(x=>tr.insertCell().textContent=typeof x==="number"?nf4.format(x):x??"—")};
+          tab.createTBody();
+          for(const [k,name] of Object.entries({n:"Observações",r2_ajustado:"R² ajustado",erro_padrao_regressao:"Erro padrão",F:"F"}))row(name,A[k],B[k]);
+          A.nomes.forEach((name,i)=>row(name,A.coeficientes[i],B.coeficientes[i]));
+          const x=R.estimativa?.escala_original,y=S.estimativa?.escala_original;
+          if(x&&y){
+            const d=y.estimativa-x.estimativa;
+            row("Valor central · "+(R.unidade_y||""),x.estimativa,y.estimativa);
+            row("Variação",0,d);if(x.estimativa)row("Variação %",0,d/x.estimativa*100);
+            for(const [k,n] of [["ic","IC"],["ip","Predição"]])for(let i=0;i<2;i++)row(n+(i?" superior":" inferior"),x[k][i],y[k][i]);
+          }else out.append(" Sem estimativa comparável. Confira os dados do avaliando.");
+          out.append(tab);
+        }catch(err){out.textContent="Simulação indisponível. "+err.message}
+        finally{btn.disabled=false}
+      };
+    }
+    root.addEventListener("comparavel",e=>select(e.detail));
+  }
   IE.mod.projetos = function (v) {
     var P = IE.P, idx = IE.indice(), mostrarArq = !!IE._arq;
     var iniciarPesquisa = IE.atual === "pesquisa" && !P;
     var h = iniciarPesquisa ? '<h2>Pesquisa de mercado</h2><p class="note">Crie ou abra um projeto para iniciar a pesquisa.</p>' : '<h2>Projetos</h2><p class="note">Armazenados neste navegador. Use Exportar para backup.</p>';
     if (!iniciarPesquisa) h = '<section class="portfolio"><div><small>OBRAMATCH &nbsp; / &nbsp; AVALIAÇÕES</small><h1>Meus projetos</h1><p>' + (idx.length ? 'Abra uma avaliação para continuar de onde parou.' : 'Crie uma avaliação ou importe um projeto salvo.') + '</p></div><img src="/static/obramatch-avalia-city.svg" alt=""></section>';
+    if(!iniciarPesquisa){
+      var all=P?P.amostras:[], enabled=all.filter(a=>a.usar), target=!P?"":!all.length?"pesquisa":!enabled.length?"base":!P.avaliando.area_privativa?"avaliando":"modelo";
+      var task=!P?"Crie ou importe sua primeira avaliação":({pesquisa:"Pesquise imóveis comparáveis",base:"Confira os dados e habilite os comparáveis",avaliando:"Revise a caracterização do imóvel",modelo:"Confira as variáveis e ajuste o modelo"})[target];
+      var info=P?esc(P.nome)+" · "+enabled.length+" de "+all.length+" elementos habilitados":"Os projetos ficam neste navegador. Exporte um backup ao terminar.";
+      var latest=P&&IE.ultimoModelo?.R;
+      if(latest){
+        var estimate=latest.estimativa?.escala_original;
+        info+=" · "+latest.modelo.n+" usados · "+latest.modelo.k+" regressores";
+        if(estimate)info+=" · Ajuste central "+nf2.format(estimate.estimativa)+" "+esc(latest.unidade_y||"")+" · IC "+Math.round(100*latest.modelo.nivel_confianca)+"% de "+estimate.ic.map(x=>x==null?"—":nf2.format(x)).join(" a ");
+        task="Revise o ajuste e as pendências normativas";target="modelo";
+      }
+      h+='<section class="next-step"><div><small>Próxima ação recomendada</small><strong>'+task+'</strong>'+info+'</div>'+(P?'<a class="btn pri" href="#'+target+'">Continuar avaliação →</a>':'<a class="btn" href="/static/estudo.html#practice">Abrir demonstração</a>')+'</section>';
+    }
     h += '<div class="card project-tools" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" id="pNovo">' + (iniciarPesquisa ? "Iniciar pesquisa" : "+ Novo projeto") + '</button><a class="btn" href="/static/estudo.html">Treinamento · NBR 14653</a><a class="btn" href="/static/residencia.html">Residência prática</a><label class="btn" style="cursor:pointer">Importar projeto (.json)<input type="file" id="pImp" accept=".json,application/json" hidden></label><label style="display:flex;gap:5px;align-items:center;margin-left:auto"><input type="checkbox" id="pArq"' + (mostrarArq ? " checked" : "") + '> mostrar arquivados</label></div>';
     var lista = idx.filter(function (x) { return mostrarArq || !x.arquivado; });
     h += '<div class="card project-list"><table class="t"><thead><tr><th>Projeto</th><th>Cidade</th><th class="n">Amostras</th><th>Atualizado</th><th></th></tr></thead><tbody>' + (lista.length ? lista.map(function (x) { return "<tr><td><b>" + esc(x.nome) + "</b>" + (P && P.id === x.id ? ' <span class="chip ok">aberto</span>' : "") + (x.arquivado ? ' <span class="chip">arquivado</span>' : "") + "</td><td>" + esc(x.cidade || "") + '</td><td class="n">' + (x.n || 0) + "</td><td>" + u.dataBR(x.atualizado) + '</td><td style="text-align:right"><button class="btn sm" data-a="abrir" data-id="' + x.id + '">Abrir</button> <button class="btn sm" data-a="dup" data-id="' + x.id + '">Duplicar</button> <button class="btn sm" data-a="arq" data-id="' + x.id + '">' + (x.arquivado ? "Restaurar" : "Arquivar") + '</button> <button class="btn sm" data-a="del" data-id="' + x.id + '">Excluir</button></td></tr>'; }).join("") : '<tr><td colspan="5" class="note"><div class="vm-empty"><img src="/static/obramatch-avalia-project.svg" width="64" height="64" alt="" loading="lazy"><strong>Nenhum projeto nesta lista</strong><span>Seus projetos ficam neste navegador. Exporte uma cópia para guardar.</span></div></td></tr>') + "</tbody></table></div>";
@@ -136,7 +227,7 @@
         '<h3>Histórico do projeto</h3><ul class="hist" style="font-size:12px;max-height:160px;overflow:auto">' + P.historico_projeto.slice().reverse().slice(0, 40).map(function (e) { return "<li>" + u.dataBR(e.t) + " · " + esc(e.tipo) + (e.nota ? " — " + esc(e.nota) : "") + "</li>"; }).join("") + "</ul></div>";
     }
     v.innerHTML = '<div class="page">' + h + "</div>";
-    v.addEventListener("click", function (e) { var b = e.target.closest("button[data-a]"); if (!b) return; var id = b.dataset.id, a = b.dataset.a;
+    $(".project-list",v).addEventListener("click", function (e) { var b = e.target.closest("button[data-a]"); if (!b) return; var id = b.dataset.id, a = b.dataset.a;
       if (a === "abrir") { IE.abrir(id); location.hash = "base"; IE.render(); } else if (a === "dup") { var n = IE.duplicar(id); u.toast(n ? "Projeto duplicado" : "Falha ao duplicar", !n); IE.render(); } else if (a === "arq") { var x = IE.indice().filter(function (i) { return i.id === id; })[0]; IE.arquivar(id, !x.arquivado); if (IE.P && IE.P.id === id) IE.P.arquivado = !x.arquivado; IE.render(); }
       else if (a === "del") { if (confirm("Excluir definitivamente este projeto deste navegador? Esta ação não pode ser desfeita (exporte antes, se necessário).")) { IE.removerProjeto(id); if (IE.P && IE.P.id === id) { IE.P = null; IE.prefs.ultimo = null; IE.savePrefs(); } IE.render(); } } });
     $("#pNovo", v).addEventListener("click", function () { var destino = ["pesquisa", "base"].includes(IE.atual) ? IE.atual : "projetos"; var p = IE.novoProjeto("Novo projeto"); IEDB.setProj(p.id, JSON.stringify(p)).catch(function () {}); IE.abrir(p.id); IE.salvar(true); location.hash = destino; IE.render(); if (destino === "projetos") { $("#projNome").focus(); $("#projNome").select(); } });
@@ -215,10 +306,10 @@
       return '<tr data-i="' + i + '"><td><input data-f="nome" value="' + esc(x.nome) + '" style="width:130px"></td><td><code>' + esc(x.tecnico) + '</code></td><td><select data-f="tipo">' + tipos.map(function (t) { return "<option" + (x.tipo === t ? " selected" : "") + ">" + t + "</option>"; }).join("") + '</select></td><td><select data-f="papel">' + ["dependente", "independente", "ignorar"].map(function (t) { return '<option value="' + t + '"' + (x.papel === t ? " selected" : "") + ">" + ROT[t] + "</option>"; }).join("") + '</select></td><td><input data-f="unidade" value="' + esc(x.unidade) + '" style="width:60px"></td><td><input data-f="regra" value="' + esc(x.regra || (x.origem === "coleta" ? "origem: coleta" : x.origem)) + '" style="width:160px" title="Regra de preenchimento"></td>' +
         '<td>' + (x.tipo === "nominal" ? "indicadoras" + ' <input data-f="referencia" placeholder="categoria ref." value="' + esc(x.referencia) + '" style="width:100px" title="Categoria de referência (vazio = a mais frequente)">' : (x.tipo === "ordinal" || x.tipo === "proxy" ? '<button class="btn sm" data-o="mapa">' + (x.tipo === "proxy" ? "índice por categoria…" : "mapa…") + "</button>" : "—")) + '</td><td><select data-f="transformacao">' + tr.map(function (t) { return "<option" + (x.transformacao === t ? " selected" : "") + ">" + t + "</option>"; }).join("") + '</select></td><td>excluir linha</td><td><input data-f="validacao" value="' + esc(x.validacao) + '" style="width:110px" placeholder="ex.: > 0"></td><td>' + (x.origem === "coleta" ? "" : '<button class="btn sm" data-o="del">✕</button>') + "</td></tr>";
     }
-    v.addEventListener("change", function (e) { var t = e.target, tr = t.closest("tr[data-i]"); if (!tr || !t.dataset.f) return; var x = V[+tr.dataset.i], f = t.dataset.f; var novo = t.value;
+    $("#tVar",v).addEventListener("change", function (e) { var t = e.target, tr = t.closest("tr[data-i]"); if (!tr || !t.dataset.f) return; var x = V[+tr.dataset.i], f = t.dataset.f; var novo = t.value;
       if (f === "papel" && novo === "dependente") { V.forEach(function (o) { if (o.papel === "dependente") o.papel = "ignorar"; }); } x[f] = novo; if (f === "nome") x.tecnico = IE.slug(novo);
       if (f === "tipo" && novo === "nominal") x.codificacao = "indicadoras"; P.historico_projeto.push({ t: u.agora(), tipo: "variavel", nota: x.nome + ": " + f + " = " + novo }); IE.salvar(); if (f === "papel" || f === "tipo") IE.render(); });
-    v.addEventListener("click", function (e) { var b = e.target.closest("button[data-o]"); if (!b) return; var tr = b.closest("tr"), x = V[+tr.dataset.i];
+    $("#tVar",v).addEventListener("click", function (e) { var b = e.target.closest("button[data-o]"); if (!b) return; var tr = b.closest("tr"), x = V[+tr.dataset.i];
       if (b.dataset.o === "del") { if (confirm("Excluir a variável " + x.nome + "? Os valores digitados nessa coluna serão mantidos nas amostras, mas ela sai do modelo.")) { V.splice(+tr.dataset.i, 1); P.colunas = P.colunas.filter(function (k) { return k !== x.campo; }); IE.salvar(); IE.render(); } }
       if (b.dataset.o === "mapa") { var txt = prompt("Mapa de códigos ordinais, uma categoria por linha no formato Categoria=código (ex.: Baixo=1). Informe também a justificativa técnica a seguir.", Object.keys(x.mapa || {}).map(function (k) { return k + "=" + x.mapa[k]; }).join("\n")); if (txt == null) return; var m = {}; txt.split("\n").forEach(function (l) { var p = l.split("="); if (p.length === 2 && p[0].trim() && !isNaN(parseFloat(p[1]))) m[p[0].trim()] = parseFloat(p[1]); }); var j = prompt("Justificativa técnica para a escala ordinal:", x.justificativa || ""); if (j == null) return; x.mapa = m; x.justificativa = j; IE.salvar(); u.toast("Mapa ordinal registrado"); } });
     $("#vNova", v).addEventListener("click", function () { var n = prompt("Nome da nova variável:"); if (!n || !n.trim()) return; var nv = IE.novaVariavel(n.trim(), "continua", ""); if (V.some(function (o) { return o.campo === nv.campo; })) return u.toast("Já existe variável com esse nome.", true); V.push(nv); P.colunas.push(nv.campo); IE.salvar(); IE.render(); u.toast("Criada. Preencha os valores na Base amostral."); });
@@ -271,7 +362,18 @@
   function painelEspec(el, aoMudar) {
     var P = IE.P, V = P.variaveis.filter(function (x) { return true; });
     el.innerHTML = '<table class="t"><thead><tr><th>Variável</th><th>Tipo</th><th>Papel no modelo</th><th>Transformação</th><th>Referência (nominal)</th></tr></thead><tbody>' + V.map(function (x, i) { return '<tr data-i="' + i + '"><td>' + esc(x.nome) + '</td><td class="note">' + x.tipo + '</td><td><select data-f="papel">' + ["dependente", "independente", "ignorar"].map(function (t) { return '<option value="' + t + '"' + (x.papel === t ? " selected" : "") + ">" + ROT[t] + "</option>"; }).join("") + '</select></td><td><select data-f="transformacao">' + ["nenhuma", "ln", "raiz", "inversa", "quadrado"].map(function (t) { return "<option" + (x.transformacao === t ? " selected" : "") + ">" + t + "</option>"; }).join("") + "</select></td><td>" + (x.tipo === "nominal" ? '<input data-f="referencia" value="' + esc(x.referencia) + '" placeholder="mais frequente" style="width:130px">' : "") + "</td></tr>"; }).join("") + "</tbody></table>";
-    el.addEventListener("change", function (e) { var t = e.target, tr = t.closest("tr[data-i]"); if (!tr) return; var x = V[+tr.dataset.i]; if (t.dataset.f === "papel" && t.value === "dependente") V.forEach(function (o) { if (o !== x && o.papel === "dependente") o.papel = "ignorar"; }); x[t.dataset.f] = t.value; IE.salvar(); aoMudar(); if (t.dataset.f === "papel") painelEspec(el, aoMudar); });
+    el.querySelectorAll("[data-f]").forEach(input=>{
+      const row=input.closest("tr");
+      const label=({papel:"Papel no modelo",transformacao:"Transformação",referencia:"Referência"})[input.dataset.f];
+      input.setAttribute("aria-label",row.cells[0].textContent+" · "+label);
+      input.parentElement.dataset.label=label;
+    });
+    el.onchange=function (e) { var t = e.target, tr = t.closest("tr[data-i]"); if (!tr) return; var x = V[+tr.dataset.i]; if (t.dataset.f === "papel" && t.value === "dependente") V.forEach(function (o) { if (o !== x && o.papel === "dependente") o.papel = "ignorar"; }); x[t.dataset.f] = t.value; IE.salvar(); aoMudar(); if (t.dataset.f === "papel"){
+        const top=el.scrollTop,index=tr.dataset.i;
+        painelEspec(el,aoMudar);el.scrollTop=top;
+        el.querySelector('tr[data-i="'+index+'"] select').focus({preventScroll:true});
+      }
+    };
   }
   function matrizCSV(M, dec) { var cab = ["id", M.dependente.nome + (M.dependente.transformacao !== "nenhuma" ? " [" + M.dependente.transformacao + "]" : "")].concat(M.colunas.map(function (c) { return c.nome; })); var f = function (x) { var s = String(x); return dec === "," ? s.replace(".", ",") : s; };
     return "﻿" + [cab.join(";")].concat(M.linhas.map(function (l) { return [l.id, f(l.y)].concat(M.colunas.map(function (c) { return f(l.x[c.nome]); })).join(";"); })).join("\n"); }
@@ -332,7 +434,14 @@
     }
     $("#moNc", v).onchange = invalidate;
     painelEspec($("#moEsp", v), invalidate); $("#moNc", v).value = String(P.modelo_cfg.nivel || 0.8);
-    function cmp() { var L = P.modelos; $("#moCmp", v).innerHTML = L.length ? '<table class="t"><thead><tr><th>Modelo</th><th class="n">n</th><th class="n">k</th><th class="n">R²</th><th class="n">R² aj.</th><th class="n">EP</th><th class="n">F (p)</th><th>Estimativa</th><th>Grau quant.</th><th></th></tr></thead><tbody>' + L.map(function (m, i) { return "<tr><td>" + esc(m.nome) + "</td><td class='n'>" + m.n + "</td><td class='n'>" + m.k + "</td><td class='n'>" + nf4.format(m.r2) + "</td><td class='n'>" + nf4.format(m.r2aj) + "</td><td class='n'>" + nf2.format(m.ep) + "</td><td class='n'>" + nf2.format(m.F) + " (" + (m.Fp < 0.0001 ? "<0,0001" : nf4.format(m.Fp)) + ")</td><td>" + (m.est != null ? nf0.format(m.est) : "–") + "</td><td>" + (m.grau || "–") + "</td><td><button class='btn sm' data-dm='" + i + "'>✕</button></td></tr>"; }).join("") + '</tbody></table><p class="note">A comparação é informativa: não escolha o modelo apenas pelo maior R². Considere coerência econômica dos sinais, significância, pressupostos, estabilidade e aplicabilidade.</p>' : '<p class="note">Salve modelos ajustados para compará-los.</p>';
+    function cmp() { var L = P.modelos;
+      const caution=L.some(x=>!x.population||!x.scale||x.scale!==L[0].scale||x.population!==L[0].population);
+      const metric=x=>Number.isFinite(x)?nf4.format(x):"—";
+       $("#moCmp", v).innerHTML = L.length ? '<table class="t"><thead><tr><th>Modelo</th><th class="n">n</th><th class="n">k</th><th class="n">R²</th><th class="n">R² aj.</th><th class="n">EP</th><th class="n">F (p)</th><th>Estimativa</th><th>Grau quant.</th><th>Resposta e escala</th><th>MAE LOO</th><th>RMSE LOO</th><th>Cook &gt; 4/n</th><th></th></tr></thead><tbody>' + L.map(function (m, i) { return "<tr><td>" + esc(m.nome) + "</td><td class='n'>" + m.n + "</td><td class='n'>" + m.k + "</td><td class='n'>" + nf4.format(m.r2) + "</td><td class='n'>" + nf4.format(m.r2aj) + "</td><td class='n'>" + nf2.format(m.ep) + "</td><td class='n'>" + nf2.format(m.F) + " (" + (m.Fp < 0.0001 ? "<0,0001" : nf4.format(m.Fp)) + ")</td><td>" + (m.est != null ? nf0.format(m.est) : "–") + "</td><td>" + (m.grau || "–") + "</td><td>"+esc(m.scale||"Não registrada")+"</td><td>"+metric(m.mae)+"</td><td>"+metric(m.rmse)+"</td><td>"+(m.flagged??"—")+"</td><td><button class='btn sm' data-dm='" + i + "'>✕</button></td></tr>"; }).join("") + '</tbody></table><p class="note">A comparação é informativa. Não escolha o modelo apenas pelo maior R². Considere coerência econômica dos sinais, significância, pressupostos, estabilidade e aplicabilidade.</p>' : '<p class="note">Salve modelos ajustados para compará-los.</p>';
+      if(L.length>1&&caution){
+        const alert=document.createElement("p");alert.className="warnbox";alert.textContent="Bases ou escalas diferentes ou sem registro. Evite comparar diretamente R², erros e estimativas. Reajuste na mesma população e escala.";
+        $("#moCmp",v).prepend(alert);
+      }
       $$("button[data-dm]", v).forEach(function (b) { b.addEventListener("click", function () { P.modelos.splice(+b.dataset.dm, 1); IE.salvar(); cmp(); }); }); }
     cmp();
     $("#moGo", v).addEventListener("click", function () {
@@ -344,7 +453,7 @@
       api("/api/matriz", { registros: IE.registrosAnalise(false), variaveis: especModelo(), ids_usados: ids }).then(function (mx) {
         if (!live()) return;
         if (!mx.ok) { res.innerHTML = '<div class="warnbox">' + esc(mx.j.erro) + "</div>"; return; } var av = valoresAvaliando(mx.j), temAv = !av.falta.length && mx.j.colunas.length;
-        return api("/api/modelo", { registros: IE.registrosAnalise(false), variaveis: especModelo(), ids_usados: ids, avaliando: temAv ? av.x0 : null, nivel_confianca: nc, graficos:true }).then(function (x) {
+        const payload={ registros: IE.registrosAnalise(false), variaveis: especModelo(), ids_usados: ids, avaliando: temAv ? av.x0 : null, nivel_confianca: nc, graficos:true }; return api("/api/modelo",payload).then(function (x) {
           if (!live()) return;
           if (!x.ok) { res.innerHTML = '<div class="warnbox">' + esc(x.j.erro) + "</div>"; $("#moSuf", v).innerHTML = ""; return; } var R = x.j, m = R.modelo; IE.ultimoModelo = { R: R, nc: nc, dep: (R.dependente && R.dependente.nome) || "", t: Date.now() }; painelSuficiencia($("#moSuf", v), P.amostras.length, R.matriz.n_usados, m.k, R.matriz.excluidos.length);
           var sig = function (p) { return p < 0.001 ? "***" : p < 0.01 ? "**" : p < 0.05 ? "*" : p < 0.1 ? "." : ""; }, pf = function (p) { return p < 0.0001 ? "<0,0001" : nf4.format(p); };
@@ -380,7 +489,7 @@
           else h += '<div class="infobox">Para obter a estimativa, preencha no módulo <b>Imóvel avaliando</b> os valores de todas as variáveis do modelo' + (av.falta.length ? " (faltam: " + esc(av.falta.join(", ")) + ")" : "") + ".</div>";
           h += '<section id="normas" class="card audit-ols"></section>';
           h += '<p><button class="btn" id="moSalva">Salvar este modelo para comparação</button> <span class="note">' + esc(R.aviso_metodologico) + "</span></p>";
-          res.innerHTML = h; window.painelGraficos($("#graphLab",res),R,infoPt); IE.revisaoUrbana($("#normas", res), R, P); $("#moSalva", res).addEventListener("click", function () { var nome = prompt("Nome do modelo:", "Modelo " + (P.modelos.length + 1)); if (!nome) return; P.modelos.push({ nome: nome, data: u.agora(), n: m.n, k: m.k, r2: m.r2, r2aj: m.r2_ajustado, ep: m.erro_padrao_regressao, F: m.F, Fp: m.F_p_valor, est: estVal, grau: grau, assinatura: R.matriz.assinatura }); P.historico_projeto.push({ t: u.agora(), tipo: "modelo", nota: nome }); IE.salvar(); cmp(); u.toast("Modelo salvo"); });
+          res.innerHTML = h; decision($("#graphLab",res),R); inspector($("#graphLab",res),R,payload,live); window.painelGraficos($("#graphLab",res),R,infoPt); IE.revisaoUrbana($("#normas", res), R, P); $("#moSalva", res).addEventListener("click", function () { var nome = prompt("Nome do modelo:", "Modelo " + (P.modelos.length + 1)); if (!nome) return; P.modelos.push({ scale:[R.matriz.dependente.nome,R.unidade_y,R.matriz.dependente.transformacao].join(" · "),population:JSON.stringify(R.observacoes.map(o=>[o.id,o.y]).sort((a,b)=>a[0]-b[0])),mae:m.validacao_loo?.mae,rmse:m.validacao_loo?.rmse,flagged:R.observacoes.filter(o=>o.cook>4/m.n).length,nome: nome, data: u.agora(), n: m.n, k: m.k, r2: m.r2, r2aj: m.r2_ajustado, ep: m.erro_padrao_regressao, F: m.F, Fp: m.F_p_valor, est: estVal, grau: grau, assinatura: R.matriz.assinatura }); P.historico_projeto.push({ t: u.agora(), tipo: "modelo", nota: nome }); IE.salvar(); cmp(); u.toast("Modelo salvo"); });
         }); }).catch(function () { if (!live()) return; res.innerHTML = '<div class="warnbox">Falha de rede ao ajustar o modelo.</div>'; });
     });
   };
@@ -517,7 +626,7 @@
     function atualizaRel() { var g = function (id) { var el = $("#" + id, v); return el ? num(el.value.trim()) : null; }, fi = g("tFi"), tA = g("tA"), tU = g("tU"), tV = g("tV"), m1 = $("#tFiMsg", v);
       if (m1) m1.textContent = fi != null && fi > 0 && fi <= 100 ? "Parte do terreno da sua unidade: " + (tA != null ? nf2.format(tA * fi / 100) + " m²" : "informe a área acima") + (tV != null ? " · " + RS(tV * fi / 100) : tA != null && tU != null ? " · " + RS(tA * tU * fi / 100) : "") + "." : (fi != null ? "A fração ideal deve ficar entre 0 e 100%." : "");
       K.evo.benfeitorias.forEach(function (_, i) { var a = g("ba" + i), c = g("bk" + i), q = g("bq" + i), m2 = $("#bAr" + i, v); if (m2) m2.textContent = a != null && (c || q) ? "Área equivalente considerada: (" + nf2.format(a) + " + " + nf2.format(c || 0) + ") × " + nf2.format(q || 1) + " = " + nf2.format((a + (c || 0)) * (q || 1)) + " m²." : ""; }); }
-    v.addEventListener("input", atualizaRel); setTimeout(atualizaRel, 0);
+    v.firstElementChild.addEventListener("input", atualizaRel); setTimeout(atualizaRel, 0);
     function ligaBens() { $$("select[id^=bs]", v).forEach(function (s) { s.addEventListener("change", function () { var i = s.id.slice(2), r = K.ref[+s.value]; if (!r) return; if (r.projeto && K.projeto && r.projeto !== K.projeto) u.toast("Atenção: esta referência é do projeto " + r.projeto + ", e seu imóvel é " + K.projeto + "."); $("#bc" + i, v).value = nf2.format(r.valor).replace(/\./g, ""); $("#bj" + i, v).value = r.tipo + " " + r.uf + " " + r.mes + " — " + r.fonte; salvaTudo(); }); });
       $$("button[data-rm]", v).forEach(function (b) { b.addEventListener("click", function () { salvaTudo(); K.evo.benfeitorias.splice(+b.dataset.rm, 1); IE.salvar(); IE.mod.custos(v); }); }); }
     ligaBens(); $("#bAdd", v).addEventListener("click", function () { salvaTudo(); K.evo.benfeitorias.push({}); IE.salvar(); IE.mod.custos(v); });
@@ -560,7 +669,7 @@
     if (tem >= 2) { var xs = com.map(function (a) { return num(a.longitude); }), ys = com.map(function (a) { return num(a.latitude); }); var lat0 = ys.reduce(function (s, x) { return s + x; }, 0) / ys.length, kx = Math.cos(lat0 * Math.PI / 180);
       var pts = com.map(function (a) { return { x: num(a.longitude) * kx, y: num(a.latitude), m2: IE.valor(a, "valor_unitario"), id: a.id }; }); if (num(A.latitude) != null) pts.push({ x: num(A.longitude) * kx, y: num(A.latitude), av: true });
       var x0 = Math.min.apply(null, pts.map(function (p) { return p.x; })), x1 = Math.max.apply(null, pts.map(function (p) { return p.x; })), y0 = Math.min.apply(null, pts.map(function (p) { return p.y; })), y1 = Math.max.apply(null, pts.map(function (p) { return p.y; })), W = 560, H = 380, S = Math.min((W - 30) / (x1 - x0 || 1), (H - 30) / (y1 - y0 || 1)), vals = pts.filter(function (p) { return p.m2 != null; }).map(function (p) { return p.m2; }).sort(function (a, b) { return a - b; }), mn = vals[0], mx = vals[vals.length - 1], s = "";
-      pts.forEach(function (p) { var cx = 15 + (p.x - x0) * S, cy = H - 15 - (p.y - y0) * S; if (p.av) s += '<path d="M' + cx + " " + (cy - 9) + "l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7z\" fill=\"#c2410c\"><title>Imóvel avaliando</title></path>"; else { var t = p.m2 == null ? 0 : (p.m2 - mn) / (mx - mn || 1); s += '<circle cx="' + cx + '" cy="' + cy + '" r="5" fill="hsl(' + (190 - 170 * t) + ',70%,45%)" opacity=".85"><title>#' + p.id + (p.m2 != null ? " · R$ " + nf0.format(p.m2) + "/m²" : "") + "</title></circle>"; } });
+      pts.forEach(function (p) { var cx = 15 + (p.x - x0) * S, cy = H - 15 - (p.y - y0) * S; if (p.av) s += '<path d="M' + cx + " " + (cy - 9) + "l3 7h7l-6 4 2 7-6-4-6 4 2-7-6-4h7z\" fill=\"#c2410c\"><title>Imóvel avaliando</title></path>"; else { var t = p.m2 == null ? 0 : (p.m2 - mn) / (mx - mn || 1); s += '<circle '+(IE.point?.project===P.id&&IE.point.id===p.id?'stroke="#0a3d91" stroke-width="4" ':'')+'cx="' + cx + '" cy="' + cy + '" r="5" fill="hsl(' + (190 - 170 * t) + ',70%,45%)" opacity=".85"><title>#' + p.id + (p.m2 != null ? " · R$ " + nf0.format(p.m2) + "/m²" : "") + "</title></circle>"; } });
       h += '<div class="card"><h3 style="margin-top:0">Distribuição espacial — preço unitário</h3><svg class="ch" viewBox="0 0 ' + W + " " + H + '" style="max-width:640px;background:var(--surface-2);border-radius:8px" role="img" aria-label="Pontos das amostras por coordenada">' + s + '</svg><p class="note">Sem mapa-base (sem custo nem rastreamento). Azul = menor R$/m², vermelho-alaranjado = maior. Estrela = avaliando. Escala equirretangular local.</p></div>'; }
     h += '<div class="card"><h3 style="margin-top:0">Gerar variável de distância</h3><div class="grid2" style="max-width:640px"><label class="f">Nome do ponto de referência<input id="gNome" placeholder="ex.: Praia de Boa Viagem"></label><label class="f">Latitude<input id="gLat" inputmode="decimal"></label><label class="f">Longitude<input id="gLon" inputmode="decimal"></label><label class="f">Precisão das coordenadas<input id="gPrec" placeholder="ex.: ±20 m, ponto no mapa"></label></div><p><button class="btn pri" id="gGera">Criar variável “Distância a …” (km, linha reta)</button></p><p class="note">Registra o método e a precisão na descrição da variável. Amostras sem coordenadas ficam sem valor (e fora do modelo se a variável for usada).</p></div>';
     pagina(v, h);
@@ -1002,7 +1111,7 @@
       $("#bT", v).innerHTML = '<div class="card" style="overflow:auto"><table class="t"><thead><tr><th></th><th>Imóvel</th><th>Local</th><th>Coleções</th><th class="n">Registros</th><th>Primeira data</th><th class="n">Primeiro preço</th><th>Última data</th><th class="n">Último preço</th><th class="n">Variação</th></tr></thead><tbody>' + L.map(function (k) { var e = B[k], a = e.hist[0], z = e.hist[e.hist.length - 1], var_ = a.v && z.v ? (z.v - a.v) / a.v * 100 : null; return '<tr><td><input type="checkbox" data-k="' + esc(k) + '"' + (marc[k] ? " checked" : "") + ' aria-label="Marcar"></td><td>' + (e.url ? '<a href="' + esc(e.url) + '" target="_blank" rel="noopener noreferrer">' + esc((e.titulo || e.url).slice(0, 48)) + "</a>" : esc((e.titulo || "").slice(0, 48))) + "</td><td>" + esc(e.bairro || "") + " · " + esc(e.cidade || "") + "/" + esc(e.uf || "") + "</td><td>" + esc((e.colecoes || []).join(", ")) + '</td><td class="n">' + e.hist.length + "</td><td>" + esc(a.d) + '</td><td class="n">' + (a.v ? nf0.format(a.v) : "–") + "</td><td>" + esc(z.d) + '</td><td class="n">' + (z.v ? nf0.format(z.v) : "–") + '</td><td class="n">' + (var_ == null ? "–" : (var_ > 0 ? "+" : "") + nf2.format(var_) + "%") + "</td></tr>"; }).join("") + "</tbody></table>" + (ks.length > 300 ? '<p class="note">Mostrando 300 de ' + ks.length + ".</p>" : "") + '<p class="note">Se o mesmo anúncio aparecer em datas diferentes, o histórico mostra a variação sem sobrescrever o dado antigo. “Atualizar anúncios” e detectar indisponibilidade exigem nova coleta (não há verificação automática por anúncio, para respeitar os limites das fontes).</p></div>'; }
     selCol(); lista(); ["bQ", "bF", "bQmin"].forEach(function (id) { $("#" + id, v).addEventListener("input", lista); }); $("#bC", v).addEventListener("change", function () { colF = this.value; lista(); });
     function marcados() { return Object.keys(marc).filter(function (k) { return marc[k]; }); }
-    v.addEventListener("change", function (ev) { var t = ev.target; if (t.matches("input[data-k]")) marc[t.dataset.k] = t.checked; });
+    v.firstElementChild.addEventListener("change", function (ev) { var t = ev.target; if (t.matches("input[data-k]")) marc[t.dataset.k] = t.checked; });
     $("#bNovaCol", v).addEventListener("click", function () { var m = marcados(); if (!m.length) return u.toast("Marque imóveis na lista.", true); var n = prompt("Nome da coleção:"); if (!n || !n.trim()) return; n = n.trim(); m.forEach(function (k) { var c = B[k].colecoes = B[k].colecoes || []; if (c.indexOf(n) < 0) c.push(n); }); IE.banco.gravar(B); selCol(); lista(); u.toast("Coleção “" + n + "” com " + m.length + " imóveis"); });
     $("#bAddCol", v).addEventListener("click", function () { var m = marcados(), n = $("#bC", v).value; if (!n) return u.toast("Escolha uma coleção no filtro.", true); if (!m.length) return u.toast("Marque imóveis.", true); m.forEach(function (k) { var c = B[k].colecoes = B[k].colecoes || []; if (c.indexOf(n) < 0) c.push(n); }); IE.banco.gravar(B); selCol(); lista(); u.toast(m.length + " imóveis adicionados"); });
     $("#bExpJ", v).addEventListener("click", function () { baixa("banco_imobiliario_" + new Date().toISOString().slice(0, 10) + ".json", JSON.stringify({ tipo: "banco_ie", versao: 1, exportado: u.agora(), imoveis: B }), "application/json"); });

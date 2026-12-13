@@ -1,8 +1,9 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Curso prático de avaliação urbana · ObraMatch Avalia</title>
-<link rel="stylesheet" href="/static/decisao.css?v=1"><script src="/static/decisao.js?v=1"></script><link rel="stylesheet" href="/static/trilha.css?v=1">
+<link rel="stylesheet" href="/static/decisao.css?v=3"><script src="/static/decisao.js?v=3"></script><link rel="stylesheet" href="/static/trilha.css?v=3">
 <header><a href="/#projetos">‹ ObraMatch Avalia</a><span>Estudo fictício</span></header>
-<main><section class="banner"><div class="tag">Oficina de avaliação urbana</div><h1>Aprenda a avaliar um apartamento</h1><p>Jaboatão dos Guararapes · 82 m² · 1 vaga · 8 anos</p><a href="/static/residencia.html" class="jump" style="margin-top:14px">Residência prática · 4 casos →</a></section>
+<main><section class="banner"><div class="tag">Academia ObraMatch</div><h1>Avaliação de imóveis urbanos</h1><p>Jaboatão dos Guararapes · 82 m² · 1 vaga · 8 anos</p><a href="/static/residencia.html" class="jump" style="margin-top:14px">Residência prática · 4 casos →</a></section>
+<nav class="study-nav" aria-label="Trilhas"><a href="#guide">Caso guiado</a><a href="#statsLab">Estatística</a><a href="#reading">Ler gráficos</a><a href="#practice">Simulador</a></nav>
 <div class="layout">
 <aside><div class="navrow"><b>Sua trilha</b><span id="count"></span></div><progress aria-label="Questões resolvidas" id="progress"></progress>
 <nav id="modules" aria-label="Aulas"></nav><select id="choose" aria-label="Escolher aula"></select></aside>
@@ -14,6 +15,23 @@
 <details class="notebook"><summary>Como usar as normas neste estudo</summary>
 <p>As aulas usam as edições fornecidas da ABNT NBR 14653-1:2019, procedimentos gerais, e 14653-2:2011, imóveis urbanos. A Parte 3:2019 trata de imóveis rurais e seus componentes. Consulte o texto aplicável e confira revisões e erratas antes de usar profissionalmente.</p>
 <p>Os quadros azuis resumem os itens indicados. Exemplos e interpretações são didáticos. A conclusão da trilha registra aprendizagem, sem conferir habilitação ou validar laudos.</p></details></section></div>
+<section id="statsLab" class="study-panel">
+<div class="navrow"><h2>Estatística aplicada</h2><b id="statsCount"></b></div>
+<p>Dez aulas complementares com cálculos fictícios. Os critérios de diagnóstico são didáticos.</p>
+<select aria-label="Aula de estatística"></select><section></section><small></small>
+<a href="https://www.itl.nist.gov/div898/handbook/pmd/pmd.htm">Leitura complementar · NIST, modelagem estatística</a>
+</section>
+<section id="reading" class="study-panel">
+<div class="tag">Laboratório visual · exemplo fictício</div>
+<h2>Leia a dispersão dos resíduos</h2>
+<p>O eixo horizontal mostra o preço ajustado. O vertical mostra o preço observado menos o ajustado. Ambos estão em milhares de reais. Compare a abertura dos pares em torno do zero.</p>
+<svg role="img" aria-label="Resíduos simétricos, com amplitude ajustável no controle abaixo" viewBox="0 0 290 180">
+<path d="M30 15V150M30 80H275" stroke="#526174" fill="none"/>
+<g></g><text x="1" y="22">60</text><text x="12" y="85">0</text><text x="0" y="146">−60</text><text x="29" y="170">200</text><text x="240" y="170">550</text></svg>
+<label>Intensidade da abertura<input type="range" min="0" max="7" value="6"></label><output></output>
+<h3>Qual decisão você investigaria?</h3>
+<div class="alternativas"><button>Considerar a variância constante porque os sinais se equilibram</button><button>Comparar a dispersão por faixas de preço</button><button>Excluir os imóveis mais caros</button></div><p role="status"></p>
+</section>
 <section id="practice"><div class="navrow"><h2>Laboratório de avaliação</h2><a class="jump" href="#lesson">Voltar à aula ↑</a></div>
 <p>48 ofertas sintéticas. Alterações feitas aqui ficam separadas dos projetos reais.</p>
 <details id="comparables"><summary>1 · Examine os comparáveis</summary><p>Procure o preço atípico e um par de registros repetidos. Os códigos de padrão e conservação são ordinais. Os setores representam localizações fictícias.</p><div class="scroll"><table id="rows"></table></div></details>
@@ -22,4 +40,4 @@
 <article id="result" aria-live="polite">Calculando…</article>
 <article id="memory" hidden></article><section hidden id="laboratorio"></section>
 <article><h2>4 · Revisão e conclusão</h2><p>Sem vistoria, documentos, identificação profissional ou valor adotado. Fundamentação e precisão pendentes de validação normativa. A simulação não se destina ao mercado real.</p><button id="print" disabled>Imprimir estudo fictício / PDF</button></article><a class="jump" id="back" href="#lesson">↑ Voltar à aula</a></section></main>
-<script src="/static/aulas.js?v=1"></script><script src="/static/trilha.js?v=1"></script><script src="/static/estudo.js?v=4"></script></html>
+<script src="/static/aulas.js?v=1"></script><script src="/static/trilha.js?v=3"></script><script src="/static/estudo.js?v=4"></script><script src="/static/academia.js?v=3"></script></html>

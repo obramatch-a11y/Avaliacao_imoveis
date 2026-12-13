@@ -45,3 +45,15 @@ main{padding:12px}.layout{display:block}aside{position:static;padding:11px 14px;
 @media(min-width:801px){.banner{background-size:26% auto;padding-right:36%}}
 @media(min-width:801px) and (max-width:1020px){.banner{background-size:28% auto;background-position:right 16px center}}
 @media print{#inputs{display:none}}
+.study-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px;margin:0 0 20px}
+.study-nav a,.study-panel{background:#fff;border:1px solid #dce3ec;border-radius:12px;color:#0a3d91}
+.study-nav a{font-size:15px;text-decoration:none;text-align:center;font-weight:650;padding:12px 4px}
+.study-nav a:hover{border-color:#2563eb}
+.study-panel{padding:clamp(14px,3vw,28px);margin:20px auto;color:#172033;max-width:850px;overflow-wrap:anywhere}
+.study-panel :is(input,select){width:100%;max-width:100%;font-size:16px}
+.study-panel svg{display:block;width:min(100%,500px);margin:auto;font-size:13px}
+.alternativas{display:flex;gap:8px;flex-wrap:wrap}
+.alternativas button{text-align:left;min-height:44px}
+.alternativas [aria-pressed=true]{color:white;background:#0a3d91}
+#reading output{display:block;font-variant-numeric:tabular-nums}
+@media print{.study-nav,.study-panel{display:none}}

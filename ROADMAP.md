@@ -23,3 +23,6 @@ Atualização da fase 4. Catálogo v0.2 e conferência de fundamentação urbana
 
 ## 13/12/2026
 Residência urbana com quatro casos implementada. Próximas validações incluem revisão das justificativas por avaliadores e teste de usabilidade em celulares físicos. O exercício não confere habilitação.
+
+## V3 · 13/12/2026
+Primeiro incremento entregue à validação. Priorizar revisão em Android e iOS, validação das medidas de influência restantes, testes de exportação de laudos e auditoria independente WCAG. Ver matriz em docs/v3.
