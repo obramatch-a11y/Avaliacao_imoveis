@@ -14,7 +14,7 @@
   };
   /* Celular: visão enxuta própria (não altera a visão salva do computador) */
   function mob() { return window.matchMedia && window.matchMedia("(max-width:900px)").matches; }
-  var COLS_MOB = ["_usar", "id", "foto", "area_privativa", "valor_total", "valor_unitario", "quartos", "vagas", "estado", "bairro"], LARG_MOB = { _usar: 40, id: 42, foto: 72, area_privativa: 72, valor_total: 104, valor_unitario: 88, quartos: 66, vagas: 58, estado: 132, bairro: 130 };
+  var COLS_MOB = ["_usar", "id", "foto", "area_privativa", "valor_total", "valor_unitario", "quartos", "vagas", "estado", "bairro"], LARG_MOB = { _usar: 40, id: 42, foto: 58, area_privativa: 78, valor_total: 110, valor_unitario: 88, quartos: 66, vagas: 58, estado: 132, bairro: 130 };
   function fix() { return mob() ? 2 : IE.P.fixas; }
   function ordenadas() { var P = IE.P; if (JSON.stringify(P.colunas) === JSON.stringify(IE.COLS_ANTIGO)) P.colunas = IE.COLS_PADRAO.slice(); if (mob()) return COLS_MOB.filter(function (k) { return IE.COLS_MAP[k]; }); var base = P.colunas.filter(function (k) { return k && (IE.COLS_MAP[k] || P.variaveis.some(function (v) { return v.campo === k; })); }); return base; }
   function largura(k) { if (mob() && LARG_MOB[k]) return LARG_MOB[k]; return (IE.P.larguras && IE.P.larguras[k]) || IE.colDef(k).w || 100; }
@@ -60,7 +60,7 @@
     G.cols.forEach(function (k, i) { var d = IE.colDef(k), w = largura(k), fixa = i < fix(), o = P.ordenacao, f = P.filtros[k] && (P.filtros[k].min != null || P.filtros[k].max != null || P.filtros[k].txt || (P.filtros[k].set && P.filtros[k].set.length));
       var st = "width:" + w + "px" + (fixa ? ";position:sticky;left:" + off + "px;z-index:6" : ""); if (fixa) off += w;
       h += '<div class="gh' + (f ? " filt" : "") + (d.calc ? " calc" : "") + '" data-k="' + esc(k) + '" style="' + st + '" draggable="' + (fixa ? "false" : "true") + '" title="' + esc(d.label) + '">' +
-        '<span>' + esc(d.label) + "</span>" + (o && o.k === k ? '<span class="srt">' + (o.dir === "desc" ? "▼" : "▲") + "</span>" : "") +
+        '<span>' + esc(mob() ? ({area_privativa:"Área m²",valor_total:"Preço R$",valor_unitario:"R$/m²",quartos:"Qtos."}[k] || d.label) : d.label) + "</span>" + (o && o.k === k ? '<span class="srt">' + (o.dir === "desc" ? "▼" : "▲") + "</span>" : "") +
         (d.tipo !== "usar" && d.tipo !== "foto" ? '<span class="fl" data-act="filtro" title="Filtrar coluna">▾</span>' : "") + '<span class="rs" data-act="rs"></span></div>'; });
     return h;
   };
@@ -292,7 +292,7 @@
     if (par) { pills += '<span class="chip info" title="Parâmetros usados na coleta. Ficam registrados e não mudam.">' + esc((par.tipo_imovel || "").toLowerCase()) + " · " + (par.finalidade === "VENDA" ? "venda" : "locação") + " · " + esc(par.cidade) + (par.bairro ? " / " + esc(par.bairro) : "") + " · " + esc(par.uf) + "</span>";
       if (par.area_min || par.area_max) pills += '<span class="chip">' + (par.area_min || 0) + "–" + (par.area_max || "∞") + " m²</span>"; if (par.preco_min || par.preco_max) pills += '<span class="chip">R$ ' + u.nf0.format(par.preco_min || 0) + " – " + (par.preco_max ? u.nf0.format(par.preco_max) : "∞") + "</span>"; if (par.quartos_min) pills += '<span class="chip">≥ ' + par.quartos_min + " quartos</span>";
       if (P.meta) pills += '<span class="chip" title="Coleta registrada">' + esc(P.meta.quando) + " · " + esc(P.meta.fontes) + "</span>"; } else pills = '<span class="chip">Base manual/importada</span>';
-    v.innerHTML = '<div class="ws"><div class="wsmain"><header class="base-title"><div><small>BASE AMOSTRAL</small><strong>' + esc(P.nome) + '</strong></div><a href="#pesquisa">Pesquisar imóveis ↗</a></header><div class="sumario"><span class="rot">Coleta</span> ' + pills + '<span class="kpis" style="margin-left:auto"></span></div>' +
+    v.innerHTML = '<div class="ws"><div class="wsmain"><header class="base-title"><div><small>BASE AMOSTRAL</small><strong>' + esc(P.nome) + '</strong></div><a href="#pesquisa">Pesquisar imóveis</a></header><div class="sumario"><span class="rot">Coleta</span> ' + pills + '<span class="kpis" style="margin-left:auto"></span></div>' +
       '<div class="tool"><input type="search" id="gBusca" placeholder="Buscar imóvel" aria-label="Buscar na base"><select id="gEst" aria-label="Filtrar por situação"><option value="">Todas as situações</option><option value="__usar">Na análise</option><option value="__fora">Fora da análise</option>' + IE.ESTADOS.map(function (s) { return "<option>" + s + "</option>"; }).join("") + '</select>' +
       '<button class="btn pri" id="gAdd">+ Amostra</button><button class="btn" id="gMore" aria-expanded="false" aria-controls="gridActions">Opções ▾</button><div id="gridActions"><button class="btn" id="gCols"  data-pop>Colunas</button><button class="btn" id="gVis" data-pop>Visões</button><select id="gDens" aria-label="Densidade"><option value="compacto">Compacta</option><option value="confortavel">Normal</option><option value="fotografico">Com fotos</option></select>' +
       '<button class="btn" id="gUndo" title="Desfazer (Ctrl+Z)">↶</button><button class="btn" id="gRedo" title="Refazer (Ctrl+Y)">↷</button><button class="btn" id="gNova" data-pop>+ Variável</button><span class="vsep"></span>' +

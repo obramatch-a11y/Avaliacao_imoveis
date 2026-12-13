@@ -282,6 +282,30 @@ window.IE = window.IE || {};
     document.body.classList.toggle("rail-o", !!IE.prefs.railOpen);
     var tb = $("#tabs"), emSub = IE.SUB.indexOf(id) >= 0; if (emSub) IE.subUlt = id;
     tb.innerHTML = IE.P ? '<div class="t1">' + IE.TABS.map(function (t) { var on = t[0] === "analise" ? emSub : t[0] === id; return '<button data-m="' + (t[0] === "analise" ? (IE.subUlt || "exploratoria") : t[0]) + '"' + (on ? ' aria-current="page"' : "") + ">" + esc(t[1]) + "</button>"; }).join("") + "</div>" + (emSub ? '<div class="t2">' + IE.SUB.map(function (k) { return '<button data-m="' + k + '"' + (k === id ? ' aria-current="page"' : "") + ">" + esc(IE.SUBN[k]) + "</button>"; }).join("") + "</div>" : "") : "";
+    if (IE.P) {
+      var phone = document.createElement("div");
+      phone.className = "phone-nav";
+      var areas = document.createElement("select");
+      areas.setAttribute("aria-label", "Área de trabalho");
+      areas.add(new Option("Projetos", "projetos"));
+      IE.TABS.forEach(function (item) {
+        if (item[0] === "analise") {
+          var group = document.createElement("optgroup");
+          group.label = item[1];
+          IE.SUB.forEach(function (key) { group.appendChild(new Option(IE.SUBN[key], key)); });
+          areas.appendChild(group);
+        } else areas.add(new Option(item[1], item[0]));
+      });
+      if (!Array.from(areas.options).some(function (item) { return item.value === id; })) areas.add(new Option(tit(id), id));
+      areas.value = id;
+      areas.onchange = function () { IE.ir(areas.value); };
+      phone.appendChild(areas);
+      var shortcut = document.createElement("a");
+      shortcut.href = id === "base" ? "#pesquisa" : "#base";
+      shortcut.textContent = id === "base" ? "Pesquisar imóveis" : "Base amostral";
+      phone.appendChild(shortcut);
+      tb.appendChild(phone);
+    }
     tb.querySelectorAll("[aria-current]").forEach(function (tab) { tab.scrollIntoView({block:"nearest", inline:"center"}); });
     nav.classList.remove("on"); var v = $("#view"); v.innerHTML = ""; IE.barra();
     if (!IE.P) $("#projNome").value = "";

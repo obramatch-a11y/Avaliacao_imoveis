@@ -117,3 +117,42 @@ body:not(.vm-legacy) .top :focus-visible{outline-color:#ffd0a8}
  .wsmain .tool #gAdd{padding:6px}
 }
 @media(max-height:510px){.ws .wsmain:not(.starting) .base-title{display:none}.ws .wsmain:not(.starting){grid-template-rows:auto auto minmax(0,1fr)}}
+
+.phone-nav{display:none}
+@media(max-width:720px){
+ body,body.rail-o{height:100dvh;--top:48px;--bar:24px}
+ #top{padding:0 8px;gap:6px;min-width:0}
+ #top .brand{flex:1;min-width:0;gap:4px}
+ #top .sp,#top .sep,body:has(.phone-nav) #top .brand .vm-brand b{display:none}
+ #top:has(+nav+nav:empty) .brand .vm-brand b{display:block}
+ #top:has(+nav+nav:empty) .projnome{display:none}
+ #top .projnome{min-width:0;flex:1;width:100%;max-width:none;text-overflow:ellipsis;font-size:16px}
+ #tabs .t1,#tabs .t2,.ws .wsmain .base-title{display:none}
+ .phone-nav{display:flex;align-items:center;padding:4px 8px;gap:8px;background:var(--surface)}
+ #tabs .phone-nav select{min-width:0;width:0;flex:1;height:38px;font-size:15px;font-weight:650;padding:0 5px;border-radius:8px}
+ .phone-nav a{color:#132844;background:#ffb35d;text-decoration:none;font-size:13px;font-weight:700;padding:10px;border-radius:8px}
+ .ws .wsmain:not(.starting){grid-template-rows:auto auto minmax(0,1fr)}
+ .ws .wsmain.starting{grid-template-rows:minmax(0,1fr)}
+ .wsmain.starting .gridwrap{align-items:safe center;padding:12px}
+ .starting .vazio.note{padding:14px!important}
+ .starting .vm-empty{gap:9px}
+ .starting .vm-empty img{width:48px;height:48px}
+ .wsmain:not(.starting) .sumario{min-height:36px;padding:3px 6px}
+ .wsmain .kpis .kpi{padding:2px 6px;font-size:12px}
+ .wsmain .kpis .kpi b{font-size:13px}
+ #bar{overflow-x:auto;white-space:nowrap;gap:9px;font-size:11px}
+ #bar>*{flex:none}
+ #view .portfolio{padding:18px;border-radius:14px;margin-bottom:10px}
+ .portfolio h1{font-size:26px;margin:7px 0}
+ .portfolio p{font-size:14px}
+ #view .project-tools,#view .project-list{padding:12px}
+ #view .project-tools .btn{width:100%;text-align:center}
+ .ws .insp{max-width:100vw}
+ #toast{width:max-content;max-width:92vw;pointer-events:none}
+}
+@media(max-width:359px){
+ .phone-nav a{padding:10px 6px;font-size:12px}
+ #tabs .phone-nav select{font-size:14px}
+ .wsmain .tool #gBusca{font-size:14px;padding:3px}
+ .wsmain .tool .btn{font-size:12px;padding-inline:5px}
+}
