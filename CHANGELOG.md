@@ -12,3 +12,6 @@ Painel interativo em Modelagem e no estudo de Jaboatão. Efeito condicionado com
 
 ## Treinamento autodidata • 13/12/2026
 Dez aulas sobre o caso urbano, com decisões comentadas, navegação livre, caderno local exportável e ligação com cenários de treinamento. A memória do laboratório mostra coeficientes, graus de liberdade, significância e amplitude do IC de 80%. O treino não grava em projetos profissionais.
+
+## 13/12/2026 — Residência prática
+Acesso pela estação e pela aba de estudo. Quatro casos fictícios com correções por questão, autoavaliação escrita, impressão e caderno em TXT. Preserva as aulas anteriores e os projetos.

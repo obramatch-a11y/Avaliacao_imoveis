@@ -20,3 +20,6 @@
 Protocolo proposto. Mesmos dados, codificações, nível, versão e máquina. Randomizar a ordem das ferramentas por avaliador. Medir erros, tarefas concluídas, tempo de coleta e limpeza, passos de ajuste, diagnóstico, justificativa, reprodução do relatório, acesso no celular e exportações. Comparação empírica e cobertura internacional pendentes. Nenhum vencedor atribuído.
 
 Atualização da fase 4. Catálogo v0.2 e conferência de fundamentação urbana disponíveis para revisão. Atestado de vigência, enquadramentos especiais, perfis rurais e auditoria integral de laudos permanecem pendentes.
+
+## 13/12/2026
+Residência urbana com quatro casos implementada. Próximas validações incluem revisão das justificativas por avaliadores e teste de usabilidade em celulares físicos. O exercício não confere habilitação.

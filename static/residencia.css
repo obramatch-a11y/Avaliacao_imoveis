@@ -1,0 +1,29 @@
+#guide{outline:none}
+#brief h2{margin-top:10px}
+aside details{font-size:14px;margin-top:12px}
+fieldset{margin:18px 0;padding:0;border:0;min-width:0}
+legend{font-weight:650;font-size:17px;padding:0;margin-bottom:10px;line-height:1.4}
+.choice{display:flex;gap:10px;align-items:flex-start;cursor:pointer;line-height:1.4;border:1px solid #cedbea;border-radius:10px;margin:7px 0;padding:11px}
+.choice:has(:checked){border-color:#0a3d91;background:#edf5ff}
+.choice input{flex:none;margin-top:4px;accent-color:#0a3d91;width:17px;height:17px}
+#exam input[type=text]{width:100%;min-height:46px}
+#exam article{margin-top:0}
+#exam textarea:disabled{color:#173452;background:#f6f9fc;opacity:1}
+fieldset:disabled input{color:#173452;opacity:1}
+fieldset:disabled .choice{cursor:default}
+.review{background:#fff2e6;color:#743609;padding:12px;border-radius:10px}
+.review.ok{background:#e9f7ef;color:#0a593b}
+.review b{display:block}
+#result{scroll-margin-top:12px}
+#result h2{color:#0a3d91}
+#result ol{padding-left:20px}
+#result li{margin-bottom:12px}
+#history p{border-bottom:1px solid #dae3ef;padding-bottom:8px}
+#brief .case{margin-bottom:0}
+#brief .case p{white-space:pre-line}
+#guide .navrow{gap:10px}
+#guide .tag{font-size:12px}
+#guide a{color:#0a3d91}
+#storage{margin-bottom:0}
+@media(max-width:800px){aside details{margin-top:6px}#storage{margin-top:2px}#guide .navrow button{flex:auto}}
+@media print{body,main,#guide,.layout,#exam,#exam article{display:block!important;background:white}aside,header,.banner,.notebook,.navrow,#guide button,#guide a{display:none!important}fieldset,.review{break-inside:avoid}#guide article{break-inside:auto}#guide:before{content:"ObraMatch Avalia · Exercício fictício · Sem validade profissional";font-weight:bold}}

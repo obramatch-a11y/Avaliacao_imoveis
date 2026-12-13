@@ -11,3 +11,7 @@ Conferidas as cópias fornecidas nos itens do catálogo v0.2. Não solicitar os 
 Após f99819c, novos gráficos em static/decisao.js e app/efeitos.py. API de modelo com graficos=true. Próximos trabalhos incluem comparações entre categorias, integração da seleção com mapa e ficha, exportação dos gráficos e validação em dispositivos físicos.
 
 O estudo em /static/estudo.html usa aulas.js para os textos, trilha.js para a navegação e progresso e estudo.js para os cenários. O caderno fica na chave obramatch.estudo.urbano.v1 do navegador. O progresso conta respostas corretas e não certifica competência. A API é necessária para recalcular cenários. O material usa as edições documentadas em REGRAS_NORMATIVAS.md. O roteiro tests/e2e/audit_mobile.py cobre correção, retomada, download e ligação com o laboratório.
+
+## 13/12/2026 — Treinamento
+Base 9cf9e6d. Arquivos static/residencia.{html,css,js}, static/casos.js e links em static/estudo.html e static/base-modules.js com versão atualizada em templates/base.html. Progresso exclusivo do navegador em obramatch.residencia.v1. O TXT é para leitura e não restaura o estado. A limpeza dos dados do navegador apaga o histórico. Para reverter a interface, reverta o commit sem apagar o armazenamento.
+Execute PYTHONPATH=. CHROME=/caminho/chromium python tests/e2e/residencia.py com Playwright. Chromium simulado em dez larguras, de 320 a 1920 px, com retomada e nova tentativa. Fluxo completo em 390 e 1366. Suíte Python com 264 testes aprovados e 24 avisos. Falta validar em aparelhos físicos.
