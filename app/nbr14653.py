@@ -27,7 +27,7 @@ def grau_item2(n: int, k: int) -> str | None:
 
 def grau_item5(p_regressores: list[float]) -> str | None:
     """p-valores bicaudais de CADA regressor (sem o intercepto). Vale o pior."""
-    if not p_regressores:
+    if not p_regressores or any(not 0 <= p <= 1 for p in p_regressores):
         return None
     pior = max(p_regressores)
     for g, lim in (("III", 0.10), ("II", 0.20), ("I", 0.30)):
@@ -37,7 +37,7 @@ def grau_item5(p_regressores: list[float]) -> str | None:
 
 
 def grau_item6(p_f: float | None) -> str | None:
-    if p_f is None or p_f != p_f:
+    if p_f is None or not 0 <= p_f <= 1:
         return None
     for g, lim in (("III", 0.01), ("II", 0.02), ("I", 0.05)):
         if p_f <= lim:
@@ -47,7 +47,7 @@ def grau_item6(p_f: float | None) -> str | None:
 
 def grau_precisao(amplitude_ic80: float | None) -> str | None:
     """Tabela 5: amplitude do IC de 80 % em torno da estimativa de tendência central: ≤30 % III, ≤40 % II, ≤50 % I."""
-    if amplitude_ic80 is None:
+    if amplitude_ic80 is None or not 0 <= amplitude_ic80 < float("inf"):
         return None
     for g, lim in (("III", 0.30), ("II", 0.40), ("I", 0.50)):
         if amplitude_ic80 <= lim:
@@ -82,6 +82,10 @@ def item4_extrapolacao(vars_info: list[dict], estimar: Callable[[dict[str, float
     if any(v.get("dicotomica") for v in fora):
         r["motivo"] = "Anexo A.5: vedada a extrapolação de variável dicotômica."
         return r
+    if any(v["valor"] > v["maximo"] for v in fora):
+        r["revisao_superior"] = True
+        r["motivo"] = ("Projeção condicional. O cálculo usa até 2 vezes o máximo como hipótese "
+                       "interpretativa. Revisar o limite superior da Tabela 1 antes de pontuar.")
     base = {v["nome"]: v["valor"] for v in vars_info}
     v0 = estimar(base)
     limites_ok, variacoes = True, []

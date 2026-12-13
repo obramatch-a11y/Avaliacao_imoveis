@@ -126,8 +126,8 @@ def montar_matriz(registros: list[dict], variaveis: list[dict], ids_usados: list
                 val = _valor_bruto(r, v)
                 if val not in (None, ""):
                     cont[str(val)] = cont.get(str(val), 0) + 1
-            if not cont:
-                continue
+            if len(cont) < 2:
+                raise EspecificacaoInvalida(f"{v['nome']}: variável nominal sem duas categorias disponíveis. Revise a seleção.")
             ref = v.get("referencia") or max(sorted(cont), key=lambda c: cont[c])
             if ref not in cont:
                 raise EspecificacaoInvalida(f"{v['nome']}: categoria de referência '{ref}' não existe na amostra selecionada")
@@ -256,9 +256,13 @@ def ajustar_modelo(registros: list[dict], variaveis: list[dict], ids_usados: lis
         ref = next(c["referencia"] for c in mat["colunas"] if c["tipo"] == "indicadora" and c["origem"] == origem)
         cont_ni[f"{origem}={ref} (referência)"] = mat["n_usados"] - sum(cont_ni[d] for d in dums)
     for c in mat["colunas"]:
-        if c["tipo"] == "dicotomica":
-            uns = int(sum(l["x"][c["nome"]] for l in mat["linhas"]))
-            cont_ni[f"{c['nome']}=1"] = uns; cont_ni[f"{c['nome']}=0"] = mat["n_usados"] - uns
+        if c["tipo"] in ("dicotomica", "ordinal"):
+            from collections import Counter
+            counts = Counter(row["xraw"][c["nome"]] for row in mat["linhas"])
+            if c["tipo"] == "dicotomica" and len(counts) != 2:
+                raise EspecificacaoInvalida(f"{c['nome']}: esperados dois valores distintos.")
+            for code, count in counts.items():
+                cont_ni[f"{c['nome']}={code:g}"] = count
     g2, g5, g6 = N.grau_item2(mod["n"], mod["k"]), N.grau_item5(mod["p_valores"][1:]), N.grau_item6(mod["F_p_valor"])
     saida["nbr14653_2"] = {"item2": g2, "item5": g5, "item6": g6, "pior_p_regressor": max(mod["p_valores"][1:]) if mod["k"] else None,
                            "micronumerosidade_ni": N.micronumerosidade(mod["n"], cont_ni), "contagens_ni": cont_ni, "item4": None}
@@ -284,6 +288,21 @@ def ajustar_modelo(registros: list[dict], variaveis: list[dict], ids_usados: lis
         if faltam:
             raise EspecificacaoInvalida(f"valores do imóvel avaliando ausentes para: {', '.join(faltam)}")
         x0 = {nm: float(avaliando[nm]) for nm in nomes}
+        active = set()
+        for c in mat["colunas"]:
+            name = c["nome"]
+            if c["tipo"] == "indicadora":
+                if x0[name] not in (0, 1) or (x0[name] and c["origem"] in active):
+                    raise EspecificacaoInvalida(f"{name}: indicadores incompatíveis com uma categoria única.")
+                if x0[name]:
+                    active.add(c["origem"])
+            elif c["tipo"] == "dicotomica":
+                if not any(math.isclose(x0[name], val, rel_tol=1e-13) for val in cols[name]):
+                    raise EspecificacaoInvalida(f"{name}: use uma categoria observada, sem interpolação ou extrapolação (A.5).")
+            elif c["tipo"] == "ordinal":
+                levels = [row["x"][name] for row in mat["linhas"]]
+                if not min(levels) <= x0[name] <= max(levels):
+                    raise EspecificacaoInvalida(f"{name}: código alocado fora da faixa observada (A.6).")
         pr = E.predizer(mod, x0, nivel_confianca)
         t = mat["dependente"]["transformacao"]
         conv = {k: (_inverte(v, t) if isinstance(v, float) else _inverte_intervalo(v, t) if isinstance(v, list) else v) for k, v in pr.items()
@@ -318,11 +337,15 @@ def ajustar_modelo(registros: list[dict], variaveis: list[dict], ids_usados: lis
         g4 = it4["grau"]
         saida["nbr14653_2"]["item4"] = it4
         saida["nbr14653_2"]["resumo"] = N.resumo_fundamentacao(g2, g4, g5, g6)
+        if it4.get("revisao_superior"):
+            resumo = saida["nbr14653_2"]["resumo"]
+            resumo["teto_pelos_itens_quantitativos"] = None
+            resumo["aviso"] = it4["motivo"]
         saida["estimativa"] = {"escala_modelo": pr, "escala_original": conv, "transformacao_dependente": t,
                                "extrapolacao": E.extrapolacao(cols, x0),
                                "amplitude_ic_relativa_escala_original": ampl_o,
                                "ic80_original": ic80, "amplitude_ic80_original": ampl80,
-                               "validacao_normativa": "Pendente de validação normativa",
+                               "validacao_normativa": "Triagem urbana pela edição 2011. Aplicabilidade e vigência exigem conferência.",
                                "grau_precisao_ic80": N.grau_precisao(ampl80),
                                "campo_arbitrio_15": [0.85 * est_o, 1.15 * est_o] if est_o is not None and est_o > 0 else None,
                                "nota": "A inversa do ajuste não estima necessariamente a média original. Para interpretar como mediana, verifique simetria condicional e monotonicidade."}

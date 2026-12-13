@@ -70,3 +70,39 @@ def test_integracao_ajustar_modelo_com_extrapolacao_em_ln():
     assert R["estimativa"]["campo_arbitrio_15"][0] == pytest.approx(0.85 * R["estimativa"]["escala_original"]["estimativa"])
     sem = M.ajustar_modelo(regs, v)["nbr14653_2"]
     assert sem["item4"] is None and sem["resumo"]["itens"]["4"] == "n/d"
+
+def _urbana(tipo, dados, x, **kw):
+    regs = [dict(id=i,preco=100+10*i+(i%3),atributo=v) for i,v in enumerate(dados)]
+    vs = [dict(nome="preco",tipo="continua",papel="dependente"),
+          dict(nome="atributo",tipo=tipo,papel="independente",**kw)]
+    return M.ajustar_modelo(regs, vs, avaliando=x)
+
+@pytest.mark.parametrize("x",[.5,2,-1])
+def test_sem_interpolacao_dicotomica(x):
+    with pytest.raises(M.EspecificacaoInvalida,match="A.5"):
+        _urbana("dicotomica",[0,1]*10,{"atributo":x})
+
+def test_dois_codigos_e_contagem():
+    out=_urbana("dicotomica",[1,2]*10,{"atributo":2})
+    assert out["nbr14653_2"]["contagens_ni"]=={"atributo=1":10,"atributo=2":10}
+
+def test_codigo_alocado():
+    kw=dict(mapa={"B":1,"M":2,"A":3},justificativa="Escala de acabamento")
+    out=_urbana("ordinal",list("BMA"*5+"A"),{"atributo":2},**kw)
+    assert out["nbr14653_2"]["contagens_ni"]["atributo=3"]==6
+    with pytest.raises(M.EspecificacaoInvalida,match="A.6"):
+        _urbana("ordinal",list("BM"*8),{"atributo":3},**kw)
+
+def test_indicadoras_exclusivas():
+    with pytest.raises(M.EspecificacaoInvalida,match="única"):
+        _urbana("nominal",list("ABC"*7),{"atributo=B":1,"atributo=C":1},referencia="A")
+
+def test_invalido_nao_recebe_grau():
+    assert N.grau_precisao(-.01) is None
+    assert N.grau_item5([.02,float("nan")]) is None
+    assert N.grau_item6(-.001) is None
+
+
+def test_hipotese_superior_exige_revisao():
+    assert _it4(110)["revisao_superior"]
+    assert not _it4(80).get("revisao_superior")

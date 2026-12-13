@@ -1,14 +1,22 @@
-# Catálogo v0.1 • revisão de 13/12/2026
+# Catálogo v0.2 • 13/12/2026
 
-Escopo inicial de imóveis urbanos por comparação direta com regressão. N exige texto e edição verificados. T é recomendação técnica, E diagnóstico complementar, I requisito institucional e C configuração. Nenhum item foi promovido a N nesta revisão. Edições abaixo são referências de trabalho, sem confirmação de vigência, erratas ou cancelamentos.
+Conferência documental restrita às segundas edições fornecidas. Parte 1 e Parte 3 de 27/06/2019, Parte 2 de 03/02/2011. Não foi possível atestar no catálogo oficial a vigência, erratas e emendas posteriores. A Parte 2 cita a Parte 1 de 2001 em algumas remissões. Conferir compatibilidade antes de emitir laudo. Nenhum PDF ou identificador de comprador faz parte do código.
 
-|ID e classe|Fonte, edição e localização a conferir|Descrição e expressão|Aplicação, evidência, testes e estado|
+N indica texto conferido na edição indicada. T significa orientação técnica, E diagnóstico estatístico, I critério institucional e C configuração. O escopo automatizado é regressão urbana com intercepto, caso geral. O tratamento específico para amostras homogêneas com modelo nulo (9.2.1.6.1), outros métodos e imóveis rurais fica fora deste painel.
+
+|ID|Edição, item e aplicabilidade|Regra resumida e evidência|Validação e limite|
 |---|---|---|---|
-|P01 pendente|ABNT NBR 14653-1, referência 2019, seção a confirmar|Documentação e procedimentos, qualitativo|Todo trabalho. Exigir fonte autorizada e revisão humana. Testes normativos pendentes|
-|P02 pendente|ABNT NBR 14653-2, referência 2011, tabela 1 conforme implementação antiga|Itens quantitativos 2, 4, 5 e 6. Funções grau_item2, item4_extrapolacao, grau_item5 e grau_item6|Regressão urbana. tests/test_nbr14653_2.py verifica o código, não a vigência dos critérios. Fundamentação final pendente|
-|P03 pendente|Mesma parte, tabela 5 a conferir|Amplitude relativa = (LS80 − LI80) / estimativa central positiva|Intervalo finito na escala original. test_referencia_fixa valida aritmética. Faixas e enquadramento pendentes|
-|P04 pendente|Mesma parte, 8.2.1.5 a conferir|Faixa legada de 0,85 a 1,15 vezes o centro|Simulação condicional, nunca adoção automática. tests/test_nbr14653_2.py. Aplicabilidade pendente|
-|E01 E|Statsmodels 0.15 OLSInfluence|PRESS = soma dos quadrados de eᵢ/(1−hᵢ)|Especificação fixa com posto preservado. test_loo_independente aprovado|
-|C01 C|Configuração do modelo v80|IC e IP com t de Student, níveis 80, 90, 95, 99%|test_referencia_fixa aprovado. Escolha de interface independente do enquadramento|
+|N01|Parte 1:2019, 6.8.1|Arredondamento de resultado e limites de IC ou arbítrio até 1%. Conferir valores antes e depois|Conferência manual. Não autoriza alterar estimativas livremente|
+|N02|Parte 1:2019, seção 9 e Parte 2:2011, 10.1|Identificação, dados técnicos e documentais, métodos, justificativa, memória, resultado, data, responsabilidade e demais requisitos do laudo completo|Checklist agrupado com oito grupos, revisão manual. Não certifica atendimento integral|
+|N03|Parte 2:2011, 9.2.1, tabela 1, itens 1 e 3|Caracterização e identificação dos comparáveis dependem da abrangência das variáveis, registros, fotos e verificação local|Escolha do engenheiro com evidência. Exercício em audit_mobile.py|
+|N04|Parte 2:2011, tabela 1, itens 2, 5 e 6|Na ordem III, II, I. Dados usados ≥ 6, 4 ou 3 vezes (k+1). Maior p bilateral dos regressores ≤ 10%, 20% ou 30%. p global ≤ 1%, 2% ou 5%|tests/test_nbr14653_2.py, fronteiras e rejeição de valores inválidos|
+|N05|Parte 2:2011, tabela 1, item 4|III sem extrapolação. II apenas uma variável com variação até 15%. I até 20% individual e conjunta. Conferir também limites físicos|Hipótese legada de até duas vezes o máximo mantida apenas como simulação. Se acima do máximo, item pendente no painel e teto indisponível. Regra de interpretação não confirmada. test_hipotese_superior_exige_revisao|
+|N06|Parte 2:2011, 9.2.1.1 e 9.2.1.6, tabela 2|I soma ≥6, todos ≥1. II soma ≥10, itens 2,4,5,6 ≥2 e demais ≥1. III soma ≥16, itens 2,4,5,6 =3 e demais ≥2. III requer adicionalmente laudo completo, análise econômica e elasticidades, endereços e fontes, adoção da tendência central|tests/e2e/pontuacao.cjs, oito cenários. Sem grau definitivo|
+|N07|Parte 2:2011, 9.2.3, tabela 5|Amplitude (LS80−LI80)/centro positivo. III até 30%, II até 40%, I até 50%. Acima disso justificar ausência de classificação com diagnóstico do mercado|tests/auditoria/test_press.py e tests/test_nbr14653_2.py. Precisão separada da fundamentação|
+|N08|Parte 2:2011, 8.2.1.5|Arbítrio até ±15% condicional a efeitos relevantes omitidos e justificativa. Se insuficiente, não se alcança fundamentação mínima|Simulação, decisão manual. Não confundir com IC|
+|N09|Parte 2:2011, A.2 a|Para grupos aplicáveis, mínimo 3 até n=30, 10% de n até 100 e 10 acima de 100. Contagem sobre linhas usadas|tests/test_nbr14653_2.py. Indicadoras, dicotômicas e códigos ordinais. Códigos ajustados pendentes|
+|N10|Parte 2:2011, A.5 e A.6|Dicotômicas não admitem interpolação ou extrapolação. Códigos alocados não admitem extrapolação|Testes de categorias, exclusividade e faixa. Critérios completos de construção da escala e A.7 pendentes|
+|E01|Statsmodels OLSInfluence|PRESS = soma de (eᵢ/(1−hᵢ))² com posto preservado|test_loo_independente|
+|C01|Nível da interface|80, 90, 95 ou 99% para intervalos complementares|test_referencia_fixa|
 
-Consultar [SPU, manual 2024](https://www.gov.br/gestao/pt-br/assuntos/patrimonio-da-uniao/avaliacao-de-imoveis-da-uniao/manual-de-avaliacao-de-imoveis-2024-r3-final-1.pdf) e [IBAPE-SP](https://www.ibape-sp.org.br/wp-content/uploads/2025/12/1628619845-1543258003-norma-para-avaliacao-de-imoveis-urbanos-1-1.pdf) dentro dos respectivos escopos. A referência paulista não é regra automática para Pernambuco. Falta conferência institucional específica e do texto autorizado das partes 1 e 2.
+Parte 3:2019, imóveis rurais e componentes, identificada e segregada. Sua tabela 6 e anexo A exigem trabalho independente. Não atribuir enquadramento rural com a matriz urbana.
