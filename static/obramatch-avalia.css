@@ -80,3 +80,40 @@ body:not(.vm-legacy) .top :focus-visible{outline-color:#ffd0a8}
 .wsmain.starting{grid-template-rows:minmax(0,1fr)}
 #gridActions .btn{min-height:36px}
 #gMore[aria-expanded=true]{background:var(--surface-3)}
+
+.portfolio,.base-title{display:flex;align-items:center;justify-content:space-between;gap:14px;background:linear-gradient(115deg,#08254f,#104d9a);color:white}
+.portfolio{padding:clamp(22px,4vw,46px);border-radius:20px;margin-bottom:16px;overflow:hidden}
+.portfolio img{width:36%;max-width:350px;border-radius:14px}
+.portfolio small,.base-title small{font-weight:750;letter-spacing:.14em;font-size:11px;color:#ffd09d}
+.portfolio h1{font-size:clamp(30px,4vw,48px);letter-spacing:-.045em;line-height:1.1;margin:12px 0;color:white}
+.portfolio p{margin:0;color:#e0edff;font-size:16px}
+#view .project-tools,#view .project-list{padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+#view .project-tools .btn,#view .project-list .btn{border-radius:9px;min-height:40px;justify-content:center}
+#view [data-a=abrir],#view #pNovo{background:#104ca2;color:white}
+.ws .wsmain{grid-template-rows:auto auto auto minmax(0,1fr)}
+.ws .wsmain.starting{grid-template-rows:auto minmax(0,1fr)}
+.base-title{padding:13px 18px}
+.base-title div{min-width:0}
+.base-title strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:20px;margin-top:3px}
+.base-title a{flex:none;background:#ffb15b;color:#142640;font-weight:700;padding:11px 14px;border-radius:9px;text-decoration:none}
+.wsmain .sumario{padding:8px 12px;background:var(--surface-2);min-height:48px}
+.wsmain .kpis .kpi{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);padding:5px 9px;background:var(--surface);border-radius:8px}
+.wsmain .kpis .kpi b{font-size:15px}
+.wsmain .grow:nth-child(even) .gc:not(.sel):not(.act):not(.ed){background:var(--surface-2)}
+@media(max-width:720px){
+ .portfolio img,.project-list thead{display:none}
+ .project-list :is(table,tbody,tr,td){display:block;width:100%;white-space:normal;overflow-wrap:anywhere}
+ #view .project-list td{border:0;text-align:left;padding:5px 0}
+ .project-list tr+tr{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+ .project-list td.n:before{content:"Amostras · "}
+ .project-list td:nth-child(4):before{content:"Atualizado em "}
+ #view .project-list td:nth-child(5){display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ .project-tools .btn{flex:auto}
+ .base-title{padding:10px 12px}
+ .base-title strong{font-size:16px}
+ .base-title a{font-size:13px;padding:10px}
+ .wsmain:not(.starting) .sumario{min-height:46px;padding:5px 8px}
+ .wsmain .sumario .kpis{order:-1;margin-right:12px}
+ .wsmain .tool #gAdd{padding:6px}
+}
+@media(max-height:510px){.ws .wsmain:not(.starting) .base-title{display:none}.ws .wsmain:not(.starting){grid-template-rows:auto auto minmax(0,1fr)}}
