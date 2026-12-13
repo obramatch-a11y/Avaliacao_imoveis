@@ -276,6 +276,12 @@ def regressao(y: Sequence[float], colunas: dict[str, Sequence[float]], nivel_con
         raise ValueError(f"dados insuficientes: n={n} deve ser maior que k+1={p}")
     X = [[1.0] + [float(colunas[nm][i]) for nm in nomes] for i in range(n)]
     Y = [float(v) for v in y]
+    if not k or not 0 < nivel_confianca < 1:
+        raise ValueError("Informe regressores e um nível de confiança entre 0 e 1, sem os extremos.")
+    if not all(math.isfinite(v) for row in X for v in row) or not all(map(math.isfinite, Y)):
+        raise ValueError("A matriz e a resposta devem conter apenas números finitos.")
+    if min(Y) == max(Y):
+        raise ValueError("Resposta constante. Não há variação para explicar.")
     beta, XtX_inv, hat, cond = _mqo_qr(X, Y)
     fit = [sum(X[r][c] * beta[c] for c in range(p)) for r in range(n)]
     res = [Y[r] - fit[r] for r in range(n)]
@@ -285,6 +291,8 @@ def regressao(y: Sequence[float], colunas: dict[str, Sequence[float]], nivel_con
     sqt = sum((v - media_y) ** 2 for v in Y)
     sqreg = sqt - sqres
     s2 = sqres / gl
+    if not math.isfinite(s2) or s2 <= 0:
+        raise ValueError("Variância residual nula ou inválida. Revise a escala e a dependência entre variáveis.")
     sigma = math.sqrt(s2)
     r2 = 1.0 - sqres / sqt if sqt > 0 else float("nan")
     r2aj = 1.0 - (n - 1) / gl * (1.0 - r2) if sqt > 0 else float("nan")
@@ -346,6 +354,18 @@ def regressao(y: Sequence[float], colunas: dict[str, Sequence[float]], nivel_con
     except (ZeroDivisionError, ValueError):
         hc3 = None
 
+    # Exclusão de uma linha com alavancagem unitária perde posto.
+    validation = None
+    if max(hat) < 1 - 1e-10:
+        deleted = [e / (1 - h) for e, h in zip(res, hat)]
+        press = math.fsum(e * e for e in deleted)
+        validation = {"press": press, "mae": math.fsum(map(abs, deleted)) / n,
+                      "rmse": math.sqrt(press / n), "residuos": deleted}
+    else:
+        hc3 = None
+    loglik = -n / 2 * (math.log(2 * math.pi) + 1 + math.log(sqres / n))
+    # AIC e BIC seguem a convenção de statsmodels OLS (p inclui intercepto).
+    aic = 2 * p - 2 * loglik
     # VIF
     vif = {}
     if k >= 2 and _vif:
@@ -359,6 +379,10 @@ def regressao(y: Sequence[float], colunas: dict[str, Sequence[float]], nivel_con
 
     return {
         "n": n, "k": k, "gl_residuos": gl, "nomes": ["(Intercepto)"] + nomes, "coeficientes": beta, "erros_padrao": se,
+        "validacao_loo": validation, "posto": p, "log_verossimilhanca": loglik,
+        "aic": aic, "bic": math.log(n) * p - 2 * loglik,
+        "aicc": aic + 2 * p * (p + 1) / (n - p - 1) if n > p + 1 else None,
+        "covariancia": [[s2 * x for x in row] for row in XtX_inv],
         "t": tvals, "p_valores": pvals,
         "intervalos_confianca": [[b - tcrit * s, b + tcrit * s] for b, s in zip(beta, se)], "nivel_confianca": nivel_confianca,
         "r2": r2, "r2_ajustado": r2aj, "r": math.sqrt(r2) if r2 >= 0 else float("nan"),
@@ -427,7 +451,9 @@ def predizer(modelo: dict, x0: dict[str, float], nivel_confianca: float | None =
     h0 = sum(v[i] * sum(inv[i][j] * v[j] for j in range(p)) for i in range(p))
     pontual = sum(b * x for b, x in zip(modelo["coeficientes"], v))
     sigma = modelo["erro_padrao_regressao"]
-    nc = nivel_confianca or modelo["nivel_confianca"]
+    nc = modelo["nivel_confianca"] if nivel_confianca is None else nivel_confianca
+    if not 0 < nc < 1 or not all(map(math.isfinite, v)):
+        raise ValueError("Nível de confiança ou valores de predição inválidos.")
     tcrit = t_ppf(1.0 - (1.0 - nc) / 2.0, modelo["gl_residuos"])
     me_ic, me_ip = tcrit * sigma * math.sqrt(h0), tcrit * sigma * math.sqrt(1.0 + h0)
     return {"estimativa": pontual, "alavancagem": h0, "nivel_confianca": nc,

@@ -1,0 +1,11 @@
+# Validação de 13/12/2026
+
+Base Git 788a1f7. Python 3.12, NumPy 2.3.5, SciPy 1.17.0, Statsmodels 0.15.0. Instalar requirements.txt e dependências científicas em ambiente isolado. Executar python -m pytest -q. Conferir ausência de skips.
+
+- Antes, 234 aprovados. Após o incremento, 250 aprovados. Persistem 24 avisos, inclusive de posto em regressões auxiliares da referência. R e Excel não executados.
+- [NIST Longley](https://www.itl.nist.gov/div898/strd/lls/data/LINKS/v-Longley.shtml), dados via Statsmodels, 16 linhas e 6 regressores. Sete coeficientes com tolerâncias relativa 1e-8 e absoluta 1e-10. R² de referência 0,995479004577296 e desvio residual 304,854073561965.
+- Em 24 linhas, reajuste por numpy.linalg.lstsq retirando cada linha. PRESS, RMSE, MAE, resíduos de exclusão, covariância, log-verossimilhança e critérios comparados com NumPy e Statsmodels. Tolerâncias absoluta 1e-9 e relativa 1e-8. PRESS indisponível se h ≥ 1 − 1e-10, guarda numérica. Não mede desempenho externo após seleção.
+- AIC = −2 log L + 2p, BIC = −2 log L + p ln n. AICc soma 2p(p+1)/(n−p−1) ao AIC quando n > p+1. Convenção OLS com intercepto incluído e variância fora da contagem. L é a verossimilhança gaussiana maximizada. Mesma resposta, escala e observações são necessárias para comparação.
+- IC e IP contra get_prediction em 30 linhas nas escalas identidade e ln. Níveis 80/90/95/99. A inversa dos limites não é um IC para a média aritmética original em geral. IC80 de referência recalculado independentemente. Tolerâncias 1e-9 e 1e-8. Testes no arquivo tests/auditoria/test_press.py.
+- CPU local em segundos e RSS máximo do processo em KiB, uma execução de 500 linhas com cinco colunas xᵢⱼ=(j+i)² mod (103+i), yⱼ=j mod 71, índices começando em zero. Antes 0,0884 e 10356. Depois 0,0783 e 10356. Sem inferência de ganho. Plano e consumo reais do Render não verificados.
+- Navegador com Playwright e TestClient. Executar PYTHONPATH=. CHROME=/caminho/chromium python tests/e2e/audit_mobile.py. Capturas em /tmp/screens. Dez larguras com altura 800. Cobertura de modelagem, alterações, demonstração e salvamento em Chromium emulado. Dispositivos físicos e teclado virtual pendentes.

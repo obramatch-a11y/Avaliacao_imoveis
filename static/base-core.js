@@ -106,34 +106,67 @@ window.IE = window.IE || {};
     ];
   };
   IE.abrir = function (id) {
+    flushSave();
     var p = lerProj(id); if (!p) return false;
+    IE.ultimoModelo = null;
     if (!p.variaveis) p.variaveis = IE.variaveisPadrao();
     if (!p.matrizes) p.matrizes = []; if (!p.visoes) p.visoes = {}; if (!p.colecoes) p.colecoes = {};
-    IE.P = p; IE.undo = []; IE.redo = []; IE.recalc(); IE.prefs.ultimo = id; IE.savePrefs();
+    IE.P = p; IE.salvoEm = null; IE.estSalvar = null; $("#saveSt").textContent = ""; IE.undo = []; IE.redo = []; IE.recalc(); IE.prefs.ultimo = id; IE.savePrefs();
     $("#projNome").value = p.nome; document.title = p.nome + " — Base amostral · Inferência Estatística"; return true;
   };
-  var saveT = null, pend = 0, TXT = { salvando: "Salvando…", salvo: "Alterações salvas", falha: "Falha ao salvar", indisp: "Armazenamento indisponível" };
+  var saveT = null, pendingSave = null, TXT = { salvando: "Salvando…", salvo: "Alterações salvas", falha: "Falha ao salvar", indisp: "Armazenamento indisponível" };
   function estSalvar(est) { IE.estSalvar = est; var st = $("#saveSt"); if (st) st.textContent = TXT[est]; IE.barra(); }
+  function flushSave() {
+    clearTimeout(saveT);
+    var job = pendingSave;
+    pendingSave = null;
+    if (job) job();
+  }
+  window.addEventListener("pagehide", flushSave);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) flushSave(); });
+  var revisions = new WeakMap();
+  IE.revision = function (p) { return revisions.get(p) || 0; };
   IE.salvar = function (imediato) {
-    if (!IE.P) return; clearTimeout(saveT); estSalvar("salvando"); pend++;
-    var run = function () {
-      var P = IE.P; P.atualizado = agora();
-      IEDB.setProj(P.id, JSON.stringify(P)).then(function () {
+    var P = IE.P;
+    if (!P) return;
+    if (pendingSave && pendingSave.project !== P) flushSave();
+    clearTimeout(saveT);
+    var rev = IE.revision(P) + 1;
+    revisions.set(P, rev);
+    IE.ultimoModelo = null;
+    estSalvar("salvando");
+    function current() { return IE.P === P && IE.revision(P) === rev; }
+    function fail() {
+      if (current()) estSalvar(IEDB.modo === "nenhum" ? "indisp" : "falha");
+      toast("Falha ao salvar " + P.nome + ". Exporte uma cópia antes de sair.", true);
+    }
+    pendingSave = function () {
+      P.atualizado = agora();
+      var snapshot;
+      try { snapshot = JSON.stringify(P); } catch (e) { fail(); return; }
+      var item = { id:P.id, nome:P.nome, atualizado:P.atualizado, arquivado:P.arquivado,
+        coleta_id:P.coleta_id, n:P.amostras.length, cidade:P.params_originais ? P.params_originais.cidade : "" };
+      IEDB.setProj(P.id, snapshot).then(function () {
+        if (IEDB.proj(P.id) !== snapshot) return;
         var idx = IE.indice().filter(function (x) { return x.id !== P.id; });
-        idx.unshift({ id: P.id, nome: P.nome, atualizado: P.atualizado, arquivado: P.arquivado, coleta_id: P.coleta_id, n: P.amostras.length, cidade: P.params_originais ? P.params_originais.cidade : "" });
-        return IEDB.setIdx(idx).then(function () { IE.banco.atualizar(P); });
-      }).then(function () { pend--; IE.salvoEm = agora(); if (pend <= 0) { pend = 0; estSalvar("salvo"); } },
-        function (e) { pend = Math.max(0, pend - 1); estSalvar(IEDB.modo === "nenhum" ? "indisp" : "falha"); toast((IEDB.modo === "nenhum" ? "Armazenamento indisponível neste navegador. " : "Não foi possível salvar. ") + "Baixe um backup (Exportação) para não perder o trabalho.", true); });
+        idx.unshift(item);
+        return IEDB.setIdx(idx).then(function () {
+          if (IEDB.proj(P.id) !== snapshot) return;
+          IE.banco.atualizar(JSON.parse(snapshot));
+          if (current()) { IE.salvoEm = agora(); estSalvar("salvo"); }
+        });
+      }).catch(fail);
     };
-    if (imediato) run(); else saveT = setTimeout(run, 500);
+    pendingSave.project = P;
+    if (imediato) flushSave(); else saveT = setTimeout(flushSave, 500);
   };
-  IE.duplicar = function (id) {
+  IE.duplicar = function (id) { flushSave();
     var p = lerProj(id); if (!p) return null; p.id = uid(); p.nome = p.nome + " (cópia)"; p.criado = agora(); p.coleta_id = null;
     p.historico_projeto = (p.historico_projeto || []).concat([{ t: agora(), tipo: "duplicacao", nota: "Duplicado de " + id }]);
     gravaProj(p).catch(function () {}); var idx = IE.indice(); idx.unshift({ id: p.id, nome: p.nome, atualizado: agora(), n: (p.amostras || []).length }); gravaIndice(idx); return p.id;
   };
-  IE.removerProjeto = function (id) { IEDB.delProj(id).catch(function () {}); gravaIndice(IE.indice().filter(function (x) { return x.id !== id; })); };
-  IE.arquivar = function (id, v) { var p = lerProj(id); if (!p) return; p.arquivado = v; gravaProj(p).catch(function () {}); gravaIndice(IE.indice().map(function (x) { if (x.id === id) x.arquivado = v; return x; })); };
+  IE.removerProjeto = function (id) { if (pendingSave && pendingSave.project.id === id) { clearTimeout(saveT); pendingSave = null; } IEDB.delProj(id).catch(function () {}); gravaIndice(IE.indice().filter(function (x) { return x.id !== id; })); };
+  IE.arquivar = function (id, v) { flushSave(); var p = lerProj(id); if (!p) return; p.arquivado = v; gravaProj(p).catch(function () {}); gravaIndice(IE.indice().map(function (x) { if (x.id === id) x.arquivado = v; return x; })); };
   /* Backup portátil (formato documentado em docs/formato-backup.md). Difere da exportação da matriz estatística. */
   IE.backup = {
     FORMATO: "inferencia-estatistica-backup", VERSAO: 3,
@@ -219,19 +252,27 @@ window.IE = window.IE || {};
   IE.refazer = function () { var l = IE.redo.pop(); if (!l) return toast("Nada para refazer"); IE.aplicaLote(l, false); IE.undo.push(l); };
   IE.aplicaLote = function (l, inverso) {
     l.forEach(function (c) { var a = porId(c.id); if (!a) return; var alvo = inverso ? c.de : c.para; var antes = a[c.k]; a[c.k] = alvo;
-      if (c.k === "usar" || c.k === "estado_manual") { /* sem _orig */ } else { if (!(c.k in a._orig)) a._orig[c.k] = antes; if (a._orig[c.k] === alvo || (a._orig[c.k] == null && alvo == null)) delete a._orig[c.k]; }
+      if (c.k === "usar" || c.k === "estado_manual" || c.k === "justificativa") { /* sem _orig */ } else { if (!(c.k in a._orig)) a._orig[c.k] = antes; if (a._orig[c.k] === alvo || (a._orig[c.k] == null && alvo == null)) delete a._orig[c.k]; }
       a.hist.push({ t: agora(), tipo: inverso ? "desfazer" : "refazer", campo: c.k, de: antes, para: alvo }); });
     IE.recalc(); IE.salvar(); IE.emit("dados");
   };
   IE.definirUsar = function (ids, usar, nota) {
+    if (!usar && !String(nota || "").trim()) {
+      nota = (prompt("Justificativa técnica para retirar da análise (os dados serão preservados)") || "").trim();
+      if (!nota) return toast("Retirada cancelada. Informe o motivo para continuar.");
+    }
     var lote = []; ids.forEach(function (id) { var a = porId(id); if (!a || a.usar === usar) return; lote.push({ id: id, k: "usar", de: a.usar, para: usar });
       a.usar = usar; a.hist.push({ t: agora(), tipo: usar ? "reintegracao" : "exclusao", nota: nota || (usar ? "Incluída na análise" : "Retirada da análise") }); });
     IE.commit(lote);
   };
   IE.definirEstado = function (ids, estado, justificativa) {
+    if (estado === "Excluído da análise" && !String(justificativa || "").trim()) return toast("Informe a justificativa da exclusão.", true);
     var lote = []; ids.forEach(function (id) { var a = porId(id); if (!a) return; lote.push({ id: id, k: "estado_manual", de: a.estado_manual, para: estado });
+      if (justificativa != null && justificativa !== a.justificativa) lote.push({ id:id, k:"justificativa", de:a.justificativa, para:justificativa });
+      var usoAnterior = a.usar;
       a.estado_manual = estado || null; if (justificativa != null) a.justificativa = justificativa;
       if (estado === "Excluído da análise") a.usar = false; else if (estado === "Selecionado" || estado === "Validado pelo avaliador") a.usar = true;
+      if (usoAnterior !== a.usar) lote.push({ id:id, k:"usar", de:usoAnterior, para:a.usar });
       a.hist.push({ t: agora(), tipo: estado === "Validado pelo avaliador" ? "validacao" : estado === "Excluído da análise" ? "exclusao" : "estado", nota: (estado || "automático") + (justificativa ? " — " + justificativa : "") }); });
     IE.commit(lote);
   };
@@ -307,6 +348,7 @@ window.IE = window.IE || {};
       tb.appendChild(phone);
     }
     tb.querySelectorAll("[aria-current]").forEach(function (tab) { tab.scrollIntoView({block:"nearest", inline:"center"}); });
+    if (!$("#toast").classList.contains("err")) $("#toast").classList.remove("on");
     nav.classList.remove("on"); var v = $("#view"); v.innerHTML = ""; IE.barra();
     if (!IE.P) $("#projNome").value = "";
     if (!IE.P && id !== "projetos" && id !== "banco" && id !== "recuperar") { IE.mod.projetos(v); return; }

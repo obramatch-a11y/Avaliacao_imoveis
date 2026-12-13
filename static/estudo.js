@@ -1,0 +1,43 @@
+"use strict";
+const el = id => document.getElementById(id);
+const money = x => x.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const rows = Array.from({length:48},(_,i)=>{
+  const area=48+(i*23)%71, vagas=1+(i%3===0?1:0), idade=i*13%29;
+  const padrao=1+i%3, conservacao=1+(i*5%4), setor=["A","B","C","D","E"][i%5];
+  const total=Math.round(45000+area*5100+vagas*27000-idade*2400+padrao*14000+conservacao*4200+21000*Math.sin(i)+(i===9?260000:0));
+  return {id:i+1,area,vagas,idade,quartos:area<75?2:3,padrao,conservacao,setor,total};
+});
+rows[47]={...rows[4],id:48};
+el("rows").innerHTML="<thead><tr>"+["ID","m²","Vagas","Idade","Quartos","Padrão","Conservação","Setor","Oferta fictícia"].map(x=>"<th>"+x+"</th>").join("")+"</tr></thead><tbody>"+rows.map(r=>"<tr>"+Object.values(r).map((v,i)=>"<td>"+(i===8?money(v):v)+"</td>").join("")+"</tr>").join("")+"</tbody>";
+rows.forEach(r=>el("omit").add(new Option("Imóvel #"+r.id,r.id)));
+const variables=["total","area","vagas","idade"].map((campo,i)=>({campo,nome:campo,tipo:"continua",papel:i?"independente":"dependente"}));
+async function fit(avaliando,omit){
+  const response=await fetch("/api/modelo",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({registros:rows.filter(r=>r.id!==omit),variaveis:variables,avaliando,nivel_confianca:0.8})});
+  if(!response.ok) throw Error();
+  return response.json();
+}
+let serial=0;
+const form=document.querySelector("form");
+form.oninput=()=>{serial++;el("print").disabled=true;el("result").textContent="Cenário alterado. Recalcule para atualizar."};
+form.onsubmit=async event=>{
+  event.preventDefault();
+  const seq=++serial, omit=Number(el("omit").value);
+  const x={area:+el("area").value,vagas:+el("vagas").value,idade:+el("idade").value};
+  el("print").disabled=true;el("result").textContent="Calculando…";
+  try{
+    const base=await fit({area:82,vagas:1,idade:8},0);
+    if(seq!==serial)return;
+    const r=await fit(x,omit);
+    if(seq!==serial)return;
+    const a=base.estimativa.escala_original.estimativa, e=r.estimativa.escala_original, m=r.modelo;
+    const alerts=Object.keys(x).map(k=>{
+      const vals=rows.filter(t=>t.id!==omit).map(t=>t[k]), lo=Math.min(...vals),hi=Math.max(...vals);
+      return x[k]<lo||x[k]>hi ? "Extrapolação em "+k+" ("+lo+" a "+hi+"). Pesquise imóveis próximos de "+x[k]+"." : "";
+    }).join(" ");
+    const worst=r.observacoes.reduce((a,b)=>a.cook>b.cook?a:b);
+    el("result").innerHTML='<h2>3 · Resultado fictício</h2><p>'+x.area+' m² · '+x.vagas+' vaga(s) · '+x.idade+' ano(s) · '+m.n+' ofertas'+(omit?' · omitido #'+omit:'')+'</p><strong>'+money(e.estimativa)+'</strong><p>Referência de 82 m², uma vaga e oito anos com todas as ofertas · '+money(a)+'. Variação conjunta de '+money(e.estimativa-a)+' ('+((e.estimativa/a-1)*100).toFixed(2)+'%).</p><p>IC de 80% da média · '+e.ic.map(money).join(' a ')+'<br>Predição individual de 80% · '+e.ip.map(money).join(' a ')+'</p><p>R² ajustado '+m.r2_ajustado.toFixed(4)+' · erro padrão '+money(m.erro_padrao_regressao)+'</p><p>'+ (alerts||'Dentro das amplitudes individuais. Confira também a combinação de atributos.')+'</p><p>Maior distância de Cook · #'+worst.id+' ('+worst.cook.toFixed(3)+'). Investigue a fonte antes de excluir.'+(![5,48].includes(omit)?' Confira a possível duplicidade entre #5 e #48.':'')+'</p>';
+    el("print").disabled=false;
+  }catch(error){if(seq===serial)el("result").textContent="Não foi possível calcular. Tente recalcular."}
+};
+el("print").onclick=()=>window.print();
+form.requestSubmit();

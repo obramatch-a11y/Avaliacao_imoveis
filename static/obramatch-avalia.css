@@ -156,3 +156,8 @@ body:not(.vm-legacy) .top :focus-visible{outline-color:#ffd0a8}
  .wsmain .tool #gBusca{font-size:14px;padding:3px}
  .wsmain .tool .btn{font-size:12px;padding-inline:5px}
 }
+.audit-ols{border-left:4px solid #ff6f00;overflow-wrap:anywhere}
+.audit-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:10px}
+.audit-values div{background:var(--surface-2);border:1px solid var(--line);padding:12px;border-radius:10px}
+.audit-values strong{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.audit-ols summary{cursor:pointer;font-weight:650;padding:10px 0}

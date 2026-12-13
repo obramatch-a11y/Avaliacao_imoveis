@@ -1,0 +1,145 @@
+# Base 788a1f7
+
+Inventário estático. Não implica exercício de todas as rotas.
+
+- GET /canal
+- GET /auth/config
+- POST /auth/google
+- GET /auth/ia
+- POST /auth/ia
+- POST /auth/ia/remover
+- POST /api/ia/extrair
+- GET /versao
+- POST /api/ia/fotos
+- POST /api/ia/texto
+- POST /auth/sair
+- POST /chave/remover
+- POST /chave/validar
+- POST /coleta
+- GET /coleta/{job_id}
+- POST /coleta/{job_id}/cancelar
+- GET /coleta/{job_id}/resultado
+- GET /base
+- POST /api/exportar/xlsx
+- GET /
+- GET /debug-olx
+- GET /diagnostico-fontes
+- GET /validacao-nacional
+- GET /buscar
+- POST /buscar
+- GET /coleta/{job_id}/amostras.json
+- GET /api/amostras-atuais
+- POST /api/matriz
+- POST /api/modelo
+- POST /api/simulacoes
+- POST /api/fatores
+- POST /api/custos/evolutivo
+- POST /api/custos/involutivo
+- GET /api/custos/log
+- GET /api/custos/sinapi
+- GET /api/custos/cub
+- GET /api/custos/estados
+- POST /api/exploratoria
+- GET /api/suficiencia
+- GET /fotos/{id_amostra}
+- POST /exportar-csv
+
+## Arquivos
+
+- .github/workflows/validar-estacao.yml
+- .gitignore
+- Dockerfile
+- README.md
+- app/__init__.py
+- app/conta.py
+- app/cub.py
+- app/custos.py
+- app/diag_fontes.py
+- app/diagnostico.py
+- app/diagnosticos_extra.py
+- app/estatistica.py
+- app/exporter.py
+- app/fatores.py
+- app/fotos.py
+- app/ia.py
+- app/main.py
+- app/modelagem.py
+- app/models.py
+- app/nbr14653.py
+- app/normalizer.py
+- app/qualidade.py
+- app/scrapers/__init__.py
+- app/scrapers/base.py
+- app/scrapers/chaves.py
+- app/scrapers/chaves_mcp.py
+- app/scrapers/olx.py
+- app/simulacoes.py
+- app/validacao.py
+- app/vendor/__init__.py
+- app/vendor/olx_brazil/LICENSE
+- app/vendor/olx_brazil/NOTICE.md
+- app/vendor/olx_brazil/__init__.py
+- app/vendor/olx_brazil/parsers.py
+- app/xlsx_min.py
+- docs/OBRAMATCH_AVALIA.md
+- docs/auditoria-cientifica.md
+- docs/formato-backup.md
+- requirements.txt
+- static/base-core.js
+- static/base-db.js
+- static/base-graficos.js
+- static/base-grid.js
+- static/base-modules.js
+- static/base-nuvem.js
+- static/base.css
+- static/obramatch-avalia-city.svg
+- static/obramatch-avalia-data.svg
+- static/obramatch-avalia-document.svg
+- static/obramatch-avalia-logo-dark.svg
+- static/obramatch-avalia-logo-light.svg
+- static/obramatch-avalia-logo-mono.svg
+- static/obramatch-avalia-mark.svg
+- static/obramatch-avalia-photo.svg
+- static/obramatch-avalia-project.svg
+- static/obramatch-avalia.css
+- templates/base.html
+- templates/index.html
+- tests/auditoria/test_diferencial_statsmodels.py
+- tests/auditoria/test_propriedades_montecarlo.py
+- tests/e2e/navegador_banco.py
+- tests/e2e/navegador_celular_grade.py
+- tests/e2e/navegador_custos.py
+- tests/e2e/navegador_edicao.py
+- tests/e2e/navegador_entrada.py
+- tests/e2e/navegador_ia_drive.py
+- tests/e2e/navegador_ia_extras.py
+- tests/e2e/navegador_ia_lote.py
+- tests/e2e/navegador_ia_plataforma.py
+- tests/e2e/navegador_login_conta.py
+- tests/e2e/navegador_melhoria.py
+- tests/e2e/navegador_modelagem.py
+- tests/e2e/navegador_persistencia.py
+- tests/e2e/navegador_real.py
+- tests/e2e/navegador_relatorio.py
+- tests/e2e/servidor_sintetico.py
+- tests/fixtures/olx_ad_house.html
+- tests/fixtures/olx_listing_empty.html
+- tests/fixtures/olx_listing_realestate_rj.html
+- tests/fixtures/ref_ols_statsmodels.json
+- tests/test_chaves_mcp_olx.py
+- tests/test_conta_ia.py
+- tests/test_custos.py
+- tests/test_diag_fontes.py
+- tests/test_estacao.py
+- tests/test_estatistica.py
+- tests/test_fatores.py
+- tests/test_ia_extras.py
+- tests/test_ia_plataforma.py
+- tests/test_ia_reserva.py
+- tests/test_modelagem.py
+- tests/test_modelagem_texto.py
+- tests/test_multilocal.py
+- tests/test_nbr14653_2.py
+- tests/test_olx_cards.py
+- tests/test_pipeline.py
+- tests/test_simulacoes.py

@@ -1,0 +1,15 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estudo fictício · ObraMatch Avalia</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6fb;color:#162c48;font:16px/1.5 system-ui}main{max-width:980px;margin:auto;padding:16px}header{background:#0a3d91;color:white;padding:12px 5%;border-bottom:4px solid #ff6f00;position:sticky;top:0}a{color:inherit}h1,h2{line-height:1.2}h1{font-size:clamp(23px,4vw,34px)}h2{font-size:19px}article,details{background:white;border:1px solid #d4deed;border-radius:14px;padding:16px;margin:14px 0}summary{cursor:pointer;font-weight:650}input,select,button{font:inherit;padding:10px;border:1px solid #9cb2cd;border-radius:8px;max-width:100%;background:white}button{background:#0a3d91;color:white;cursor:pointer}label{display:grid;gap:4px}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px;margin:12px 0}.scroll{overflow:auto}table{border-collapse:collapse;font-size:14px}td,th{padding:8px;white-space:nowrap;text-align:right;border-bottom:1px solid #dae3ef}strong{font-size:20px;color:#0a3d91}#result{border-left:4px solid #ff6f00}small{display:block}p{margin:10px 0}
+@media print{header{position:static;color:black;background:white}button,details,form,a{display:none}article{break-inside:avoid}body{background:white}h2{break-after:avoid}}
+</style>
+<header>ObraMatch Avalia · <b>Dados fictícios</b></header>
+<main><a href="/#projetos">← Meus projetos</a><h1>Apartamento em Jaboatão dos Guararapes</h1>
+<p>Estudo didático com 48 ofertas simuladas. Nenhum registro é gravado na sua base.</p>
+<details><summary>1 · Examine os comparáveis</summary><p>Procure o preço atípico e um par de registros repetidos. Os códigos de padrão e conservação são ordinais. Os setores representam localizações fictícias.</p><div class="scroll"><table id="rows"></table></div></details>
+<article><h2>2 · Simule uma avaliação</h2><p>O modelo explica o preço total pela área, vagas e idade. Experimente 130 m² para investigar extrapolação. Os demais atributos ficam fora da equação e podem explicar parte dos desvios.</p>
+<form><div class="row"><label>Área privativa (m²)<input id="area" type="number" value="82" min="1" max="1000" step="0.1" required></label><label>Vagas<input id="vagas" type="number" min="0" max="10" value="1" required></label><label>Idade (anos)<input id="idade" type="number" value="8" min="0" max="150" required></label><label>Omitir temporariamente<select id="omit"><option value="">Nenhum imóvel</option></select></label></div><button>Recalcular cenário</button></form></article>
+<article id="result" aria-live="polite">Calculando…</article>
+<article><h2>4 · Revisão e conclusão</h2><p>Sem vistoria, documentos, identificação profissional ou valor adotado. Fundamentação e precisão pendentes de validação normativa. A simulação não se destina ao mercado real.</p><button id="print" disabled>Imprimir estudo fictício / PDF</button></article></main>
+<script src="/static/estudo.js"></script></html>

@@ -289,7 +289,10 @@ def ajustar_modelo(registros: list[dict], variaveis: list[dict], ids_usados: lis
         conv = {k: (_inverte(v, t) if isinstance(v, float) else _inverte_intervalo(v, t) if isinstance(v, list) else v) for k, v in pr.items()
                 if k in ("estimativa", "ic", "ip")}
         ic_o, est_o = conv.get("ic"), conv.get("estimativa")
-        ampl_o = ((ic_o[1] - ic_o[0]) / est_o) if (ic_o and None not in ic_o and est_o) else None
+        ampl_o = ((ic_o[1] - ic_o[0]) / est_o) if (ic_o and None not in ic_o and est_o is not None and est_o > 0) else None
+        ic80 = _inverte_intervalo(E.predizer(mod, x0, 0.80)["ic"], t)
+        ampl80 = ((ic80[1] - ic80[0]) / est_o if None not in ic80
+                  and est_o is not None and est_o > 0 else None)
         # item 4: extrapolação em medidas originais (antes das transformações)
         info, vs_col = [], {}
         for c in mat["colunas"]:
@@ -318,9 +321,11 @@ def ajustar_modelo(registros: list[dict], variaveis: list[dict], ids_usados: lis
         saida["estimativa"] = {"escala_modelo": pr, "escala_original": conv, "transformacao_dependente": t,
                                "extrapolacao": E.extrapolacao(cols, x0),
                                "amplitude_ic_relativa_escala_original": ampl_o,
-                               "grau_precisao_ic80": N.grau_precisao(ampl_o),
-                               "campo_arbitrio_15": [0.85 * est_o, 1.15 * est_o] if est_o is not None else None,
-                               "nota": "Na escala original o valor retransformado de ln/raiz/inversa/quadrado tende à mediana, não à média."}
+                               "ic80_original": ic80, "amplitude_ic80_original": ampl80,
+                               "validacao_normativa": "Pendente de validação normativa",
+                               "grau_precisao_ic80": N.grau_precisao(ampl80),
+                               "campo_arbitrio_15": [0.85 * est_o, 1.15 * est_o] if est_o is not None and est_o > 0 else None,
+                               "nota": "A inversa do ajuste não estima necessariamente a média original. Para interpretar como mediana, verifique simetria condicional e monotonicidade."}
     return saida
 
 

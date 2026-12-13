@@ -96,7 +96,7 @@
   IEDB.setBanco = function (b) { MEM.banco = b; return gravaKV("banco", b); };
   IEDB.setProj = function (id, s) {
     if (s.length > IEDB.LIM.projeto_mb * 1e6) return Promise.reject(new Error("Projeto maior que " + IEDB.LIM.projeto_mb + " MB."));
-    MEM.proj[id] = s; if (ULT[id] === s) return Promise.resolve("igual");   // evita regravação redundante
+    MEM.proj[id] = s; if (IEDB.modo === "ls" && ULT[id] === s) return Promise.resolve("igual");   // evita regravação redundante
     if (IEDB.modo === "idb") return fila(function () { return tx(["proj"], "readwrite", function (t) { t.objectStore("proj").put({ id: id, j: s, t: Date.now() }); }); }).then(function () { ULT[id] = s; return "ok"; });
     if (IEDB.modo === "ls") try { w.localStorage.setItem("ie2-proj-" + id, s); ULT[id] = s; return Promise.resolve("ok"); } catch (e) { return Promise.reject(e); }
     return Promise.reject(new Error("Armazenamento indisponível"));
