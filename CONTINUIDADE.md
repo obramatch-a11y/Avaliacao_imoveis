@@ -18,3 +18,6 @@ Execute PYTHONPATH=. CHROME=/caminho/chromium python tests/e2e/residencia.py com
 
 ## V3 · 13/12/2026
 Consultar docs/v3/README.md, referências e capturas. Preservar os projetos ao reimplantar. A simulação é temporária. A comparação sinaliza metadados ausentes em modelos antigos. O comando Ctrl+K abre a busca de módulos.
+
+## V3.1 · 13/12/2026
+Base 9d08b60. O motor de influência externa usa QR e a API de gráficos. A seleção de DFBETAS segue o ID mesmo ao trocar de coeficiente. Ver VALIDACAO_MATEMATICA.md. Para reverter, reimplantar a base. Não houve migração dos projetos.

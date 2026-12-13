@@ -18,3 +18,6 @@ Acesso pela estação e pela aba de estudo. Quatro casos fictícios com correç�
 
 ## V3 · 13/12/2026
 Busca, navegação móvel, próxima ação, cartões, gráficos interativos, exportação de figuras, diagnóstico, simulação por ID e Academia. Evidências em docs/v3.
+
+## V3.1 · 13/12/2026
+Adicionados gráficos de DFFITS, DFBETAS e resíduos studentizados externos em Modelagem e no laboratório da Academia. O inspetor permite consultar a variação padronizada de cada coeficiente por imóvel.

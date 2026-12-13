@@ -26,3 +26,6 @@ Residência urbana com quatro casos implementada. Próximas validações incluem
 
 ## V3 · 13/12/2026
 Primeiro incremento entregue à validação. Priorizar revisão em Android e iOS, validação das medidas de influência restantes, testes de exportação de laudos e auditoria independente WCAG. Ver matriz em docs/v3.
+
+## V3.1 · 13/12/2026
+Influência externa implementada. Permanecem a curva de impacto sobre o avaliando para todas as retiradas, os gráficos parciais e a revisão em dispositivos físicos.

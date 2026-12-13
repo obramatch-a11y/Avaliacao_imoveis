@@ -219,7 +219,7 @@ def _xtx(X: list[list[float]]) -> list[list[float]]:
     return out
 
 
-def _mqo_qr(X: list[list[float]], Y: Sequence[float]) -> tuple[list[float], list[list[float]], list[float], float]:
+def _mqo_qr(X: list[list[float]], Y: Sequence[float], *, direcoes=None) -> tuple[list[float], list[list[float]], list[float], float]:
     """Mínimos quadrados por Gram–Schmidt modificado com reortogonalização (QR), com colunas equilibradas.
     Equivalente matematicamente a (X'X)^-1 X'y, porém sem formar X'X (cuja condição é o quadrado da de X).
     Devolve (beta, (X'X)^-1, alavancagens h_ii, número de condição de X equilibrado). Levanta ModeloSingular se
@@ -256,7 +256,30 @@ def _mqo_qr(X: list[list[float]], Y: Sequence[float]) -> tuple[list[float], list
     beta = [bs[i] / norm[i] for i in range(p)]
     hat = [sum(Q[j][r] ** 2 for j in range(p)) for r in range(n)]
     cond = math.sqrt(sum(x * x for l in R for x in l)) * math.sqrt(sum(x * x for l in Ri for x in l))
+    if direcoes is not None:
+        # Linhas da pseudoinversa normalizadas por sqrt(Cjj). A escala da coluna cancela.
+        for r in range(n):
+            direcoes.append([math.fsum(Ri[j][t] * Q[t][r] for t in range(j, p))
+                             / math.sqrt(inv_s[j][j]) for j in range(p)])
     return beta, inv, hat, cond
+
+
+def _influencia_externa(res, hat, sqres, gl, direcoes):
+    """Diagnósticos por exclusão individual com matriz de planejamento fixa."""
+    for e, h, direcao in zip(res, hat, direcoes):
+        if gl <= 1 or 1 - h <= 1e-10:
+            yield None
+            continue
+        restante = sqres - e * e / (1 - h)
+        if restante <= 1e-12 * sqres:
+            yield None
+            continue
+        s_i = math.sqrt(restante / (gl - 1))
+        t = e / (s_i * math.sqrt(1 - h))
+        yield {"studentizado_externo": t,
+               "dffits": t * math.sqrt(h / (1 - h)),
+               "dfbetas": [t * d / math.sqrt(1 - h) for d in direcao]}
+
 
 
 # ---------------------------------------------------------------------------------------------
@@ -264,7 +287,7 @@ def _mqo_qr(X: list[list[float]], Y: Sequence[float]) -> tuple[list[float], list
 # ---------------------------------------------------------------------------------------------
 
 
-def regressao(y: Sequence[float], colunas: dict[str, Sequence[float]], nivel_confianca: float = 0.80, _vif: bool = True) -> dict:
+def regressao(y: Sequence[float], colunas: dict[str, Sequence[float]], nivel_confianca: float = 0.80, _vif: bool = True, *, influencia=False) -> dict:
     """Mínimos quadrados ordinários com intercepto. `colunas`: nome -> valores (já codificados/transformados)."""
     nomes = list(colunas)
     k = len(nomes)
@@ -282,7 +305,8 @@ def regressao(y: Sequence[float], colunas: dict[str, Sequence[float]], nivel_con
         raise ValueError("A matriz e a resposta devem conter apenas números finitos.")
     if min(Y) == max(Y):
         raise ValueError("Resposta constante. Não há variação para explicar.")
-    beta, XtX_inv, hat, cond = _mqo_qr(X, Y)
+    direcoes = [] if influencia else None
+    beta, XtX_inv, hat, cond = _mqo_qr(X, Y, direcoes=direcoes)
     fit = [sum(X[r][c] * beta[c] for c in range(p)) for r in range(n)]
     res = [Y[r] - fit[r] for r in range(n)]
     gl = n - p
@@ -393,6 +417,7 @@ def regressao(y: Sequence[float], colunas: dict[str, Sequence[float]], nivel_con
         "normalidade": {"jarque_bera": jb, "p_valor": chi2_sf(jb, 2), "assimetria": assim, "curtose": curt,
                         "pct_dentro_1dp": dentro_1dp, "pct_dentro_1_64dp": dentro_165, "pct_dentro_1_96dp": dentro_196},
         "heterocedasticidade_bp": bp, "heterocedasticidade_white": white, "robusto_hc3": hc3, "vif": vif,
+        **({"_influencia": list(_influencia_externa(res, hat, sqres, gl, direcoes))} if influencia else {}),
         "_XtX_inv": XtX_inv,
     }
 

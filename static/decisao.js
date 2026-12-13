@@ -9,11 +9,11 @@ window.painelGraficos = function(root,R,describe){
   const m=R.modelo, data=R.observacoes, dep=R.matriz.dependente;
   const curves=R.curvas||{}, loo=m.validacao_loo, unit=R.unidade_y||"";
   const scale=dep.nome+" · "+(dep.transformacao==="nenhuma"?(unit||"escala original"):dep.transformacao+" (escala ajustada)");
-  const modes=["Efeito e elasticidade","Influência","Previsão sem o imóvel","Observado × ajustado","Resíduos","Escala × localização","Cook","Alavancagem"];
+  const modes=["Efeito e elasticidade","Influência","Previsão sem o imóvel","Observado × ajustado","Resíduos","Escala × localização","Cook","Alavancagem","DFFITS","DFBETAS","Studentizado externo"];
   root.className="decisao";
   root.innerHTML='<h3>Investigar o modelo</h3><div class="modes"></div><div class="opts"></div><div class="insight"></div><div class="key"></div><div class="plot"></div><div class="detail"></div><div class="key foot"></div>';
   const q=s=>root.querySelector("."+s);
-  let selected=null;
+  let selected=null,term=1;
   let mode=Object.values(curves).some(g=>g.length)?0:1;
   function select(label){
     const l=document.createElement("label"),s=document.createElement("select");
@@ -23,24 +23,29 @@ window.painelGraficos = function(root,R,describe){
     const b=document.createElement("b");b.textContent=title;
     q("insight").replaceChildren(b,document.createElement("br"),body);
   }
-  function chart(points,kind,index,change,discrete=false){
+  function chart(points,kind,index,change,discrete=false,limit=null){
     const equal=kind===2||kind===3;
     const W=Math.max(190,Math.min(equal?590:1280,q("plot").clientWidth)),L=W<450?63:84,E=W-20,T=17,H=equal?E-L+46:W<450?235:300,B=H-29;
     const ref=kind===6?4/m.n:kind===7?2*(m.k+1)/m.n:0;
     const range=equal?span(points.flatMap(p=>[p.x,p.y])):null;
     const [xmin,xmax]=range||span(points.map(p=>p.x).concat(kind===1?[0,2*(m.k+1)/m.n]:[]));
-    const [ymin,ymax]=range||span(points.flatMap(p=>[p.y,p.lo,p.hi].filter(Number.isFinite)).concat(kind===1?[-2.3,2.3]:kind>=4?[0,ref]:[]));
+    let [ymin,ymax]=range||span(points.flatMap(p=>[p.y,p.lo,p.hi].filter(Number.isFinite)).concat(kind===1?[-2.3,2.3]:limit!==null?[-limit,limit]:kind>=4?[0,ref]:[]));
+    if(limit!==null){
+      ymax=Math.max(Math.abs(ymin),Math.abs(ymax))*1.08;
+      ymin=-ymax;
+    }
     const X=x=>L+(x-xmin)/(xmax-xmin||1)*(E-L), Y=y=>B-(y-ymin)/(ymax-ymin||1)*(B-T);
     const pos=p=>X(p.x)+","+Y(p.y);
     const line=(a,b,c,d,color="currentColor",opacity=".16",dash="")=>'<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+color+'" opacity="'+opacity+'" stroke-dasharray="'+dash+'"/>';
     let svg='<svg role="img" aria-label="'+modes[kind]+'" viewBox="0 0 '+W+' '+H+'">';
     for(let i=0;i<=4;i++){
-      const y=ymin+(ymax-ymin)*i/4;
+      const y=limit!==null&&i===2?0:ymin+(ymax-ymin)*i/4;
       svg+=line(L,Y(y),E,Y(y))+'<text x="'+(L-7)+'" y="'+(Y(y)+4)+'" fill="currentColor" text-anchor="end">'+tick(y)+'</text>';
     }
-    const count=W<480?2:5;
+    const count=Math.min(W<480?2:5,kind>=6?xmax-xmin:Infinity);
     for(let i=0;i<=count;i++){
-      const x=xmin+(xmax-xmin)*i/count;
+      const posX=xmin+(xmax-xmin)*i/count;
+      const x=kind>=6?Math.round(posX):posX;
       svg+='<text x="'+X(x)+'" y="'+(H-7)+'" fill="currentColor" text-anchor="'+(i===count?'end':i?'middle':'start')+'">'+tick(x)+'</text>';
     }
     if(kind===0){
@@ -54,6 +59,9 @@ window.painelGraficos = function(root,R,describe){
     }else if(kind===1){
       for(const y of [-2,2])svg+=line(L,Y(y),E,Y(y),"var(--coral)",".8","5 4");
       const h=X(2*(m.k+1)/m.n);svg+=line(h,T,h,B,"var(--coral)",".8","5 4")+line(L,Y(0),E,Y(0));
+    }else if(limit!==null){
+      svg+=line(L,Y(0),E,Y(0),"currentColor",".45");
+      for(const y of [-limit,limit])svg+=line(L,Y(y),E,Y(y),"var(--coral)",".85","5 4");
     }else if(kind>=4)svg+=line(L,Y(ref),E,Y(ref),"var(--coral)",".9","5 4");
     else svg+=line(L,B,E,T,"var(--ink)",".7","6 4");
     if(kind||discrete) points.forEach(p=>{svg+='<circle cx="'+X(p.x)+'" cy="'+Y(p.y)+'" r="'+(p.flag?5:3.6)+'" fill="'+(p.flag?"var(--coral)":"var(--ink)")+'" opacity=".76"/>'});
@@ -165,6 +173,44 @@ window.painelGraficos = function(root,R,describe){
       }
       function options(){variable.replaceChildren();curves[anchor.value].forEach((s,i)=>option(variable,s.nome,i));render()}
       anchor.onchange=options;variable.onchange=render;options();return;
+    }
+    if(mode>=8){
+      const metric=mode===8?"DFFITS":mode===9?"DFBETAS":"Resíduo studentizado externo";
+      const threshold=mode===8?2*Math.sqrt((m.k+1)/m.n):mode===9?2/Math.sqrt(m.n):2;
+      const coefficient=mode===9?select("Coeficiente investigado"):null;
+      if(coefficient){
+        m.nomes.forEach((name,i)=>option(coefficient,name,i));
+        coefficient.selectedIndex=term;
+        coefficient.onchange=()=>{term=coefficient.selectedIndex;renderInfluence()};
+      }
+      const sel=select("Comparável · maior módulo primeiro");
+      function renderInfluence(){
+        sel.replaceChildren();
+        q("plot").replaceChildren();
+        const label=metric+(coefficient?" · "+m.nomes[term]:"");
+        const ps=data.map((o,i)=>{
+          const diag=o.influencia_externa;
+          const y=mode===8?diag?.dffits:mode===9?diag?.dfbetas?.[term]:diag?.studentizado_externo;
+          return {o,x:i+1,y,flag:Math.abs(y)>threshold};
+        }).filter(p=>Number.isFinite(p.y)).sort((a,b)=>Math.abs(b.y)-Math.abs(a.y));
+        q("foot").textContent="Linhas em ±"+fmt(threshold)+" ("+["2√(p/n), com intercepto","2/√n","2"][mode-8]+"). Triagem exploratória, sem enquadramento normativo. Confira a fonte e a especificação antes de decidir.";
+        if(ps.length!==data.length)q("foot").textContent+=" Indisponível para "+(data.length-ps.length)+" imóvel(is). Verifique graus de liberdade, perda de posto ou variância residual próxima de zero após retirada.";
+        if(!ps.length){note("Diagnóstico indisponível","Não há valores válidos neste ajuste.");return}
+        ps.forEach((p,i)=>option(sel,"#"+p.o.id+" · "+fmt(p.y),i));
+        q("key").textContent="Horizontal · ordem na amostra / Vertical · "+label+" (adimensional). Laranja indica valores fora das linhas.";
+        q("detail").innerHTML='<output class="read" aria-live="polite"></output>';
+        const count=ps.filter(p=>p.flag).length;
+        const focus=chart(ps,mode,0,i=>{
+          const p=ps[i];sel.selectedIndex=i;
+          const what=mode===8?"ajuste no próprio imóvel":mode===9?"coeficiente de "+m.nomes[term]:"valor observado";
+          const against=(p.y===0?"ao ":"do ")+(mode===10?"previsto sem a linha":"obtido sem a linha");
+          const direction=p.y>0?"acima":p.y<0?"abaixo":"igual";
+          note("#"+p.o.id+" · "+label+" "+fmt(p.y),count+" de "+ps.length+" acima do limite em módulo. O "+what+" fica "+direction+" "+against+".");
+          q("read").textContent=describe(p.o.id)+" · "+["Mede a mudança padronizada na previsão desta linha.","Compara o coeficiente completo e o recalculado sem este imóvel.","Compara o resíduo com o erro estimado sem esta linha."][mode-8];
+        },false,threshold);
+        sel.onchange=()=>focus(sel.selectedIndex);
+      }
+      renderInfluence();return;
     }
     if(mode>=3){
       const specs=[

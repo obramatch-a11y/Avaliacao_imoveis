@@ -166,7 +166,13 @@
         const cell=document.createElement("div"),b=document.createElement("b");
         b.textContent=Number.isFinite(x)?nf4.format(x):"—";cell.append(label,b);holder.append(cell);
       });
-      cells(box.querySelector(".metrics"),[["Observado",o.y],["Ajustado",o.ajustado],["Resíduo",o.y-o.ajustado],["Studentizado interno",o.padronizado],["Alavancagem",o.alavancagem],["Cook",o.cook]]);
+      cells(box.querySelector(".metrics"),[["Observado",o.y],["Ajustado",o.ajustado],["Resíduo",o.y-o.ajustado],["Studentizado interno",o.padronizado],["Alavancagem",o.alavancagem],["Cook",o.cook],["Studentizado externo",o.influencia_externa?.studentizado_externo],["DFFITS",o.influencia_externa?.dffits]]);
+      if(o.influencia_externa){
+        const details=document.createElement("details");
+        details.innerHTML="<summary>DFBETAS por coeficiente</summary><div class='metrics'></div>";
+        cells(details.querySelector("div"),R.modelo.nomes.map((name,j)=>[name,o.influencia_externa.dfbetas[j]]));
+        box.querySelector(".inspect-actions").before(details);
+      }else box.querySelector("p").append(" · Influência externa indisponível. Confira o posto, os graus de liberdade e a variância após retirada.");
       const out=box.querySelector("output"),btn=box.querySelector("button");
       btn.onclick=async()=>{
         if(!isLive()){out.textContent="Dados alterados. Refaça o ajuste.";return}

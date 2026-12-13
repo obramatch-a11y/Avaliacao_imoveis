@@ -59,6 +59,19 @@ def run():
             t.locator(".diagnosis").evaluate("e=>e.scrollIntoView()")
             snap("diagnosis")
             before=t.evaluate("JSON.stringify(IE.P.amostras)")
+            for mode in (8,9,10):
+                t.locator(".modes button").nth(mode).click()
+                assert t.locator(".plot svg circle").count()==49
+                assert t.locator(".plot svg line[stroke-dasharray='5 4']").count()==2
+                t.locator(".decisao select").last.select_option(index=4)
+                if mode==9:
+                    point=t.evaluate("IE.point.id")
+                    t.locator(".decisao select").first.select_option(index=0)
+                    assert t.evaluate("IE.point.id")==point
+                    assert "Intercepto" in t.inner_text(".decisao .insight")
+                    assert "DFBETAS" in t.inner_text(".inspector summary")
+                t.locator(".decisao .insight").evaluate("e=>e.scrollIntoView()")
+                snap("influence-"+str(mode))
             for j in [1,2,3,4,5,6,7]:
                 t.locator(".modes button").nth(j).click()
                 t.select_option(".decisao select",index=3 if j==1 else 2)

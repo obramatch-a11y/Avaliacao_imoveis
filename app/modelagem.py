@@ -232,7 +232,7 @@ def ajustar_modelo(registros: list[dict], variaveis: list[dict], ids_usados: lis
     cols = {nm: [l["x"][nm] for l in mat["linhas"]] for nm in nomes}
     suf = E.suficiencia(mat["n_selecionados"], mat["n_usados"], len(nomes), len(mat["excluidos"]))
     try:
-        mod = E.regressao(y, cols, nivel_confianca)
+        mod = E.regressao(y, cols, nivel_confianca, influencia=graficos)
     except E.ModeloSingular as e:
         raise EspecificacaoInvalida(f"modelo singular: {e}")
     except ValueError as e:
@@ -242,6 +242,9 @@ def ajustar_modelo(registros: list[dict], variaveis: list[dict], ids_usados: lis
     ids = [l["id"] for l in mat["linhas"]]
     saida["observacoes"] = [{"id": i, "y": yy, "ajustado": f, "residuo": r, "padronizado": s, "alavancagem": h, "cook": c}
                             for i, yy, f, r, s, h, c in zip(ids, y, mod["ajustados"], mod["residuos"], mod["residuos_padronizados"], mod["alavancagem"], mod["distancia_cook"])]
+    if graficos:
+        for obs, diag in zip(saida["observacoes"], mod["_influencia"]):
+            obs["influencia_externa"] = diag
     n, p = mod["n"], mod["k"] + 1
     saida["observacoes_influentes"] = [o["id"] for o in saida["observacoes"] if o["cook"] > 4.0 / n or o["alavancagem"] > 2.0 * p / n]
     saida["alertas_modelo"] = []
