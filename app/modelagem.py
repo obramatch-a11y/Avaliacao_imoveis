@@ -220,7 +220,7 @@ def _inverte_intervalo(iv: list[float], t: str) -> list[float | None]:
 
 
 def ajustar_modelo(registros: list[dict], variaveis: list[dict], ids_usados: list[Any] | None = None,
-                   avaliando: dict | None = None, nivel_confianca: float = 0.80) -> dict:
+                   avaliando: dict | None = None, nivel_confianca: float = 0.80, graficos: bool = False) -> dict:
     """Monta a matriz, ajusta o OLS e devolve diagnósticos, suficiência amostral e (se informado) a estimativa do avaliando."""
     mat = montar_matriz(registros, variaveis, ids_usados)
     nomes = [c["nome"] for c in mat["colunas"]]
@@ -349,6 +349,10 @@ def ajustar_modelo(registros: list[dict], variaveis: list[dict], ids_usados: lis
                                "grau_precisao_ic80": N.grau_precisao(ampl80),
                                "campo_arbitrio_15": [0.85 * est_o, 1.15 * est_o] if est_o is not None and est_o > 0 else None,
                                "nota": "A inversa do ajuste não estima necessariamente a média original. Para interpretar como mediana, verifique simetria condicional e monotonicidade."}
+    if graficos:
+        from .efeitos import curvas
+        saida["curvas"] = curvas(mat, mod, por_nome, avaliando)
+        saida["unidade_y"] = por_nome[mat["dependente"]["nome"]].get("unidade", "")
     return saida
 
 

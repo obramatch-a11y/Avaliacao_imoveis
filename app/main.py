@@ -701,7 +701,7 @@ async def api_modelo(corpo: dict = Body(...)):
     from app.modelagem import EspecificacaoInvalida, ajustar_modelo
     try:
         return ajustar_modelo(corpo.get("registros") or [], corpo.get("variaveis") or [], corpo.get("ids_usados"),
-                              corpo.get("avaliando"), float(corpo.get("nivel_confianca", 0.80)))
+                              corpo.get("avaliando"), float(corpo.get("nivel_confianca", 0.80)), graficos=corpo.get("graficos") is True)
     except (EspecificacaoInvalida, ValueError, TypeError, OverflowError) as e:
         return JSONResponse({"erro": str(e)}, status_code=422)
 

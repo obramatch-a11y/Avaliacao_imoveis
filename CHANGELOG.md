@@ -6,3 +6,6 @@
 
 ## Conferência urbana v0.2
 Adicionado painel de revisão na modelagem. Inclui itens manuais, pontos por item, verificações mínimas, condições de grau III, registro de evidências e pendências. Corrigidas contagens de categorias, bloqueadas combinações incompatíveis e evitada conversão silenciosa de categoria inédita em referência. Extrapolação superior permanece condicional.
+
+## Gráficos para investigar o modelo
+Painel interativo em Modelagem e no estudo de Jaboatão. Efeito condicionado com intervalos pontuais e elasticidade local, influência por alavancagem e resíduos, validação por retirada individual. R² ajustado passa a ter apresentação neutra. O painel é exploratório e não atribui grau normativo.

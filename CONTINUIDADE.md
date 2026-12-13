@@ -7,3 +7,5 @@ A página principal e /base usam templates/base.html. templates/index.html é o 
 
 ## Revisão urbana após 213d51c
 Conferidas as cópias fornecidas nos itens do catálogo v0.2. Não solicitar os mesmos PDFs de novo. Verificar erratas e vigência via catálogo oficial, esclarecer limite superior da extrapolação e remissões à edição 2001. Implementação em static/revisao-urbana.js. O painel registra uma fotografia das declarações no projeto. Mudanças de evidências externas exigem nova revisão mesmo quando a assinatura da matriz não muda. Faltam validação do documento final, histórico comparável de revisões, perfil rural separado e validação de códigos ajustados.
+
+Após f99819c, novos gráficos em static/decisao.js e app/efeitos.py. API de modelo com graficos=true. Próximos trabalhos incluem comparações entre categorias, integração da seleção com mapa e ficha, exportação dos gráficos e validação em dispositivos físicos.

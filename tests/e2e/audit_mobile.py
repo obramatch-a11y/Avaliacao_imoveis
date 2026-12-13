@@ -26,6 +26,18 @@ def run():
             t.click("a[href='/static/estudo.html']")
             t.wait_for_selector("#print:enabled")
             assert t.locator("#rows tbody tr").count() == 48
+            t.wait_for_selector("#laboratorio svg")
+            if w in (390,1366):
+                t.locator("#laboratorio").screenshot(path=f"/tmp/screens/estudo-{w}.png")
+            t.select_option("#laboratorio .opts select:last-of-type >> nth=1","1")
+            t.click("#laboratorio .modes button:nth-child(2)")
+            if w==390:
+                t.locator("#laboratorio").screenshot(path="/tmp/screens/influencia.png")
+            assert "Cook" in t.inner_text("#laboratorio .read")
+            t.click("#laboratorio .modes button:nth-child(3)")
+            if w==390:
+                t.locator("#laboratorio").screenshot(path="/tmp/screens/previsao.png")
+            assert "MAE" in t.inner_text("#laboratorio .insight")
             t.fill("#area","130")
             assert t.is_disabled("#print")
             t.select_option("#omit","10")
@@ -45,6 +57,13 @@ def run():
             assert t.evaluate("""()=>{let a=IE.P.amostras[0];IE.definirEstado([a.id],'Excluído da análise','conferência');IE.desfazer();return a.usar && !a.justificativa && !a.estado_manual}""")
             t.evaluate("IE.ir('modelo')")
             t.click("#moGo")
+            t.wait_for_selector("#graphLab svg")
+            t.locator("#graphLab").evaluate("e=>e.scrollIntoView()")
+            t.screenshot(path=f"/tmp/screens/graph-{w}.png")
+            t.click("#graphLab .modes button:nth-child(2)")
+            t.select_option("#graphLab select","1")
+            t.click("#graphLab .modes button:nth-child(3)")
+            assert "MAE" in t.inner_text("#graphLab .insight")
             t.wait_for_selector(".audit-ols:not(#normas)")
             t.click(".audit-ols:not(#normas) summary")
             t.locator(".audit-ols:not(#normas)").evaluate("e=>e.scrollIntoView()")

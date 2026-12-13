@@ -12,3 +12,6 @@ Base Git 788a1f7. Python 3.12, NumPy 2.3.5, SciPy 1.17.0, Statsmodels 0.15.0. In
 
 ## Revisão urbana v0.2
 258 testes aprovados, 24 avisos. Oito verificações de pontuação via node tests/e2e/pontuacao.cjs. Nas dez larguras de audit_mobile.py, o cenário de 130 m² mantém o item 4 pendente e registra a evidência. Testes conferem comportamento do código, sem certificar vigência ou validade de um laudo.
+
+## Curvas condicionais
+264 testes passaram com 24 avisos. tests/auditoria/test_efeitos.py compara os dois perfis com Statsmodels e a elasticidade com diferenças centrais em seis combinações de transformações. Tolerância relativa de 1e-7 para predição e limites, 1e-6 para elasticidade (absoluta 1e-8). A curva varia uma coluna de cada vez. Média é o vetor médio na escala de ajuste. Transformações não lineares não preservam a média original. Para Y=g⁻¹(η), X transformado por f, a elasticidade é x β f′(x) (g⁻¹)′(η) / Y. A faixa usa t e variância do ajuste central. Derivadas, proxies, códigos e categorias nominais não recebem curva automática. Não inferir causalidade ou suporte conjunto. A previsão por exclusão usa yᵢ − eᵢ/(1−hᵢᵢ) na escala ajustada, sem repetir a seleção de variáveis. Os limiares 2, 2p/n e 4/n são heurísticas de revisão.
