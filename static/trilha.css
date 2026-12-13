@@ -1,0 +1,47 @@
+*,*::before,*::after{box-sizing:border-box}
+#laboratorio input[type=range]{padding:0;margin:0}
+html{scroll-padding-top:86px}body{margin:0;font:16px/1.58 system-ui,sans-serif;color:#172f4d;background:#f2f6fa}
+header{background:#0a3d91;color:white;position:sticky;top:0;z-index:10;padding:11px max(14px,calc((100% - 1100px)/2));display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+header a{color:white;text-decoration:none;font-weight:750}header span{font-size:12px;color:#fff1dc;border:1px solid #ffffff55;border-radius:20px;padding:4px 10px}
+main{max-width:1132px;margin:auto;padding:22px 16px}h1,h2,h3{line-height:1.2;letter-spacing:-.03em}h1{font-size:clamp(25px,3.7vw,40px);margin:6px 0 10px}h2{font-size:clamp(22px,3vw,29px);margin:8px 0 16px}h3{font-size:19px}p{margin:10px 0}
+.banner{background:#102f60 url(/static/obramatch-avalia-city.svg) right 30px center/29% auto no-repeat;border-radius:18px;color:white;padding:26px 34% 24px 26px;margin-bottom:18px}
+.banner p{color:#dceaff;margin:0}.tag{color:#0a4a9d;font-weight:750;font-size:12px;letter-spacing:.09em;text-transform:uppercase}.banner .tag{color:#ffbd77}
+.layout{display:grid;grid-template-columns:275px minmax(0,1fr);gap:18px;align-items:start}
+#guide article,aside,#practice>article,#practice>details,.notebook{background:white;border:1px solid #d8e2ef;border-radius:16px;padding:clamp(15px,3vw,28px);min-width:0;margin:0 0 16px}
+aside{padding:15px;position:sticky;top:76px;max-height:calc(100dvh - 90px);overflow:auto}button,input,select,textarea,.jump{font:inherit;border-radius:9px;max-width:100%;border:1px solid #bdcde2;padding:10px 13px;background:white;color:#15385d}
+button,.jump,summary{cursor:pointer;font-weight:650}button:disabled{opacity:.5;cursor:default}button:hover:not(:disabled),.jump:hover{border-color:#0a3d91}
+button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #ff8a34;outline-offset:2px}
+.primary,#practice form button{background:#0a3d91;color:white;border-color:#0a3d91}
+.jump{display:inline-block;color:#0a3d91;font-size:14px;text-decoration:none}
+.navrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#modules button{display:flex;align-items:center;text-align:left;width:100%;border:0;font-size:14px;font-weight:550;gap:9px;padding:10px 6px}
+#modules i{font-style:normal;font-size:12px;color:#486487;font-weight:700}
+#modules [aria-current]{background:#e6f0ff;color:#0a3d91;font-weight:750}
+#modules .done i{color:#007752}
+progress{accent-color:#0a3d91;width:100%;height:12px}
+#choose{display:none}
+.case,.rule,.task{border-radius:12px;padding:15px 18px;margin:18px 0}
+.rule{background:#edf5ff;border-left:4px solid #0a3d91}.case{background:#fff5e7;border-left:4px solid #ff6f00}
+.case b{color:#8a4000}.rule b{color:#0a3d91}.rule p,.case p{margin:6px 0 0}
+.task{padding:0}.answers{display:grid;gap:8px}
+.answers button{text-align:left;font-weight:500;line-height:1.4;padding:13px}
+.answers .correct,#feedback.good{color:#075b42;background:#e4f8ef;border-color:#288565}
+.answers .wrong,#feedback.retry{color:#853a14;background:#fff0e5;border-color:#d56a26}
+#feedback:not(:empty){padding:12px;border-radius:9px;margin:12px 0}
+textarea{width:100%;resize:vertical}summary{color:#124980;padding:5px 0}
+#practice{max-width:960px;margin:28px auto}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:12px;margin:12px 0}label{display:grid;gap:4px;min-width:0}
+.scroll{overflow:auto;max-height:480px}table{border-collapse:collapse;font-size:14px}td,th{padding:8px;white-space:nowrap;text-align:right;border-bottom:1px solid #dae3ef}th{position:sticky;top:0;background:#eaf1fa}
+#result strong{color:#0a3d91;font-size:22px}#memory{overflow-wrap:anywhere}#memory p{font-variant-numeric:tabular-nums}
+#practice .navrow{margin:14px 0}#storage,#guide small{display:block;font-size:13px;color:#47617d}
+#back{position:sticky;bottom:6px;background:white;box-shadow:0 2px 14px #15294424;z-index:2}
+@media(max-width:800px){
+main{padding:12px}.layout{display:block}aside{position:static;padding:11px 14px;margin-bottom:12px}#choose{display:block;width:100%;margin-top:5px}#modules{display:none}
+.banner{background-image:none;padding:17px;margin-bottom:12px}.banner p{font-size:14px}header{font-size:13px}header span{padding:3px 6px}
+#guide article{padding:16px}.case,.rule{padding:12px}#practice h2{font-size:21px}
+}
+@media print{header{position:static;background:white;color:#111}header a,.banner,.layout,.navrow,button,#back,#practice>details,form,#laboratorio{display:none!important}header span{color:black}#practice{margin:0}article{break-inside:avoid}}
+#inputs label{grid-template-columns:minmax(0,1fr)}
+#inputs :is(input,select){width:100%;min-width:0}
+@media(min-width:801px){.banner{background-size:26% auto;padding-right:36%}}
+@media(min-width:801px) and (max-width:1020px){.banner{background-size:28% auto;background-position:right 16px center}}
+@media print{#inputs{display:none}}

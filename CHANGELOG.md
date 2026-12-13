@@ -9,3 +9,6 @@ Adicionado painel de revisão na modelagem. Inclui itens manuais, pontos por ite
 
 ## Gráficos para investigar o modelo
 Painel interativo em Modelagem e no estudo de Jaboatão. Efeito condicionado com intervalos pontuais e elasticidade local, influência por alavancagem e resíduos, validação por retirada individual. R² ajustado passa a ter apresentação neutra. O painel é exploratório e não atribui grau normativo.
+
+## Treinamento autodidata • 13/12/2026
+Dez aulas sobre o caso urbano, com decisões comentadas, navegação livre, caderno local exportável e ligação com cenários de treinamento. A memória do laboratório mostra coeficientes, graus de liberdade, significância e amplitude do IC de 80%. O treino não grava em projetos profissionais.

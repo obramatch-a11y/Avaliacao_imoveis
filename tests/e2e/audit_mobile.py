@@ -25,6 +25,33 @@ def run():
             t.goto("http://local/#base")
             t.click("a[href='/static/estudo.html']")
             t.wait_for_selector("#print:enabled")
+            assert t.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            t.screenshot(path=f"/tmp/screens/curso-{w}.png")
+            t.click(".answers button:nth-child(1)")
+            assert "Revise" in t.inner_text("#feedback")
+            t.click(".answers button:nth-child(2)")
+            t.click("#write")
+            t.fill("#notes","Objetivo e finalidade")
+            t.click("#next")
+            t.reload()
+            assert "48 anúncios" in t.inner_text("#lesson h2")
+            t.click("#prev")
+            assert t.input_value("#notes")=="Objetivo e finalidade"
+            assert t.inner_text("#count")=="1 de 10"
+            if w in (390,1366):
+                for i,j in enumerate([1,0,2,1,2,0,1,0,2,1]):
+                    t.locator(".answers button").nth(j).click()
+                    assert "Correto" in t.inner_text("#feedback")
+                    if i in (5,6,7):
+                        t.click("#try")
+                        t.wait_for_selector("#print:enabled")
+                        assert ["47 ofertas","Extrapolação","48 ofertas"][i-5] in t.inner_text("#result")
+                        assert "amplitude" in t.inner_text("#memory")
+                    t.click("#next")
+                assert t.inner_text("#count")=="10 de 10"
+                with t.expect_download() as downloaded:
+                    t.click("#exportNotes")
+                assert "Objetivo e finalidade" in downloaded.value.path().read_text()
             assert t.locator("#rows tbody tr").count() == 48
             t.wait_for_selector("#laboratorio svg")
             if w in (390,1366):

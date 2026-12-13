@@ -18,7 +18,7 @@ async function fit(avaliando,omit){
 }
 let serial=0;
 const form=document.querySelector("form");
-form.oninput=()=>{serial++;el("laboratorio").hidden=true;el("print").disabled=true;el("result").textContent="Cenário alterado. Recalcule para atualizar."};
+form.oninput=()=>{serial++;el("memory").hidden=true;el("laboratorio").hidden=true;el("print").disabled=true;el("result").textContent="Cenário alterado. Recalcule para atualizar."};
 form.onsubmit=async event=>{
   event.preventDefault();
   const seq=++serial, omit=Number(el("omit").value);
@@ -36,6 +36,15 @@ form.onsubmit=async event=>{
     }).join(" ");
     const worst=r.observacoes.reduce((a,b)=>a.cook>b.cook?a:b);
     el("result").innerHTML='<h2>3 · Resultado fictício</h2><p>'+x.area+' m² · '+x.vagas+' vaga(s) · '+x.idade+' ano(s) · '+m.n+' ofertas'+(omit?' · omitido #'+omit:'')+'</p><strong>'+money(e.estimativa)+'</strong><p>Referência de 82 m², uma vaga e oito anos com todas as ofertas · '+money(a)+'. Variação conjunta de '+money(e.estimativa-a)+' ('+((e.estimativa/a-1)*100).toFixed(2)+'%).</p><p>IC de 80% da média · '+e.ic.map(money).join(' a ')+'<br>Predição individual de 80% · '+e.ip.map(money).join(' a ')+'</p><p>R² ajustado '+m.r2_ajustado.toFixed(4)+' · erro padrão '+money(m.erro_padrao_regressao)+'</p><p>'+ (alerts||'Dentro das amplitudes individuais. Confira também a combinação de atributos.')+'</p><p>Maior distância de Cook · #'+worst.id+' ('+worst.cook.toFixed(3)+'). Investigue a fonte antes de excluir.'+(![5,48].includes(omit)?' Confira a possível duplicidade entre #5 e #48.':'')+'</p>';
+    const fmt=n=>n.toLocaleString("pt-BR",{maximumFractionDigits:4});
+    const pv=p=>p==null?"indisponível":p<.0001?"&lt; 0,0001":fmt(p);
+    const width=e.ic[1]-e.ic[0], ratio=e.estimativa>0?width/e.estimativa:null;
+    const degree=r.estimativa.grau_precisao_ic80;
+    const coef=m.coeficientes.map((b,i)=>"("+fmt(b)+" × "+[1,x.area,x.vagas,x.idade][i]+")").join(" + ");
+    el("memory").innerHTML='<h2>Memória do cenário</h2><b>1 · Substitua os atributos</b><p>Intercepto + área + vagas + idade</p><p>'+coef+' ≈ '+money(e.estimativa)+'</p><small>Coeficientes arredondados só para leitura. O motor calcula com precisão integral.</small>'+
+      '<h3>2 · Confira a regressão</h3><p>'+m.n+' dados − '+m.k+' regressores − 1 intercepto = '+m.gl_residuos+' graus de liberdade residuais.</p><p>Teste F · p = '+pv(m.F_p_valor)+'<br>'+m.nomes.slice(1).map((name,i)=>name+' · p bilateral = '+pv(m.p_valores[i+1])).join("<br>")+'</p>'+
+      '<h3>3 · Calcule a amplitude do IC de 80%</h3><p>'+money(e.ic[1])+' − '+money(e.ic[0])+' = '+money(width)+'</p><p>'+(ratio==null?'Sem classificação para este centro.':money(width)+' ÷ '+money(e.estimativa)+' × 100 = '+fmt(ratio*100)+'%')+'</p><p>'+(degree?'Precisão pelo critério de amplitude · '+degree:'Sem grau de precisão pelo critério de amplitude.')+' A fundamentação requer análise separada.</p><small>Parte 2 · Tabelas 1 e 5. O resultado didático não valida a amostra.</small>';
+    el("memory").hidden=false;
     el("laboratorio").hidden=false;
     window.painelGraficos(el("laboratorio"),r,id=>{
       const item=rows.find(row=>row.id===id);
