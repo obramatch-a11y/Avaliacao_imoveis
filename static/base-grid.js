@@ -70,12 +70,17 @@
     var inner = $(".gin", sc); inner.style.height = 30 + total * rh + "px"; inner.style.width = W + "px"; $(".ghead", sc).innerHTML = cabecalho(); $(".ghead", sc).style.width = W + "px";
     G.W = W; G.pinta();
     var vazio = $(".vazio", root); vazio.style.display = total ? "none" : "block";
-    vazio.innerHTML = P.amostras.length ? "Nenhuma amostra corresponde à busca ou aos filtros. <button class='btn sm' data-act='limpar'>Limpar filtros</button>" : "<div class='vm-empty'><img src='/static/obramatch-avalia-data.svg' width='64' height='64' alt=''><strong>Base amostral vazia</strong><span>Use Pesquisa de mercado para coletar, importar ou cadastrar dados.</span></div>";
+    $(".wsmain", root).classList.toggle("starting", !P.amostras.length);
+    vazio.innerHTML = P.amostras.length ? "Nenhuma amostra corresponde à busca ou aos filtros. <button class='btn sm' data-act='limpar'>Limpar filtros</button>" : "<div class='vm-empty'><img src='/static/obramatch-avalia-data.svg' width='64' height='64' alt=''><strong>Monte sua base amostral</strong><span>Pesquise ou importe imóveis comparáveis, ou cadastre o primeiro imóvel manualmente.</span><div class='start-actions'><a class='btn pri' href='#pesquisa'>Pesquisar ou importar</a><button class='btn' id='firstSample'>+ Cadastrar amostra</button></div></div>";
+    if (!P.amostras.length) $("#firstSample", root).onclick = function () { $("#gAdd", root).click(); };
     IE.barraExtra = function () { return "<span><b>" + G.rows.length + "</b> exibidos</span>" + (selecao().length ? "<span><b>" + selecao().length + "</b> linha(s) marcada(s)</span>" : ""); }; IE.barra(); resumo();
   };
-  G.pinta = function () {
+  G.pinta = function (scrollOnly) {
     var root = G.raiz; if (!root) return; var sc = $(".gscroll", root), P = IE.P, rh = altura(), top = sc.scrollTop, vh = sc.clientHeight, left = sc.scrollLeft, vw = sc.clientWidth;
     var i0 = Math.max(0, Math.floor((top - 30) / rh) - 3), i1 = Math.min(G.rows.length, Math.ceil((top + vh) / rh) + 3);
+    // Horizontal scrolling uses CSS sticky columns. Keep the current DOM until the row window changes.
+    if (scrollOnly === true && G.firstRow === i0 && G.lastRow === i1) return;
+    G.firstRow = i0; G.lastRow = i1;
     var inner = $(".gin", sc), html = "", S = G.sel, ar = G.act;
     var offs = [], off = 0; G.cols.forEach(function (k, i) { offs.push(off); off += largura(k); });
     for (var r = i0; r < i1; r++) {
@@ -289,12 +294,15 @@
       if (P.meta) pills += '<span class="chip" title="Coleta registrada">' + esc(P.meta.quando) + " · " + esc(P.meta.fontes) + "</span>"; } else pills = '<span class="chip">Base manual/importada</span>';
     v.innerHTML = '<div class="ws"><div class="wsmain"><div class="sumario"><span class="rot">Coleta</span> ' + pills + '<span class="kpis" style="margin-left:auto"></span></div>' +
       '<div class="tool"><input type="search" id="gBusca" placeholder="Buscar ( / )" aria-label="Buscar na base"><select id="gEst" aria-label="Filtrar por situação"><option value="">Todas as situações</option><option value="__usar">Na análise</option><option value="__fora">Fora da análise</option>' + IE.ESTADOS.map(function (s) { return "<option>" + s + "</option>"; }).join("") + '</select>' +
-      '<button class="btn" id="gCols" data-pop>Colunas</button><button class="btn" id="gVis" data-pop>Visões</button><select id="gDens" aria-label="Densidade"><option value="compacto">Compacta</option><option value="confortavel">Normal</option><option value="fotografico">Com fotos</option></select>' +
-      '<button class="btn" id="gUndo" title="Desfazer (Ctrl+Z)">↶</button><button class="btn" id="gRedo" title="Refazer (Ctrl+Y)">↷</button><button class="btn" id="gNova" data-pop>+ Variável</button><button class="btn" id="gAdd">+ Amostra</button><span class="vsep"></span>' +
-      '<button class="btn" id="gUsar">Incluir</button><button class="btn" id="gTirar">Retirar</button><button class="btn" id="gEstM" data-pop>Situação</button><button class="btn" id="gInsp">Painel</button><button class="btn" id="gAj" title="Atalhos">?</button></div>' +
+      '<button class="btn pri" id="gAdd">+ Amostra</button><button class="btn" id="gMore" aria-expanded="false" aria-controls="gridActions">Mais ▾</button><div id="gridActions"><button class="btn" id="gCols"  data-pop>Colunas</button><button class="btn" id="gVis" data-pop>Visões</button><select id="gDens" aria-label="Densidade"><option value="compacto">Compacta</option><option value="confortavel">Normal</option><option value="fotografico">Com fotos</option></select>' +
+      '<button class="btn" id="gUndo" title="Desfazer (Ctrl+Z)">↶</button><button class="btn" id="gRedo" title="Refazer (Ctrl+Y)">↷</button><button class="btn" id="gNova" data-pop>+ Variável</button><span class="vsep"></span>' +
+      '<button class="btn" id="gUsar">Incluir</button><button class="btn" id="gTirar">Retirar</button><button class="btn" id="gEstM" data-pop>Situação</button><button class="btn" id="gInsp">Painel</button><button class="btn" id="gAj" title="Atalhos">?</button></div></div>' +
       '<div class="gridwrap"><div class="gscroll" tabindex="0" role="grid" aria-label="Planilha de amostras (setas navegam, Enter edita, Ctrl+C/V copia e cola)"><div class="ghead"></div><div class="gin"></div></div><div class="vazio note" style="display:none;padding:20px"></div></div></div><aside class="insp" aria-label="Painel de inspeção do imóvel"></aside></div>';
+    $("#gMore", v).onclick = function () {
+      this.setAttribute("aria-expanded", String($("#gridActions", v).classList.toggle("expanded")));
+    };
     G.raiz = v; $("#gDens", v).value = P.densidade;
-    var sc = $(".gscroll", v); sc.addEventListener("scroll", function () { if (!G._raf) G._raf = requestAnimationFrame(function () { G._raf = 0; G.pinta(); }); }); new ResizeObserver(function () { G.pinta(); }).observe(sc);
+    var sc = $(".gscroll", v); sc.addEventListener("scroll", function () { if (!G._raf) G._raf = requestAnimationFrame(function () { G._raf = 0; G.pinta(true); }); }); new ResizeObserver(function () { G.pinta(); }).observe(sc);
     sc.addEventListener("keydown", teclado); sc.addEventListener("paste", function (e) { if (G.edit) return; e.preventDefault(); colar((e.clipboardData || window.clipboardData).getData("text")); });
     var down = false;
     sc.addEventListener("mousedown", function (e) { var c = e.target.closest(".gc"); if (!c || e.target.matches("input,a,button")) return; var row = c.closest(".grow"), r = +row.dataset.r, ci = +c.dataset.c; if (G.edit) fechaEdicao(true); down = true;

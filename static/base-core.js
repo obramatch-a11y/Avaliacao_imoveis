@@ -282,6 +282,7 @@ window.IE = window.IE || {};
     document.body.classList.toggle("rail-o", !!IE.prefs.railOpen);
     var tb = $("#tabs"), emSub = IE.SUB.indexOf(id) >= 0; if (emSub) IE.subUlt = id;
     tb.innerHTML = IE.P ? '<div class="t1">' + IE.TABS.map(function (t) { var on = t[0] === "analise" ? emSub : t[0] === id; return '<button data-m="' + (t[0] === "analise" ? (IE.subUlt || "exploratoria") : t[0]) + '"' + (on ? ' aria-current="page"' : "") + ">" + esc(t[1]) + "</button>"; }).join("") + "</div>" + (emSub ? '<div class="t2">' + IE.SUB.map(function (k) { return '<button data-m="' + k + '"' + (k === id ? ' aria-current="page"' : "") + ">" + esc(IE.SUBN[k]) + "</button>"; }).join("") + "</div>" : "") : "";
+    tb.querySelectorAll("[aria-current]").forEach(function (tab) { tab.scrollIntoView({block:"nearest", inline:"center"}); });
     nav.classList.remove("on"); var v = $("#view"); v.innerHTML = ""; IE.barra();
     if (!IE.P) $("#projNome").value = "";
     if (!IE.P && id !== "projetos" && id !== "banco" && id !== "recuperar") { IE.mod.projetos(v); return; }
