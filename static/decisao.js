@@ -5,15 +5,15 @@ const tick = v => v.toLocaleString("pt-BR",{notation:"compact",maximumSignifican
 const extent = values => values.reduce(([a,b],x)=>[Math.min(a,x),Math.max(b,x)],[Infinity,-Infinity]);
 const span = values => {const [a,b]=extent(values),margin=Math.max(1,Math.abs(a)*0.05);return a===b?[a-margin,b+margin]:[a,b]};
 const option = (sel,text,value)=>sel.add(new Option(text,value));
-window.painelGraficos = function(root,R,describe){
+window.painelGraficos = function(root,R,describe,area=null){
   const m=R.modelo, data=R.observacoes, dep=R.matriz.dependente;
   const curves=R.curvas||{}, loo=m.validacao_loo, unit=R.unidade_y||"";
   const scale=dep.nome+" · "+(dep.transformacao==="nenhuma"?(unit||"escala original"):dep.transformacao+" (escala ajustada)");
-  const modes=["Efeito e elasticidade","Influência","Previsão sem o imóvel","Observado × ajustado","Resíduos","Escala × localização","Cook","Alavancagem","DFFITS","DFBETAS","Studentizado externo"];
+  const modes=["Efeito e elasticidade","Influência","Previsão sem o imóvel","Observado × ajustado","Resíduos","Escala × localização","Cook","Alavancagem","DFFITS","DFBETAS","Studentizado externo","Regressão parcial","Impacto da retirada","Resíduos no mapa"];
   root.className="decisao";
   root.innerHTML='<h3>Investigar o modelo</h3><div class="modes"></div><div class="opts"></div><div class="insight"></div><div class="key"></div><div class="plot"></div><div class="detail"></div><div class="key foot"></div>';
   const q=s=>root.querySelector("."+s);
-  let selected=null,term=1;
+  let selected=null,term=1,partialIndex=1;
   let mode=Object.values(curves).some(g=>g.length)?0:1;
   function select(label){
     const l=document.createElement("label"),s=document.createElement("select");
@@ -24,12 +24,20 @@ window.painelGraficos = function(root,R,describe){
     q("insight").replaceChildren(b,document.createElement("br"),body);
   }
   function chart(points,kind,index,change,discrete=false,limit=null){
-    const equal=kind===2||kind===3;
+    const identity=kind===2||kind===3,equal=identity||kind===13,order=(kind>=6&&kind<=10)||kind===12;
     const W=Math.max(190,Math.min(equal?590:1280,q("plot").clientWidth)),L=W<450?63:84,E=W-20,T=17,H=equal?E-L+46:W<450?235:300,B=H-29;
     const ref=kind===6?4/m.n:kind===7?2*(m.k+1)/m.n:0;
-    const range=equal?span(points.flatMap(p=>[p.x,p.y])):null;
-    const [xmin,xmax]=range||span(points.map(p=>p.x).concat(kind===1?[0,2*(m.k+1)/m.n]:[]));
+    const range=identity?span(points.flatMap(p=>[p.x,p.y])):null;
+    let [xmin,xmax]=range||span(points.map(p=>p.x).concat(kind===1?[0,2*(m.k+1)/m.n]:[]));
     let [ymin,ymax]=range||span(points.flatMap(p=>[p.y,p.lo,p.hi].filter(Number.isFinite)).concat(kind===1?[-2.3,2.3]:limit!==null?[-limit,limit]:kind>=4?[0,ref]:[]));
+    if(kind===11){
+      const fit=x=>m.coeficientes[partialIndex]*x;
+      [ymin,ymax]=span([ymin,ymax,fit(xmin),fit(xmax)]);
+    }
+    if(kind===13){
+      const extent=points.reduce((a,p)=>Math.max(a,Math.abs(p.x),Math.abs(p.y)),0)*1.12;
+      xmax=ymax=extent;xmin=ymin=-extent;
+    }
     if(limit!==null){
       ymax=Math.max(Math.abs(ymin),Math.abs(ymax))*1.08;
       ymin=-ymax;
@@ -42,10 +50,10 @@ window.painelGraficos = function(root,R,describe){
       const y=limit!==null&&i===2?0:ymin+(ymax-ymin)*i/4;
       svg+=line(L,Y(y),E,Y(y))+'<text x="'+(L-7)+'" y="'+(Y(y)+4)+'" fill="currentColor" text-anchor="end">'+tick(y)+'</text>';
     }
-    const count=Math.min(W<480?2:5,kind>=6?xmax-xmin:Infinity);
+    const count=Math.min(W<480?2:5,order?xmax-xmin:Infinity);
     for(let i=0;i<=count;i++){
       const posX=xmin+(xmax-xmin)*i/count;
-      const x=kind>=6?Math.round(posX):posX;
+      const x=order?Math.round(posX):posX;
       svg+='<text x="'+X(x)+'" y="'+(H-7)+'" fill="currentColor" text-anchor="'+(i===count?'end':i?'middle':'start')+'">'+tick(x)+'</text>';
     }
     if(kind===0){
@@ -62,6 +70,11 @@ window.painelGraficos = function(root,R,describe){
     }else if(limit!==null){
       svg+=line(L,Y(0),E,Y(0),"currentColor",".45");
       for(const y of [-limit,limit])svg+=line(L,Y(y),E,Y(y),"var(--coral)",".85","5 4");
+    }else if(kind===11){
+      const b=m.coeficientes[partialIndex];
+      svg+=line(L,Y(xmin*b),E,Y(xmax*b),"currentColor",".8");
+    }else if(kind===13){
+      svg+=line(X(0),T,X(0),B);
     }else if(kind>=4)svg+=line(L,Y(ref),E,Y(ref),"var(--coral)",".9","5 4");
     else svg+=line(L,B,E,T,"var(--ink)",".7","6 4");
     if(kind||discrete) points.forEach(p=>{svg+='<circle cx="'+X(p.x)+'" cy="'+Y(p.y)+'" r="'+(p.flag?5:3.6)+'" fill="'+(p.flag?"var(--coral)":"var(--ink)")+'" opacity=".76"/>'});
@@ -173,6 +186,58 @@ window.painelGraficos = function(root,R,describe){
       }
       function options(){variable.replaceChildren();curves[anchor.value].forEach((s,i)=>option(variable,s.nome,i));render()}
       anchor.onchange=options;variable.onchange=render;options();return;
+    }
+    if(mode>=11){
+      const partial=mode===11,impact=mode===12;
+      const base=R.estimativa?.escala_original.estimativa;
+      let variable;
+      if(partial){
+        variable=select("Regressor");
+        m.nomes.slice(1).forEach((n,j)=>option(variable,n,j+1));
+        variable.value=String(partialIndex);
+        variable.onchange=()=>{partialIndex=+variable.value;render()};
+      }
+      const sel=select("Imóvel");
+      function render(){
+        let ps=[];
+        const j=partialIndex;
+        if(partial){
+          ps=data.filter(o=>Number.isFinite(o.x_parcial?.[j-1])).map(o=>{
+            const x=o.x_parcial[j-1],y=o.residuo+m.coeficientes[j]*x;
+            return {o,x,y,flag:Math.abs(o.padronizado)>2};
+          });
+          q("key").textContent="Horizontal · "+m.nomes[j]+" residual / Vertical · resposta residual · "+scale;
+          q("foot").textContent="Os dois eixos descontam o intercepto e os demais regressores. A inclinação da reta é o coeficiente no modelo. Laranja indica |studentizado interno| > 2. Investigue pontos extremos e a codificação. A associação não implica causalidade.";
+        }else if(impact){
+          if(!Number.isFinite(base)){note("Estimativa ausente","Preencha os atributos do avaliando e refaça o ajuste.");return}
+          ps=data.map((o,i)=>({o,x:i+1,y:Number.isFinite(o.sem_linha)?o.sem_linha-base:null})).filter(p=>Number.isFinite(p.y)).sort((a,b)=>Math.abs(b.y)-Math.abs(a.y));
+          if(ps.length)ps[0].flag=true;
+          q("key").textContent="Horizontal · ordem na amostra / Vertical · mudança no ajuste central ("+(unit||dep.nome)+")";
+          q("foot").textContent="Estimativa sem a linha menos a original. Laranja destaca a maior variação absoluta. A codificação permanece fixa. Compare a ficha antes de decidir. "+(data.length-ps.length)+" retirada(s) sem estimativa válida. A inversa do ajuste transformado pode diferir da média.";
+        }else{
+          const valid=data.filter(o=>o.geo);
+          if(valid.length<2){note("Localização insuficiente",valid.length+" de "+data.length+" com coordenadas. Informe latitude e longitude em pelo menos dois comparáveis.");return}
+          const center=k=>valid.reduce((s,o)=>s+o.geo[k],0)/valid.length;
+          const lat=center(0),lon=center(1),km=6371*Math.PI/180;
+          ps=valid.map(o=>({o,x:(o.geo[1]-lon)*km*Math.cos(lat*Math.PI/180),y:(o.geo[0]-lat)*km,flag:o.residuo>0}));
+          if(ps.every(p=>p.x===ps[0].x&&p.y===ps[0].y)){note("Localização única","Confira as coordenadas repetidas na base.");return}
+          q("key").textContent="Leste e norte em km a partir do centro da amostra georreferenciada. Laranja · resíduo positivo. Azul · zero ou negativo.";
+          q("foot").textContent="Projeção local aproximada para áreas urbanas. Procure agrupamentos de erros de mesmo sinal e investigue atributos de localização. O desenho não testa autocorrelação espacial. Pontos coincidentes podem ser selecionados pela lista.";
+        }
+        if(!ps.length){note("Sem dados válidos","Revise a especificação e o posto da matriz.");return}
+        sel.replaceChildren();
+        ps.forEach((p,i)=>option(sel,"#"+p.o.id+" · "+fmt(impact?p.y:p.o.residuo),i));
+        q("detail").innerHTML='<output class="read" aria-live="polite"></output>';
+        const focus=chart(ps,mode,0,i=>{
+          const p=ps[i],o=p.o;sel.selectedIndex=i;
+          if(partial)note(m.nomes[j]+" · coeficiente "+fmt(m.coeficientes[j]),"#"+o.id+" · X residual "+fmt(p.x)+" · Y residual "+fmt(p.y)+" · resíduo "+fmt(o.residuo));
+          else if(impact)note("#"+o.id+" · "+fmt(p.y)+" "+unit+(base>0?" ("+fmt(100*p.y/base)+"%)":""),"Original "+fmt(base)+" · sem o imóvel "+fmt(o.sem_linha)+" "+unit+(area>0?" · impacto total de R$ "+fmt(area*p.y):"")+". Maior mudança absoluta em #"+ps[0].o.id+".");
+          else note("#"+o.id+" · resíduo "+fmt(o.residuo)+" · "+scale,ps.length+" de "+data.length+" localizados. "+ps.filter(p=>p.flag).length+" com observado acima do ajuste. Coordenadas "+o.geo.join(", ")+".");
+          q("read").textContent=describe(o.id);
+        });
+        sel.onchange=()=>focus(sel.selectedIndex);
+      }
+      render();return;
     }
     if(mode>=8){
       const metric=mode===8?"DFFITS":mode===9?"DFBETAS":"Resíduo studentizado externo";

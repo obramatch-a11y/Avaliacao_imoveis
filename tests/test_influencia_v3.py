@@ -21,6 +21,7 @@ def test_api_por_id():
     assert plain["modelo"] == extended["modelo"]
     for a, b in zip(plain["observacoes"], extended["observacoes"]):
         assert len(b.pop("influencia_externa")["dfbetas"]) == 2
+        b.pop("x_parcial")
         assert a == b
 
 

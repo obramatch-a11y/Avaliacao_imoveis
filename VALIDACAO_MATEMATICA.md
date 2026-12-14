@@ -40,3 +40,15 @@ As três medidas ficam indisponíveis para a observação se n−p ≤ 1, 1−h 
 Execução com Statsmodels 0.15.0 em tests/test_influencia_v3.py. Dois ajustes com 32 linhas, intercepto, indicador binário e logaritmo, um com mudança de unidade por fator 10⁶. Foram comparados 384 valores contra OLSInfluence, com tolerâncias absoluta e relativa de 10⁻⁷. Testes adicionais cobrem perda de posto, variância residual nula após retirada, graus insuficientes e preservação dos resultados sem gráficos. A suíte completa passou com 268 testes e 24 avisos. Statsmodels é usado só para auditoria.
 
 [Referência de implementação independente](https://www.statsmodels.org/stable/generated/statsmodels.stats.outliers_influence.OLSInfluence.html)
+
+## V3.2 · 14/12/2026
+
+Seja C = (XᵀX)⁻¹, calculada a partir da QR. A coluna i da pseudoinversa vale gᵢ = Cxᵢ. O ajuste sem a linha i no perfil x₀ é η₀ − (x₀ᵀgᵢ)eᵢ/(1−hᵢ). A função inversa da resposta é aplicada depois da retirada. Para hᵢ ≥ 1 − 10⁻¹⁰, resultado não finito ou inversa incompatível, a comparação é omitida. O cálculo mantém a codificação e o conjunto de regressores. Uma nova pesquisa de especificações pode resultar em outra estimativa.
+
+Na regressão parcial, o resíduo da variável j contra as demais colunas, incluindo o intercepto, é gᵢⱼ/Cⱼⱼ. O resíduo parcializado da resposta contra essas mesmas colunas é eᵢ + βⱼgᵢⱼ/Cⱼⱼ. A reta passa pela origem na escala residualizada. A implementação reaproveita as direções da QR.
+
+O teste tests/test_investigacao.py compara 160 retiradas com NumPy lstsq em cinco escalas de resposta. Tolerância relativa de 10⁻⁹. As duas coordenadas dos gráficos parciais são comparadas com projeções independentes. A bateria passou com 274 testes e 24 avisos, incluindo perda de posto e coordenadas inválidas.
+
+O simulador calcula o ajuste e as amplitudes no navegador. Para o IC usa t × √(xᵀCov(β)x), para predição soma s² dentro da raiz. Usa o quantil t do servidor. O cenário de 130 m² e duas vagas foi conferido contra a API, com tolerância absoluta de 10⁻⁶ para o ponto e comparação dos quatro limites na precisão de tela. Os valores originais foram verificados após restauração. Extrapolação é verificada por coluna, sem garantia de suporte conjunto.
+
+O mapa centraliza os pontos na média das coordenadas válidas e usa projeção equiretangular local com raio 6.371 km. É um diagrama exploratório urbano. Não estima autocorrelação, causalidade nem efeitos de vizinhança.

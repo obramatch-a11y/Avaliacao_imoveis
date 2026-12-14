@@ -21,3 +21,6 @@ Consultar docs/v3/README.md, referências e capturas. Preservar os projetos ao r
 
 ## V3.1 · 13/12/2026
 Base 9d08b60. O motor de influência externa usa QR e a API de gráficos. A seleção de DFBETAS segue o ID mesmo ao trocar de coeficiente. Ver VALIDACAO_MATEMATICA.md. Para reverter, reimplantar a base. Não houve migração dos projetos.
+
+## V3.2 · 14/12/2026
+Base 4197abf. Sem migração. O cenário aparece após ajustar um modelo com perfil válido e atributos editáveis. O script tests/e2e/cenarios.py usa Playwright, PYTHONPATH=. e CHROME apontando para Chromium. O mapa requer no mínimo duas localizações distintas. Os testes de interação dos gráficos passaram em doze larguras simuladas. Cenários e restauração em 390 e 1366 px. Capturas em docs/v3/cenarios-390.jpg e docs/v3/cenarios-1366.jpg.

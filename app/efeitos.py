@@ -64,3 +64,40 @@ def curvas(mat, modelo, variaveis, alvo):
                 continue
         resultado[rotulo] = series
     return resultado
+
+
+def investigacao(saida, modelo, registros, alvo):
+    """FWL e retirada individual com codificação fixa. Usa a QR do ajuste completo."""
+    from .modelagem import _inverte
+    inv = modelo["_XtX_inv"]
+    normas = [math.sqrt(row[j]) for j, row in enumerate(inv)]
+    coord = {r["id"]: (r.get("latitude"), r.get("longitude"))
+             for r in registros if "id" in r}
+    perfil = None
+    if alvo is not None:
+        perfil = [1.] + [float(alvo[n]) for n in modelo["nomes"][1:]]
+        est = saida["estimativa"]
+        eta = est["escala_modelo"]["estimativa"]
+        trans = est["transformacao_dependente"]
+    for o, d in zip(saida["observacoes"], modelo["_direcoes"]):
+        # Resíduo de cada Xj contra X sem j. Y parcial = e + beta_j * Xj parcial.
+        o["x_parcial"] = [v / s if s else None for v, s in zip(d[1:], normas[1:])]
+        try:
+            lat, lon = map(float, coord[o["id"]])
+            if -90 <= lat <= 90 and -180 <= lon <= 180:
+                o["geo"] = [lat, lon]
+        except (KeyError, ValueError, TypeError, OverflowError):
+            pass
+        h = o["alavancagem"]
+        if perfil is None or h >= 1 - 1e-10:
+            continue
+        try:
+            cross = math.fsum(x * v * s for x, v, s in zip(perfil, d, normas))
+            z = eta - cross * o["residuo"] / (1 - h)
+            if trans == "inversa" and z * eta <= 0:
+                continue
+            pred = _inverte(z, trans)
+            if pred is not None and math.isfinite(pred):
+                o["sem_linha"] = pred
+        except (OverflowError, ValueError):
+            continue

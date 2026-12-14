@@ -21,3 +21,6 @@ Busca, navegação móvel, próxima ação, cartões, gráficos interativos, exp
 
 ## V3.1 · 13/12/2026
 Adicionados gráficos de DFFITS, DFBETAS e resíduos studentizados externos em Modelagem e no laboratório da Academia. O inspetor permite consultar a variação padronizada de cada coeficiente por imóvel.
+
+## V3.2 · 14/12/2026
+Cenários multivariados temporários com IC e predição. Gráficos de regressão parcial, impacto sobre o avaliando e distribuição geográfica de resíduos. A conversão de preço unitário para total usa a área privativa do respectivo perfil.

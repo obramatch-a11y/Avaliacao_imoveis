@@ -149,6 +149,116 @@
     });
     root.before(panel);
   }
+  function scenarios(root,R,payload,live){
+    const initial=R.estimativa?.escala_original;
+    if(!initial||!Number.isFinite(initial.estimativa))return;
+    const A=IE.P.avaliando,m=R.modelo,names=m.nomes.slice(1),variables=payload.variaveis;
+    const target=variables.find(v=>v.papel==="dependente")?.campo;
+    const cols=R.matriz.colunas, bounds=R.estimativa.extrapolacao;
+    const panel=document.createElement("details");
+    panel.id="whatIf";panel.className="card";
+    panel.innerHTML='<summary>Simular características do avaliando</summary><p>Hipótese temporária com os coeficientes atuais. Os demais atributos ficam no perfil original.</p><div class="grid2"></div><button class="btn">Restaurar original</button><output aria-live="polite"></output>';
+    const controls=panel.querySelector(".grid2"),out=panel.querySelector("output"),inputs=[];
+    const rows=new Set(R.observacoes.map(o=>o.id));
+    const read=(a,k)=>Object.hasOwn(a,k)?a[k]:a.extras?.[k];
+    for(const v of variables){
+      const matches=cols.filter(c=>c.origem===v.nome);
+      const area=v.campo==="area_privativa"&&["valor_unitario","valor_total"].includes(target);
+      if((!matches.length&&!area)||v.tipo==="derivada")continue;
+      const raw=read(A,v.campo);
+      if(raw==null||raw==="")continue;
+      let options;
+      if(matches[0]?.tipo==="indicadora")options=[matches[0].referencia,...matches.map(c=>c.categoria)];
+      else if(v.tipo==="ordinal")options=Object.keys(v.mapa||{});
+      else if(v.tipo==="dicotomica")options=Array.from(new Set(payload.registros.filter(r=>rows.has(r.id)).map(r=>num(r[v.campo])).filter(Number.isFinite)));
+      const label=document.createElement("label"),field=document.createElement(options?"select":"input");
+      label.className="f";label.textContent=v.nome+" · original "+raw+" "+(v.unidade||"");
+      if(options){
+        for(const value of options)field.add(new Option(value,value));
+        field.value=String(v.tipo==="dicotomica"?num(raw):raw);
+        if(field.selectedIndex<0)continue;
+      }else{
+        const start=num(raw);
+        if(!Number.isFinite(start))continue;
+        field.type="number";field.step=v.tipo==="discreta"?1:"any";field.value=start;
+        if(v.campo==="area_privativa")field.min="0.000001";
+        if(["vagas","quartos","banheiros","suites","idade"].includes(v.campo))field.min="0";
+      }
+      field.dataset.field=v.campo;field.required=true;label.append(field);controls.append(label);
+      const curve=R.curvas?.avaliando?.find(c=>c.nome===v.nome);
+      let slider;
+      if(curve&&!options&&curve.pontos.length>1){
+        slider=document.createElement("input");slider.type="range";slider.min=curve.pontos[0][0];slider.max=curve.pontos.at(-1)[0];slider.step=v.tipo==="discreta"?1:"any";
+        slider.setAttribute("aria-label",v.nome+" na faixa observada");
+        label.after(slider);slider.value=field.value;
+        slider.oninput=()=>{field.value=Number(Number(slider.value).toFixed(5));update()};
+      }
+      inputs.push({field,slider,initial:field.value});
+      field.oninput=()=>{if(slider)slider.value=field.value;update()};
+    }
+    if(!inputs.length)return;
+    root.before(panel);
+    const response=R.estimativa.transformacao_dependente;
+    function inverse(x){
+      const result=({nenhuma:()=>x,ln:()=>Math.exp(x),raiz:()=>x>=0?x*x:null,quadrado:()=>x>=0?Math.sqrt(x):null,inversa:()=>x?1/x:null})[response]();
+      return Number.isFinite(result)?result:null;
+    }
+    const fmt=x=>Number.isFinite(x)?nf2.format(x):"indisponível";
+    function update(){
+      out.replaceChildren();delete out.dataset.center;
+      if(!live()){out.textContent="Projeto alterado. Ajuste novamente para simular.";return}
+      const profile={...A,extras:{...A.extras}};
+      for(const {field} of inputs){
+        if(!field.validity.valid){out.textContent="Confira os campos obrigatórios, a faixa e o tipo numérico.";return}
+        const key=field.dataset.field;
+        (Object.hasOwn(profile,key)?profile:profile.extras)[key]=field.type==="number"?field.valueAsNumber:field.value;
+      }
+      const av=valoresAvaliando(R.matriz,profile);
+      if(av.falta.length){out.textContent="Revise o domínio de "+av.falta.join(", ");return}
+      const xs=[1,...names.map(n=>av.x0[n])];
+      const dot=a=>a.reduce((s,c,j)=>s+c*xs[j],0);
+      const eta=dot(m.coeficientes),variance=dot(m.covariancia.map(dot));
+      const center=inverse(eta);
+      if(center==null||!(variance>=0)||!Number.isFinite(variance)||(response==="inversa"&&eta*R.estimativa.escala_modelo.estimativa<=0)){
+        out.textContent="Cenário fora do domínio ou com instabilidade numérica. Revise os atributos.";return
+      }
+      const outside=names.filter(n=>av.x0[n]<bounds[n].minimo||av.x0[n]>bounds[n].maximo);
+      const line=(text,style="")=>{const p=document.createElement("p");p.className=style;p.textContent=text;out.append(p)};
+      line(outside.length?"Extrapolação em "+outside.join(", "):"Dentro das faixas individuais. Verifique se a combinação existe no mercado.",outside.length?"warnbox":"note");
+      const delta=center-initial.estimativa;
+      const headline=document.createElement("strong");
+      headline.textContent=fmt(initial.estimativa)+" → "+fmt(center)+" "+(R.unidade_y||R.matriz.dependente.nome);
+      out.append(headline);
+      line("Variação de "+fmt(delta)+" "+(R.unidade_y||"")+(initial.estimativa>0?" ("+fmt(100*delta/initial.estimativa)+"%)":""));
+      const area=num(profile.area_privativa),originalArea=num(A.area_privativa);
+      if(area>0&&originalArea>0&&target==="valor_unitario"){
+        const total=area*center,start=originalArea*initial.estimativa;
+        line("Total estimado · R$ "+fmt(start)+" → R$ "+fmt(total)+" · diferença de R$ "+fmt(total-start)+(start>0?" ("+fmt(100*(total-start)/start)+"%)":""));
+      }
+      if(area>0&&target==="valor_total")line("Valor unitário simulado · R$ "+fmt(center/area)+"/m²");
+      const pair=values=>values.every(Number.isFinite)?values.map(fmt).join(" a "):"indisponível";
+      for(const [k,name,extra] of [["ic","IC do ajuste central",0],["ip","Predição individual",m.erro_padrao_regressao**2]]){
+        const half=R.critico_t*Math.sqrt(variance+extra);
+        const limits=response==="inversa"&&Math.abs(eta)<=half?[null,null]:[inverse(eta-half),inverse(eta+half)].sort((a,b)=>a-b);
+        line(name+" "+Math.round(100*m.nivel_confianca)+"% · "+pair(initial[k])+" → "+pair(limits));
+        if(k==="ic"&&[...initial.ic,...limits].every(Number.isFinite)){
+          const lo=Math.min(initial.ic[0],limits[0]),hi=Math.max(initial.ic[1],limits[1]);
+          if(hi>lo){
+            const position=x=>88+216*((x-lo)/(hi-lo));
+            const row=(label,y,pair,point,color)=>'<text x="2" y="'+(y+5)+'" fill="currentColor">'+label+'</text><line x1="'+position(pair[0])+'" x2="'+position(pair[1])+'" y1="'+y+'" y2="'+y+'" stroke="'+color+'" stroke-width="5" stroke-linecap="round"/><circle cx="'+position(point)+'" cy="'+y+'" r="6" stroke="currentColor" fill="'+color+'"/>';
+            const fig=document.createElement("div");
+            fig.innerHTML='<svg viewBox="0 0 320 76" role="img" aria-label="Ajustes centrais e intervalos de confiança na mesma escala. Valores na linha anterior.">'+row("Original",18,initial.ic,initial.estimativa,"#4985dc")+row("Simulado",55,limits,center,"#ff6f00")+'</svg>';
+            out.append(fig);
+          }
+        }
+      }
+      if(response!=="nenhuma")line("Inversa do ajuste transformado, sem correção para média aritmética.");
+      if(center<=0)line("Resultado não positivo. Revise a especificação antes de usar.","warnbox");
+      out.dataset.center=String(center);
+    }
+    panel.querySelector("button").onclick=()=>{for(const {field,slider,initial} of inputs){field.value=initial;if(slider)slider.value=initial}update()};
+    panel.ontoggle=()=>{if(panel.open)update()};
+  }
   function inspector(root,R,body,isLive){
     const box=document.createElement("section");
     box.className="card inspector";
@@ -415,8 +525,8 @@
 
   /* ================= Modelo ================= */
   var TR = { nenhuma: function (x) { return x; }, ln: function (x) { return x > 0 ? Math.log(x) : null; }, raiz: function (x) { return x >= 0 ? Math.sqrt(x) : null; }, inversa: function (x) { return x !== 0 ? 1 / x : null; }, quadrado: function (x) { return x * x; } };
-  function valoresAvaliando(M) {
-    var P = IE.P, A = P.avaliando, x0 = {}, falta = [], byNome = {}; P.variaveis.forEach(function (x) { byNome[x.nome] = x; });
+  function valoresAvaliando(M,profile) {
+    var P = IE.P, A = profile||P.avaliando, x0 = {}, falta = [], byNome = {}; P.variaveis.forEach(function (x) { byNome[x.nome] = x; });
     function bruto(vr) { if (vr.tipo === "derivada") { var d = vr.derivada || {}, a = num(A[d.a] != null && A[d.a] !== "" ? A[d.a] : (A.extras || {})[d.a]), b = num(A[d.b] != null && A[d.b] !== "" ? A[d.b] : (A.extras || {})[d.b]); if (a == null || b == null) return null; return d.op === "+" ? a + b : d.op === "-" ? a - b : d.op === "*" ? a * b : (b !== 0 ? a / b : null); } var r = vr.campo in A ? A[vr.campo] : (A.extras || {})[vr.campo]; return r; }
     M.colunas.forEach(function (c) {
       if (c.tipo === "indicadora") { var vr = byNome[c.origem], b = bruto(vr); if (b == null || b === "" || (String(b) !== c.referencia && !M.colunas.some(function (item) { return item.origem === c.origem && item.categoria === String(b); }))) {
@@ -495,7 +605,7 @@
           else h += '<div class="infobox">Para obter a estimativa, preencha no módulo <b>Imóvel avaliando</b> os valores de todas as variáveis do modelo' + (av.falta.length ? " (faltam: " + esc(av.falta.join(", ")) + ")" : "") + ".</div>";
           h += '<section id="normas" class="card audit-ols"></section>';
           h += '<p><button class="btn" id="moSalva">Salvar este modelo para comparação</button> <span class="note">' + esc(R.aviso_metodologico) + "</span></p>";
-          res.innerHTML = h; decision($("#graphLab",res),R); inspector($("#graphLab",res),R,payload,live); window.painelGraficos($("#graphLab",res),R,infoPt); IE.revisaoUrbana($("#normas", res), R, P); $("#moSalva", res).addEventListener("click", function () { var nome = prompt("Nome do modelo:", "Modelo " + (P.modelos.length + 1)); if (!nome) return; P.modelos.push({ scale:[R.matriz.dependente.nome,R.unidade_y,R.matriz.dependente.transformacao].join(" · "),population:JSON.stringify(R.observacoes.map(o=>[o.id,o.y]).sort((a,b)=>a[0]-b[0])),mae:m.validacao_loo?.mae,rmse:m.validacao_loo?.rmse,flagged:R.observacoes.filter(o=>o.cook>4/m.n).length,nome: nome, data: u.agora(), n: m.n, k: m.k, r2: m.r2, r2aj: m.r2_ajustado, ep: m.erro_padrao_regressao, F: m.F, Fp: m.F_p_valor, est: estVal, grau: grau, assinatura: R.matriz.assinatura }); P.historico_projeto.push({ t: u.agora(), tipo: "modelo", nota: nome }); IE.salvar(); cmp(); u.toast("Modelo salvo"); });
+          res.innerHTML = h; decision($("#graphLab",res),R); scenarios($("#graphLab",res),R,payload,live); inspector($("#graphLab",res),R,payload,live); window.painelGraficos($("#graphLab",res),R,infoPt,payload.variaveis.some(v=>v.papel==="dependente"&&v.campo==="valor_unitario")?num(P.avaliando.area_privativa):null); IE.revisaoUrbana($("#normas", res), R, P); $("#moSalva", res).addEventListener("click", function () { var nome = prompt("Nome do modelo:", "Modelo " + (P.modelos.length + 1)); if (!nome) return; P.modelos.push({ scale:[R.matriz.dependente.nome,R.unidade_y,R.matriz.dependente.transformacao].join(" · "),population:JSON.stringify(R.observacoes.map(o=>[o.id,o.y]).sort((a,b)=>a[0]-b[0])),mae:m.validacao_loo?.mae,rmse:m.validacao_loo?.rmse,flagged:R.observacoes.filter(o=>o.cook>4/m.n).length,nome: nome, data: u.agora(), n: m.n, k: m.k, r2: m.r2, r2aj: m.r2_ajustado, ep: m.erro_padrao_regressao, F: m.F, Fp: m.F_p_valor, est: estVal, grau: grau, assinatura: R.matriz.assinatura }); P.historico_projeto.push({ t: u.agora(), tipo: "modelo", nota: nome }); IE.salvar(); cmp(); u.toast("Modelo salvo"); });
         }); }).catch(function () { if (!live()) return; res.innerHTML = '<div class="warnbox">Falha de rede ao ajustar o modelo.</div>'; });
     });
   };

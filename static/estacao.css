@@ -96,3 +96,9 @@ body{font-variant-numeric:tabular-nums}
  #view .inspector output td:nth-child(2)::before{content:"Original"}
  #view .inspector output td:last-child::before{content:"Simulado"}
 }
+#whatIf summary{font-weight:700;font-size:18px;cursor:pointer;padding:12px 0;color:var(--accent)}
+#whatIf output{display:block;font-size:15px;overflow-wrap:anywhere}
+#whatIf output strong{font-size:20px}
+#whatIf .grid2{align-items:center;margin:16px 0}
+#whatIf input[type=range]{width:100%;min-height:44px;accent-color:var(--accent)}
+#whatIf output svg{width:100%;max-width:520px;font-size:15px;display:block;margin:auto}

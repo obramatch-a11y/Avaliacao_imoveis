@@ -353,7 +353,9 @@ def ajustar_modelo(registros: list[dict], variaveis: list[dict], ids_usados: lis
                                "campo_arbitrio_15": [0.85 * est_o, 1.15 * est_o] if est_o is not None and est_o > 0 else None,
                                "nota": "A inversa do ajuste não estima necessariamente a média original. Para interpretar como mediana, verifique simetria condicional e monotonicidade."}
     if graficos:
-        from .efeitos import curvas
+        from .efeitos import curvas, investigacao
+        investigacao(saida, mod, registros, avaliando)
+        saida["critico_t"] = E.t_ppf((1 + nivel_confianca) / 2, mod["gl_residuos"])
         saida["curvas"] = curvas(mat, mod, por_nome, avaliando)
         saida["unidade_y"] = por_nome[mat["dependente"]["nome"]].get("unidade", "")
     return saida
