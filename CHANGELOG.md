@@ -24,3 +24,6 @@ Adicionados gráficos de DFFITS, DFBETAS e resíduos studentizados externos em M
 
 ## V3.2 · 14/12/2026
 Cenários multivariados temporários com IC e predição. Gráficos de regressão parcial, impacto sobre o avaliando e distribuição geográfica de resíduos. A conversão de preço unitário para total usa a área privativa do respectivo perfil.
+
+## 14/12/2026 • V3.3
+Modelagem permite selecionar versões A e B e investigar a observação de maior impacto absoluto na estimativa. Salvar o resumo ou a revisão documental preserva o ajuste ativo. Editar a especificação exige novo ajuste. Evidências em docs/v3/decisao-390.jpg e decisao-1366.jpg.

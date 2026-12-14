@@ -80,7 +80,7 @@
       record.date=IE.u.agora();
       (P.revisoesUrbanas ||= []).push(record);
       P.historico_projeto.push({t:record.date,tipo:"revisão urbana",nota:R.matriz.assinatura+" · "+record.total+" pontos contabilizados, sem grau final"});
-      IE.salvar(true);
+      IE.salvar(true,true);
       get("reviewStatus").textContent="Revisão adicionada ao projeto. Confira o indicador de salvamento.";
     };
     update();

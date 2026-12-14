@@ -124,18 +124,21 @@ window.IE = window.IE || {};
   }
   window.addEventListener("pagehide", flushSave);
   document.addEventListener("visibilitychange", function () { if (document.hidden) flushSave(); });
-  var revisions = new WeakMap();
+  var revisions = new WeakMap(), saveSequence = new WeakMap();
   IE.revision = function (p) { return revisions.get(p) || 0; };
-  IE.salvar = function (imediato) {
+  IE.salvar = function (imediato, historico=false) {
     var P = IE.P;
     if (!P) return;
     if (pendingSave && pendingSave.project !== P) flushSave();
     clearTimeout(saveT);
-    var rev = IE.revision(P) + 1;
-    revisions.set(P, rev);
-    IE.ultimoModelo = null;
+    var rev = (saveSequence.get(P)||0)+1;
+    saveSequence.set(P,rev);
+    if(!historico){
+      revisions.set(P,IE.revision(P)+1);
+      IE.ultimoModelo = null;
+    }
     estSalvar("salvando");
-    function current() { return IE.P === P && IE.revision(P) === rev; }
+    function current() { return IE.P === P && saveSequence.get(P) === rev; }
     function fail() {
       if (current()) estSalvar(IEDB.modo === "nenhum" ? "indisp" : "falha");
       toast("Falha ao salvar " + P.nome + ". Exporte uma cópia antes de sair.", true);

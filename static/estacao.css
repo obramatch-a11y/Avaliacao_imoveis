@@ -102,3 +102,21 @@ body{font-variant-numeric:tabular-nums}
 #whatIf .grid2{align-items:center;margin:16px 0}
 #whatIf input[type=range]{width:100%;min-height:44px;accent-color:var(--accent)}
 #whatIf output svg{width:100%;max-width:520px;font-size:15px;display:block;margin:auto}
+#moCmp .compare-panel{position:sticky;left:0;width:100%;max-width:100%;padding-bottom:16px;overflow-wrap:anywhere}
+.compare-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.compare-picks label{display:grid;gap:6px;min-width:0;color:var(--muted);font-weight:600}
+.compare-picks select{min-height:44px;padding:8px;width:100%;background:var(--surface);border-radius:8px;color:var(--text);border:1px solid var(--line-2)}
+.compare-delta{border-left:4px solid var(--orange);background:var(--surface-2);padding:14px;font-weight:650;border-radius:6px}
+.compare-panel li{margin-bottom:8px;line-height:1.5}
+.compare-panel summary{padding:12px 0;cursor:pointer;font-weight:600;color:var(--accent)}
+.compare-grid>div{display:grid;grid-template-columns:minmax(0,1fr) repeat(2,minmax(0,1.2fr));border-bottom:1px solid var(--line);align-items:center;padding:10px 0;gap:8px}
+.compare-grid span:first-child{color:var(--muted)}
+.compare-grid>div:first-child{font-weight:700;background:var(--surface-2)}
+.compare-grid span{padding:0 6px;min-width:0}
+@media(max-width:650px){
+ .compare-picks{grid-template-columns:1fr}
+ .compare-grid>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .compare-grid>div span:first-child{grid-column:1/-1;font-size:14px;font-weight:600}
+ .compare-grid>div span:last-child{border-left:1px solid var(--line)}
+ .compare-panel ul{padding-left:18px}
+}

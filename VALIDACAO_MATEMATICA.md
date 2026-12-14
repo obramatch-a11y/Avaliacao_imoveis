@@ -52,3 +52,8 @@ O teste tests/test_investigacao.py compara 160 retiradas com NumPy lstsq em cinc
 O simulador calcula o ajuste e as amplitudes no navegador. Para o IC usa t × √(xᵀCov(β)x), para predição soma s² dentro da raiz. Usa o quantil t do servidor. O cenário de 130 m² e duas vagas foi conferido contra a API, com tolerância absoluta de 10⁻⁶ para o ponto e comparação dos quatro limites na precisão de tela. Os valores originais foram verificados após restauração. Extrapolação é verificada por coluna, sem garantia de suporte conjunto.
 
 O mapa centraliza os pontos na média das coordenadas válidas e usa projeção equiretangular local com raio 6.371 km. É um diagrama exploratório urbano. Não estima autocorrelação, causalidade nem efeitos de vizinhança.
+
+## 14/12/2026 • V3.3
+Motor de regressão preservado. Diferenças B − A usam valores sem arredondamento intermediário. A investigação seleciona o maior módulo de estimativa sem a linha menos estimativa completa entre retiradas válidas. Verificar a cobertura. A validação por retirada individual pode ser otimista com dependência espacial. Alertas estatísticos de triagem ficam sujeitos à análise profissional e não conferem grau ABNT.
+
+Caso sintético com 48 imóveis e mudança de especificação em tests/e2e/comparacao.py. Conferir bloqueios por metadados ausentes, população, perfil, resposta, unidade, transformação, data e confiança. O teste de interface verifica consistência com o motor e não constitui certificação independente.

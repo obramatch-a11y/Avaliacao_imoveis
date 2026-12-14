@@ -24,3 +24,6 @@ Base 9d08b60. O motor de influência externa usa QR e a API de gráficos. A sele
 
 ## V3.2 · 14/12/2026
 Base 4197abf. Sem migração. O cenário aparece após ajustar um modelo com perfil válido e atributos editáveis. O script tests/e2e/cenarios.py usa Playwright, PYTHONPATH=. e CHROME apontando para Chromium. O mapa requer no mínimo duas localizações distintas. Os testes de interação dos gráficos passaram em doze larguras simuladas. Cenários e restauração em 390 e 1366 px. Capturas em docs/v3/cenarios-390.jpg e docs/v3/cenarios-1366.jpg.
+
+## 14/12/2026 • V3.3 sobre 405ebb7
+Reproduzir com PYTHONPATH=. e CHROME apontando ao Chromium, executando python tests/e2e/comparacao.py e python tests/e2e/v3.py. Versões antigas continuam disponíveis. Para comparar, salvar dois novos ajustes com dados compatíveis. O perfil é comparado por serialização conservadora e uma mudança de ordem dos campos pode bloquear a diferença. A conferência da resposta não garante que todos os atributos explicativos estejam corretos.

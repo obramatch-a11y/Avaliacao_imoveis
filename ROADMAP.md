@@ -32,3 +32,6 @@ Influência externa implementada. Permanecem a curva de impacto sobre o avaliand
 
 ## V3.2 · 14/12/2026
 Implementados cenários, regressão parcial, sensibilidade por retirada e mapa exploratório de resíduos. Pendentes validação em aparelhos físicos, testes espaciais com matriz de pesos justificada e revisão dos laudos.
+
+## V3.3 • 14/12/2026
+Comparação contextual e atalho de influência integrados. Próximas verificações incluem validação temporal e espacial, leitores de tela e dispositivos físicos. Enquadramento definitivo continua sujeito à revisão normativa.
