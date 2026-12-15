@@ -119,6 +119,37 @@
     }
     return { direct, provisional, pending, missing };
   }
+  // Diferença entre duas versões do orçamento, serviço a serviço (casados por etapa + descrição + unidade).
+  // Só compara o que foi CONFIRMADO: provisório não entra no total.
+  function compararVersoes(antes, depois) {
+    const chave = (l) => [norm(l.stage), norm(l.desc), norm(l.unit)].join("|");
+    const valor = (l) => {
+      const r = l.accepted && !l.rejected && l.options.find((o) => o.code === l.accepted && o.ok);
+      return r ? { code: r.code, price: r.price, qty: l.qty, total: r.price * l.qty } : { code: null, price: null, qty: l.qty, total: 0 };
+    };
+    const A = new Map(antes.lines.map((l) => [chave(l), l])),
+      D = new Map(depois.lines.map((l) => [chave(l), l]));
+    const linhas = [];
+    for (const [k, l] of D) {
+      const d = valor(l);
+      if (!A.has(k)) { linhas.push({ tipo: "incluido", desc: l.desc, depois: d, delta: d.total }); continue; }
+      const a = valor(A.get(k));
+      const mud = [];
+      if (a.code !== d.code) mud.push("código " + (a.code || "—") + " → " + (d.code || "—"));
+      if (a.qty !== d.qty) mud.push("quantidade " + a.qty + " → " + d.qty);
+      if (a.code && a.code === d.code && a.price !== d.price) mud.push("preço unitário");
+      if (mud.length) linhas.push({ tipo: "alterado", desc: l.desc, antes: a, depois: d, mudancas: mud, delta: d.total - a.total });
+    }
+    for (const [k, l] of A) if (!D.has(k)) { const a = valor(l); linhas.push({ tipo: "removido", desc: l.desc, antes: a, delta: -a.total }); }
+    const ta = totals(antes.lines).direct, td = totals(depois.lines).direct;
+    return {
+      linhas,
+      total_antes: ta,
+      total_depois: td,
+      delta: td - ta,
+      base_diferente: antes.uf !== depois.uf || antes.month !== depois.month || antes.regime !== depois.regime,
+    };
+  }
   function factors(rows) {
     const a = rows
       .map((r) => r.market / (r.land + r.build))
@@ -137,7 +168,7 @@
     };
   }
   if (typeof window === "undefined") {
-    module.exports = { number, read, match, totals, factors };
+    module.exports = { number, read, match, totals, factors, compararVersoes };
     return;
   }
   const IE = window.IE,
@@ -720,12 +751,17 @@
             money(old.direct) +
             " · " +
             old.pending +
-            ' pendentes <button data-version="' +
+            ' pendentes' +
+            (previous.rotulo ? " · " + e(previous.rotulo) : "") +
+            ' <button data-version="' +
             i +
-            '">Abrir versão</button></p>'
+            '">Abrir versão</button> <button type="button" data-comparar="' +
+            i +
+            '">Comparar com a atual</button></p>'
           );
         })
         .join("") +
+      '<p><label>Nome da versão <input id="rotulo-versao" maxlength="80" placeholder="ex.: proposta revisada após visita"></label> <button type="button" id="guardar-versao">Guardar versão atual</button></p><div id="diff-versao" role="status"></div>' +
       "</details>";
     root.append(analysis);
     window.analitico?.(root, b, () => IE.salvar(true));
@@ -768,6 +804,26 @@
         IE.salvar(true);
       };
     }
+    analysis.querySelector("#guardar-versao").onclick = () => {
+      const rotulo = analysis.querySelector("#rotulo-versao").value.trim();
+      d.versions ??= [];
+      d.versions.push({ ...structuredClone(b), at: new Date().toISOString(), rotulo: rotulo || "Versão guardada" });
+      save();
+    };
+    analysis.querySelectorAll("[data-comparar]").forEach(
+      (btn) =>
+        (btn.onclick = () => {
+          const c = compararVersoes(d.versions[+btn.dataset.comparar], b),
+            out = analysis.querySelector("#diff-versao"),
+            nome = { incluido: "Incluído", removido: "Removido", alterado: "Alterado" };
+          out.innerHTML =
+            "<p><strong>Confirmado: " + money(c.total_antes) + " → " + money(c.total_depois) + " (" + (c.delta >= 0 ? "+" : "") + money(c.delta) + ")</strong>" +
+            (c.base_diferente ? " · Atenção: UF, competência ou regime diferentes entre as versões." : "") + "</p>" +
+            (c.linhas.length
+              ? "<ul>" + c.linhas.map((x) => "<li>" + nome[x.tipo] + " · " + e(x.desc) + (x.mudancas ? " · " + e(x.mudancas.join("; ")) : "") + " · " + (x.delta >= 0 ? "+" : "") + money(x.delta) + "</li>").join("") + "</ul>"
+              : "<p>Nenhum serviço mudou.</p>");
+        }),
+    );
     analysis.querySelectorAll("[data-version]").forEach(
       (btn) =>
         (btn.onclick = () => {

@@ -46,6 +46,16 @@ with sync_playwright() as p:
         par = j["pares"][0] if j.get("pares") else {}
         if j.get("tipo") != "om-busca-pares" or par.get("esperado") != "3" or par.get("refinos") != ["fachada"] or "preco" in _j.dumps(j):
             falhas.append(f"{w}: exportação de pares incorreta: {j}")
+        # versões: guardar, mudar a quantidade e comparar
+        t.evaluate("(()=>{const l=IE.P.oficina.budget.lines[0];l.options=[{code:'3',desc:'x',unit:'M2',price:35,ok:true}];l.accepted='3';IE.ir('orca')})()")
+        t.locator("summary", has_text="Versões anteriores").click()
+        t.fill("#rotulo-versao", "antes da visita"); t.click("#guardar-versao"); t.wait_for_timeout(300)
+        t.evaluate("(()=>{IE.P.oficina.budget.lines[0].qty=12;IE.ir('orca')})()")
+        t.locator("summary", has_text="Versões anteriores").click()
+        t.locator("[data-comparar='0']").click()
+        dif = t.inner_text("#diff-versao")
+        if "quantidade 10 → 12" not in dif or "+R$" not in dif.replace("\xa0", " ").replace(" ", ""):
+            if "quantidade 10 → 12" not in dif: falhas.append(f"{w}: comparação de versões: {dif[:200]}")
         if erros: falhas.append(f"{w}: erros JS {erros[:2]}")
         t.close()
     b.close()

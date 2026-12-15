@@ -37,7 +37,7 @@
 |P03.b top-1/top-5 antes e depois|[X]|VALIDACAO_BUSCA.md: 89,4%/97,9% antes; 89,4%/98,4% depois|Pedidos curtos: top-1 49,4%, limitado por ambiguidade. Reordenação semântica opcional não feita|
 |P04.a Excel com fórmulas vivas, curva S|[X]|app/orca_xlsx.py, tests/test_orca_xlsx.py (recálculo no LibreOffice)|Ligar à tela do Orça|
 |P04.b cotações de fornecedores|[~]|static/cotacoes.js, tests/cotacoes.test.cjs|Só a função. Sem tela, sem anexo de proposta|
-|P04.c PDF dedicado e composição própria/adaptada|[~]|app/orca_pdf.py, app/composicoes.py, tests/test_orca_pdf.py, tests/test_composicoes.py, tests/e2e/composicoes_pdf.py|Versões do orçamento; revisão de leiaute por orçamentista; teste em aparelho físico|
+|P04.c PDF dedicado e composição própria/adaptada|[~]|app/orca_pdf.py, app/composicoes.py, tests/test_orca_pdf.py, tests/test_composicoes.py, tests/e2e/composicoes_pdf.py|Versões: guardar com nome e comparar com a atual (serviço a serviço, só confirmados) feito; falta revisão de leiaute por orçamentista; teste em aparelho físico|
 |P05.a trava de dupla depreciação|[X]|app/custos.py, tests/test_evolutivo_v51.py (mutação detectada)|Teste em navegador não executado|
 |P05.b gráfico de sensibilidade|[~]|custos.evolutivo()['sensibilidade'], static/base-modules.js|Barras simples. Tela só com verificação de sintaxe|
 |P05.c Ross/Heidecke|[X]|já existia, conferido com exemplo do Dantas|—|
