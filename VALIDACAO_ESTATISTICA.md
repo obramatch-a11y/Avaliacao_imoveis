@@ -14,3 +14,9 @@ A resposta é fixa em cada rodada. Rejeita perda de linhas, ID duplicado, vazame
 ## Pendências
 
 Validação externa intocada após seleção, verificação cruzada em R, Excel, statsmodels e bases NIST, transformações adicionais, restrições econômicas na escala original, vínculo com mapa e fotos, regressão espacial, ponderada e robusta e revisão de acessibilidade. A simulação de retirada preserva a matriz de especificação e não reaprende decisões de modelagem. Valores de resposta unitária permanecem em unidade por área.
+
+## V5.1 · método evolutivo: dupla depreciação e sensibilidade (15/12/2026)
+
+Cada benfeitoria pode declarar `origem_custo`: «novo» (custo de construir novo, como CUB, SINAPI ou orçamento) ou «ja_depreciado». Custo já depreciado com idade > 0, estado diferente de «a» ou residual > 0 é **bloqueado** (HTTP 422), porque aplicaria Ross-Heidecke duas vezes. Sem declaração o cálculo segue, mas a resposta traz `avisos`. Ross: (α²+α)/2; coeficiente misto d = Ross + (1−Ross)·Heidecke, conferido com o exemplo do livro (0,375 + 0,625·0,181).
+
+`sensibilidade` varia, um por vez, valor do terreno, custo unitário, fator de comercialização e vida útil em −20%, −10%, 0, +10% e +20%. Teste confere o centro (igual ao valor), a direção (monótona) e um delta calculado à mão (terreno +10% = 0,10 × terreno × fator). Não mede incerteza nem define grau de fundamentação. Evidência: `tests/test_evolutivo_v51.py` (8 testes). Desligar a trava faz 2 testes falharem. A tela (seletor, aviso e barras) passou em verificação de sintaxe, mas **não foi exercitada em navegador** nesta sessão.

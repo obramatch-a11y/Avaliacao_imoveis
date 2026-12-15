@@ -33,4 +33,11 @@
 |P02.c tabela de 27 UFs|[X]|VALIDACAO_CUB.md|Todas com testado = não|
 |P02.d ≥6 UFs com adaptador testado|[!]|—|Falta PDF real de PB, CE, RN, BA, SE, PI, MA e PR (sites dos Sinduscons fora da rede da sessão)|
 |P02.e histórico nacional no IndexedDB, assistente de projeto-padrão, ajustes NBR 12721 no evolutivo|[ ]|—|Não iniciado|
-|P03 a P05|[ ]|—|Não iniciados|
+|P03.a base ouro ≥300 pares e baseline|[~]|tests/fixtures/busca_ouro.json (425 pares), evidencias/v5/busca_ouro.json|Rotulagem é DERIVADA por regras, não humana. Falta base com consultas reais de orçamentistas|
+|P03.b top-1/top-5 antes e depois|[X]|VALIDACAO_BUSCA.md: 89,4%/97,9% antes; 89,4%/98,4% depois|Pedidos curtos: top-1 49,4%, limitado por ambiguidade. Reordenação semântica opcional não feita|
+|P04.a Excel com fórmulas vivas, curva S|[X]|app/orca_xlsx.py, tests/test_orca_xlsx.py (recálculo no LibreOffice)|Ligar à tela do Orça|
+|P04.b cotações de fornecedores|[~]|static/cotacoes.js, tests/cotacoes.test.cjs|Só a função. Sem tela, sem anexo de proposta|
+|P04.c PDF dedicado, versões do orçamento, composição própria/adaptada|[ ]|—|Não iniciados|
+|P05.a trava de dupla depreciação|[X]|app/custos.py, tests/test_evolutivo_v51.py (mutação detectada)|Teste em navegador não executado|
+|P05.b gráfico de sensibilidade|[~]|custos.evolutivo()['sensibilidade'], static/base-modules.js|Barras simples. Tela só com verificação de sintaxe|
+|P05.c Ross/Heidecke|[X]|já existia, conferido com exemplo do Dantas|—|

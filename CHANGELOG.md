@@ -1,3 +1,8 @@
+# 15/12/2026 • V5.1 · Entrega 1 · P03, P04 e P05 (parcial)
+- P03: base ouro derivada (425 pares sobre CSD PE nov/2026), `scripts/base_ouro_busca.py` e `scripts/avaliar_busca_ouro.cjs`. Medição antes/depois: top-1 89,4% → 89,4%, top-5 97,9% → 98,4%. Ajuste em `static/correspondencia.js`: especificações do pedido contidas na referência pesam 0,9 em vez de 0,55.
+- P04: `POST /api/orca/xlsx` gera Excel com fórmulas vivas (BDI multiplicativo, totais, peso, curva S) a partir de modelos fixos. Custo ausente não vira zero. `static/cotacoes.js` analisa cotações (descarta inválidas, avisa menos de 3, frete misturado e preço muito abaixo da mediana).
+- P05: o evolutivo ganhou `origem_custo` (novo | ja_depreciado) com bloqueio de dupla depreciação (422), aviso quando não declarada, e `sensibilidade` (±10% e ±20% por parâmetro). Tela: seletor com nota ⓘ e barras de sensibilidade. Sem migração. Projetos salvos continuam abrindo; o aviso aparece até declararem a origem.
+
 # 15/12/2026 • V5.1 · Entrega 1 · P02 CUB (parcial)
 - Interface `AdaptadorCUB.buscar(uf, competencia) -> BoletimCUB`, registro por UF e leitores de PDF (por coordenadas), HTML e XLSX.
 - O padrão B/N/A deixa de ser deduzido pela ordem dos preços: vem do rótulo ou da coluna BAIXO/NORMAL/ALTO. Sem rótulo, o projeto fica em `nao_identificados`. `padroes_inferidos` passa a ser sempre vazio. Três testes que afirmavam a inferência foram reescritos de propósito.

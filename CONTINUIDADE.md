@@ -58,3 +58,6 @@ Jul, ago e set/2026 validados por upload manual (nomes padrão, hashes em VALIDA
 
 ## V5.1 · P02 CUB · 15/12/2026
 Branch v5.1/e1-custos. Reproduzir: `pip install -r requirements-dev.txt && python -m pytest -q tests/test_cub_adaptadores.py tests/test_custos.py tests/test_boletins.py`. O leitor por coluna só foi validado com PDF sintético. Falta: um PDF real (sem desoneração) por UF, começando por PB, CE, RN, BA, SE, PI, MA e PR, para criar fixtures de texto extraído e marcar a UF como testada. Depois: histórico nacional no IndexedDB, assistente de projeto-padrão e ajustes da NBR 12721 no evolutivo.
+
+## V5.1 · P03 a P05 · 15/12/2026
+Branch v5.1/e1-custos. Reproduzir P03: `PYTHONPATH=. python scripts/base_ouro_busca.py ZIP 2026-11 PE /tmp/pares.json /tmp/refs.json` e `node scripts/avaliar_busca_ouro.cjs /tmp/refs.json /tmp/pares.json`. P04: `python -m pytest -q tests/test_orca_xlsx.py` (usa LibreOffice se existir). P05: `python -m pytest -q tests/test_evolutivo_v51.py`. Falta: tela do Orça para planilha/cronograma/cotações; PDF dedicado; versões; base ouro humana; teste em navegador da tela do evolutivo (precisa de coleta de exemplo no servidor local).
