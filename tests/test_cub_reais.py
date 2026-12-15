@@ -16,6 +16,7 @@ from app.cub_adaptadores import fragmentos_pdf, ler_colunas
     ("PB", [1515.52, 1727.12, 2116.83]),
     ("PR", [2334.17, 2745.40, 3332.71]),
     ("DF", [2179.61, 2416.66, 2906.29]),
+    ("CE", [2225.49, 2490.79, 2966.57]),   # nov/2026; conferido com pdftotext -layout. O R-8 ALTO fica na linha do PP-4.
 ])
 def test_r8(uf, esperado):
     ref = json.loads((Path(__file__).parent / "fixtures" / "cub" / (uf+".json")).read_text())

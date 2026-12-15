@@ -36,7 +36,7 @@ Contrato em `app/cub_adaptadores.py`: `AdaptadorCUB.buscar(uf, competencia) -> B
 |AM|a pesquisar|pdf|sim (CBIC)|não||
 |AP|a pesquisar|—|não|não||
 |BA|https://sinduscon-ba.com.br/cub/|pdf|sim (página)|não|Nome do arquivo conforme leitura secundária da página (CUB-Nov-2026.pdf). Falta PDF real|
-|CE|https://sindusconce.com.br/cub/|pdf|sim (CBIC)|não|Aguarda PDF real|
+|CE|https://sindusconce.com.br/cub/|pdf em zip|sim (próprio, ZIP)|sim|Fixture real de nov/2026 (tests/fixtures/cub/CE.json). 11 de 11 competências de 2026 lidas em 15/12/2026. Ver seção abaixo|
 |DF|a pesquisar|pdf|sim (CBIC)|não||
 |ES|a pesquisar|pdf|sim (CBIC)|não||
 |GO|https://www.sinduscongoias.com.br/cub-custo-unitario-basico|pdf|sim (CBIC)|não|Publica um PDF por mês. Sem adaptador próprio ainda|
@@ -56,7 +56,7 @@ Contrato em `app/cub_adaptadores.py`: `AdaptadorCUB.buscar(uf, competencia) -> B
 |RS|a pesquisar|—|não|não||
 |SC|a pesquisar|pdf|sim (CBIC)|não||
 |SE|a pesquisar|pdf|sim (CBIC)|não||
-|SP|a pesquisar|—|não|não||
+|SP|https://sindusconsp.com.br/servicos/cub/|pdf (Boletim Econômico)|sim (próprio, página de download)|sim|Fixture real de nov/2026 (tests/fixtures/cub/SP.json). 11 de 11 competências de 2026 lidas e conferidas com a série oficial. Ver seção abaixo|
 |TO|a pesquisar|—|não|não||
 
 Prioridade seguinte: Nordeste (PB, CE, RN, BA, SE, PI, MA) e depois SP, RJ, MG, DF, com um PDF real sem desoneração de cada UF para a fixture. Não foram encontradas páginas oficiais dos Sinduscons de RN, SE, PI e MA nas buscas, só notícias e agregadores.
@@ -98,3 +98,17 @@ Os 18 preços coincidiram nos recortes e nos originais. Em AL o texto veio fragm
 - SE: página oficial de downloads registrada em `FONTES_OFICIAIS`; não respondeu à leitura.
 - PI: nenhuma página oficial encontrada.
 - Pendente para os quatro: uma consulta real ao cub.org.br (o ambiente não chegou ao site) para gravar fixture com SHA-256.
+
+## 15/12/2026 · CE e SP lidos nas fontes oficiais (rede liberada pelo André)
+
+Sinduscon-CE e Sinduscon-SP passaram a responder na sessão. Baixados e lidos pelo adaptador de cada UF, sem edição manual. Os PDFs não acompanham o código; as fixtures guardam só fragmentos ou linhas de texto, o SHA-256 do original e a conferência.
+
+**CE.** O ZIP de cada mês traz até 4 PDFs e um `.html` disfarçado. Em nov/2026 havia duas `Tabela-CUB-m2-variacao-percentual`: a de nome `(1)` era a **desonerada** e o nome não dizia isso. O adaptador escolhia pelo nome e falhava. Agora decide pelo texto do PDF (descarta o que traz "Desonerados" sem "sem desoneração"; só aceita exatamente uma tabela). Resultado: **11 de 11 competências de 2026** (jan a nov), 19 projetos cada, com baixo < normal < alto em todas. R-8 nov/2026: B 2.225,49, N 2.490,79, A 2.966,57, igual ao `pdftotext -layout`. A variação de nov sobre out calculada (−0,385 %) bate com os −0,39 % impressos. O R-8 Alto fica na linha do PP-4: só a coluna decide. Hash do ZIP e do PDF na fixture.
+
+**SP.** O Sinduscon-SP publica o *Boletim Econômico* mensal numa página de download por competência e regime (`/download/boletim-economico-{mês}-{ano}-sem-desoneracao/`), com link tokenizado. O PDF **não traz coordenadas** utilizáveis no `pypdf` (posição 0,0 na maioria dos fragmentos), então a leitura por coordenadas falhava. Novo `ler_layout`: lê o texto em modo `layout` e associa cada valor ao cabeçalho de coluna mais próximo, com as mesmas salvaguardas (nunca pela ordem dos preços; conflito retira o projeto). Só é usado para o que a leitura por coordenadas não resolveu e gera aviso de conferência humana. Resultado: **11 de 11 competências de 2026**, 19 projetos. R-8 nov/2026: B 1.958,81, N 2.247,41, A 2.638,16.
+
+**Conferência independente do SP.** O R8-N de jan a nov/2026 lido do PDF de cada mês é idêntico, centavo a centavo, ao "Global" da série histórica oficial `Cub-Serie-Historica-Novembro-26.xlsx` do próprio Sinduscon-SP (11 de 11).
+
+**Regime do SP, limite.** O PDF "sem desoneração" **não declara o regime no texto**; o desonerado traz "(desonerado)" no título e encargos de 160,31 % (contra 176,74 %). O regime é provado pela página de origem, pela ausência do marcador e pelo casamento com a série. Isso fica registrado em `avisos` do boletim. Se o Sinduscon-SP mudar o nome da página, o adaptador falha em vez de adivinhar.
+
+**Ainda sem acesso nesta sessão:** cub.org.br (CBIC), Sinduscon-MG e Sinduscon-PE (www). RN, PI, MA e SE, que dependem do cub.org.br, seguem sem fixture real.

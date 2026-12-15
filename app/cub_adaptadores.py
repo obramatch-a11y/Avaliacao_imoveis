@@ -170,6 +170,61 @@ def ler_colunas(frags) -> Leitura:
     return L
 
 
+# ---- PDF por layout de texto (fallback quando o PDF não entrega coordenadas) ------------------------------------
+_CAB_LAYOUT = re.compile(r"PADR[ÃA]O\s+(BAIXO|NORMAL|ALTO)", re.I)
+_PAR_LAYOUT = re.compile(r"(?<![A-Z0-9])(R\s?-?\s?16|R\s?-?\s?1|R\s?-?\s?8|PP\s?-?\s?4|PIS|RP\s?-?\s?1Q|CAL\s?-?\s?8|CSL\s?-?\s?16|CSL\s?-?\s?8|GI)"
+                         r"[ \t]{1,40}(\d{1,2}\.\d{3},\d{2}|\d{3},\d{2})(?![0-9])", re.I)
+
+
+def ler_layout_texto(paginas: list[str]) -> Leitura:
+    """Lê o texto em modo `layout` (colunas preservadas por posição de caractere). Mesmas salvaguardas da leitura por
+    coordenadas: o padrão vem do CABEÇALHO da coluna mais próxima, nunca da ordem dos preços, e valor longe demais de
+    qualquer coluna não é usado. Dois valores diferentes para o mesmo projeto retiram o projeto da leitura."""
+    L = Leitura()
+    for pag, texto in enumerate(paginas, 1):
+        colunas, passo = [], 1e9                       # [(coluna B/N/A, centro)]
+        for linha in texto.split("\n"):
+            cab = [(COLUNAS[m.group(1).upper()], (m.start() + m.end()) / 2) for m in _CAB_LAYOUT.finditer(linha)]
+            if len({c for c, _ in cab}) >= 2:
+                colunas = sorted(cab, key=lambda c: c[1])
+                passo = min(b[1] - a[1] for a, b in zip(colunas, colunas[1:]))
+                continue
+            pares = list(_PAR_LAYOUT.finditer(linha))
+            if not pares:
+                if len(" ".join(linha.split())) >= 60:   # texto corrido (espaços normalizados) encerra o bloco da tabela
+                    colunas = []
+                continue
+            for m in pares:
+                lab = canon(m.group(1))
+                valor = numero(m.group(2))
+                if not VALIDOS[lab]:
+                    L.projetos.setdefault(lab, valor); L.paginas.setdefault(lab, pag)
+                    continue
+                if not colunas:
+                    L.nao_identificados.append(lab)
+                    L.avisos.append(f"{lab}: sem cabeçalho de coluna BAIXO/NORMAL/ALTO acima (página {pag}).")
+                    continue
+                centro = (m.start(1) + m.end(2)) / 2
+                col, dist = min(((c, abs(centro - cx)) for c, cx in colunas), key=lambda p: p[1])
+                if dist > 0.6 * passo or col not in VALIDOS[lab]:
+                    L.nao_identificados.append(lab)
+                    L.avisos.append(f"{lab}: valor {m.group(2)} fora de uma coluna reconhecida (página {pag}).")
+                    continue
+                cod = f"{lab}-{col}"
+                if cod in L.projetos and L.projetos[cod] != valor:
+                    L.avisos.append(f"{cod}: dois valores diferentes. Confira o original.")
+                    L.projetos.pop(cod); L.nao_identificados.append(cod)
+                    continue
+                L.projetos[cod] = valor; L.paginas[cod] = pag
+    L.nao_identificados = sorted(set(L.nao_identificados) - {c.split("-")[0] for c in L.projetos if "-" in c})
+    return L
+
+
+def ler_layout(dados: bytes, paginas: int = 4) -> Leitura:
+    from pypdf import PdfReader
+    return ler_layout_texto([pg.extract_text(extraction_mode="layout") or "" for pg in PdfReader(io.BytesIO(dados)).pages[:paginas]])
+
+
 # ---- texto com sufixo explícito (R8-N 1.234,56) --------------------------------------------------------------
 
 _EXPL = re.compile(r"(?<![A-Z0-9])(R\s?-?\s?16|R\s?-?\s?1|R\s?-?\s?8|PP\s?-?\s?4|PIS|RP1Q|CAL\s?-?\s?8|CSL\s?-?\s?16|CSL\s?-?\s?8|GI)"
@@ -212,8 +267,23 @@ def interpretar_pdf(dados: bytes, texto: str | None = None) -> Leitura:
             L.projetos.pop(k)
         else:
             L.projetos.setdefault(k, v); L.paginas.setdefault(k, b.paginas.get(k))
-    perdidos = {c.split("-")[0] for c in L.projetos}
-    L.nao_identificados = sorted((set(a.nao_identificados) | set(b.nao_identificados)) - perdidos)
+    faltam = (set(a.nao_identificados) | set(b.nao_identificados)) - {c.split("-")[0] for c in L.projetos}
+    if faltam:
+        # PDFs sem coordenadas utilizáveis (pypdf devolve 0,0): usa o texto em modo layout só para o que ficou sem padrão
+        try:
+            c = ler_layout(dados)
+        except Exception as exc:  # noqa: BLE001
+            c = Leitura(avisos=[f"Leitura por layout indisponível: {type(exc).__name__}."])
+        achou = False
+        for k, v in c.projetos.items():
+            if k.split("-")[0] in faltam and k not in L.projetos:
+                L.projetos[k] = v; L.paginas[k] = c.paginas.get(k); achou = True
+        if achou:
+            L.avisos = [x for x in L.avisos if x.split(":")[0] not in {k.split("-")[0] for k in L.projetos}]
+            L.avisos.append("Padrões lidos pelo layout do texto (o PDF não traz coordenadas). Conferência humana obrigatória.")
+        L.avisos += [x for x in c.avisos if x.split(":")[0] in faltam and x not in L.avisos]
+        faltam -= {k.split("-")[0] for k in L.projetos}
+    L.nao_identificados = sorted(faltam)
     return L
 
 
@@ -481,18 +551,31 @@ class AdaptadorCE(AdaptadorPorPagina):
 
     @staticmethod
     def pdf_do_zip(dados: bytes) -> bytes:
+        """Escolhe a tabela normal (sem desoneração) pelo CONTEÚDO. Em 15/12/2026 o ZIP de nov/2026 trazia duas
+        'Tabela-CUB-m2-variacao-percentual': a de nome com ' (1)' era a desonerada, e o nome não dizia isso.
+        Também há arquivos '.html' dentro do ZIP e relatórios de composição, que são ignorados."""
         import io, zipfile
+        from app import cub
         with zipfile.ZipFile(io.BytesIO(dados)) as z:
             pdfs = [i for i in z.infolist() if i.filename.lower().endswith(".pdf") and not i.is_dir()]
             if any(i.file_size > 8 * 1024**2 for i in pdfs):
                 raise ValueError("PDF dentro do ZIP acima de 8 MiB.")
-            normais = [i for i in pdfs if "deson" not in i.filename.lower()]
-            tabelas = [i for i in normais if "tabela" in i.filename.lower()]
-            escolha = tabelas if len(tabelas) == 1 else normais if len(normais) == 1 else []
-            if not escolha:
-                raise ValueError(f"ZIP do Sinduscon-CE com {len(pdfs)} PDFs; escolha manualmente: "
-                                 f"{[i.filename for i in pdfs]}")
-            return z.read(escolha[0])
+            tabelas = []
+            for i in pdfs:
+                nome = i.filename.lower()
+                if "deson" in nome or "composi" in nome or "tabela" not in nome:
+                    continue
+                conteudo = z.read(i)
+                if conteudo[:4] != b"%PDF":
+                    continue
+                texto = cub.pdf_texto(conteudo)
+                if re.search(r"desonerad", texto, re.I) and not re.search(r"sem\s+desonera", texto, re.I):
+                    continue
+                tabelas.append((i.filename, conteudo))
+            if len(tabelas) != 1:
+                raise ValueError(f"ZIP do Sinduscon-CE com {len(tabelas)} tabelas sem desoneração entre {len(pdfs)} PDFs; "
+                                 f"escolha manualmente: {[i.filename for i in pdfs]}")
+            return tabelas[0][1]
 
     def interpretar(self, dados: bytes, competencia: str, url: str = "") -> BoletimCUB:
         import hashlib
@@ -500,6 +583,54 @@ class AdaptadorCE(AdaptadorPorPagina):
             raise ValueError("ZIP acima de 16 MiB.")
         b = super().interpretar(self.pdf_do_zip(dados) if dados[:2] == b"PK" else dados, competencia, url)
         b.sha256 = hashlib.sha256(dados).hexdigest()   # o hash é do arquivo baixado (o ZIP), não do PDF interno
+        return b
+
+
+_MES_SLUG = ["janeiro", "fevereiro", "marco", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro",
+             "novembro", "dezembro"]
+
+
+class AdaptadorSP(AdaptadorCUB):
+    """Sinduscon-SP publica o 'Boletim Econômico' mensal, com a tabela do CUB por projeto-padrão, numa página de
+    download por competência e regime: /download/boletim-economico-{mês}-{ano}-sem-desoneracao/. O PDF vem de um link
+    com token gerado pela própria página, então primeiro lemos a página.
+    O PDF 'sem desoneração' NÃO declara o regime no texto (o desonerado traz '(desonerado)' no título). O regime é
+    provado pela página escolhida e pela ausência do marcador; o aviso fica registrado no boletim."""
+    uf, entidade, formato, tipo = "SP", "", "pdf", "página de download"
+    fonte = "https://sindusconsp.com.br/servicos/cub/"
+    BASE = "https://sindusconsp.com.br/download/boletim-economico-{mes}-{ano}-sem-desoneracao/"
+
+    async def localizar(self, client, competencia):
+        import html as _h
+        ano, mes = competencia.split("-")
+        pagina = self.BASE.format(mes=_MES_SLUG[int(mes) - 1], ano=ano)
+        r = await client.get(pagina)
+        if r.status_code == 404:
+            raise LookupError(f"Sinduscon-SP: boletim de {competencia} (sem desoneração) não encontrado.")
+        if r.status_code != 200:
+            raise LookupError(f"Sinduscon-SP: página do boletim com HTTP {r.status_code}.")
+        links = [_h.unescape(h) for h in re.findall(r"""href\s*=\s*["'](https://sindusconsp\.com\.br/download/[^"']*wpdmdl=[^"']+)["']""", r.text)]
+        # a página repete o MESMO arquivo em dois links (genérico e com filename); arquivos diferentes = ambíguo
+        por_arquivo = {}
+        for h in dict.fromkeys(links):
+            por_arquivo.setdefault(re.search(r"wpdmdl=(\d+)", h).group(1), []).append(h)
+        if len(por_arquivo) != 1:
+            raise ValueError(f"Sinduscon-SP: {len(por_arquivo)} arquivos na página de {competencia}. Escolha manualmente: {pagina}")
+        cand = next(iter(por_arquivo.values()))
+        return next((h for h in cand if "filename=" in h), cand[0])
+
+    def auditar(self, texto: str, competencia: str):
+        from app import cub
+        if cub.ler_mes(texto) != competencia:
+            raise ValueError("Competência ausente ou divergente no documento recebido.")
+        if re.search(r"desonerad", texto, re.I) and not re.search(r"sem\s+desonera", texto, re.I):
+            raise ValueError("Regime divergente: o documento do Sinduscon-SP é o desonerado.")
+
+    def interpretar(self, dados, competencia, url=""):
+        b = super().interpretar(dados, competencia, url)
+        b.entidade = "Sinduscon-SP"
+        b.avisos.append("Regime sem desoneração provado pela página de origem e pela ausência do marcador '(desonerado)': "
+                        "o texto do PDF não declara o regime.")
         return b
 
 
@@ -578,7 +709,7 @@ def registrar_padrao():
     registrar(AdaptadorPorPagina("PR", "Sinduscon-PR", "https://sindusconpr.com.br/tabela-completa-370-p", casa_pr))
     registrar(AdaptadorMG())
     registrar(AdaptadorCE())
-    registrar(AdaptadorPorPagina("SP", "Sinduscon-SP", FONTES_OFICIAIS["SP"], casa_sp))
+    registrar(AdaptadorSP())
 
 
 registrar_padrao()

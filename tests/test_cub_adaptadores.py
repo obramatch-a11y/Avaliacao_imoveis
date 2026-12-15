@@ -372,3 +372,132 @@ def test_ce_localiza_zip_pela_pagina():
         async with httpx.AsyncClient(transport=httpx.MockTransport(lambda r: httpx.Response(200, text=pagina))) as c:
             return await ad.AdaptadorCE().localizar(c, "2026-11")
     assert asyncio.run(go()).endswith("2026-11-Tabela-CUB-m2-variacao-percentualPublicado-1.zip")
+
+
+# ---- CE: ZIP real de nov/2026 (15/12/2026) tinha duas tabelas; só o CONTEÚDO diz qual é a desonerada ----
+def _pdf_ce(regime_linha):
+    cab = ("Sinduscon-CE", regime_linha, "CUB 2006 NBR 12.721 Novembro/2026")
+    return pdf(tabela({("R-8", "BAIXO"): 2225.49, ("R-8", "NORMAL"): 2490.79, ("R-8", "ALTO"): 2966.57}), cab)
+
+
+def test_ce_zip_com_duas_tabelas_escolhe_a_sem_desoneracao_pelo_conteudo():
+    deson = _pdf_ce("M.Obra com Encargos Sociais Desonerados")
+    normal = _pdf_ce("M.Obra com Encargos Sociais")
+    # nomes como no ZIP real: o desonerado é o " (1)"; também há .html e relatórios de composição
+    z = _zip({"2026-11-Tabela-CUB-m2-variacao-percentual[Publicado] (1).pdf": deson,
+              "2026-11-Tabela-CUB-m2-variacao-percentual[Publicado].pdf": normal,
+              "CUB_m2.html": b"<!DOCTYPE html>", "2026-11-Relatorio-6-composicao-cub-m2-percentual.pdf": normal})
+    assert ad.AdaptadorCE.pdf_do_zip(z) == normal
+    # a ordem dos arquivos não decide
+    z2 = _zip({"2026-11-Tabela-CUB-m2-variacao-percentual[Publicado].pdf": normal,
+               "2026-11-Tabela-CUB-m2-variacao-percentual[Publicado] (1).pdf": deson})
+    assert ad.AdaptadorCE.pdf_do_zip(z2) == normal
+    # se o nome fosse trocado, o conteúdo ainda vence
+    z3 = _zip({"2026-11-Tabela-A.pdf": deson, "2026-11-Tabela-B.pdf": normal})
+    assert ad.AdaptadorCE.pdf_do_zip(z3) == normal
+
+
+def test_ce_zip_so_com_desonerada_ou_duas_normais_nao_adivinha():
+    deson = _pdf_ce("M.Obra com Encargos Sociais Desonerados")
+    normal = _pdf_ce("M.Obra com Encargos Sociais")
+    with pytest.raises(ValueError, match="0 tabelas"):
+        ad.AdaptadorCE.pdf_do_zip(_zip({"2026-11-Tabela-A.pdf": deson}))
+    with pytest.raises(ValueError, match="2 tabelas"):
+        ad.AdaptadorCE.pdf_do_zip(_zip({"2026-11-Tabela-A.pdf": normal, "2026-11-Tabela-B.pdf": normal}))
+
+
+# ---- SP: Boletim Econômico (PDF sem coordenadas utilizáveis) lido pelo layout do texto ----------------------------
+import json as _json
+from pathlib import Path as _Path
+
+_SP = _json.loads((_Path(__file__).parent / "fixtures" / "cub" / "SP.json").read_text())
+
+
+def test_sp_layout_real_le_19_projetos_e_confere_com_a_serie_oficial():
+    L = ad.ler_layout_texto(_SP["layout"])
+    assert len(L.projetos) == 19 and not L.nao_identificados
+    assert [L.projetos["R8-" + k] for k in "BNA"] == [1958.81, 2247.41, 2638.16]       # pdftotext -layout
+    assert L.projetos["R8-N"] == _SP["serie_r8n_2026"]["11"]                            # série histórica oficial do Sinduscon-SP
+    assert "PP4-A" not in L.projetos and "R16-B" not in L.projetos                       # padrões que não existem
+    assert L.projetos["R16-A"] == 2855.87 and L.projetos["PIS"] == 1531.21 and L.projetos["GI"] == 1270.84
+    assert L.projetos["R8-A"] == 2638.16     # o R-8 ALTO está na mesma linha do PP-4 NORMAL: só a coluna decide
+
+
+def test_layout_valor_longe_das_colunas_ou_sem_cabecalho_nao_e_usado():
+    sem_cab = "   R-8     1.958,81    0,04\\n".replace("\\n", "\n")
+    L = ad.ler_layout_texto([sem_cab])
+    assert "R8-B" not in L.projetos and "R8" in L.nao_identificados
+    cab = "          Padrão Baixo                    Padrão Normal                    Padrão Alto\n"
+    longe = cab + " " * 150 + "R-8   2.000,00\n"
+    assert "R8-N" not in ad.ler_layout_texto([longe]).projetos
+
+
+def test_layout_conflito_retira_o_projeto():
+    cab = "          Padrão Baixo                    Padrão Normal                    Padrão Alto\n"
+    linha = "   R-8   1.000,00    0,1        R-8   1.200,00   0,2         R-16   9.999,00   0,3\n"
+    outra = "   R-8   1.111,00    0,1\n"
+    L = ad.ler_layout_texto([cab + linha + outra])
+    assert "R8-B" not in L.projetos and L.projetos["R8-N"] == 1200.00     # só o valor em conflito sai
+    assert "R8-B" in L.nao_identificados
+
+
+def test_layout_nao_inventa_padrao_pela_ordem_dos_precos():
+    # R-1 só com valor na coluna ALTO: tem de sair como R1-A, não como R1-B (primeira coluna)
+    cab = "          Padrão Baixo                    Padrão Normal                    Padrão Alto\n"
+    linha = " " * 78 + "R-1   3.270,32   0,13\n"
+    L = ad.ler_layout_texto([cab + linha])
+    assert L.projetos == {"R1-A": 3270.32}
+
+
+def test_interpretar_pdf_usa_layout_so_quando_as_coordenadas_nao_resolvem(monkeypatch):
+    # PDF com coordenadas boas: o layout nem é consultado
+    cham = []
+    monkeypatch.setattr(ad, "ler_layout", lambda d, paginas=4: cham.append(1) or ad.Leitura())
+    dados = pdf(tabela({("R-8", "BAIXO"): 1945.88, ("R-8", "NORMAL"): 2100.00, ("R-8", "ALTO"): 2500.00}))
+    L = ad.interpretar_pdf(dados)
+    assert L.projetos["R8-N"] == 2100.00 and not cham
+
+
+_PAG_SP = ('<a href="https://sindusconsp.com.br/download/boletim-economico-novembro-2026-sem-desoneracao/?wpdmdl=156011&amp;refresh=abc">Baixar</a>'
+           '<a href="https://sindusconsp.com.br/download/boletim-economico-novembro-2026-sem-desoneracao/?wpdmdl=156011&amp;ind=1&amp;refresh=def&amp;filename=Boletim_Economico_nov26.pdf">pdf</a>')
+
+
+def _loc(pagina, status=200, comp="2026-11"):
+    async def go():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(lambda r: httpx.Response(status, text=pagina))) as c:
+            return await ad.AdaptadorSP().localizar(c, comp)
+    return asyncio.run(go())
+
+
+def test_sp_localiza_mesmo_arquivo_em_dois_links_e_prefere_o_com_nome():
+    u = _loc(_PAG_SP)
+    assert "filename=Boletim_Economico_nov26.pdf" in u and "&amp;" not in u and "sem-desoneracao" in u
+
+
+def test_sp_arquivos_diferentes_ou_pagina_ausente_nao_adivinha():
+    dois = _PAG_SP + '<a href="https://sindusconsp.com.br/download/x/?wpdmdl=999&amp;refresh=z">outro</a>'
+    with pytest.raises(ValueError, match="2 arquivos"):
+        _loc(dois)
+    with pytest.raises(LookupError, match="não encontrado"):
+        _loc("", status=404)
+    with pytest.raises(ValueError, match="0 arquivos"):
+        _loc("<p>sem links</p>")
+
+
+def test_sp_url_so_do_proprio_dominio():
+    externo = '<a href="https://evil.test/download/x/?wpdmdl=1&refresh=a">x</a>'
+    with pytest.raises(ValueError, match="0 arquivos"):
+        _loc(externo)
+
+
+def test_sp_auditoria_recusa_desonerado_e_competencia_errada():
+    a = ad.AdaptadorSP()
+    a.auditar("Boletim Econômico - Novembro de 2026", "2026-11")           # sem marcador: aceito
+    with pytest.raises(ValueError, match="desonerado"):
+        a.auditar("Boletim Econômico - Novembro de 2026(desonerado)", "2026-11")
+    with pytest.raises(ValueError, match="Competência"):
+        a.auditar("Boletim Econômico - Outubro de 2026", "2026-11")
+
+
+def test_registro_sp_e_ce_sao_adaptadores_proprios():
+    assert type(ad.REGISTRO["SP"]).__name__ == "AdaptadorSP" and type(ad.REGISTRO["CE"]).__name__ == "AdaptadorCE"

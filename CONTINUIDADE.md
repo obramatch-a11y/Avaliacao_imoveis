@@ -117,3 +117,9 @@ Base 77d9e13, branch v5.1/e1-claude-sync (PR #4). Sem merge ou deploy. Pytest co
 - **Histórico CUB.** static/cub-historico.js (IndexedDB `om-cub-historico-v1`), botão em cada boletim da aba Custos e painel com variação mensal e de 12 meses, lacunas, exportar e importar. Regimes e fontes diferentes nunca se misturam; conflito não sobrescreve.
 - **Reproduzir.** `pytest -q`; `node --test tests/*.cjs`; com `uvicorn app.main:app --port 8835` e `PYTHONPATH=. CHROMIUM=/usr/bin/google-chrome`: tests/e2e/composicoes_pdf.py, tests/e2e/cub_historico.py e tests/e2e/entrega1.py (320, 390, 768 e 1366 px).
 - **Não feito.** PDFs reais do CUB (cub.org.br e Sinduscons bloqueados nesta sessão), coleta PNCP, índice SharePoint em produção, validação em aparelhos físicos, ligação do histórico CUB ao backup do projeto.
+
+## 15/12/2026 · CUB real de CE e SP
+- **CE**: ZIP do Sinduscon-CE com várias tabelas; o adaptador escolhe a "sem desoneração" pelo conteúdo do PDF (o nome do arquivo enganava) e recusa se não houver exatamente uma. 11 de 11 competências de 2026 lidas.
+- **SP**: novo `AdaptadorSP` (página de download do Boletim Econômico; a página repete o mesmo arquivo em dois links, prefere o com `filename=`). O PDF não tem coordenadas, então `ler_layout` lê o texto em modo layout, ancorado no cabeçalho de coluna, só para projetos não resolvidos por coordenada, com aviso de conferência humana. R8-N de jan a nov/2026 igual à série oficial do Sinduscon-SP, 11 de 11.
+- Fixtures: tests/fixtures/cub/CE.json e SP.json (fragmentos + SHA-256, sem PDFs). Detalhes e limite do regime do SP em VALIDACAO_CUB.md.
+- Ainda bloqueados: cub.org.br (RN, PI, MA, SE), Sinduscon-MG e Sinduscon-PE (www), PNCP.
