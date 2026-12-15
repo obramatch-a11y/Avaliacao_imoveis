@@ -1,0 +1,24 @@
+# CUB • auditoria em 15/12/2026
+
+## [X] Recorte histórico residencial R8
+
+Consulta aos boletins originais nas páginas indicadas. Leitura das colunas B, N e A, em R$/m². O acabamento é determinado pelo cabeçalho, sem ordenar valores. Transcrição limitada a 12 células. Os PDFs não acompanham o código.
+
+|UF|Competência e fonte|Regime publicado|Página|R8-B|R8-N|R8-A|
+|---|---|---|---:|---:|---:|---:|
+|PE|[2026-01](https://www.sindusconpe.com.br/cub/download/91/cubSemDeson#page=1)|Sem desoneração|1|1.853,51|2.116,15|2.583,05|
+|PE|[2026-04](https://www.sindusconpe.com.br/cub/download/94/cubSemDeson#page=1)|Sem desoneração|1|1.934,61|2.182,65|2.680,02|
+|AL|[2026-01](https://sinduscon.fiea.com.br/wp-content/uploads/sites/3/2026/02/RELATORIO-DO-CUB-NORMAL-JAN-26-1.pdf#page=4)|Normal|4|1.728,03|1.957,77|2.487,94|
+|AL|[2026-04](https://sinduscon.fiea.com.br/wp-content/uploads/sites/3/2026/02/RELATORIO-DO-CUB-NORMAL-ABR-2026.pdf#page=4)|Normal|4|1.768,50|1.976,57|2.519,61|
+
+Em Custos, abrir a comparação de boletins. A variação percentual é 100 × (valor atual / valor anterior disponível − 1), entre dois períodos explícitos da mesma entidade, UF, projeto e regime. Não corresponde necessariamente a um mês. O registro no evolutivo exige confirmação do escopo. Conferir no original os itens excluídos, incluindo fundações, projetos e elevadores. Não somar elementos já contemplados.
+
+## [~] Cobertura e restrições
+
+A rota GET /api/custos/cub/boletins devolve o arquivo transcrito, com cache local do usuário. Em outras datas, solicita exatamente uma competência ao adaptador CBIC para as UFs suportadas pelo formulário legado. A consulta por competência rejeita ausência de texto, cabeçalho ou regime inconclusivo, datas divergentes, sufixos inferidos, preços conflitantes e deslocamento vertical. Guarda página, hash, data de obtenção e URL do formulário. O leitor só extrai as quatro primeiras páginas e exige confirmação humana. A rota antiga mantém o comportamento da V4, incluindo o aviso de inferência por preços. Os boletins históricos transcritos não têm hash do binário.
+
+PB foi testado com resposta simulada. CE, BA, SP, MG, RJ, PR, RS e as demais UFs ainda carecem de homologação com publicações originais. O acesso HTTPS ao formulário CBIC não foi comprovado em produção. Falhas de leitura não são evidência de ausência do boletim. OCR, histórico completo e importadores alternativos permanecem pendentes. A triagem do autoCUB_API consta em REFERENCIAS_GITHUB.md. Sem dependência ou código incorporado.
+
+## Evidências
+
+Executar python -m pytest -q tests/test_boletins.py tests/test_custos.py. Foram 44 testes aprovados. No ensaio integrado local com Chromium a 320 × 568, 390 × 844 e 1366 × 768, registrado AL R8-N em janeiro de 2026 no projeto local após confirmação, com valor de 1.957,77. O ensaio usou app.main e a estação integrada, sem transbordamento horizontal. Repetir na versão publicada.

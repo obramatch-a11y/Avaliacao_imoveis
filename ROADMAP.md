@@ -50,3 +50,7 @@ Comparação contextual e atalho de influência integrados. Próximas verificaç
 |8|Copiloto avaliava a amostra|Pendências e alertas de dupla dedução na exploratória|Tutor contextual com fontes|
 |9|Menu e comandos existentes|Novas abas, busca e menu móvel|Auditoria de acessibilidade e telas antigas|
 |10|Suíte parcial recuperada|Testes locais e capturas em evidencias|Suíte integral, fontes reais, revisão profissional e publicação autorizada|
+
+## V5 · 15/12/2026
+
+O estado por pendência, limites das entregas e prioridades estão em CHECKLIST_MASTER_V5.md. A validação da competência 11/2026 cobre 27 UFs em arquivo local, com download ao vivo intermitente. Não assumir cobertura histórica.

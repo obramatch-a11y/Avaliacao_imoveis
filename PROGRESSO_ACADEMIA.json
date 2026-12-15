@@ -1,0 +1,181 @@
+{
+  "formacao": "Curso livre",
+  "horas_planejadas": 420,
+  "horas_aferidas": 0,
+  "horas_revisadas": 0,
+  "modulos_completos": 0,
+  "escopo": "Incremento V5, sem atribuir horas ao acervo anterior. As estimativas de planejamento não correspondem a duração aferida.",
+  "modulos": [
+    {
+      "modulo": "M01",
+      "horas_planejadas": 20,
+      "estado_incremento": "[ ]",
+      "aulas": []
+    },
+    {
+      "modulo": "M02",
+      "horas_planejadas": 20,
+      "estado_incremento": "[ ]",
+      "aulas": []
+    },
+    {
+      "modulo": "M03",
+      "horas_planejadas": 25,
+      "estado_incremento": "[ ]",
+      "aulas": []
+    },
+    {
+      "modulo": "M04",
+      "horas_planejadas": 20,
+      "estado_incremento": "[ ]",
+      "aulas": []
+    },
+    {
+      "modulo": "M05",
+      "horas_planejadas": 25,
+      "estado_incremento": "[ ]",
+      "aulas": []
+    },
+    {
+      "modulo": "M06",
+      "horas_planejadas": 35,
+      "estado_incremento": "[~]",
+      "aulas": [
+        {
+          "unidade": "01",
+          "aula": "01",
+          "titulo": "O intervalo da média protege uma venda individual?",
+          "arquivo": "static/licoes-v5/m06.mjs",
+          "conteudo": [
+            "contexto",
+            "fundamentação",
+            "exemplo resolvido",
+            "Excel",
+            "prática e interpretação",
+            "laudo",
+            "revisão adaptativa"
+          ],
+          "duracao_estimada_minutos": 40,
+          "exercicios": ["guiado", "independente com recuperação paramétrica"],
+          "laboratorio": "Limites da média e erro padrão",
+          "referencias": ["NIST · Confidence limits (mean)"],
+          "revisao_pedagogica": "pendente",
+          "revisao_tecnica": "pendente",
+          "publicacao": "aguardando homologação"
+        }
+      ]
+    },
+    {
+      "modulo": "M07",
+      "horas_planejadas": 40,
+      "estado_incremento": "[ ]",
+      "aulas": []
+    },
+    {
+      "modulo": "M08",
+      "horas_planejadas": 30,
+      "estado_incremento": "[ ]",
+      "aulas": []
+    },
+    {
+      "modulo": "M09",
+      "horas_planejadas": 30,
+      "estado_incremento": "[ ]",
+      "aulas": []
+    },
+    {
+      "modulo": "M10",
+      "horas_planejadas": 25,
+      "estado_incremento": "[~]",
+      "aulas": [
+        {
+          "unidade": "01",
+          "aula": "01",
+          "titulo": "Do custo novo ao valor da residência",
+          "arquivo": "static/licoes-v5/m10.mjs",
+          "conteudo": [
+            "contexto",
+            "fundamentação",
+            "exemplo resolvido",
+            "Excel",
+            "prática e interpretação",
+            "laudo",
+            "revisão adaptativa"
+          ],
+          "duracao_estimada_minutos": 40,
+          "exercicios": ["guiado", "independente com recuperação paramétrica"],
+          "laboratorio": "Simulação de reedição e FC",
+          "referencias": ["SPU · Manual de avaliação de imóveis"],
+          "revisao_pedagogica": "pendente",
+          "revisao_tecnica": "pendente",
+          "publicacao": "aguardando homologação"
+        }
+      ]
+    },
+    {
+      "modulo": "M11",
+      "horas_planejadas": 20,
+      "estado_incremento": "[ ]",
+      "aulas": []
+    },
+    {
+      "modulo": "M12",
+      "horas_planejadas": 35,
+      "estado_incremento": "[ ]",
+      "aulas": []
+    },
+    {
+      "modulo": "M13",
+      "horas_planejadas": 20,
+      "estado_incremento": "[ ]",
+      "aulas": []
+    },
+    {
+      "modulo": "M14",
+      "horas_planejadas": 30,
+      "estado_incremento": "[~]",
+      "aulas": [
+        {
+          "unidade": "01",
+          "aula": "01",
+          "titulo": "Quando uma composição auxiliar duplica o orçamento",
+          "arquivo": "static/licoes-v5/m14.mjs",
+          "conteudo": [
+            "contexto",
+            "fundamentação",
+            "exemplo resolvido",
+            "Excel",
+            "prática e interpretação",
+            "laudo",
+            "revisão adaptativa"
+          ],
+          "duracao_estimada_minutos": 40,
+          "exercicios": ["guiado", "independente com recuperação paramétrica"],
+          "laboratorio": "Consumo, custo unitário e total",
+          "referencias": ["CAIXA · SINAPI, Metodologias e conceitos"],
+          "revisao_pedagogica": "pendente",
+          "revisao_tecnica": "pendente",
+          "publicacao": "aguardando homologação"
+        }
+      ]
+    },
+    {
+      "modulo": "M15",
+      "horas_planejadas": 20,
+      "estado_incremento": "[ ]",
+      "aulas": []
+    },
+    {
+      "modulo": "M16",
+      "horas_planejadas": 25,
+      "estado_incremento": "[ ]",
+      "aulas": []
+    }
+  ],
+  "limites": [
+    "Tutor local por comandos, sem LLM ou sincronização",
+    "Caderno cifrado independente da sessão Google",
+    "Notas da prática PRESS legada permanecem separadas e vinculadas ao navegador",
+    "Justificativas discursivas exigem avaliação humana"
+  ]
+}

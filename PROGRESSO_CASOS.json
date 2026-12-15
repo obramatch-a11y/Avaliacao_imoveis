@@ -1,0 +1,239 @@
+[
+  {
+    "id": 1,
+    "titulo": "Apartamento em Jaboatão",
+    "situacao": "[~]",
+    "material": [
+      "demanda fictícia",
+      "ficha simulada",
+      "CSV",
+      "orientação",
+      "correção comentada",
+      "relatório de desempenho em texto"
+    ],
+    "cenarios": 4,
+    "motor": "didático local",
+    "pendencias": [
+      "anexos ilustrativos e plantas",
+      "revisão humana da justificativa",
+      "revisão pedagógica e técnica",
+      "integração ao motor profissional"
+    ],
+    "arquivo": "static/casos-v5.js",
+    "teste": "tests/casos.test.cjs",
+    "publicado": false
+  },
+  {
+    "id": 2,
+    "titulo": "Terreno urbano no Recife",
+    "situacao": "[~]",
+    "material": [
+      "demanda fictícia",
+      "ficha simulada",
+      "CSV",
+      "orientação",
+      "correção comentada",
+      "relatório de desempenho em texto"
+    ],
+    "cenarios": 4,
+    "motor": "didático local",
+    "pendencias": [
+      "anexos ilustrativos e plantas",
+      "revisão humana da justificativa",
+      "revisão pedagógica e técnica",
+      "integração ao motor profissional"
+    ],
+    "arquivo": "static/casos-v5.js",
+    "teste": "tests/casos.test.cjs",
+    "publicado": false
+  },
+  {
+    "id": 3,
+    "titulo": "Residência pelo método evolutivo",
+    "situacao": "[~]",
+    "material": [
+      "demanda fictícia",
+      "ficha simulada",
+      "CSV",
+      "orientação",
+      "correção comentada",
+      "relatório de desempenho em texto"
+    ],
+    "cenarios": 4,
+    "motor": "evolutivo",
+    "pendencias": [
+      "anexos ilustrativos e plantas",
+      "revisão humana da justificativa",
+      "revisão pedagógica e técnica"
+    ],
+    "arquivo": "static/casos-v5.js",
+    "teste": "tests/casos.test.cjs",
+    "publicado": false
+  },
+  {
+    "id": 4,
+    "titulo": "Manchas de umidade",
+    "situacao": "[~]",
+    "material": [
+      "demanda fictícia",
+      "ficha simulada",
+      "CSV",
+      "orientação",
+      "correção comentada",
+      "relatório de desempenho em texto"
+    ],
+    "cenarios": 4,
+    "motor": "didático local",
+    "pendencias": [
+      "anexos ilustrativos e plantas",
+      "revisão humana da justificativa",
+      "revisão pedagógica e técnica",
+      "integração ao motor profissional"
+    ],
+    "arquivo": "static/casos-v5.js",
+    "teste": "tests/casos.test.cjs",
+    "publicado": false
+  },
+  {
+    "id": 5,
+    "titulo": "Recuperação de fachada",
+    "situacao": "[~]",
+    "material": [
+      "demanda fictícia",
+      "ficha simulada",
+      "CSV",
+      "orientação",
+      "correção comentada",
+      "relatório de desempenho em texto"
+    ],
+    "cenarios": 4,
+    "motor": "didático local",
+    "pendencias": [
+      "anexos ilustrativos e plantas",
+      "revisão humana da justificativa",
+      "revisão pedagógica e técnica",
+      "integração ao motor profissional"
+    ],
+    "arquivo": "static/casos-v5.js",
+    "teste": "tests/casos.test.cjs",
+    "publicado": false
+  },
+  {
+    "id": 6,
+    "titulo": "Loja pelo método da renda",
+    "situacao": "[~]",
+    "material": [
+      "demanda fictícia",
+      "ficha simulada",
+      "CSV",
+      "orientação",
+      "correção comentada",
+      "relatório de desempenho em texto"
+    ],
+    "cenarios": 4,
+    "motor": "didático local",
+    "pendencias": [
+      "anexos ilustrativos e plantas",
+      "revisão humana da justificativa",
+      "revisão pedagógica e técnica",
+      "integração ao motor profissional"
+    ],
+    "arquivo": "static/casos-v5.js",
+    "teste": "tests/casos.test.cjs",
+    "publicado": false
+  },
+  {
+    "id": 7,
+    "titulo": "Potencial de incorporação",
+    "situacao": "[~]",
+    "material": [
+      "demanda fictícia",
+      "ficha simulada",
+      "CSV",
+      "orientação",
+      "correção comentada",
+      "relatório de desempenho em texto"
+    ],
+    "cenarios": 4,
+    "motor": "involutivo",
+    "pendencias": [
+      "anexos ilustrativos e plantas",
+      "revisão humana da justificativa",
+      "revisão pedagógica e técnica"
+    ],
+    "arquivo": "static/casos-v5.js",
+    "teste": "tests/casos.test.cjs",
+    "publicado": false
+  },
+  {
+    "id": 8,
+    "titulo": "Auditoria de regressão",
+    "situacao": "[~]",
+    "material": [
+      "demanda fictícia",
+      "ficha simulada",
+      "CSV",
+      "orientação",
+      "correção comentada",
+      "relatório de desempenho em texto"
+    ],
+    "cenarios": 4,
+    "motor": "didático local",
+    "pendencias": [
+      "anexos ilustrativos e plantas",
+      "revisão humana da justificativa",
+      "revisão pedagógica e técnica",
+      "integração ao motor profissional"
+    ],
+    "arquivo": "static/casos-v5.js",
+    "teste": "tests/casos.test.cjs",
+    "publicado": false
+  },
+  {
+    "id": 9,
+    "titulo": "Garantia bancária simulada",
+    "situacao": "[~]",
+    "material": [
+      "demanda fictícia",
+      "ficha simulada",
+      "CSV",
+      "orientação",
+      "correção comentada",
+      "relatório de desempenho em texto"
+    ],
+    "cenarios": 4,
+    "motor": "didático local",
+    "pendencias": [
+      "anexos ilustrativos e plantas",
+      "revisão humana da justificativa",
+      "revisão pedagógica e técnica",
+      "integração ao motor profissional"
+    ],
+    "arquivo": "static/casos-v5.js",
+    "teste": "tests/casos.test.cjs",
+    "publicado": false
+  },
+  {
+    "id": 10,
+    "titulo": "Projeto integrador",
+    "situacao": "[~]",
+    "material": [
+      "demanda fictícia",
+      "ficha simulada",
+      "CSV",
+      "orientação",
+      "correção comentada",
+      "relatório de desempenho em texto"
+    ],
+    "cenarios": 4,
+    "motor": "evolutivo",
+    "pendencias": [
+      "anexos ilustrativos e plantas",
+      "revisão humana da justificativa",
+      "revisão pedagógica e técnica"
+    ],
+    "arquivo": "static/casos-v5.js",
+    "teste": "tests/casos.test.cjs",
+    "publicado": false
+  }
+]

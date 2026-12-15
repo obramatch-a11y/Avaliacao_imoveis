@@ -40,3 +40,9 @@ Percurso para ensaio em projeto descartável
 4. Em Custos, teste competência ausente e adicione comparáveis para investigar FC. Abra Academia para a prática PRESS.
 
 Prioridade seguinte é confrontar recortes e boletins com originais de PE e AL de dois meses, incluindo revisão, hash e mudança de layout. Reter os arquivos originais fora da aplicação. Nenhum resultado autoriza emissão automática de laudo.
+
+## V5 · 15/12/2026
+
+Checkpoint anterior recuperável b3dca3034d5bae812e59abdaec17107c90fcb24c no PR 2. Base main e /versao consultados em 4c21cf7. Consultar git log -1 e git diff --stat b3dca30..HEAD para identificar a revisão e os arquivos desta entrega. Não substituir a árvore inteira pela cópia local, que contém apenas arquivos selecionados via conector. Preservar as pastas dos projetos e não versionar PDFs privados.
+
+Executar pytest nos testes recuperados, node --test tests/*.cjs e tests/e2e/v5.py com servidor local na porta 8835. Para o ZIP oficial seguir VALIDACAO_SINAPI.md. Próxima tarefa é verificar o download de uma segunda competência, manter rejeição explícita de redirecionamento circular e conferir %AS. O restante está em CHECKLIST_MASTER_V5.md.

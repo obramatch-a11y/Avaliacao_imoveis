@@ -1,0 +1,93 @@
+.lab-v5 {
+  max-width: 1280px;
+  margin: auto;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.lab-v5 summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding: 12px 0;
+}
+.lab-v5 fieldset {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+}
+.lab-field {
+  display: grid;
+  grid-template-columns: 1.25fr repeat(3, 1fr);
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #879aba66;
+  align-items: center;
+}
+.lab-field label,
+.lab-field b {
+  min-width: 0;
+}
+.lab-field select,
+.lab-v5 input {
+  display: block;
+  max-width: 100%;
+  min-height: 40px;
+  padding: 6px;
+  border: 1px solid #7d90aa;
+  border-radius: 6px;
+  font: inherit;
+}
+.lab-field select {
+  width: 100%;
+}
+.lab-v5 .lab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0;
+}
+.lab-scroll {
+  overflow: auto;
+  max-width: 100%;
+  max-height: 460px;
+}
+.lab-scroll table {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.lab-scroll td {
+  text-align: right;
+}
+.lab-scroll td:first-child {
+  text-align: left;
+}
+.lab-scroll .chosen {
+  background: #ef8b2133;
+}
+.lab-scroll progress {
+  width: 96px;
+  accent-color: #0a3d91;
+}
+.lab-v5 .lab-out button {
+  max-width: 245px;
+  white-space: normal;
+  min-height: 38px;
+  height: auto;
+  text-align: left;
+}
+.lab-focus {
+  margin-top: 14px;
+}
+@media (max-width: 680px) {
+  .lab-field {
+    grid-template-columns: 1fr 1fr;
+  }
+  .lab-v5 .lab-out button {
+    max-width: 155px;
+  }
+  .lab-v5 .btn {
+    min-height: 44px;
+  }
+  .lab-field select {
+    font-size: 16px;
+  }
+}

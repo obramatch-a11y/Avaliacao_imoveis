@@ -62,7 +62,7 @@ def ler_tabela(texto: str, *, inferidos=None) -> dict:
 def pdf_texto(dados: bytes) -> str:
     from pypdf import PdfReader
     r = PdfReader(io.BytesIO(dados))
-    return "\n".join((p.extract_text() or "") for p in r.pages[:4])
+    return "\f".join((p.extract_text() or "") for p in r.pages[:4])
 
 
 # Fontes oficiais conhecidas. tipo "wp": site WordPress, busca o PDF mais recente na biblioteca pública de mídia.
@@ -131,12 +131,13 @@ def _links(html: str, base: str) -> list[str]:
 CBIC_UFS = set("AC AM BA CE DF ES GO MA MT MG PR PB PA PE PI RN RJ RO RR SC SE".split())
 
 
-async def _cbic(cli, uf: str, log) -> dict | None:
+async def _cbic(cli, uf: str, log, competencia=None) -> dict | None:
     """Portal oficial da CBIC (cub.org.br). Confira os padrões no original, pois rótulos ausentes podem ser inferidos por preço: pede a 'Tabela do CUB/m²' do Sinduscon da UF, do mês mais recente publicado (PDF)."""
     import datetime as dt
     if uf not in CBIC_UFS:
         return None
-    url = f"http://www.cub.org.br/cub-m2-estadual/{uf}/"
+    scheme = "https" if competencia else "http"
+    url = f"{scheme}://www.cub.org.br/cub-m2-estadual/{uf}/"
     r = await cli.get(url, timeout=15.0)
     tk = re.search(r"csrfmiddlewaretoken' value='([^']+)", r.text)
     sel = re.search(r'name="sinduscon"[^>]*>(.*?)</select>', r.text, re.S)
@@ -146,16 +147,24 @@ async def _cbic(cli, uf: str, log) -> dict | None:
         return None
     sid, snome = ([x for x in sinds if x[1].strip() == f"Sinduscon-{uf}"] or sinds)[0]
     hoje = dt.date.today()
-    for atras in range(0, 15):
+    if competencia:
+        hoje = dt.date.fromisoformat(competencia + "-01")
+    for atras in range(1 if competencia else 15):
         a, m = hoje.year, hoje.month - atras
         while m < 1:
             m += 12; a -= 1
         dados = {"csrfmiddlewaretoken": tk.group(1), "uf": uf, "sinduscon": sid, "relatorio": "tabela-cub-m2", "ano": str(a), "mes": str(m),
                  "desoneracao": "sem-desoneracao", "variacao": "sem-variacao"}
         r2 = await cli.post(url, data=dados, timeout=25.0, headers={"Referer": url})
+        if competencia and len(r2.content) > 4_000_000:
+            raise ValueError("PDF acima de 4 MB. Consulte o boletim original.")
         if r2.content[:4] != b"%PDF":
             continue  # "Relatório ainda não foi publicado"
         txt = pdf_texto(r2.content)
+        if competencia:
+            if snome.strip() not in txt:
+                raise ValueError("Entidade divergente no PDF da CBIC.")
+            return auditar_pdf(txt, r2.content, uf, competencia, snome, url)
         inferidos = []
         tab = ler_tabela(txt, inferidos=inferidos)
         if snome.strip() not in txt or len(tab) < 5:
@@ -163,6 +172,10 @@ async def _cbic(cli, uf: str, log) -> dict | None:
             continue
         return {"uf": uf, "mes": ler_mes(txt) or f"{a}-{m:02d}", "projetos": tab, "padroes_inferidos": inferidos, "sinduscon": snome,
                 "fonte": f"{snome} via portal oficial do CUB/m² da CBIC (cub.org.br). Confira os padrões no original, pois rótulos ausentes podem ser inferidos por preço", "url": url}
+    if competencia:
+        if "ainda não foi publicado" in r2.text.lower():
+            raise LookupError("A CBIC informa que o boletim ainda não foi publicado.")
+        raise ValueError("O portal não forneceu um PDF identificável.")
     log(f"CBIC {uf}: nenhum relatório publicado nos últimos 15 meses")
     return None
 
@@ -351,3 +364,100 @@ async def _paggo(cli, uf: str, log) -> dict | None:
         log(f"Paggo {uf}: tabela não reconhecida ({len(tab)} projetos); HTML perto de R-1: {r.text[max(0, k - 300):k + 700] if k >= 0 else 'R-1 não aparece no HTML'}")
         return None
     return {"uf": uf, "mes": mes or ler_mes(txt), "projetos": tab, "fonte": f"Sinduscon-{uf}, valores republicados por paggo.com.br (fonte não oficial; confira no Sinduscon)", "url": url, "nao_oficial": True}
+
+
+# Série histórica auditada em 15/12/2026. Somente as células transcritas,
+# sem deduzir acabamento pela ordem de grandeza ou copiar os documentos.
+from fastapi import APIRouter, HTTPException
+
+router = APIRouter()
+_PE_URL = "https://www.sindusconpe.com.br/cub/download/{}/cubSemDeson"
+_AL_URL = "https://sinduscon.fiea.com.br/wp-content/uploads/sites/3/2026/02/RELATORIO-DO-CUB-NORMAL-{}.pdf"
+_BOLETINS = {
+    ("PE", "2026-01"): (_PE_URL.format(91), 1, (1853.51, 2116.15, 2583.05)),
+    ("PE", "2026-04"): (_PE_URL.format(94), 1, (1934.61, 2182.65, 2680.02)),
+    ("AL", "2026-01"): (_AL_URL.format("JAN-26-1"), 4, (1728.03, 1957.77, 2487.94)),
+    ("AL", "2026-04"): (_AL_URL.format("ABR-2026"), 4, (1768.50, 1976.57, 2519.61)),
+}
+
+
+def historico():
+    return [
+        dict(uf=uf, mes=mes, url=url, pagina=page, fonte=FONTES[uf]["nome"],
+             regime="Sem desoneração" if uf == "PE" else "Normal (boletim AL)",
+             projetos=dict(zip(("R8-B", "R8-N", "R8-A"), precos)),
+             verificacao="Transcrição por coluna do boletim", obtido="2026-12-15")
+        for (uf, mes), (url, page, precos) in _BOLETINS.items()
+    ]
+
+
+def auditar_pdf(texto, pdf, uf, mes, entidade, url):
+    """A entrada em histórico exige identificação direta de rótulos e competência."""
+    from datetime import datetime, timezone
+    import hashlib
+    if not texto.strip():
+        raise ValueError("PDF sem texto. Necessária leitura manual ou OCR revisado.")
+    if not re.search(r"\bCUB\b", texto, re.I) or not re.search(r"12\.?721", texto):
+        raise ValueError("Faltam identificação CUB e cabeçalho da série NBR 12721.")
+    if ler_mes(texto) != mes:
+        raise ValueError("Competência ausente ou divergente no documento recebido.")
+    if re.search(r"com\s+desonera", texto, re.I):
+        raise ValueError("Regime divergente ou múltiplos regimes no mesmo PDF.")
+    if not re.search(r"sem\s+desonera|n[aã]o\s+desonera|encargos\s+sociais\s+integrais", texto, re.I):
+        raise ValueError("Não foi possível confirmar o regime sem desoneração no documento.")
+    paginas = {}
+    projetos = {}
+    for page, trecho in enumerate(texto.split("\f"), 1):
+        for m in _RE.finditer(trecho):
+            # Rejeita números separados do rótulo por uma quebra de linha de outra coluna.
+            if "\n" in m.group(0):
+                continue
+            label = re.sub(r"[\s-]", "", m.group(1))
+            suffix = m.group(2) or m.group(3)
+            if _PADROES[label] and not suffix:
+                continue
+            code = label if not suffix else label + "-" + suffix
+            valor = _num(m.group(4))
+            if code not in PROJETOS or valor <= 0:
+                continue
+            if code in projetos and projetos[code] != valor:
+                raise ValueError("Mais de um valor para o mesmo padrão. Confira as colunas.")
+            projetos[code] = valor
+            paginas[code] = page
+    if not projetos:
+        raise ValueError("Os padrões dependem da posição das colunas. Confira o PDF original.")
+    return dict(uf=uf, mes=mes, url=url, fonte=entidade, paginas=paginas, projetos=projetos,
+                regime="Sem desoneração", sha256=hashlib.sha256(pdf).hexdigest(),
+                obtido=datetime.now(timezone.utc).isoformat(),
+                verificacao="Extração de rótulos explícitos. Conferência humana pendente")
+
+
+@router.get("/api/custos/cub/boletins")
+async def boletins(uf: str = "", competencia: str = ""):
+    import httpx
+    if not uf and not competencia:
+        return {"boletins": historico(), "consulta": sorted(CBIC_UFS | {"AL"})}
+    uf = uf.upper().strip()
+    if not re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", competencia):
+        raise HTTPException(422, "Use competência AAAA-MM.")
+    for item in historico():
+        if (item["uf"], item["mes"]) == (uf, competencia):
+            return item
+    if uf not in CBIC_UFS:
+        raise HTTPException(404, "Sem adaptador histórico para esta UF e competência.")
+    try:
+        async with httpx.AsyncClient(timeout=15.0, follow_redirects=False) as cli:
+            result = await _cbic(cli, uf, lambda _: None, competencia=competencia)
+        if not result:
+            raise HTTPException(502, "O formulário da CBIC não foi reconhecido.")
+        return result
+    except LookupError as exc:
+        raise HTTPException(404, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    except httpx.HTTPError as exc:
+        raise HTTPException(503, "Falha de conexão com a CBIC. O histórico salvo permanece disponível.") from exc
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(502, "Erro de leitura do boletim. Confira o original.") from exc

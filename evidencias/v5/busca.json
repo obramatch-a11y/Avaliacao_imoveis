@@ -1,0 +1,50 @@
+[
+  {
+    "desc": "pintura latex acrilica economica manual paredes duas demãos",
+    "unit": "M2",
+    "expected": "104641",
+    "position": 1,
+    "first": "104641",
+    "confirmable": false
+  },
+  {
+    "desc": "limpeza piso porcelanato pano umido",
+    "unit": "M2",
+    "expected": "99803",
+    "position": 1,
+    "first": "99803",
+    "confirmable": false
+  },
+  {
+    "desc": "conc. FCK 25 MPa areia média seixo rolado preparo mecânico",
+    "unit": "M3",
+    "expected": "102482",
+    "position": 1,
+    "first": "102482",
+    "confirmable": false
+  },
+  {
+    "desc": "alv. de blocos ceramicos furados horizontal 11,5x14x24 cm",
+    "unit": "M2",
+    "expected": "103354",
+    "position": 1,
+    "first": "103354",
+    "confirmable": false
+  },
+  {
+    "desc": "escavaçao manual vala",
+    "unit": "M3",
+    "expected": "93358",
+    "position": 1,
+    "first": "93358",
+    "confirmable": false
+  },
+  {
+    "desc": "piso podotatil alerta direcional concreto sobre argamassa",
+    "unit": "M2",
+    "expected": "104658",
+    "position": 1,
+    "first": "104658",
+    "confirmable": false
+  }
+]

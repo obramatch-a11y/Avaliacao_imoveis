@@ -1,0 +1,16 @@
+# P05 · laboratório exploratório
+
+A análise usa o motor QR em app/modelagem.py e app/estatistica.py e a atualização por exclusão de app/efeitos.py. O laboratório envia uma especificação por chamada a /api/laboratorio/candidato. Os limites operacionais são 500 observações, oito preditores de origem, até 12 colunas após codificação e 32 modelos por rodada. A pausa se aplica entre candidatos e permite retomar na tela. O histórico resumido fica no projeto e a auditoria em JSON registra identificadores e resultados. Mantenha a cópia do projeto com a base correspondente.
+
+A resposta é fixa em cada rodada. Rejeita perda de linhas, ID duplicado, vazamento identificado pelo campo da resposta ou pelas versões unitária e total do preço, matriz singular e retirada singular. A análise não detecta todo vazamento indireto. Sinais se referem aos coeficientes transformados. A fronteira minimiza k, RMSE de exclusão e máximo Cook na mesma rodada. Empates permanecem. Cook é um indicador de influência. Seleção exploratória introduz otimismo nos erros e invalida a interpretação confirmatória automática dos valores-p. Não há adoção automática, substituição de dados nem atestado de fundamentação.
+
+## Evidências locais de 15/12/2026
+
+- python -m pytest tests/test_laboratorio.py -q com numpy, Node e dependências da aplicação. Dez testes aprovados, sem saltos no ambiente de desenvolvimento.
+- A base sintética de 20 linhas foi reajustada 20 vezes com numpy.linalg.lstsq, omitindo uma linha de cada vez. Conferidos PRESS, RMSE, MAE e o valor previsto para o avaliando em cada retirada. Tolerância relativa de 1e-6 e absoluta de 1e-8 nas estimativas. Nenhuma divergência além da tolerância.
+- No Chromium local com FastAPI, área fixa em escala linear e ln, idade opcional, mesma base sintética e perfil de área 25 e idade 1. Quatro modelos calculados, um na fronteira. Área linear sem idade teve RMSE 1,57227 e R² ajustado 0,97778. Com idade, RMSE 1,60814 e R² ajustado 0,979236. A elevação do R² ajustado não melhorou a previsão por retirada. Abertura do segundo candidato e inspeção da linha de maior variação verificadas.
+- Sem excesso de largura global ou da seção do laboratório nos 12 tamanhos solicitados, de 320×568 a 1920×1080. Tabelas extensas têm rolagem local.
+
+## Pendências
+
+Validação externa intocada após seleção, verificação cruzada em R, Excel, statsmodels e bases NIST, transformações adicionais, restrições econômicas na escala original, vínculo com mapa e fotos, regressão espacial, ponderada e robusta e revisão de acessibilidade. A simulação de retirada preserva a matriz de especificação e não reaprende decisões de modelagem. Valores de resposta unitária permanecem em unidade por área.

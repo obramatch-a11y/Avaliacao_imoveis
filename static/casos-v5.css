@@ -1,0 +1,37 @@
+.oficina .casos-v5 {
+  margin-block: 1.25rem;
+  padding: 1rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.oficina .casos-v5 .case-scroll {
+  overflow: auto;
+  max-width: 100%;
+}
+.oficina .casos-v5 table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.oficina .casos-v5 :is(th, td) {
+  text-align: left;
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+.oficina .casos-v5 [role="status"] {
+  white-space: pre-line;
+}
+.oficina .casos-v5 select {
+  white-space: normal;
+  min-height: 44px;
+}
+.oficina .casos-v5 details {
+  margin: 1rem 0;
+}
+.oficina .casos-v5 form {
+  grid-template-columns: 1fr;
+}
+.oficina .casos-v5 [hidden] {
+  display: none;
+}

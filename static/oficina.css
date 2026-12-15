@@ -106,3 +106,27 @@
     break-inside: avoid;
   }
 }
+.oficina .caixa-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+.oficina .caixa-list {
+  max-height: 320px;
+  overflow: auto;
+}
+.oficina #caixa-v5 {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 16px;
+  padding-bottom: 14px;
+}
+.oficina #caixa-buscar,
+.oficina #caixa-preencher {
+  background: #0a3d91;
+  color: white;
+}
+.oficina :focus-visible {
+  outline: 3px solid #ff6f00;
+  outline-offset: 2px;
+}

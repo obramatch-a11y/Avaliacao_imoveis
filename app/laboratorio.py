@@ -1,0 +1,123 @@
+"""Ajuste exploratório de uma especificação por chamada, sem estado no servidor."""
+import math
+from fastapi import APIRouter
+from fastapi.responses import JSONResponse
+from .modelagem import (_num, _transforma, _valor_bruto, ajustar_modelo,
+                        montar_matriz, validar_especificacao)
+
+router = APIRouter()
+
+
+def _campo(v):
+    return v.get("campo") or v.get("tecnico") or v["nome"]
+
+
+def _perfil(matriz, variaveis, perfil):
+    origens = {v["nome"]: v for v in variaveis}
+    alvo, pendentes = {}, set()
+    for c in matriz["colunas"]:
+        nome = c["origem"]
+        v = origens[nome]
+        bruto = _valor_bruto(perfil, v)
+        if c["tipo"] == "indicadora":
+            if str(bruto) != c["referencia"] and not any(
+                j["origem"] == nome and j.get("categoria") == str(bruto)
+                for j in matriz["colunas"]
+            ):
+                pendentes.add(nome)
+            alvo[c["nome"]] = int(str(bruto) == c["categoria"])
+            continue
+        if v.get("mapa") and v["tipo"] in ("proxy", "ordinal"):
+            bruto = v["mapa"].get(str(bruto))
+        x = _num(bruto)
+        tr = v.get("transformacao", "nenhuma")
+        if x is None or (tr == "quadrado" and x < 0):
+            pendentes.add(nome)
+            continue
+        valor = _transforma(x, tr)
+        if valor is None or not math.isfinite(valor):
+            pendentes.add(nome)
+        else:
+            alvo[c["nome"]] = valor
+    return (None if pendentes else alvo), sorted(pendentes)
+
+
+def candidato(corpo):
+    regs, vs = corpo["registros"], corpo["variaveis"]
+    if not isinstance(regs, list) or not 3 <= len(regs) <= 500:
+        raise ValueError("Selecione entre 3 e 500 registros para o laboratório.")
+    if not isinstance(vs, list) or not 2 <= len(vs) <= 9:
+        raise ValueError("Escolha uma resposta e de um a oito preditores.")
+    ids = [r["id"] for r in regs]
+    if any(type(i) not in (int, str) or i == "" for i in ids) or len(set(map(str, ids))) != len(ids):
+        raise ValueError("Revise IDs ausentes ou duplicados.")
+    validar_especificacao(vs)
+    dep = next(v for v in vs if v["papel"] == "dependente")
+    proibidos = {_campo(dep)}
+    if _campo(dep) in {"valor_unitario", "valor_total"}:
+        proibidos |= {"valor_unitario", "valor_total"}
+    for v in vs:
+        if v is dep:
+            continue
+        d = v.get("derivada") or {}
+        if {_campo(v), d.get("a"), d.get("b")} & proibidos:
+            raise ValueError("Vazamento da resposta em " + v["nome"])
+        if v["tipo"] == "derivada" and not str(v.get("justificativa") or "").strip():
+            raise ValueError("Justifique a variável derivada em Variáveis.")
+        if v["tipo"] in ("nominal", "geografica", "proxy"):
+            vals = [_valor_bruto(r, v) for r in regs]
+            if v["tipo"] == "nominal" or (not v.get("mapa") and all(_num(a) is None for a in vals)):
+                if len(set(map(str, vals))) > 13:
+                    raise ValueError("Categoria com mais de 13 níveis. Revise a especificação.")
+    mat = montar_matriz(regs, vs)
+    if mat["excluidos"]:
+        ex = mat["excluidos"][0]
+        raise ValueError(f"Base incompatível, {len(mat['excluidos'])} exclusão(ões). "
+                         f"ID {ex['id']} · {', '.join(ex['motivos'])}")
+    if len(mat["colunas"]) > min(12, int(corpo.get("maximo", 12))):
+        raise ValueError("Limite de regressoras excedido após codificação.")
+    for v in vs:
+        if v.get("transformacao") == "quadrado":
+            vals = [_num(_valor_bruto(r, v)) for r in regs]
+            if any(x is None or x < 0 for x in vals):
+                raise ValueError("Quadrado sem inversão unívoca no domínio admitido.")
+    alvo, falta = _perfil(mat, vs, corpo.get("perfil", {}))
+    saida = ajustar_modelo(regs, vs, avaliando=alvo, graficos=True,
+                           nivel_confianca=float(corpo.get("nivel", .80)))
+    m = saida["modelo"]
+    if m["validacao_loo"] is None:
+        raise ValueError("Exclusão individual singular. Revise categorias raras e alavancagem.")
+    for nome, sinal in corpo.get("sinais", {}).items():
+        if nome in m["nomes"][1:] and m["coeficientes"][m["nomes"].index(nome)] * int(sinal) <= 0:
+            raise ValueError("Sinal incompatível com a hipótese na escala ajustada de " + nome)
+    e = saida.get("estimativa") or {}
+    centro = e.get("escala_original", {}).get("estimativa")
+    linhas = []
+    for o in saida["observacoes"]:
+        pred = o.get("sem_linha")
+        delta = pred - centro if pred is not None and centro is not None else None
+        linhas.append({k: o[k] for k in ("id", "residuo", "alavancagem", "cook")} |
+                      {"variacao": delta, "sem_linha": pred})
+    linhas.sort(key=lambda r: abs(r["variacao"]) if r["variacao"] is not None else -1,
+                reverse=True)
+    return {
+        "assinatura": mat["assinatura"], "falta": falta, "estimativa": centro,
+        "ic": e.get("escala_original", {}).get("ic"), "precisao80": e.get("grau_precisao_ic80"),
+        "fora": [k for k, v in e.get("extrapolacao", {}).items() if not v["dentro"]],
+        "alertas": saida["alertas_modelo"], "observacoes": linhas,
+        "triagem": {k: saida["nbr14653_2"][k] for k in ("item2", "item5", "item6")},
+        "loo": {k: m["validacao_loo"][k] for k in ("rmse", "mae", "press")},
+        "max_cook": max(m["distancia_cook"]),
+        **{k: m[k] for k in ("n", "k", "nomes", "coeficientes", "p_valores", "r2",
+                            "r2_ajustado", "erro_padrao_regressao", "F", "F_p_valor",
+                            "vif", "aic", "aicc", "bic", "sq_regressao", "sq_residuos",
+                            "sq_total", "gl_residuos", "robusto_hc3")},
+    }
+
+
+@router.post("/api/laboratorio/candidato")
+def avaliar(corpo: dict):
+    try:
+        return JSONResponse(candidato(corpo))
+    except (ValueError, TypeError, ArithmeticError, KeyError, AttributeError) as ex:
+        return JSONResponse({"erro": str(ex) or "Confira as entradas."}, status_code=422)

@@ -1,0 +1,541 @@
+(() => {
+  "use strict";
+  const lessons = {
+    m06: "M06 · Intervalos",
+    m10: "M10 · Reedição",
+    m14: "M14 · Composições",
+  };
+  const enc = new TextEncoder(),
+    days = [1, 3, 7, 15, 30],
+    day = 86400000;
+  const binary = (bytes) => Array.from(bytes).join(","),
+    bytes = (str) => Uint8Array.from(str.split(",").map(Number));
+  const identity = async (name) =>
+    "oma.prof.v1." +
+    binary(
+      new Uint8Array(
+        await crypto.subtle.digest(
+          "SHA-256",
+          enc.encode(name.trim().normalize("NFC")),
+        ),
+      ),
+    );
+  async function keyFor(pass, id, salt) {
+    const key = await crypto.subtle.importKey(
+      "raw",
+      enc.encode(pass),
+      "PBKDF2",
+      false,
+      ["deriveKey"],
+    );
+    return crypto.subtle.deriveKey(
+      {
+        name: "PBKDF2",
+        hash: "SHA-256",
+        iterations: 600000,
+        salt: enc.encode(id + "|" + salt),
+      },
+      key,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt", "decrypt"],
+    );
+  }
+  async function seal(key, salt, data) {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const cipher = await crypto.subtle.encrypt(
+      { name: "AES-GCM", iv },
+      key,
+      enc.encode(JSON.stringify(data)),
+    );
+    return JSON.stringify({
+      v: 1,
+      salt,
+      iv: binary(iv),
+      cipher: binary(new Uint8Array(cipher)),
+    });
+  }
+  async function unseal(key, envelope) {
+    const { iv, cipher } = JSON.parse(envelope);
+    return JSON.parse(
+      new TextDecoder().decode(
+        await crypto.subtle.decrypt(
+          { name: "AES-GCM", iv: bytes(iv) },
+          key,
+          bytes(cipher),
+        ),
+      ),
+    );
+  }
+  function decimal(text) {
+    const s = String(text).trim();
+    if (
+      !/^\d+(?:[.,]\d+)?$/.test(s) ||
+      !Number.isFinite(Number(s.replace(",", ".")))
+    )
+      throw Error("Use números positivos, sem separador de milhar.");
+    return Number(s.replace(",", "."));
+  }
+  function score(a, b, prior, at = Date.now()) {
+    const grade = (a ? 7 : 0) + (b ? 3 : 0),
+      pass = grade > 7 && b;
+    const level =
+      pass && prior?.pass
+        ? Math.min(4, prior.level + (at >= prior.due ? 1 : 0))
+        : 0;
+    return {
+      a,
+      b,
+      grade,
+      pass,
+      at,
+      level,
+      due:
+        pass && prior?.pass && at < prior.due
+          ? prior.due
+          : at + days[level] * day,
+    };
+  }
+  const fmt = (n) => n.toLocaleString("pt-BR", { maximumFractionDigits: 4 });
+  const date = (at) => new Date(at).toLocaleDateString("pt-BR");
+  function feedback(a, l) {
+    if (!a) return "Ainda não há tentativa registrada nesta aula.";
+    return (
+      a.grade +
+      "/10 · " +
+      (a.pass
+        ? "Critérios desta atividade demonstrados."
+        : "Pratique outra vez. " +
+          (!a.a ? l.remedy + " " : "") +
+          (!a.b ? l.pitfall : "")) +
+      " Revisão em " +
+      date(a.due) +
+      "."
+    );
+  }
+  function reply(cmd, l, s, at = Date.now()) {
+    const id = s.current,
+      a = s.history.filter((x) => x.id === id),
+      last = a.at(-1);
+    const performance = Object.keys(lessons)
+      .map((k) => {
+        const h = s.history.filter((x) => x.id === k);
+        return (
+          lessons[k] +
+          " · " +
+          (h.length
+            ? h.length +
+              " tentativa(s), última nota " +
+              h.at(-1).grade +
+              "/10, revisão " +
+              date(h.at(-1).due)
+            : "sem tentativa")
+        );
+      })
+      .join("\n");
+    const review = Object.keys(lessons)
+      .filter((k) => s.history.filter((x) => x.id === k).at(-1)?.due <= at)
+      .map((k) => lessons[k]);
+    const prior = last ? l.task(last.variant) : null;
+    return (
+      {
+        "/explicar": l.simple + " " + l.theory[0],
+        "/aprofundar": l.theory.slice(1).join("\n"),
+        "/simplificar": l.simple,
+        "/exemplo": l.example,
+        "/excel": l.excel,
+        "/formula": l.formula,
+        "/demonstrar": l.example + " " + l.app,
+        "/simular": l.caveat,
+        "/interpretar": l.summary + " " + l.pitfall,
+        "/diagnosticar": feedback(last, l),
+        "/norma":
+          "Nenhum enquadramento normativo é atribuído a este exercício. Confira as normas aplicáveis ao objeto. Referência didática · " +
+          l.source,
+        "/fonte": l.source + " · " + l.url,
+        "/exercicio": l.guided,
+        "/corrigir": prior
+          ? prior.steps +
+            " Resultado · " +
+            fmt(prior.result) +
+            ". " +
+            prior.right +
+            " " +
+            feedback(last, l)
+          : feedback(null, l),
+        "/revisar": l.summary + " " + l.remedy,
+        "/prova": l.task(a.length).prompt,
+        "/casopratico": l.context + " " + l.aim,
+        "/laudo": l.report,
+        "/orcamento":
+          id === "m14"
+            ? l.formula + " " + l.pitfall
+            : "Selecione M14 para exercitar composição de custos sem alterar projetos reais.",
+        "/continuar": last
+          ? feedback(last, l) + " " + (last.pass ? l.report : l.guided)
+          : l.aim,
+        "/meudesempenho": performance,
+        "/minhasdificuldades": a.length
+          ? "Nesta aula, " +
+            a.filter((x) => !x.a).length +
+            " erro(s) de cálculo e " +
+            a.filter((x) => !x.b).length +
+            " erro(s) de interpretação em " +
+            a.length +
+            " tentativa(s)."
+          : feedback(null, l),
+        "/planodeestudos":
+          (review.length
+            ? "Revisões vencidas · " + review.join(", ")
+            : "Nenhuma revisão vencida.") +
+          " " +
+          (last?.pass
+            ? "Justifique a aplicação no laudo. " + l.report
+            : last
+              ? "Retome o exemplo e faça a recuperação. " + l.remedy
+              : l.aim),
+      }[cmd] || "Escolha um comando do professor local."
+    );
+  }
+  if (typeof window === "undefined") {
+    module.exports = { identity, keyFor, seal, unseal, score, reply, decimal };
+    return;
+  }
+  const e = window.IE.u.esc;
+  const commands =
+    "explicar aprofundar simplificar exemplo excel formula demonstrar simular interpretar diagnosticar norma fonte exercicio corrigir revisar prova casopratico laudo orcamento continuar meudesempenho minhasdificuldades planodeestudos".split(
+      " ",
+    );
+  window.professor = function (root) {
+    const host = document.createElement("section");
+    host.className = "omprof";
+    root.append(host);
+    const q = (sel) => host.querySelector(sel);
+    let id, key, salt, state, record;
+    function alert(message) {
+      q("[role=alert]").textContent = message;
+    }
+    function lock() {
+      id = key = salt = record = state = null;
+      host.innerHTML =
+        '<h2>ObraMatch Professor</h2><p>Curso livre · três aulas interativas e orientação local por comandos. A prática PRESS acima permanece separada. O caderno do Professor é cifrado neste navegador. Guarde o identificador e a frase secreta. Eles são independentes do Google e não há recuperação de senha.</p><p role="alert"></p><form><label>Identificador pessoal<input name="student" required maxlength="64" autocomplete="off"></label><label>Frase secreta (mínimo 12 caracteres)<input name="secret" type="password" minlength="12" required autocomplete="off"></label><button>Abrir caderno</button><button value="new">Criar caderno</button></form>';
+      const form = q("form");
+      form.onsubmit = async (ev) => {
+        ev.preventDefault();
+        if (host.inert) return;
+        host.inert = true;
+        try {
+          if (!crypto.subtle)
+            throw Error("Use HTTPS ou localhost para abrir a memória cifrada.");
+          const { student, secret } = Object.fromEntries(new FormData(form));
+          if (!student.trim() || secret.trim().length < 12)
+            throw Error("Confira identificador e frase secreta.");
+          id = await identity(student);
+          record = localStorage.getItem(id);
+          const create = ev.submitter?.value === "new";
+          if (create && record)
+            throw Error(
+              "O identificador já existe. Abra o caderno ou escolha outro nome.",
+            );
+          if (!create && !record) throw Error("Caderno local não encontrado.");
+          salt = create
+            ? binary(crypto.getRandomValues(new Uint8Array(16)))
+            : JSON.parse(record).salt;
+          key = await keyFor(secret, id, salt);
+          try {
+            state = create
+              ? {
+                  student: student.trim(),
+                  history: [],
+                  notes: {},
+                  profile: {},
+                  log: [],
+                  current: "m06",
+                }
+              : await unseal(key, record);
+          } catch {
+            throw Error("Confira a frase secreta ou a integridade do caderno.");
+          }
+          if (create) await save();
+          await draw();
+        } catch (err) {
+          alert(err.message);
+        } finally {
+          host.inert = false;
+        }
+      };
+    }
+    async function save() {
+      const next = await seal(key, salt, state);
+      if (localStorage.getItem(id) !== record)
+        throw Error("Outra aba alterou este caderno. Feche e abra novamente.");
+      localStorage.setItem(id, next);
+      record = next;
+    }
+    async function draw() {
+      const current = state.current;
+      const { lesson: l } = await import("./licoes-v5/" + current + ".mjs");
+      const attempts = state.history.filter((x) => x.id === current),
+        last = attempts.at(-1);
+      const variant = attempts.length,
+        task = l.task(variant),
+        choices = [...task.wrong];
+      choices.splice(
+        (variant + Object.keys(lessons).indexOf(current) + 1) % 3,
+        0,
+        task.right,
+      );
+      host.innerHTML =
+        "<h2>ObraMatch Professor · " +
+        e(state.student) +
+        '</h2><p>Simulação educacional · curso livre. Use dados fictícios nas atividades.</p><p role="alert"></p><button data-action="close">Fechar caderno</button><label>Aula<select class="switch">' +
+        Object.entries(lessons)
+          .map(
+            ([k, v]) =>
+              '<option value="' +
+              k +
+              '" ' +
+              (k === current ? "selected" : "") +
+              ">" +
+              v +
+              "</option>",
+          )
+          .join("") +
+        "</select></label>" +
+        "<article><h2>" +
+        e(l.title) +
+        "</h2><p>" +
+        e(l.aim) +
+        "</p><p>" +
+        e(l.context) +
+        "</p><strong>" +
+        e(l.simple) +
+        "</strong>" +
+        l.theory.map((t) => "<p>" + e(t) + "</p>").join("") +
+        "<aside>" +
+        e(l.formula) +
+        "</aside><h3>Exemplo resolvido</h3><p>" +
+        e(l.example) +
+        "</p><p>" +
+        e(l.excel) +
+        "</p><p>" +
+        e(l.app) +
+        '</p><a rel="noopener noreferrer" target="_blank" href="' +
+        e(l.url) +
+        '">' +
+        e(l.source) +
+        "</a></article>" +
+        "<h3>Laboratório isolado</h3><p>" +
+        e(l.guided) +
+        '</p><form class="lab">' +
+        l.parameters
+          .map(
+            ([k, v], i) =>
+              "<label>" +
+              e(k) +
+              '<input required name="p' +
+              i +
+              '" inputmode="decimal" value="' +
+              String(v).replace(".", ",") +
+              '"></label>',
+          )
+          .join("") +
+        '<button>Recalcular cenário</button><output class="wide"></output></form><p>' +
+        e(l.caveat) +
+        "</p><p>Erro frequente · " +
+        e(l.pitfall) +
+        "</p><p>Aplicação no laudo · " +
+        e(l.report) +
+        "</p><aside>" +
+        e(l.summary) +
+        "</aside>" +
+        "<h3>Prática independente</h3><p>Para concluir esta prática, obtenha mais de 7 e acerte a interpretação. O cálculo vale 7 pontos e a interpretação vale 3. Justificativas ficam para revisão humana.</p>" +
+        '<div class="correction" role="status" tabindex="-1">' +
+        e(last ? reply("/corrigir", l, state) : feedback(null, l)) +
+        "</div>" +
+        '<form class="exam"><label class="wide">' +
+        e(task.prompt) +
+        ' Não use separador de milhar.<input name="result" inputmode="decimal" required></label><fieldset class="wide"><legend>' +
+        e(task.critical) +
+        "</legend>" +
+        choices
+          .map(
+            (x, i) =>
+              '<label><input required type="radio" name="choice" value="' +
+              i +
+              '"> ' +
+              e(x) +
+              "</label>",
+          )
+          .join("") +
+        '</fieldset><label class="wide">Justifique sua decisão<textarea name="reason" required maxlength="1500"></textarea></label><button>Corrigir e gerar nova tentativa</button></form>' +
+        '<h3>Orientação contextual</h3><form class="ask"><label>Comando<input name="command" list="omprof-commands" value="/continuar" autocomplete="off"></label><datalist id="omprof-commands">' +
+        commands.map((c) => '<option value="/' + c + '"></option>').join("") +
+        '</datalist><button>Consultar</button><output class="wide"></output></form><details><summary>Comandos disponíveis</summary>' +
+        commands
+          .map((c) => '<button data-command="/' + c + '">/' + c + "</button>")
+          .join(" ") +
+        "</details>" +
+        '<details><summary>Meu caderno e minhas revisões</summary><p class="progress">' +
+        e(reply("/meudesempenho", l, state)) +
+        '</p><form class="notes">' +
+        Object.entries({
+          training: "Formação",
+          goal: "Objetivo",
+          preference: "Preferência didática",
+        })
+          .map(
+            ([k, v]) =>
+              "<label>" +
+              v +
+              '<input name="' +
+              k +
+              '" maxlength="300" value="' +
+              e(state.profile[k]) +
+              '"></label>',
+          )
+          .join("") +
+        '<label class="wide">Anotações desta aula<textarea name="note" maxlength="5000">' +
+        e(state.notes[current]) +
+        "</textarea></label><button>Salvar anotações</button><output></output></form>" +
+        "<h3>Histórico de atividades</h3>" +
+        state.history
+          .map(
+            (x) =>
+              "<p>" +
+              e(lessons[x.id]) +
+              " · " +
+              date(x.at) +
+              " · " +
+              x.grade +
+              "/10 · " +
+              e(x.reason) +
+              "</p>",
+          )
+          .join("") +
+        "<p>Consultas recentes · " +
+        e(state.log.map((x) => x.id + " " + x.cmd).join(", ")) +
+        '</p><button data-action="export">Exportar memória sem cifra</button> <button data-action="delete">Excluir caderno</button></details>';
+      const lab = q(".lab"),
+        ask = q(".ask");
+      function calc() {
+        const out = lab.querySelector("output");
+        try {
+          out.textContent = Object.entries(
+            l.calculate([...new FormData(lab).values()].map(decimal)),
+          )
+            .map(([k, v]) => {
+              if (!Number.isFinite(v))
+                throw Error("Reduza a escala dos dados.");
+              return k + " · " + fmt(v);
+            })
+            .join("\n");
+        } catch (err) {
+          out.textContent = err.message;
+        }
+      }
+      calc();
+      lab.onsubmit = (ev) => {
+        ev.preventDefault();
+        calc();
+      };
+      lab.oninput = () =>
+        (lab.querySelector("output").textContent = "Recalcule após editar.");
+      async function update(fn, then) {
+        if (host.inert) return;
+        host.inert = true;
+        const prev = structuredClone(state);
+        try {
+          fn();
+          await save();
+          if (then) await then();
+        } catch (err) {
+          state = prev;
+          alert(err.message);
+          q("[role=alert]").scrollIntoView();
+        } finally {
+          host.inert = false;
+        }
+      }
+      q(".switch").onchange = (ev) =>
+        update(() => (state.current = ev.target.value), draw);
+      q(".exam").onsubmit = (ev) => {
+        ev.preventDefault();
+        const x = Object.fromEntries(new FormData(ev.target));
+        update(
+          () => {
+            if (!x.reason.trim()) throw Error("Justifique a decisão.");
+            const a = Math.abs(decimal(x.result) - task.result) <= 0.005000001;
+            state.history.push({
+              ...score(a, choices[x.choice] === task.right, last),
+              id: current,
+              variant,
+              reason: x.reason,
+              result: x.result,
+              choice: choices[x.choice],
+            });
+          },
+          async () => {
+            await draw();
+            q(".correction").focus();
+          },
+        );
+      };
+      q(".notes").onsubmit = (ev) => {
+        ev.preventDefault();
+        const { note, ...profile } = Object.fromEntries(
+          new FormData(ev.target),
+        );
+        update(
+          () => {
+            state.profile = profile;
+            state.notes[current] = note;
+          },
+          () => (q(".notes output").textContent = "Caderno salvo."),
+        );
+      };
+      ask.onsubmit = (ev) => {
+        ev.preventDefault();
+        const cmd = ask.elements.command.value.trim().toLowerCase();
+        ask.querySelector("output").textContent = reply(cmd, l, state);
+        if (commands.includes(cmd.slice(1)) && cmd.startsWith("/"))
+          update(
+            () =>
+              (state.log = [
+                ...state.log,
+                { id: current, cmd, at: Date.now() },
+              ].slice(-50)),
+          );
+      };
+      host.querySelectorAll("[data-command]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            ask.elements.command.value = b.dataset.command;
+            ask.requestSubmit();
+            ask.scrollIntoView();
+          }),
+      );
+      q('[data-action="close"]').onclick = lock;
+      q('[data-action="export"]').onclick = () => {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(
+          new Blob([JSON.stringify(state, null, 2)], {
+            type: "application/json",
+          }),
+        );
+        a.download = "caderno-obramatch.json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      };
+      q('[data-action="delete"]').onclick = () => {
+        if (!confirm("Excluir definitivamente apenas este caderno local?"))
+          return;
+        if (record !== localStorage.getItem(id))
+          return alert("O caderno mudou em outra aba. Abra-o novamente.");
+        localStorage.removeItem(id);
+        lock();
+      };
+    }
+    lock();
+  };
+})();

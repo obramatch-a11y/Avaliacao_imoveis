@@ -1,0 +1,58 @@
+.oficina .om-analise {
+  margin-block: 24px;
+  border-block: 1px solid var(--line);
+  padding-block: 14px;
+}
+.om-analise details {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.om-analise summary {
+  padding-block: 10px;
+}
+.om-analise .om-rank {
+  display: grid;
+  grid-template-columns: 2rem 1fr auto;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  padding-block: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.om-rank strong {
+  text-align: center;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.om-rank span:last-child {
+  text-align: right;
+}
+.om-analise :is(label, form, select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+}
+.om-pareto {
+  display: block;
+  width: 100%;
+  height: 140px;
+  fill: var(--ink);
+  background: var(--paper);
+  border-block: 1px solid var(--line);
+}
+.om-pareto polyline {
+  fill: none;
+  stroke: #ff6f00;
+  stroke-width: 3px;
+  vector-effect: non-scaling-stroke;
+}
+@media (max-width: 540px) {
+  .om-analise .om-rank {
+    grid-template-columns: 2rem 1fr;
+  }
+  .om-rank span:last-child {
+    grid-column: 2;
+    text-align: left;
+  }
+}

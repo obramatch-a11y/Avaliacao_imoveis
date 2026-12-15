@@ -31,3 +31,7 @@ Modelagem permite selecionar versões A e B e investigar a observação de maior
 ## V4 • incremento de 15/12/2026
 
 Adicionados Orça, Diagnóstico, pesquisa por competência, investigação de FC e prática PRESS na estação principal. Incluídos alertas no Copiloto, tolerância no motor, validação de entradas do evolutivo e fórmulas restritas na exportação. Entrega em branch de desenvolvimento sem alteração da produção.
+
+## V5 · desenvolvimento
+
+Laboratório de regressão, busca lexical, leitura seletiva SINAPI, boletins CUB, orçamento analítico e ABC, cenários de BDI, tutor local e casos simulados. Revisão normativa dirigida. Sem publicação.

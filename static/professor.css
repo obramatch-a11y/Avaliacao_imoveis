@@ -1,0 +1,48 @@
+.oficina .omprof {
+  border-top: 3px solid #ff6f00;
+  margin-top: 2rem;
+  padding-top: 1rem;
+}
+.omprof :is(output, .progress, .correction) {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.omprof .correction {
+  background: var(--paper);
+  border-left: 4px solid var(--ink);
+  padding: 1rem;
+}
+.omprof fieldset {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.omprof fieldset label {
+  padding: 10px 0;
+}
+.omprof input[type="radio"] {
+  display: inline;
+  width: auto;
+  min-height: 18px;
+}
+.omprof button {
+  min-height: 44px;
+}
+.omprof :focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.omprof label {
+  margin: 8px 0;
+}
+.omprof [role="alert"] {
+  scroll-margin: 7rem;
+}
+.omprof .correction {
+  scroll-margin: 7rem;
+}
+@media print {
+  .omprof {
+    display: none;
+  }
+}

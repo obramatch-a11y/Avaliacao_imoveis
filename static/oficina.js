@@ -50,7 +50,7 @@
         !desc ||
         !unit ||
         /^(sub\s*total|total)\b/.test(norm(desc)) ||
-        c.some((x) => x.includes('"'))
+        (sep !== "\t" && c.some((x) => x.includes('"')))
       )
         fail(
           "Confira título, subtotal ou separador na linha " + (i + start + 2),
@@ -92,41 +92,10 @@
       return { code, desc, unit, qty, stage: at("etapa") };
     });
   }
-  function match(item, refs) {
-    const words = (x) =>
-      new Set(
-        norm(x)
-          .split(/[^a-z0-9]+/)
-          .filter((w) => w.length > 2),
-      );
-    const terms = words(item.desc),
-      specs = (x) => (norm(x).match(/\d+(?:[.,]\d+)?/g) || []).join("|");
-    const list = [];
-    for (const r of refs) {
-      const same = norm(item.desc) === norm(r.desc);
-      const shared = [...words(r.desc)].filter((x) => terms.has(x)).length;
-      if (item.code ? item.code !== r.code : !same && !shared) continue;
-      const reason =
-        norm(item.unit) !== norm(r.unit)
-          ? "Unidade incompatível"
-          : r.status && !["ativo", "ativa"].includes(norm(r.status))
-            ? "Verificar situação: " + r.status
-            : !r.price
-              ? "Preço indisponível"
-              : specs(item.desc) !== specs(r.desc)
-                ? "Especificações numéricas divergentes"
-                : same
-                  ? "Descrição coincidente"
-                  : "Requer esclarecimento";
-      list.push({
-        ...r,
-        reason,
-        ok: reason === "Descrição coincidente",
-        score: same ? 2 : shared / Math.max(1, terms.size),
-      });
-    }
-    return list.sort((a, b) => b.score - a.score).slice(0, 5);
-  }
+  const match =
+    typeof window === "undefined"
+      ? require("./correspondencia.js")
+      : window.corresponder;
   function totals(lines) {
     let direct = 0,
       provisional = 0,
@@ -361,7 +330,7 @@
     const root = page(
       v,
       "Pré-orçamento",
-      '<p>Use um recorte de composições da CAIXA conferido por você. O indicador IBGE e o CUB ficam em <a href="#referencias">Custos</a>.</p>' +
+      '<p>Importe os serviços e consulte a CAIXA ou forneça seu recorte de composições. O indicador IBGE e o CUB ficam em <a href="#referencias">Custos</a>.</p>' +
         (report
           ? "<aside>Recuperação · " +
             e(report.where + " — " + report.sign) +
@@ -385,7 +354,10 @@
         (b
           ? "<aside>" +
             e(b.uf + " · " + b.month + " · " + b.regime) +
-            " · Fonte informada pelo usuário<br>Confirmado <strong>" +
+            (b.caixa?.url
+              ? " · CAIXA · " + e(b.caixa.obtido)
+              : " · Fonte informada pelo usuário") +
+            "<br>Confirmado <strong>" +
             money(t.direct) +
             "</strong> · Provisório " +
             money(t.provisional) +
@@ -427,7 +399,14 @@
                               ? "Desfazer"
                               : "Confirmar escopo e preço") +
                             "</button>"
-                          : "") +
+                          : r.reviewable
+                            ? '<details><summary>Revisar escopo</summary><label>Justifique a equivalência técnica após conferir a composição<input required></label><button data-review="' +
+                              i +
+                              '" data-option="' +
+                              j +
+                              '">Registrar equivalência para confirmação</button></details>'
+                            : "") +
+                        (r.rationale ? "<br>Revisão · " + e(r.rationale) : "") +
                         "</p>",
                     )
                     .join("") || "Sem referência disponível") +
@@ -487,17 +466,35 @@
         fail("Confira UF, mês, regime e endereço HTTPS da CAIXA.");
       const items = read(x.items),
         refs = read(x.refs, true, x);
-      if (items.length * refs.length > 300000 || items.length > 500)
-        fail("Reduza o recorte antes de pesquisar.");
+      if (items.length > 500) fail("Reduza o recorte antes de pesquisar.");
       const hash = await crypto.subtle.digest(
         "SHA-256",
         new TextEncoder().encode(x.refs),
       );
       if (!root.isConnected || IE.P.oficina !== d) return;
+      const source = root.querySelector("form").caixa || b?.caixa;
+      const linked =
+        source &&
+        source.hash ===
+          (root.querySelector("[name=refs]").dataset.sha ||
+            (b?.refs === x.refs && b?.originalRefs)) &&
+        source.uf === x.uf &&
+        source.competencia === x.month &&
+        source.label === x.regime &&
+        (!source.url || source.url === x.url);
+      if (
+        source &&
+        root.querySelector("[name=refs]").dataset.sha === source.hash &&
+        !linked
+      )
+        fail(
+          "Origem alterada. Consulte a CAIXA novamente para estes parâmetros.",
+        );
       d.versions ??= [];
       if (b) d.versions.push(b);
       d.budget = {
         ...x,
+        caixa: linked ? source : null,
         originalRefs:
           root.querySelector("[name=refs]").dataset.sha ||
           (b?.refs === x.refs && b.originalRefs) ||
@@ -521,12 +518,34 @@
           save();
         }),
     );
+    root.querySelectorAll("[data-review]").forEach(
+      (btn) =>
+        (btn.onclick = () => {
+          const field = btn.parentElement.querySelector("input");
+          if (!field.value.trim()) {
+            field.value = "";
+            field.reportValidity();
+            return;
+          }
+          const l = lines[btn.dataset.review],
+            r = l.options[btn.dataset.option];
+          if (!r.reviewable) return;
+          r.rationale = field.value.trim();
+          r.ok = true;
+          r.reviewable = false;
+          r.reason = "Equivalência declarada pelo responsável";
+          l.accepted = null;
+          l.rejected = false;
+          save();
+        }),
+    );
     const unlink = root.querySelector("#unlink");
     if (unlink)
       unlink.onclick = () => {
         delete d.report;
         save();
       };
+    window.sinapiV5(root, uf, read);
     if (!b) return;
     const source = document.createElement("p");
     source.textContent =
@@ -599,6 +618,8 @@
         .join("") +
       "</details>";
     root.append(analysis);
+    window.analitico?.(root, b, () => IE.salvar(true));
+    if (b.caixa?.url) window.vincularAnalitico(root, b);
     if (t.direct) {
       const form = document.createElement("form");
       form.innerHTML =
@@ -891,6 +912,7 @@
         form.querySelector("button").disabled = false;
       }
     };
+    window.boletins?.(root);
   });
   IE.registrar("academia", "Academia", (v) => {
     const key = "om-aula-press",
@@ -935,5 +957,7 @@
       localStorage.removeItem(key + "grade");
       IE.render();
     };
+    window.professor?.(root);
+    window.casosV5?.(root);
   });
 })();

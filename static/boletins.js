@@ -1,0 +1,205 @@
+/* A série auditada é explícita. Nenhum preenchimento de competências ausentes. */
+window.boletins = function (root) {
+  const project = IE.P,
+    box = document.createElement("details");
+  box.id = "boletins";
+  box.innerHTML =
+    "<summary>CUB · comparar boletins e levar ao evolutivo</summary>" +
+    "<p>Arquivo parcial de Pernambuco e Alagoas. O histórico compara apenas a mesma entidade, regime e projeto. Não há interpolação dos meses ausentes.</p>" +
+    '<p role="status"></p><div class="series"></div>';
+  root.querySelector("section").after(box);
+  const status = box.querySelector("[role=status]"),
+    series = box.querySelector(".series");
+  const e = IE.u.esc,
+    format = (n) =>
+      n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const api = "/api/custos/cub/boletins",
+    key = "om.cub.boletins.v1";
+  const saved = () => {
+    try {
+      return JSON.parse(localStorage.getItem(key));
+    } catch {
+      return null;
+    }
+  };
+  async function request(url) {
+    const res = await fetch(url);
+    const data = await res.json();
+    if (!res.ok)
+      throw Error(data.detail || "Não foi possível consultar a fonte.");
+    return data;
+  }
+  function show(data) {
+    const rows = data.boletins.slice();
+    series.innerHTML =
+      '<form><label>UF<select name="estado">' +
+      data.consulta
+        .map(
+          (u) =>
+            "<option" +
+            (u === "PE" ? " selected" : "") +
+            ">" +
+            e(u) +
+            "</option>",
+        )
+        .join("") +
+      "</select></label>" +
+      '<label>Adicionar competência<input type="month" required name="periodo"></label><button>Consultar boletim</button></form>' +
+      '<label>Projeto e regime<select name="padrao"></select></label><div class="resultados"></div>';
+    const form = series.querySelector("form"),
+      state = form.elements.estado,
+      pattern = series.querySelector("[name=padrao]"),
+      result = series.querySelector(".resultados");
+    let groups = [];
+    function display() {
+      const g = groups[pattern.selectedIndex];
+      if (!g) {
+        result.textContent =
+          "Sem boletins no arquivo local para esta UF. Tente consultar uma competência.";
+        return;
+      }
+      const list = g.list.sort((a, b) => a.mes.localeCompare(b.mes));
+      result.innerHTML =
+        "<p>O projeto-padrão orienta a comparação. Confira uso, pavimentos e acabamento no memorial. Verifique fundações, elevadores, projetos e demais exclusões antes de estimar o custo de reprodução.</p>";
+      list.forEach((row, i) => {
+        const page = row.pagina || row.paginas[g.code],
+          n = row.projetos[g.code];
+        const previous = list[i - 1];
+        const delta = previous
+          ? ((n / previous.projetos[g.code] - 1) * 100).toLocaleString(
+              "pt-BR",
+              { maximumFractionDigits: 2 },
+            ) +
+            "% desde " +
+            previous.mes
+          : "";
+        const article = document.createElement("article");
+        const source =
+          row.fonte + " · " + row.regime + " · " + row.mes + " · pág. " + page;
+        article.innerHTML =
+          "<b>" +
+          e(source) +
+          "</b><p>" +
+          e(g.code) +
+          " · " +
+          format(n) +
+          "/m² · " +
+          e(delta) +
+          "</p><p>" +
+          e(row.verificacao) +
+          " · " +
+          e(row.obtido) +
+          "</p>" +
+          (row.sha256 ? "<small>SHA-256 · " + e(row.sha256) + "</small>" : "") +
+          '<p><a target="_blank" rel="noopener noreferrer">Consultar fonte</a></p>' +
+          '<label><input style="width:auto;display:inline" type="checkbox"> Conferi o boletim e a compatibilidade do projeto</label>' +
+          '<button type="button" disabled>Salvar referência no evolutivo</button>';
+        const link = article.querySelector("a");
+        if (
+          /^https?:\/\/(?:www\.sindusconpe\.com\.br|sinduscon\.fiea\.com\.br|www\.cub\.org\.br)\//.test(
+            row.url,
+          )
+        )
+          link.href = row.url + "#page=" + page;
+        const button = article.querySelector("button");
+        article.querySelector("input").onchange = (ev) =>
+          (button.disabled = !ev.target.checked);
+        button.onclick = () => {
+          if (project !== IE.P || !root.isConnected) return;
+          const refs = ((project.custos ??= {}).ref ??= []);
+          const fonte =
+            source + " · " + row.url + " · " + (row.sha256 || row.verificacao);
+          if (
+            !refs.some(
+              (r) => r.fonte === fonte && r.projeto === g.code && r.valor === n,
+            )
+          ) {
+            refs.push({
+              tipo: "CUB",
+              uf: row.uf,
+              mes: row.mes,
+              valor: n,
+              projeto: g.code,
+              fonte,
+            });
+            IE.salvar(true);
+          }
+          IE.ir("custos");
+        };
+        result.append(article);
+      });
+    }
+    function regroup() {
+      const map = new Map();
+      for (const row of rows.filter((r) => r.uf === state.value)) {
+        for (const code of Object.keys(row.projetos)) {
+          const id = JSON.stringify([code, row.fonte, row.regime]);
+          if (!map.has(id)) map.set(id, { code, list: [] });
+          map.get(id).list.push(row);
+        }
+      }
+      groups = Array.from(map.values());
+      pattern.replaceChildren(
+        ...groups.map(
+          ({ code, list }) =>
+            new Option(code + " · " + list[0].fonte + " · " + list[0].regime),
+        ),
+      );
+      display();
+    }
+    pattern.onchange = display;
+    state.onchange = regroup;
+    regroup();
+    form.onsubmit = async (ev) => {
+      ev.preventDefault();
+      const uf = state.value,
+        competencia = form.elements.periodo.value;
+      const go = form.querySelector("button");
+      go.disabled = true;
+      status.textContent = "Consultando a competência solicitada…";
+      try {
+        const row = await request(
+          api + "?" + new URLSearchParams({ uf, competencia }),
+        );
+        if (row.mes !== competencia || row.uf !== uf)
+          throw Error("Competência ou UF divergente.");
+        const pos = rows.findIndex(
+          (r) =>
+            r.uf === uf &&
+            r.mes === competencia &&
+            r.regime === row.regime &&
+            r.fonte === row.fonte,
+        );
+        if (pos === -1) rows.push(row);
+        else rows[pos] = row;
+        status.textContent =
+          uf + " · " + competencia + " disponível para conferência.";
+        regroup();
+      } catch (err) {
+        status.textContent = err.message;
+      } finally {
+        go.disabled = false;
+      }
+    };
+  }
+  box.ontoggle = async () => {
+    if (!box.open || series.children.length) return;
+    status.textContent = "Carregando arquivo de referência…";
+    try {
+      const data = await request(api);
+      show(data);
+      status.textContent = "";
+      try {
+        localStorage.setItem(key, JSON.stringify(data));
+      } catch {
+        status.textContent = "Cache local indisponível.";
+      }
+    } catch {
+      const cache = saved();
+      status.textContent = cache
+        ? "Sem conexão. Exibindo cópia local."
+        : "Arquivo indisponível. Feche e reabra para tentar novamente.";
+      if (cache) show(cache);
+    }
+  };
+};
