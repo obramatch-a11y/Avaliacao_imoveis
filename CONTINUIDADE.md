@@ -83,3 +83,10 @@ Branch v5.1/e1-claude-sync (a partir de 02108ee). Reproduzir: `python -m pytest 
 - Pendente: baixar um ZIP real (o ambiente bloqueia o host) para virar fixture e confirmar o conteúdo interno. A página tem erros conhecidos (2023 aponta para arquivos de 2022); a conferência interna da competência barra isso.
 - SP: há uma página de arquivos por ano (/downloads/2026-cub/), mas a lista não veio na leitura; o adaptador segue na /servicos/cub/.
 - MG: o PDF de maio/2024 confirma o padrão de pasta e nome e usa o mesmo leiaute do PR. O site de MG bloqueia leitura automática (robots), então 2026 não foi conferido.
+
+## 15/12/2026 · RN, PI, MA e SE
+- Conclusão da busca: esses quatro estados já são cobertos pelo `AdaptadorCBIC` (cub.org.br/cub-m2-estadual/UF/), que devolve o PDF do próprio Sinduscon. O Sinduscon-RN orienta buscar relatórios anteriores em www.cub.org.br; agregadores citam cub.org.br como fonte da tabela completa do MA. A área "Restrito" é o Hub de Dados da CBIC (cbic.org.br), outro site.
+- Sinduscon-RN publica só notícias com o valor do R8-N, sem PDF.
+- SE: página oficial de downloads registrada em `FONTES_OFICIAIS`; não respondeu à leitura.
+- PI: nenhuma página oficial encontrada.
+- Pendente para os quatro: uma consulta real ao cub.org.br (o ambiente não chegou ao site) para gravar fixture com SHA-256.

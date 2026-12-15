@@ -552,6 +552,8 @@ FONTES_OFICIAIS = {
     "GO": "https://www.sinduscongoias.com.br/cub-custo-unitario-basico",
     "SP": "https://sindusconsp.com.br/servicos/cub/",
     "MG": "https://sinduscon-mg.org.br/",
+    # SE: endereço citado pela Anoreg-SE (orientação técnica 01/2021); não respondeu em 15/12/2026, sem adaptador próprio.
+    "SE": "http://www.sinduscon-se.com.br/sinduscon/interna.wsp?tmp_page=downloadpadrao_ano&tmp_secao=12",
 }
 # Fonte nacional de apoio, que republica as tabelas dos Sinduscons: CBIC (cub.org.br).
 
