@@ -23,7 +23,7 @@
 |P01.4 competência mais recente|[X]|test_rota_ultima_*|Verificar em produção|
 |P01.5 retificações|[~]|parse e preferência testados|Duas versões no IndexedDB (front) e nome real não confirmado|
 |P01.6 comparação entre competências|[~]|test_comparar_*|Tela (front) e pico de RSS com ZIPs reais|
-|P01.1 catálogo da listagem real|[!]|`parse_catalogo` sintético|Listagem é JavaScript; exige navegador|
+|P01.1 catálogo da listagem real|[!]|`parse_catalogo` sintético; nomes de jul/ago/set/nov confirmados como padrão|Listagem é JavaScript. O 302 desses meses é do CDN, não do nome|
 |P01.7 estatística de arredondamento|[X]|scripts/estatistica_arredondamento.py, tests/test_sinapi_arredondamento.py|Estender a CD, SE e outros meses antes de chamar de regra nacional|
 |P01.8 27 UFs × 3 regimes e memória|[X]|teste test_27_ufs_3_regimes (pico ~210 MiB)|Repetir no Render|
 |P01.9 pesquisa GitHub|[~]|REFERENCIAS_GITHUB.md|3 repositórios, falta ampliar|

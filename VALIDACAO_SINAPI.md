@@ -50,3 +50,17 @@ Consultas a outubro, setembro, agosto, julho e janeiro de 2026, dezembro e junho
 Em nov/2026, regime SD, nas 3 UFs, truncar cada parcela a centavos reproduziu todas as 22.973 composições avaliadas. Isso vale para esse mês, regime e UFs. Não é declarado como regra nacional: faltam os regimes CD e SE, outras UFs e outros meses. Testes: `tests/test_sinapi_arredondamento.py` (fixture de 60 casos, 20 por UF, sempre roda) e, com `SINAPI_ZIP`, todas as composições das 3 UFs.
 
 **27 UFs × SD/CD/SE.** `extract()` tipo C rodou nas 81 combinações em ~180 s, com **pico de RSS de ~206 a 210 MiB** no processo de teste (inclui o ZIP de 16 MiB na memória), abaixo dos 512 MiB do Render. Nenhuma combinação veio vazia. Medido no sandbox de nuvem, não no Render.
+
+## V5.1 · atualização: julho, agosto e setembro de 2026 existem e têm o nome padrão
+
+O André baixou pelo navegador do celular os ZIPs de 2026-07, 2026-08 e 2026-09 e os enviou. Os nomes salvos são `SINAPI-2026-MM-formato-xlsx.zip`, o **padrão**. Logo, a hipótese de "nome diferente" ficou **refutada** para esses meses. O que ocorre é que o portal devolve auto-302 ao nosso cliente automático para eles, embora os arquivos existam e o navegador consiga baixá-los. O 2026-11 enviado por ele tem SHA-256 idêntico ao baixado automaticamente.
+
+|Competência|Como obtida|Bytes|SHA-256 (16 primeiros)|Composições PE/SD|Truncar parcela (PE)|
+|---|---|---:|---|---:|---:|
+|2026-11|Automática (app)|16.136.822|a0cc876c6a202f5f|10.757|100% (6.272)|
+|2026-10|Automática (app, após 4 auto-302)|16.083.991|2e99cde7594353af|—|—|
+|2026-09|Upload do navegador|15.883.244|feef29cd107f4bdd|10.599|100% (6.531)|
+|2026-08|Upload do navegador|15.812.023|08d3939b91e595f1|10.547|100% (6.357)|
+|2026-07|Upload do navegador|15.804.483|58c131f997560332|10.544|100% (6.139)|
+
+Os três enviados passam pelo POST manual (200, hash conferido) e um ZIP de agosto declarado como setembro é recusado com 422. Isso cobre o plano B. O download automático desses três meses segue **não resolvido**: a causa está no CDN, não no nome. A estatística de arredondamento (truncar parcela) agora tem 100% em PE em 4 meses (jul, ago, set, nov); SP e BA só em novembro.

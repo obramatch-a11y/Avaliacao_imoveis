@@ -54,3 +54,4 @@ Primeiro commit V5 no PR 2 · 94c6df89443befda82e750b21d4406e55a0a6b0b. O increm
 ## V5.1 · Entrega 1 · 15/12/2026
 Base 5554da6, branch v5.1/e1-custos. Sem migração. Reproduzir: `python -m pytest -q tests/test_sinapi_descoberta.py` (22 testes, sem rede) e, para o teste vivo, baixar 2026-10 e 2026-11 com `ca.download`. Falta: ler a listagem real da CAIXA em um navegador (Chrome do André ou cloud browser) para obter o nome das competências que dão auto-302, ligar a comparação e as duas versões por SHA-256 à tela e ao IndexedDB, e os itens P01.7 e P01.8 (precisam do ZIP real em ambiente de desenvolvimento).
 Atualização: P01.7 e P01.8 concluídos. Reproduzir com `SINAPI_ZIP=/caminho/SINAPI-2026-11-formato-xlsx.zip python -m pytest -q -s tests/test_sinapi_arredondamento.py`. Sem o ZIP, 4 testes ficam ignorados.
+Jul, ago e set/2026 validados por upload manual (nomes padrão, hashes em VALIDACAO_SINAPI.md). O download automático deles segue em 302 no CDN. Próximo: P02.
