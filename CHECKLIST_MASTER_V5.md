@@ -23,7 +23,7 @@
 |P01.4 competência mais recente|[X]|test_rota_ultima_*|Verificar em produção|
 |P01.5 retificações|[~]|parse e preferência testados|Duas versões no IndexedDB (front) e nome real não confirmado|
 |P01.6 comparação entre competências|[~]|test_comparar_*|Tela (front) e pico de RSS com ZIPs reais|
-|P01.1 catálogo da listagem real|[!]|`parse_catalogo` sintético; nomes de jul/ago/set/nov confirmados como padrão|Listagem é JavaScript. O 302 desses meses é do CDN, não do nome|
+|P01.1 catálogo da listagem real|[~]|índice SharePoint lido com cookie, fixture tests/fixtures/caixa_indice_2026-12-15.json|Causa do 302 = cookie do edge (VALIDACAO_SINAPI.md). Falta testar no Render|
 |P01.7 estatística de arredondamento|[X]|scripts/estatistica_arredondamento.py, tests/test_sinapi_arredondamento.py|Estender a CD, SE e outros meses antes de chamar de regra nacional|
 |P01.8 27 UFs × 3 regimes e memória|[X]|teste test_27_ufs_3_regimes (pico ~210 MiB)|Repetir no Render|
 |P01.9 pesquisa GitHub|[~]|REFERENCIAS_GITHUB.md|3 repositórios, falta ampliar|
@@ -32,12 +32,12 @@
 |P02.b padrão pelo rótulo (sem inferir por preço)|[X]|testes de coluna, mutação BAIXO↔ALTO detectada|Validar com PDFs reais de cada UF|
 |P02.c tabela de 27 UFs|[X]|VALIDACAO_CUB.md|Todas com testado = não|
 |P02.d ≥6 UFs com adaptador testado|[!]|—|Falta PDF real de PB, CE, RN, BA, SE, PI, MA e PR (sites dos Sinduscons fora da rede da sessão)|
-|P02.e histórico nacional no IndexedDB, assistente de projeto-padrão, ajustes NBR 12721 no evolutivo|[ ]|—|Não iniciado|
+|P02.e histórico nacional no IndexedDB|[~]|static/cub-historico.js, tests/cub_historico.test.cjs, tests/e2e/cub_historico.py|Só boletins já disponíveis no app; falta PDF real por UF e ligar ao backup do projeto|
 |P03.a base ouro ≥300 pares e baseline|[~]|tests/fixtures/busca_ouro.json (425 pares), evidencias/v5/busca_ouro.json|Rotulagem é DERIVADA por regras, não humana. Falta base com consultas reais de orçamentistas|
 |P03.b top-1/top-5 antes e depois|[X]|VALIDACAO_BUSCA.md: 89,4%/97,9% antes; 89,4%/98,4% depois|Pedidos curtos: top-1 49,4%, limitado por ambiguidade. Reordenação semântica opcional não feita|
 |P04.a Excel com fórmulas vivas, curva S|[X]|app/orca_xlsx.py, tests/test_orca_xlsx.py (recálculo no LibreOffice)|Ligar à tela do Orça|
 |P04.b cotações de fornecedores|[~]|static/cotacoes.js, tests/cotacoes.test.cjs|Só a função. Sem tela, sem anexo de proposta|
-|P04.c PDF dedicado, versões do orçamento, composição própria/adaptada|[ ]|—|Não iniciados|
+|P04.c PDF dedicado e composição própria/adaptada|[~]|app/orca_pdf.py, app/composicoes.py, tests/test_orca_pdf.py, tests/test_composicoes.py, tests/e2e/composicoes_pdf.py|Versões do orçamento; revisão de leiaute por orçamentista; teste em aparelho físico|
 |P05.a trava de dupla depreciação|[X]|app/custos.py, tests/test_evolutivo_v51.py (mutação detectada)|Teste em navegador não executado|
 |P05.b gráfico de sensibilidade|[~]|custos.evolutivo()['sensibilidade'], static/base-modules.js|Barras simples. Tela só com verificação de sintaxe|
 |P05.c Ross/Heidecke|[X]|já existia, conferido com exemplo do Dantas|—|

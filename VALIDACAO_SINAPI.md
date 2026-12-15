@@ -64,3 +64,36 @@ O André baixou pelo navegador do celular os ZIPs de 2026-07, 2026-08 e 2026-09 
 |2026-07|Upload do navegador|15.804.483|58c131f997560332|10.544|100% (6.139)|
 
 Os três enviados passam pelo POST manual (200, hash conferido) e um ZIP de agosto declarado como setembro é recusado com 422. Isso cobre o plano B. O download automático desses três meses segue **não resolvido**: a causa está no CDN, não no nome. A estatística de arredondamento (truncar parcela) agora tem 100% em PE em 4 meses (jul, ago, set, nov); SP e BA só em novembro.
+
+## V5.1 · 15/12/2026 · causa do auto-302 encontrada: cookie de desafio do edge
+
+**Correção do que estava registrado acima.** O "302 do CDN" não era aleatório nem do nome do arquivo. O edge da CAIXA (Azion) responde 302 para a própria URL com `Set-Cookie: security=true`. Repetida com `Cookie: security=true`, a mesma requisição devolve o arquivo. Não foi usado User-Agent de navegador, e o cookie só é enviado ao host `www.caixa.gov.br`. O André autorizou, em 15/12/2026, a consulta ao índice e a sondagem dos ZIPs.
+
+|Teste (mesma URL, 6 tentativas)|Sem cookie|Com cookie|
+|---|---:|---:|
+|2025-06|0/6|5/6|
+|2026-09|2/6|5/6|
+|Índice SharePoint (4 tentativas)|0/4|4/4|
+
+**Índice real.** Com o cookie, o índice devolve JSON paginado por `odata.nextLink` (vem em http, o código troca por https). 3.388 itens. Recorte dos 26 ZIPs mensais em `tests/fixtures/caixa_indice_2026-12-15.json`. Em 2025-01 a 2025-12 e 2026-03 a 2026-11 o nome é o padrão. **2026-01 e 2026-02 existem só como `_Retificacao01.zip`** (não há o original). O campo `Modified` mostra republicação em massa de mar a set/2026 em 11/11/2026, o que não prova mudança de conteúdo.
+
+**Medição de 2025-06 a 2026-12, com cookie, até 3 tentativas por mês, sonda de 4 bytes.**
+
+|Competência|Arquivo|Resultado|Tentativas|
+|---|---|---|---:|
+|2025-06, 10, 11|padrão|206|1 a 2|
+|2025-07, 08|padrão|206|2|
+|2025-09, 2025-12, 2026-08|padrão|302 (intermitente)|3|
+|2026-01|`_Retificacao01`|206|3|
+|2026-02|`_Retificacao01`|206|1|
+|2026-03 a 2026-07|padrão|206|1 a 2|
+|2026-09, 10, 11|padrão|206|1|
+|2026-12|padrão|404|3|
+
+16 de 19 responderam em até 3 tentativas. As três que não responderam foram intermitentes (o código tenta 6 vezes, com conexão nova). **2026-12 ainda não foi publicada.** A sonda de 4 bytes não prova que o ZIP inteiro baixa.
+
+**ZIP inteiro de 2026-01 (retificação 01).** 15.374.011 bytes, SHA-256 `f612504c95ad758842090db9da2e90ae517c9ea88c821503a450a3b7aa5938bc`. Contém SINAPI_Referência, familias_e_coeficientes, mao_de_obra e Manutenções. O leitor existente abriu sem ajuste: em PE, SD, são 10.255 composições, 4.851 insumos e 54.678 vínculos analíticos; em CD, 10.255 composições. Não foi feita a conferência por segunda leitura (openpyxl) nem o teste de arredondamento nesse arquivo.
+
+**Implementação** (`app/sinapi_caixa.py`): `tentar()` repete uma vez com o cookie do desafio (log `cookie_desafio`); `catalogo()` lê o índice com `Accept: application/json;odata=nometadata`, segue `odata.nextLink` por até 10 páginas e só no host da CAIXA; a data `Modified` vira `publicado` quando não há `Last-Modified`. Testes em `tests/test_sinapi_descoberta.py` com respostas simuladas, incluindo cookie malformado ou de outro host e laço de páginas.
+
+**Limites.** Não verificado em produção no Render. O comportamento do edge pode mudar. O upload manual continua como plano B.

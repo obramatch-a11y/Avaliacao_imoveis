@@ -8,6 +8,50 @@ window.boletins = function (root) {
     "<p>Arquivo parcial de Pernambuco e Alagoas. O histórico compara apenas a mesma entidade, regime e projeto. Não há interpolação dos meses ausentes.</p>" +
     '<p role="status"></p><div class="series"></div>';
   root.querySelector("section").after(box);
+  const hist = () => window.cubHistorico.historico(window.cubHistorico.backendIndexedDB(indexedDB));
+  const histBox = document.createElement("div");
+  histBox.className = "historico-cub";
+  box.append(histBox);
+  const pct = (x) => (x == null ? "—" : x.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + " %");
+  async function painel() {
+    if (!window.cubHistorico || !window.indexedDB) return;
+    const ss = await hist().series();
+    histBox.innerHTML =
+      "<h4>Histórico guardado neste navegador</h4><p>Cada série reúne uma só UF, projeto, regime e fonte. Meses ausentes aparecem como lacuna e não entram na variação. A limpeza dos dados do navegador apaga o histórico: exporte uma cópia.</p>" +
+      (ss.length ? "" : "<p>Nada guardado ainda.</p>");
+    for (const x of ss) {
+      const d = document.createElement("details");
+      d.innerHTML =
+        "<summary>" + e(x.uf + " · " + x.projeto + " · " + x.regime + " · " + x.fonte) + " (" + x.pontos.length + " mês(es))</summary>" +
+        '<div style="overflow-x:auto"><table><thead><tr><th>Competência</th><th>R$/m²</th><th>Mês</th><th>12 meses</th><th>Conferido</th></tr></thead><tbody>' +
+        x.pontos.map((p) => "<tr><td>" + e(p.mes) + "</td><td>" + e(format(p.valor)) + "</td><td>" + pct(p.mensal) + "</td><td>" + pct(p.doze_meses) + "</td><td>" + (p.conferido ? "sim" : "não") + "</td></tr>").join("") +
+        "</tbody></table></div>" +
+        (x.lacunas.length ? "<p>Lacunas: " + x.lacunas.map((l) => e(l.depois_de + " → " + l.antes_de + " (" + l.meses_ausentes + " ausente(s))")).join("; ") + "</p>" : "");
+      histBox.append(d);
+    }
+    const bar = document.createElement("p");
+    bar.innerHTML =
+      '<button type="button" class="exp">Exportar histórico (JSON)</button> <label>Importar <input type="file" accept="application/json,.json" class="imp"></label> <small role="status" class="hist-st"></small>';
+    histBox.append(bar);
+    bar.querySelector(".exp").onclick = async () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([await hist().exportar()], { type: "application/json" }));
+      a.download = "cub-historico.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+    };
+    bar.querySelector(".imp").onchange = async (ev) => {
+      const st = bar.querySelector(".hist-st");
+      try {
+        const r = await hist().importar(await ev.target.files[0].text());
+        st.textContent = r.salvos + " novo(s), " + r.ja_existiam + " já existiam, " + r.conflitos + " em conflito (não alterados), " + r.rejeitados.length + " rejeitado(s).";
+        await painel();
+        histBox.querySelector(".hist-st").textContent = st.textContent;
+      } catch (err) {
+        st.textContent = err.message;
+      }
+    };
+  }
   const status = box.querySelector("[role=status]"),
     series = box.querySelector(".series");
   const e = IE.u.esc,
@@ -93,7 +137,8 @@ window.boletins = function (root) {
           (row.sha256 ? "<small>SHA-256 · " + e(row.sha256) + "</small>" : "") +
           '<p><a target="_blank" rel="noopener noreferrer">Consultar fonte</a></p>' +
           '<label><input style="width:auto;display:inline" type="checkbox"> Conferi o boletim e a compatibilidade do projeto</label>' +
-          '<button type="button" disabled>Salvar referência no evolutivo</button>';
+          '<button type="button" disabled>Salvar referência no evolutivo</button> ' +
+          '<button type="button" class="hist">Guardar no histórico deste navegador</button> <small class="hist-msg" role="status"></small>';
         const link = article.querySelector("a");
         if (
           /^https?:\/\/(?:www\.sindusconpe\.com\.br|sinduscon\.fiea\.com\.br|www\.cub\.org\.br)\//.test(
@@ -101,7 +146,30 @@ window.boletins = function (root) {
           )
         )
           link.href = row.url + "#page=" + page;
-        const button = article.querySelector("button");
+        const button = article.querySelector("button:not(.hist)");
+        article.querySelector(".hist").onclick = async (ev) => {
+          const msg = article.querySelector(".hist-msg");
+          ev.target.disabled = true;
+          try {
+            const h = hist();
+            let out = await h.guardar(row, g.code);
+            if (
+              out.status === "conflito" &&
+              confirm(
+                "Já existe " + format(out.registro.valor) + " guardado para esta competência e fonte. Substituir por " +
+                  format(out.novo.valor) + "? O valor anterior fica registrado.",
+              )
+            )
+              out = await h.guardar(row, g.code, { substituir: true });
+            msg.textContent =
+              { salvo: "Guardado.", ja_existia: "Já estava guardado.", substituido: "Valor substituído.", conflito: "Conflito: nada foi alterado." }[out.status];
+            await painel();
+          } catch (err) {
+            msg.textContent = err.message;
+          } finally {
+            ev.target.disabled = false;
+          }
+        };
         article.querySelector("input").onchange = (ev) =>
           (button.disabled = !ev.target.checked);
         button.onclick = () => {
@@ -183,6 +251,7 @@ window.boletins = function (root) {
     };
   }
   box.ontoggle = async () => {
+    if (box.open) painel().catch(() => {});
     if (!box.open || series.children.length) return;
     status.textContent = "Carregando arquivo de referência…";
     try {

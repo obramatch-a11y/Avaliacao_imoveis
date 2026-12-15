@@ -305,3 +305,107 @@ def test_catalogo_segue_sem_indice(rede):
     """Se o índice só devolver 302, o catálogo fica vazio e nada quebra."""
     rede["rotas"][ca.API_DOWNLOADS] = [httpx.Response(302)]
     assert asyncio.run(ca.catalogo([], forcar=True)) == {}
+
+
+# ---- cookie do desafio e índice paginado (medido em 15/12/2026) ----
+def desafio(u, cookie="security=true; path=/"):
+    return httpx.Response(302, headers={"location": u, "set-cookie": cookie})
+
+
+def exige_cookie(u, resposta):
+    """Rota que só responde depois de receber o cookie do desafio (como o edge da CAIXA)."""
+    def r(req=None):
+        return resposta
+    return r
+
+
+def test_302_com_cookie_e_repetido_uma_vez_e_resolve(rede, monkeypatch):
+    u = padrao("2026-09")
+    visto = []
+
+    def handler(req):
+        visto.append(req.headers.get("cookie"))
+        return ok206() if req.headers.get("cookie") == "security=true" else desafio(u)
+
+    monkeypatch.setattr(ca, "_transport", httpx.MockTransport(handler))
+    log = []
+    corpo, _ = asyncio.run(ca.com_retentativa(u, "sonda", log))
+    assert corpo == ZIP[:4]
+    assert visto == [None, "security=true"]
+    assert len(log) == 1 and log[0]["cookie_desafio"] is True
+
+
+def test_cookie_nao_e_reenviado_em_loop(rede, monkeypatch):
+    """Se mesmo com o cookie o portal responde 302 (competência não publicada), são só 2 requisições por tentativa."""
+    u = padrao("2026-12")
+    n = []
+    monkeypatch.setattr(ca, "_transport", httpx.MockTransport(lambda req: (n.append(1), desafio(u))[1]))
+    corpo, _ = asyncio.run(ca.com_retentativa(u, "sonda", [], tentativas=2))
+    assert corpo is None and len(n) == 4
+
+
+def test_cookie_estranho_ou_de_outro_host_e_ignorado(rede, monkeypatch):
+    for ck in ("a=b c; path=/", "x=" + "y" * 200, "=semnome"):
+        u = padrao("2026-08")
+        n = []
+        monkeypatch.setattr(ca, "_transport", httpx.MockTransport(lambda req: (n.append(req.headers.get("cookie")), desafio(u, ck))[1]))
+        asyncio.run(ca.tentar(u, "sonda"))
+        assert n == [None], ck
+    # host fora da CAIXA: não há repetição nem envio de cookie
+    n = []
+    monkeypatch.setattr(ca, "_transport", httpx.MockTransport(lambda req: (n.append(req.headers.get("cookie")), desafio("https://example.com/x.zip"))[1]))
+    corpo, motivo, *_ = asyncio.run(ca.tentar("https://example.com/x.zip", "sonda"))
+    assert corpo is None and n == [None]
+
+
+def test_redirecionamento_para_outro_destino_nao_e_seguido(rede, monkeypatch):
+    n = []
+    monkeypatch.setattr(ca, "_transport", httpx.MockTransport(
+        lambda req: (n.append(str(req.url)), httpx.Response(302, headers={"location": "https://evil.test/a.zip", "set-cookie": "security=true"}))[1]))
+    corpo, motivo, *_ = asyncio.run(ca.tentar(padrao("2026-07"), "sonda"))
+    assert motivo == "redirecionamento_externo" and n == [padrao("2026-07")]
+
+
+def _pagina(itens, proxima=None):
+    j = {"value": [{"FileLeafRef": i.rsplit("/", 1)[1], "FileRef": i, "Modified": "2026-11-11T12:00:00Z"} for i in itens]}
+    if proxima:
+        j["odata.nextLink"] = proxima
+    return httpx.Response(200, content=json.dumps(j).encode())
+
+
+def test_indice_paginado_segue_next_link_em_https(rede):
+    p = "/Downloads/sinapi-relatorios-mensais/"
+    pag2 = "https://www.caixa.gov.br/_api/web/lists/getbytitle('Downloads')/Items?%24skiptoken=p2"
+    rede["rotas"][ca.API_DOWNLOADS] = [_pagina([p + "SINAPI-2026-10-formato-xlsx.zip"], pag2.replace("https", "http"))]
+    rede["rotas"][pag2] = [_pagina([p + "SINAPI-2026-11-formato-xlsx.zip"])]
+    dados = asyncio.run(ca.catalogo([], forcar=True))
+    assert set(dados) == {"2026-10", "2026-11"}
+    assert dados["2026-11"][0]["modificado"] == "2026-11-11T12:00:00Z"
+
+
+def test_indice_nao_segue_next_link_de_outro_host_e_limita_paginas(rede):
+    rede["rotas"][ca.API_DOWNLOADS] = [_pagina([], "https://evil.test/x")]
+    assert asyncio.run(ca.catalogo([], forcar=True)) == {}
+    ca._catalogo.update(quando=0, dados={})
+    # laço infinito de páginas: pára em MAX_PAGINAS_INDICE
+    rede["rotas"][ca.API_DOWNLOADS] = [_pagina([], ca.API_DOWNLOADS)]
+    rede["chamadas"].clear()
+    asyncio.run(ca.catalogo([], forcar=True))
+    assert len([c for c in rede["chamadas"] if c[0] == ca.API_DOWNLOADS]) == ca.MAX_PAGINAS_INDICE
+
+
+def test_indice_real_2026_01_so_com_retificacao(rede):
+    """Recorte do índice real (15/12/2026): jan e fev/2026 existem só como Retificacao01."""
+    caminho = "tests/fixtures/caixa_indice_2026-12-15.json"
+    rede["rotas"][ca.API_DOWNLOADS] = [httpx.Response(200, content=open(caminho, "rb").read())]
+    dados = asyncio.run(ca.catalogo([], forcar=True))
+    assert [e["retificacao"] for e in dados["2026-01"]] == [1] and dados["2026-01"][0]["nome"].endswith("_Retificacao01.zip")
+    assert [e["retificacao"] for e in dados["2026-02"]] == [1]
+    assert dados["2026-09"][0]["retificacao"] == 0 and "2026-12" not in dados
+    assert len(dados) == 26 and min(dados) == "2024-10" and max(dados) == "2026-11"
+
+
+def test_candidatos_usam_nome_real_da_retificacao(rede):
+    rede["rotas"][ca.API_DOWNLOADS] = [httpx.Response(200, content=open("tests/fixtures/caixa_indice_2026-12-15.json", "rb").read())]
+    c = asyncio.run(ca.candidatos("2026-01", []))
+    assert c[0]["origem"] == "catalogo" and c[0]["url"].endswith("2026-01-formato-xlsx_Retificacao01.zip")

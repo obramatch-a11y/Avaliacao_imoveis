@@ -1,0 +1,135 @@
+{
+ "_origem": "recorte do índice SharePoint da CAIXA lido em 2026-12-15 (itens SINAPI mensais em xlsx)",
+ "value": [
+  {
+   "FileLeafRef": "SINAPI-2024-10-formato-xlsx.zip",
+   "FileRef": "/Downloads/sinapi-relatorios-mensais/SINAPI-2024-10-formato-xlsx.zip",
+   "Modified": "2024-11-12T12:53:43Z"
+  },
+  {
+   "FileLeafRef": "SINAPI-2024-11-formato-xlsx.zip",
+   "FileRef": "/Downloads/sinapi-relatorios-mensais/SINAPI-2024-11-formato-xlsx.zip",
+   "Modified": "2024-12-12T14:15:04Z"
+  },
+  {
+   "FileLeafRef": "SINAPI-2024-12-formato-xlsx.zip",
+   "FileRef": "/Downloads/sinapi-relatorios-mensais/SINAPI-2024-12-formato-xlsx.zip",
+   "Modified": "2025-01-13T12:54:24Z"
+  },
+  {
+   "FileLeafRef": "SINAPI-2025-01-formato-xlsx.zip",
+   "FileRef": "/Downloads/sinapi-relatorios-mensais/SINAPI-2025-01-formato-xlsx.zip",
+   "Modified": "2025-03-10T20:42:08Z"
+  },
+  {
+   "FileLeafRef": "SINAPI-2025-02-formato-xlsx.zip",
+   "FileRef": "/Downloads/sinapi-relatorios-mensais/SINAPI-2025-02-formato-xlsx.zip",
+   "Modified": "2025-03-13T13:46:28Z"
+  },
+  {
+   "FileLeafRef": "SINAPI-2025-03-formato-xlsx.zip",
+   "FileRef": "/Downloads/sinapi-relatorios-mensais/SINAPI-2025-03-formato-xlsx.zip",
+   "Modified": "2025-04-11T20:17:06Z"
+  },
+  {
+   "FileLeafRef": "SINAPI-2025-04-formato-xlsx.zip",
+   "FileRef": "/Downloads/sinapi-relatorios-mensais/SINAPI-2025-04-formato-xlsx.zip",
+   "Modified": "2025-05-09T16:55:40Z"
+  },
+  {
+   "FileLeafRef": "SINAPI-2025-05-formato-xlsx.zip",
+   "FileRef": "/Downloads/sinapi-relatorios-mensais/SINAPI-2025-05-formato-xlsx.zip",
+   "Modified": "2025-06-10T21:51:54Z"
+  },
+  {
+   "FileLeafRef": "SINAPI-2025-06-formato-xlsx.zip",
+   "FileRef": "/Downloads/sinapi-relatorios-mensais/SINAPI-2025-06-formato-xlsx.zip",
+   "Modified": "2025-07-11T16:53:14Z"
+  },
+  {
+   "FileLeafRef": "SINAPI-2025-07-formato-xlsx.zip",
+   "FileRef": "/Downloads/sinapi-relatorios-mensais/SINAPI-2025-07-formato-xlsx.zip",
+   "Modified": "2025-08-12T18:46:11Z"
+  },
+  {
+   "FileLeafRef": "SINAPI-2025-08-formato-xlsx.zip",
+   "FileRef": "/Downloads/sinapi-relatorios-mensais/SINAPI-2025-08-formato-xlsx.zip",
+   "Modified": "2025-09-10T17:59:31Z"
+  },
+  {
+   "FileLeafRef": "SINAPI-2025-09-formato-xlsx.zip",
+   "FileRef": "/Downloads/sinapi-relatorios-mensais/SINAPI-2025-09-formato-xlsx.zip",
+   "Modified": "2025-10-10T16:59:53Z"
+  },
+  {
+   "FileLeafRef": "SINAPI-2025-10-formato-xlsx.zip",
+   "FileRef": "/Downloads/sinapi-relatorios-mensais/SINAPI-2025-10-formato-xlsx.zip",
+   "Modified": "2025-12-22T15:03:18Z"
+  },
+  {
+   "FileLeafRef": "SINAPI-2025-11-formato-xlsx.zip",
+   "FileRef": "/Downloads/sinapi-relatorios-mensais/SINAPI-2025-11-formato-xlsx.zip",
+   "Modified": "2025-12-22T15:23:49Z"
+  },
+  {
+   "FileLeafRef": "SINAPI-2025-12-formato-xlsx.zip",
+   "FileRef": "/Downloads/sinapi-relatorios-mensais/SINAPI-2025-12-formato-xlsx.zip",
+   "Modified": "2026-01-09T19:23:38Z"
+  },
+  {
+   "FileLeafRef": "SINAPI-2026-01-formato-xlsx_Retificacao01.zip",
+   "FileRef": "/Downloads/sinapi-relatorios-mensais/SINAPI-2026-01-formato-xlsx_Retificacao01.zip",
+   "Modified": "2026-03-25T14:30:01Z"
+  },
+  {
+   "FileLeafRef": "SINAPI-2026-02-formato-xlsx_Retificacao01.zip",
+   "FileRef": "/Downloads/sinapi-relatorios-mensais/SINAPI-2026-02-formato-xlsx_Retificacao01.zip",
+   "Modified": "2026-03-25T14:32:10Z"
+  },
+  {
+   "FileLeafRef": "SINAPI-2026-03-formato-xlsx.zip",
+   "FileRef": "/Downloads/sinapi-relatorios-mensais/SINAPI-2026-03-formato-xlsx.zip",
+   "Modified": "2026-11-11T13:38:45Z"
+  },
+  {
+   "FileLeafRef": "SINAPI-2026-04-formato-xlsx.zip",
+   "FileRef": "/Downloads/sinapi-relatorios-mensais/SINAPI-2026-04-formato-xlsx.zip",
+   "Modified": "2026-11-11T15:02:15Z"
+  },
+  {
+   "FileLeafRef": "SINAPI-2026-05-formato-xlsx.zip",
+   "FileRef": "/Downloads/sinapi-relatorios-mensais/SINAPI-2026-05-formato-xlsx.zip",
+   "Modified": "2026-11-11T15:02:37Z"
+  },
+  {
+   "FileLeafRef": "SINAPI-2026-06-formato-xlsx.zip",
+   "FileRef": "/Downloads/sinapi-relatorios-mensais/SINAPI-2026-06-formato-xlsx.zip",
+   "Modified": "2026-11-11T15:02:38Z"
+  },
+  {
+   "FileLeafRef": "SINAPI-2026-07-formato-xlsx.zip",
+   "FileRef": "/Downloads/sinapi-relatorios-mensais/SINAPI-2026-07-formato-xlsx.zip",
+   "Modified": "2026-11-11T15:03:13Z"
+  },
+  {
+   "FileLeafRef": "SINAPI-2026-08-formato-xlsx.zip",
+   "FileRef": "/Downloads/sinapi-relatorios-mensais/SINAPI-2026-08-formato-xlsx.zip",
+   "Modified": "2026-11-11T15:04:18Z"
+  },
+  {
+   "FileLeafRef": "SINAPI-2026-09-formato-xlsx.zip",
+   "FileRef": "/Downloads/sinapi-relatorios-mensais/SINAPI-2026-09-formato-xlsx.zip",
+   "Modified": "2026-11-11T15:04:26Z"
+  },
+  {
+   "FileLeafRef": "SINAPI-2026-10-formato-xlsx.zip",
+   "FileRef": "/Downloads/sinapi-relatorios-mensais/SINAPI-2026-10-formato-xlsx.zip",
+   "Modified": "2026-11-12T19:46:35Z"
+  },
+  {
+   "FileLeafRef": "SINAPI-2026-11-formato-xlsx.zip",
+   "FileRef": "/Downloads/sinapi-relatorios-mensais/SINAPI-2026-11-formato-xlsx.zip",
+   "Modified": "2026-12-11T18:49:26Z"
+  }
+ ]
+}

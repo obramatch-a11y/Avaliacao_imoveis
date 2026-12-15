@@ -33,7 +33,7 @@ with TemporaryDirectory() as folder, sync_playwright() as p:
  t.fill('#etapas input','30;60')
  assert '100%' in t.inner_text('#exportPlan [role=alert]')
  t.fill('#etapas input','30;70')
- with t.expect_download() as dl:t.click('#exportPlan button')
+ with t.expect_download() as dl:t.click('#exportPlan button:not([type])')
  assert dl.value.path().read_bytes().startswith(b'PK')
  t.locator('#planejamento summary').last.click()
  for k,v in dict(fornecedor='Teste',preco='20',data='2025-01-01',observacao='Ensaio').items():t.fill('#quote [name='+k+']',v)

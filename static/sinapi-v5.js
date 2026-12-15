@@ -451,4 +451,42 @@
       }
     };
   };
+  // Itens imediatos de uma composição publicada, na MESMA versão (SHA-256) já usada no Orça.
+  // Serve de base para a composição adaptada; nada aqui altera o preço publicado.
+  window.sinapiBaseComposicao = async (b, code) => {
+    const { competencia, uf, regime, hash } = b.caixa || {};
+    if (!hash) throw Error("Consulte a CAIXA no Orça antes de adaptar uma composição.");
+    async function part(tipo) {
+      const params = { competencia, uf, regime, tipo };
+      const local = await cache(baseKey(params)).catch(() => null);
+      const doc = local?.hash === hash ? local : await lookup(params);
+      if (doc.hash !== hash)
+        throw Error("O arquivo foi alterado. Refaça a pesquisa antes de adaptar.");
+      return doc.registros;
+    }
+    const links = (await part("A")).filter((r) => r[0] === String(code));
+    if (!links.length) throw Error("Sem composição analítica para " + code);
+    const ins = new Map((await part("I")).map((r) => [r[0], r]));
+    const comp = new Map((await part("C")).map((r) => [r[0], r]));
+    const pai = comp.get(String(code));
+    const grupos = ["material", "mao de obra", "equipamento", "encargo"];
+    return {
+      codigo: String(code),
+      descricao: pai?.[1] || "",
+      unidade: pai?.[2] || "",
+      custo_publicado: pai?.[4] ?? null,
+      competencia, uf, regime, hash,
+      itens: links.map(([, kind, id, coef]) => {
+        const aux = kind === "COMPOSICAO",
+          r = (aux ? comp : ins).get(id) || [id, "Item " + id, "UN", "", null];
+        const g = norm(r[3] || "");
+        return {
+          tipo: aux ? "auxiliar" : grupos.includes(g) ? g : "outro",
+          codigo: id, descricao: r[1], unidade: r[2] || "UN", coeficiente: coef,
+          custo_unitario: r[4] ?? null,
+          fonte: "SINAPI " + competencia + " " + uf + " " + regime,
+        };
+      }),
+    };
+  };
 })();

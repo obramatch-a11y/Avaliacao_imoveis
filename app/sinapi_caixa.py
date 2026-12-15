@@ -4,6 +4,7 @@ import asyncio
 import hashlib
 import html
 import io
+import json
 import math
 import random
 import re
@@ -26,10 +27,11 @@ sinapi = APIRouter(prefix="/api/sinapi")
 HOST = "www.caixa.gov.br"
 PAGINA_OFICIAL = "https://www.caixa.gov.br/poder-publico/modernizacao-gestao/sinapi/Paginas/default.aspx"
 PAGINAS_CATALOGO = [PAGINA_OFICIAL]
-# Índice oficial (SharePoint REST) usado por projetos abertos de SINAPI. Em 15/12/2026 a única consulta de teste devolveu
-# 302 sem corpo (mesmo auto-302 do CDN), então só é lido com retentativa e nunca é exigido.
+# Índice oficial (SharePoint REST). Sem o cookie do desafio do edge responde 302; com ele devolve JSON paginado
+# (3.388 itens em 7 páginas em 15/12/2026). A leitura é opcional: sem catálogo vale o nome padrão.
 API_DOWNLOADS = (f"https://{HOST}/_api/web/lists/getbytitle('Downloads')/Items"
                  "?$select=FileLeafRef,FileRef,Modified&$filter=substringof('SINAPI',FileLeafRef)&$top=500")
+MAX_PAGINAS_INDICE = 10            # o índice real tem ~3.400 itens em 7 páginas de 500
 TENTATIVAS = 6                      # 1 tentativa + 5 novas, cada uma em conexão nova
 ESPERA_BASE, ESPERA_MAX = 0.5, 8.0  # backoff exponencial com jitter, em segundos
 RETENTAVEIS = {"auto302", "erro_rede", "http_429", "http_500", "http_502", "http_503", "http_504"}
@@ -229,6 +231,16 @@ def parse_catalogo(texto, base=PAGINA_OFICIAL):
     Retificação: 0 = original; "retificacao" sem número = 1; "retificacao-2" = 2.
     A validação com a página real da CAIXA ainda depende de acesso que o ambiente de teste não obteve.
     """
+    modificados = {}
+    try:
+        j = json.loads(texto)
+        itens = j.get("value") if isinstance(j, dict) else None
+    except (ValueError, AttributeError):
+        itens = None
+    if isinstance(itens, list):
+        for it in itens:
+            if isinstance(it, dict) and it.get("FileRef") and it.get("Modified"):
+                modificados[urljoin(base, str(it["FileRef"]))] = str(it["Modified"])
     texto = html.unescape(texto).replace("\\/", "/").replace("\\u002f", "/")
     saida, vistos = {}, set()
     for m in re.finditer(r"""[^"'\s<>()=]+?\.zip""", texto, re.I):
@@ -245,7 +257,8 @@ def parse_catalogo(texto, base=PAGINA_OFICIAL):
         ret = re.search(r"retific[a-z]*[-_ ]?(\d+)?", baixa) or re.search(r"[-_]r(\d+)(?=[-_.])", baixa)
         retificacao = (int(ret[1]) if ret[1] else 1) if ret else 0
         saida.setdefault(f"{comp[1]}-{comp[2]}", []).append(
-            dict(url=address, nome=nome, formato=formato, retificacao=retificacao))
+            dict(url=address, nome=nome, formato=formato, retificacao=retificacao,
+                 **({"modificado": modificados[address]} if address in modificados else {})))
     for lista in saida.values():
         lista.sort(key=lambda e: -e["retificacao"])
     return saida
@@ -258,34 +271,58 @@ def cliente():
                              headers={"Connection": "close"})
 
 
+def cookie_desafio(res, address):
+    """Cookie `nome=valor` do desafio do edge da CAIXA (Set-Cookie no auto-302). Só vale para o próprio host."""
+    if urlparse(address).hostname != HOST:
+        return None
+    for bruto in res.headers.get_list("set-cookie"):
+        par = bruto.split(";", 1)[0].strip()
+        if re.fullmatch(r"[A-Za-z0-9_.-]{1,40}=[A-Za-z0-9_.-]{0,80}", par):
+            return par
+    return None
+
+
 async def tentar(address, modo):
-    """Uma única tentativa. Devolve (corpo, motivo, status, cabeçalhos). Nunca segue redirecionamento."""
+    """Uma única tentativa. Devolve (corpo, motivo, status, cabeçalhos). Nunca segue redirecionamento.
+
+    O edge da CAIXA (Azion) responde 302 para a própria URL com `Set-Cookie: security=true`; repetir a mesma requisição
+    com esse cookie devolve o arquivo (medido em 15/12/2026). Isso é feito uma vez, só para o host da CAIXA."""
     cabecalho = {"Range": "bytes=0-3"} if modo == "sonda" else {}
+    if modo == "texto":
+        cabecalho["Accept"] = "application/json;odata=nometadata, text/html;q=0.8, */*;q=0.5"
     async with cliente() as client:
-        async with client.stream("GET", address, headers=cabecalho) as res:
-            st, hdr = res.status_code, dict(res.headers)
-            if st in (301, 302, 303, 307, 308):
-                alvo = urljoin(address, hdr.get("location", ""))
-                return None, ("auto302" if alvo == address else "redirecionamento_externo"), st, hdr
-            if st in (404, 410):
-                return None, f"http_{st}", st, hdr
-            if st >= 500 or st == 429:
-                return None, f"http_{st}", st, hdr
-            if st not in (200, 206):
-                return None, f"http_{st}", st, hdr
-            limite = 4 if modo == "sonda" else (2 * 1024**2 if modo == "texto" else MAX_BYTES)
-            buf = bytearray()
-            async for chunk in res.aiter_bytes(65536):
-                buf.extend(chunk)
-                if modo == "sonda" and len(buf) >= 4:
-                    break
-                if len(buf) > limite:
-                    if modo == "zip":
-                        raise Excede()
-                    break
-            if modo != "texto" and bytes(buf[:4]) != b"PK\x03\x04":
-                return None, "nao_zip", st, hdr
-            return bytes(buf), "ok", st, hdr
+        desafio = None
+        for volta in range(2):
+            async with client.stream("GET", address, headers=dict(cabecalho, **({"Cookie": desafio} if desafio else {}))) as res:
+                st, hdr = res.status_code, dict(res.headers)
+                if st in (301, 302, 303, 307, 308):
+                    alvo = urljoin(address, hdr.get("location", ""))
+                    if alvo == address and volta == 0 and (desafio := cookie_desafio(res, address)):
+                        continue
+                    return None, ("auto302" if alvo == address else "redirecionamento_externo"), st, hdr
+                if desafio:
+                    hdr["x-cookie-desafio"] = "1"
+                return await _ler(res, st, hdr, modo)
+    return None, "auto302", 302, {}
+
+
+async def _ler(res, st, hdr, modo):
+    """Corpo da resposta já sem redirecionamento."""
+    if st in (404, 410) or st >= 500 or st == 429 or st not in (200, 206):
+        return None, f"http_{st}", st, hdr
+    limite = 4 if modo == "sonda" else (2 * 1024**2 if modo == "texto" else MAX_BYTES)
+    buf = bytearray()
+    async for chunk in res.aiter_bytes(65536):
+        buf.extend(chunk)
+        if modo == "sonda" and len(buf) >= 4:
+            break
+        if len(buf) > limite:
+            if modo == "zip":
+                raise Excede()
+            break
+    if modo != "texto" and bytes(buf[:4]) != b"PK\x03\x04":
+        return None, "nao_zip", st, hdr
+    return bytes(buf), "ok", st, hdr
 
 
 async def com_retentativa(address, modo, log, tentativas=TENTATIVAS):
@@ -300,7 +337,8 @@ async def com_retentativa(address, modo, log, tentativas=TENTATIVAS):
                             erro=type(exc).__name__, ms=int((time.monotonic() - inicio) * 1000)))
         else:
             log.append(dict(url=address, modo=modo, tentativa=n, status=st, motivo=motivo,
-                            ms=int((time.monotonic() - inicio) * 1000)))
+                            ms=int((time.monotonic() - inicio) * 1000),
+                            **({"cookie_desafio": True} if hdr.get("x-cookie-desafio") else {})))
         if motivo == "ok":
             return corpo, hdr
         if motivo not in RETENTAVEIS or n == tentativas:
@@ -324,11 +362,23 @@ async def catalogo(log, forcar=False):
             dados.setdefault(k, []).extend(v)
         extras += [urljoin(pagina, p) for p in re.findall(r"""/_api/web/[^"'\s<>]+""", html.unescape(texto))][:3]
     for api_url in dict.fromkeys(extras):
-        if urlparse(api_url).hostname != HOST:
-            continue
-        corpo, _ = await com_retentativa(api_url, "texto", log, tentativas=2)
-        for k, v in (parse_catalogo(corpo.decode("utf-8", "replace"), api_url).items() if corpo else []):
-            dados.setdefault(k, []).extend(v)
+        proxima = api_url
+        for _pagina in range(MAX_PAGINAS_INDICE):
+            if not proxima or urlparse(proxima).hostname != HOST:
+                break
+            corpo, _ = await com_retentativa(proxima, "texto", log, tentativas=2)
+            if not corpo:
+                break
+            texto = corpo.decode("utf-8", "replace")
+            for k, v in parse_catalogo(texto, proxima).items():
+                dados.setdefault(k, []).extend(v)
+            proxima = None
+            try:
+                link = json.loads(texto).get("odata.nextLink")
+            except (ValueError, AttributeError):
+                link = None
+            if link:
+                proxima = urljoin(api_url, str(link)).replace("http://", "https://", 1)
     for lista in dados.values():
         lista.sort(key=lambda e: -e["retificacao"])
     if dados:
@@ -359,7 +409,7 @@ async def resolver(month, log, tentativas=TENTATIVAS, com_catalogo=True):
         corpo, hdr = await com_retentativa(cand["url"], "sonda", log,
                                            min(tentativas, 3) if cand["origem"] == "especulativo" else tentativas)
         if corpo:
-            return dict(cand, publicado=(hdr or {}).get("last-modified"))
+            return dict(cand, publicado=(hdr or {}).get("last-modified") or cand.get("modificado"))
     return None
 
 

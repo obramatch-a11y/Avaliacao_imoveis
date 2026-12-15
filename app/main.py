@@ -20,6 +20,7 @@ from app.scrapers.olx import OLXScraper
 from app.cub import router as boletins_router
 from app.sinapi_caixa import router as caixa_router, sinapi as sinapi_router
 from app.orca_xlsx import orca as orca_router
+import app.orca_pdf  # noqa: F401  registra /api/orca/pdf e /api/orca/composicao no mesmo roteador
 from app.laboratorio import router as laboratorio_router
 
 FONTES = {"olx": OLXScraper, "chaves": ChavesNaMaoMCPScraper}

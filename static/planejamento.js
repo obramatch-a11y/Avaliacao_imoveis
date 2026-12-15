@@ -15,6 +15,16 @@ window.planejamento = (root, b, save) => {
     L: "Lucro",
     I: "Tributos",
   };
+  const metaFields = {
+    titulo: "Título do orçamento",
+    obra: "Obra",
+    local: "Local",
+    cliente: "Cliente",
+    responsavel: "Responsável técnico",
+    registro: "Registro profissional (CREA/CAU)",
+    art: "ART/RRT",
+  };
+  plan.meta ??= {};
   box.innerHTML = `<h3>Planejamento e compras</h3><details><summary>Cronograma e Excel com fórmulas</summary>
  <p>Informe o BDI geral desta exportação em %. Use zero nas parcelas inaplicáveis. Confira o regime e os custos já incluídos.</p>
  <form id="exportPlan"><div class="grid2">${Object.entries(fields)
@@ -24,12 +34,18 @@ window.planejamento = (root, b, save) => {
    )
    .join("")}</div>
  <h4>Distribuição mensal por etapa</h4><p>Separe os meses por ponto e vírgula. Exemplo 30;70. Cada etapa deve somar 100%. Deixe todas em branco para exportar sem cronograma.</p>
- <div id="etapas"></div><p id="prev" role="status"></p><button>Baixar Excel com fórmulas</button><p role="alert"></p></form></details>
+ <div id="etapas"></div>
+ <h4>Dados do documento (PDF)</h4><p>Aparecem no cabeçalho e na assinatura do PDF. Nada aqui altera os cálculos.</p>
+ <div class="grid2">${Object.entries(metaFields)
+   .map(([k, v]) => `<label class="f">${v}<input name="meta_${k}" maxlength="200"></label>`)
+   .join("")}</div>
+ <p id="prev" role="status"></p><button>Baixar Excel com fórmulas</button> <button type="button" id="baixarPdf">Baixar PDF profissional</button><p role="alert"></p></form></details>
  <details><summary>Cotações por serviço</summary><p>Valores para análise. A referência aceita permanece inalterada.</p>
  <label class="f">Serviço<select id="servico"></select></label>
  <form id="quote"><div class="grid2"><label class="f">Fornecedor<input required name="fornecedor"></label><label class="f">Preço unitário (R$)<input required type="number" min="0.000001" step="any" name="preco"></label><label class="f">Data<input required type="date" name="data"></label><label class="f">Válida até<input type="date" name="validade"></label><label class="f">Fonte e condições<input required name="observacao"></label><label>Frete incluído <input name="frete_incluso" type="checkbox"></label></div><button>Registrar cotação</button></form><div id="lista" aria-live="polite"></div></details>`;
   const form = $("#exportPlan");
   for (const k in fields) form.elements[k].value = plan.bdi[k] ?? "";
+  for (const k in metaFields) form.elements["meta_" + k].value = plan.meta[k] ?? "";
   const inputs = stages.map((etapa) => {
     const label = document.createElement("label"),
       input = document.createElement("input");
@@ -41,7 +57,11 @@ window.planejamento = (root, b, save) => {
     return input;
   });
   function read() {
-    const servicos = b.lines.map((l) => ({
+    const comp = window.composicoesOrca?.paraExportacao(b.lines, b.composicoes || []) || {
+      servicos: [],
+      composicoes: [],
+    };
+    const servicos = b.lines.map((l, i) => ({
       etapa: l.stage || "Sem etapa",
       codigo: l.accepted || l.code || "",
       descricao: l.desc,
@@ -51,6 +71,7 @@ window.planejamento = (root, b, save) => {
         (!l.rejected && l.accepted
           ? l.options.find((x) => x.ok && x.code === l.accepted)?.price
           : null) ?? null,
+      ...(comp.servicos[i] || {}),
     }));
     const missing = servicos.filter((s) => s.custo_unitario == null).length;
     $("#prev").textContent = missing
@@ -58,6 +79,16 @@ window.planejamento = (root, b, save) => {
       : "Todos os serviços têm preço confirmado.";
     const body = {
       servicos,
+      composicoes: comp.composicoes,
+      meta: {
+        ...Object.fromEntries(
+          Object.keys(metaFields).map((k) => [k, form.elements["meta_" + k].value]),
+        ),
+        uf: b.uf,
+        competencia: b.month,
+        regime: b.regime,
+        hash: b.hash,
+      },
       bdi: Object.fromEntries(
         Object.keys(fields).map((k) => [k, form.elements[k].valueAsNumber]),
       ),
@@ -90,6 +121,9 @@ window.planejamento = (root, b, save) => {
       Object.keys(fields).map((k) => [k, form.elements[k].value]),
     );
     plan.distrib = inputs.map((x, i) => ({ etapa: stages[i], raw: x.value }));
+    plan.meta = Object.fromEntries(
+      Object.keys(metaFields).map((k) => [k, form.elements["meta_" + k].value]),
+    );
     save();
     try {
       read();
@@ -103,30 +137,36 @@ window.planejamento = (root, b, save) => {
   } catch (e) {
     $("p[role=alert]").textContent = e.message;
   }
-  form.onsubmit = async (ev) => {
-    ev.preventDefault();
-    const btn = form.querySelector("button");
+  async function baixar(rota, nome, btn) {
     btn.disabled = true;
     try {
       const body = read();
-      const res = await fetch("/api/orca/xlsx", {
+      const res = await fetch(rota, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
-      if (!res.ok)
-        throw Error((await res.json()).detail || "Revise o orçamento.");
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({}));
+        throw Error(j.erro || j.detail || "Revise o orçamento.");
+      }
       const a = document.createElement("a");
       a.href = URL.createObjectURL(await res.blob());
-      a.download = "Orca.xlsx";
+      a.download = nome;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+      $("p[role=alert]").textContent = "";
     } catch (e) {
       $("p[role=alert]").textContent = e.message;
     } finally {
       btn.disabled = false;
     }
+  }
+  form.onsubmit = (ev) => {
+    ev.preventDefault();
+    return baixar("/api/orca/xlsx", "Orca.xlsx", form.querySelector("button:not([type])"));
   };
+  $("#baixarPdf").onclick = (ev) => baixar("/api/orca/pdf", "Orca.pdf", ev.target);
   const sel = $("#servico"),
     q = $("#quote");
   b.lines.forEach((l, i) =>
