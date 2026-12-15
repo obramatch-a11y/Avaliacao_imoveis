@@ -89,3 +89,7 @@ Incorporados %AS, origens dos dados e novas abas de Excel, navegação de ativid
 
 ## 15/12/2026 · NBR 12721 no evolutivo
 - Avisos do CUB sem as parcelas do 8.3.5 e do coeficiente fora do 5.7.3; assistente de projeto-padrão; fórmula 8.3.1.1.3 da 14653-2 (API). Ver VALIDACAO_NORMAS.md.
+
+## 15/12/2026 · Tela do custo a partir do CUB
+- Evolutivo ganhou o bloco 'Montar o custo por m² a partir do CUB' (NBR 14653-2, 8.3.1.1.3): calcula, mostra a memória e leva o valor para a benfeitoria escolhida, marcando base CUB, parcelas incluídas (só se alguma parcela foi informada) e anexando a memória à justificativa. Com só o CUB, alerta que os itens do 8.3.5 continuam faltando.
+- e2e tests/e2e/evolutivo_cub_formula.py (320/390/1366 px) sem falhas; evolutivo_12721.py e evolutivo_v51.py seguem sem falhas.
