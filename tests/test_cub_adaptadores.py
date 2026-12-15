@@ -207,7 +207,7 @@ def test_adaptador_http_e_uf_e_competencia():
 def test_registro_e_status_das_27_ufs():
     st = ad.status_ufs()
     assert [l["uf"] for l in st] == ad.UFS and len(st) == 27
-    assert {l["uf"] for l in st if l["adaptador"]} == set(ad.REGISTRO) == cub.CBIC_UFS
+    assert {l["uf"] for l in st if l["adaptador"]} == set(ad.REGISTRO) == cub.CBIC_UFS | {"SP"}
     assert all(not l["testado"] for l in st)            # ninguém é "testado" sem fixture real
     with pytest.raises(ValueError):
         ad.registrar(ad.AdaptadorPorModelo("XX", "x", "", ""))
@@ -292,3 +292,35 @@ def test_listagem_sem_a_competencia_ou_via_http_ou_ambigua():
 
 def test_tipos_de_adaptador_no_registro():
     assert ad.REGISTRO["BA"].tipo == ad.REGISTRO["PR"].tipo == "página" and ad.REGISTRO["CE"].tipo == "CBIC"
+
+
+def test_mg_candidatas_usam_pasta_do_mes_seguinte():
+    a = ad.AdaptadorMG()
+    assert a.candidatas("2025-04") == ["https://sinduscon-mg.org.br/wp-content/uploads/2025/05/tabela_cub_abril_2025.pdf"]
+    assert a.candidatas("2025-12") == ["https://sinduscon-mg.org.br/wp-content/uploads/2026/01/tabela_cub_dezembro_2025.pdf"]
+    assert len(a.candidatas("2025-03")) == 2
+
+
+def test_mg_localiza_a_primeira_candidata_que_existe():
+    a = ad.AdaptadorMG()
+    visto = []
+
+    def h(req):
+        visto.append(str(req.url))
+        return httpx.Response(200 if "mar%C3%A7o" in str(req.url) or "março" in str(req.url) else 404, content=b"x")
+
+    async def go():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(h)) as c:
+            return await a.localizar(c, "2025-03")
+    assert "março" in asyncio.run(go()) and len(visto) == 2
+    with pytest.raises(LookupError):
+        async def nada():
+            async with httpx.AsyncClient(transport=httpx.MockTransport(lambda r: httpx.Response(404))) as c:
+                return await a.localizar(c, "2025-04")
+        asyncio.run(nada())
+
+
+def test_sp_casa_ano_e_mes_e_registro():
+    assert ad.casa_sp("CUB-Novembro-2026.pdf", "2026", 11) and ad.casa_sp("cub_2026-11.pdf", "2026", 11)
+    assert not ad.casa_sp("cub_2026-10.pdf", "2026", 11) and not ad.casa_sp("cub_2025-11.pdf", "2026", 11)
+    assert {"MG", "SP"} <= set(ad.REGISTRO) and ad.REGISTRO["MG"].tipo == "modelo"

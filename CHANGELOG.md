@@ -61,3 +61,9 @@ Laboratório de regressão, busca lexical, leitura seletiva SINAPI, boletins CUB
 ### V5 · conferência de custos e acesso ao ensino
 
 Incorporados %AS, origens dos dados e novas abas de Excel, navegação de atividades e modos de orientação. A classificação ABC é configurável. A exportação não autoriza substituir o custo publicado pelo resultado de uma decomposição.
+
+## 15/12/2026 · Soluções para pendências (PR #4)
+- CUB: adaptador MG por modelo (pasta = mês seguinte; março tentado com e sem cedilha) e SP pela página oficial. **Ambos sem fixture real**: padrão visto só por pesquisa; marcados como não testados com PDF real.
+- SINAPI: o catálogo passa a ler o índice SharePoint da CAIXA (`API_DOWNLOADS`) com retentativa. Uma única consulta real autorizada devolveu **302 sem corpo**; não foi repetida. Testado só com respostas simuladas.
+- P03: `scripts/pncp_coleta_orcamentos.py` filtra descrições humanas (descarta cópia literal, código inexistente, curta, duplicada). A coleta em rede ficou para quem rodar.
+- CE, RN, PI, MA, SE: sem fonte oficial em arquivo achada; dependem de PDF enviado pelo Sinduscon.

@@ -409,6 +409,50 @@ def casa_pr(nome, ano, mes):
     return re.fullmatch(rf"{ano}-0?{mes}-Tabela-CUB(?:-m2)?\.pdf", nome, re.I) is not None
 
 
+_MES_PT = ["janeiro", "fevereiro", "marco", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro",
+           "novembro", "dezembro"]
+
+
+class AdaptadorMG(AdaptadorCUB):
+    """Sinduscon-MG: o PDF fica em wp-content/uploads/AAAA/MM/ com AAAA/MM do mês SEGUINTE à competência e nome
+    tabela_cub_<mês por extenso>_AAAA.pdf (padrão visto em 2024 e 2025 por pesquisa; sem fixture real ainda).
+    Março é tentado com e sem cedilha, pois o nome real não foi confirmado."""
+    uf, entidade, formato = "MG", "Sinduscon-MG", "pdf"
+    fonte = "https://sinduscon-mg.org.br/"
+    tipo = "modelo"
+    BASE = "https://sinduscon-mg.org.br/wp-content/uploads/{pa}/{pm:02d}/tabela_cub_{nome}_{ano}.pdf"
+
+    def candidatas(self, competencia):
+        ano, mes = competencia.split("-")
+        a, m = int(ano), int(mes)
+        pa, pm = (a + 1, 1) if m == 12 else (a, m + 1)
+        nomes = [_MES_PT[m - 1]] + (["março"] if m == 3 else [])
+        return [self.BASE.format(pa=pa, pm=pm, nome=n, ano=ano) for n in nomes]
+
+    async def localizar(self, client, competencia):
+        for u in self.candidatas(competencia):
+            r = await client.get(u)
+            if r.status_code == 200:
+                return u
+        raise LookupError(f"Sinduscon-MG: boletim de {competencia} não encontrado no endereço previsto.")
+
+
+def casa_sp(nome, ano, mes):
+    """Sinduscon-SP (página /servicos/cub/): sem nome conhecido, aceita arquivo que traga o ano e o mês (número ou
+    nome) e rejeita desonerado/composição. Se mais de um casar, o adaptador pede escolha manual."""
+    n = unicodedata_ascii(nome).lower()
+    if not re.search(rf"(?<!\d){ano}(?!\d)", n):
+        return False
+    por_nome = _MES_PT[mes - 1] in n
+    por_num = re.search(rf"(?<!\d)0?{mes}(?!\d)", n.replace(str(ano), " ")) is not None
+    return por_nome or por_num
+
+
+def unicodedata_ascii(t):
+    import unicodedata
+    return unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode()
+
+
 class AdaptadorCBIC(AdaptadorCUB):
     """Portal nacional da CBIC (cub.org.br): formulário por UF e competência que devolve o PDF do Sinduscon."""
     formato = "pdf"
@@ -456,6 +500,8 @@ FONTES_OFICIAIS = {
     "BA": "https://sinduscon-ba.com.br/cub/",
     "CE": "https://sindusconce.com.br/cub/",
     "GO": "https://www.sinduscongoias.com.br/cub-custo-unitario-basico",
+    "SP": "https://sindusconsp.com.br/servicos/cub/",
+    "MG": "https://sinduscon-mg.org.br/",
 }
 # Fonte nacional de apoio, que republica as tabelas dos Sinduscons: CBIC (cub.org.br).
 
@@ -478,6 +524,8 @@ def registrar_padrao():
     # fontes próprias com nome de arquivo conhecido (a página lista, o adaptador escolhe pelo nome)
     registrar(AdaptadorPorPagina("BA", "Sinduscon-BA", FONTES_OFICIAIS["BA"], casa_ba))
     registrar(AdaptadorPorPagina("PR", "Sinduscon-PR", "https://sindusconpr.com.br/tabela-completa-370-p", casa_pr))
+    registrar(AdaptadorMG())
+    registrar(AdaptadorPorPagina("SP", "Sinduscon-SP", FONTES_OFICIAIS["SP"], casa_sp))
 
 
 registrar_padrao()

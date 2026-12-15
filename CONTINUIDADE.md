@@ -70,3 +70,9 @@ Próximos passos incluem comparar versões SINAPI, verificar regimes e outros bo
 
 ## V5.1 · laboratório e auditoria · 15/12/2026
 Branch v5.1/e1-claude-sync (a partir de 02108ee). Reproduzir: `python -m pytest -q tests/test_laboratorio_v51.py tests/test_auditoria_independente.py`. Falta: tela do laboratório para CV/bootstrap, Box-Cox, validação espacial, embeddings neurais opcionais.
+
+## 15/12/2026 · Soluções para pendências (PR #4)
+- CUB: adaptador MG por modelo (pasta = mês seguinte; março tentado com e sem cedilha) e SP pela página oficial. **Ambos sem fixture real**: padrão visto só por pesquisa; marcados como não testados com PDF real.
+- SINAPI: o catálogo passa a ler o índice SharePoint da CAIXA (`API_DOWNLOADS`) com retentativa. Uma única consulta real autorizada devolveu **302 sem corpo**; não foi repetida. Testado só com respostas simuladas.
+- P03: `scripts/pncp_coleta_orcamentos.py` filtra descrições humanas (descarta cópia literal, código inexistente, curta, duplicada). A coleta em rede ficou para quem rodar.
+- CE, RN, PI, MA, SE: sem fonte oficial em arquivo achada; dependem de PDF enviado pelo Sinduscon.

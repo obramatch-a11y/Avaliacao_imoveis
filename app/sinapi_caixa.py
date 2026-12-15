@@ -26,6 +26,10 @@ sinapi = APIRouter(prefix="/api/sinapi")
 HOST = "www.caixa.gov.br"
 PAGINA_OFICIAL = "https://www.caixa.gov.br/poder-publico/modernizacao-gestao/sinapi/Paginas/default.aspx"
 PAGINAS_CATALOGO = [PAGINA_OFICIAL]
+# Índice oficial (SharePoint REST) usado por projetos abertos de SINAPI. Em 15/12/2026 a única consulta de teste devolveu
+# 302 sem corpo (mesmo auto-302 do CDN), então só é lido com retentativa e nunca é exigido.
+API_DOWNLOADS = (f"https://{HOST}/_api/web/lists/getbytitle('Downloads')/Items"
+                 "?$select=FileLeafRef,FileRef,Modified&$filter=substringof('SINAPI',FileLeafRef)&$top=500")
 TENTATIVAS = 6                      # 1 tentativa + 5 novas, cada uma em conexão nova
 ESPERA_BASE, ESPERA_MAX = 0.5, 8.0  # backoff exponencial com jitter, em segundos
 RETENTAVEIS = {"auto302", "erro_rede", "http_429", "http_500", "http_502", "http_503", "http_504"}
@@ -310,7 +314,7 @@ async def catalogo(log, forcar=False):
     """Catálogo {competencia: [entradas]} lido da página oficial. Vazio se o portal não deixar ler."""
     if not forcar and _catalogo["dados"] and time.monotonic() - _catalogo["quando"] < 3600:
         return _catalogo["dados"]
-    dados, extras = {}, []
+    dados, extras = {}, [API_DOWNLOADS]
     for pagina in PAGINAS_CATALOGO:
         corpo, _ = await com_retentativa(pagina, "texto", log, tentativas=3)
         if not corpo:
@@ -319,7 +323,7 @@ async def catalogo(log, forcar=False):
         for k, v in parse_catalogo(texto, pagina).items():
             dados.setdefault(k, []).extend(v)
         extras += [urljoin(pagina, p) for p in re.findall(r"""/_api/web/[^"'\s<>]+""", html.unescape(texto))][:3]
-    for api_url in extras:
+    for api_url in dict.fromkeys(extras):
         if urlparse(api_url).hostname != HOST:
             continue
         corpo, _ = await com_retentativa(api_url, "texto", log, tentativas=2)

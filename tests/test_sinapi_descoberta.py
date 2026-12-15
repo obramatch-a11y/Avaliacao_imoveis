@@ -89,7 +89,7 @@ def test_auto302_depois_200_usa_conexao_nova_e_backoff(rede):
     assert achado and [e["motivo"] for e in log if e["modo"] == "sonda"] == ["auto302", "auto302", "ok"]
     assert len(rede["esperas"]) == 2 and all(0.3 <= e <= ca.ESPERA_MAX for e in rede["esperas"])
     assert rede["clientes"] >= 3                       # uma conexão nova por tentativa
-    assert not any(c[0] != u and c[0] != ca.PAGINA_OFICIAL for c in rede["chamadas"])  # nunca seguiu o redirecionamento
+    assert not any(c[0] not in (u, ca.PAGINA_OFICIAL, ca.API_DOWNLOADS) for c in rede["chamadas"])  # nunca seguiu o redirecionamento
 
 
 def test_auto302_permanente_vira_404_semantico(rede):
@@ -285,3 +285,23 @@ def test_retificacao_especulativa_so_depois_do_padrao(rede):
     assert ca._meta["2026-04"]["retificacao"] == 2 and ca._meta["2026-04"]["origem"] == "especulativo"
     ordem = [c[0] for c in rede["chamadas"]]
     assert ordem.index(padrao("2026-04")) < ordem.index(r)
+
+
+def test_catalogo_le_indice_sharepoint_com_retentativa(rede):
+    """O índice JSON da CAIXA lista arquivos; o primeiro 302 é repetido e as retificações vêm ordenadas."""
+    corpo = json.dumps({"value": [
+        {"FileLeafRef": "SINAPI-2026-11-formato-xlsx.zip", "FileRef": "/Downloads/sinapi-relatorios-mensais/SINAPI-2026-11-formato-xlsx.zip"},
+        {"FileLeafRef": "x", "FileRef": "/Downloads/sinapi-relatorios-mensais/SINAPI-2026-11-formato-xlsx_Retificacao01.zip"},
+        {"FileLeafRef": "x", "FileRef": "/Outro/SINAPI-2026-11-formato-xlsx.zip"},
+    ]})
+    rede["rotas"][ca.API_DOWNLOADS] = [httpx.Response(302), httpx.Response(200, content=corpo.encode())]
+    dados = asyncio.run(ca.catalogo([], forcar=True))
+    assert [e["retificacao"] for e in dados["2026-11"]] == [1, 0]
+    assert all(e["url"].startswith(BASE) for e in dados["2026-11"])
+    assert len(rede["esperas"]) >= 1
+
+
+def test_catalogo_segue_sem_indice(rede):
+    """Se o índice só devolver 302, o catálogo fica vazio e nada quebra."""
+    rede["rotas"][ca.API_DOWNLOADS] = [httpx.Response(302)]
+    assert asyncio.run(ca.catalogo([], forcar=True)) == {}
