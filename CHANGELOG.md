@@ -2,6 +2,7 @@
 - Download da CAIXA com retentativa contra o auto-302 do CDN: até 6 tentativas, cada uma em conexão nova, backoff de 0,5 a 8 s com jitter, sonda `Range: bytes=0-3` antes do ZIP. O redirecionamento nunca é seguido.
 - Catálogo de competências lido da página oficial (`parse_catalogo`), retificações `_RetificacaoNN` (maior vence), padrão `SINAPI-AAAA-MM-formato-xlsx.zip` só como último recurso. Rotas novas: `GET /api/sinapi/ultima`, `GET /api/custos/caixa/diagnostico`, `GET /api/custos/caixa/comparar`. Resposta de `/referencias` ganhou `retificacao`, `origem`, `publicado`, `link_oficial`.
 - Competência inexistente responde 404 semântico com o link oficial para o upload manual. Rede e 5xx seguem 503.
+- Estatística de arredondamento (truncar parcela = 100% em PE, SP e BA, nov/2026 SD) e varredura das 27 UFs × 3 regimes com pico de ~210 MiB.
 - Sem migração. Para voltar, reverter o commit.
 
 # 13/12/2026 • incremento de confiabilidade

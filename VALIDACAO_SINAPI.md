@@ -36,3 +36,17 @@ Consultas a outubro, setembro, agosto, julho e janeiro de 2026, dezembro e junho
 **Plano B.** O erro 404 traz o link oficial e o upload manual (POST) continua com conferência por SHA-256.
 
 **Medição de memória.** Pico de RSS devolvido nas rotas novas (`pico_rss_mb`). Valores com ZIP real ainda não registrados.
+
+## V5.1 · arredondamento e 27 UFs (nov/2026, SD)
+
+**Regra de arredondamento.** `scripts/estatistica_arredondamento.py` recalcula cada composição como soma de coeficiente × custo publicado do item (auxiliares com o custo publicado, sem recalcular em cascata) e compara com o custo publicado em centavos. Itens sem custo publicado na UF excluem a composição (custo ausente não vira zero).
+
+|UF|Avaliadas|Excluídas por item sem custo|Sem arredondar|Arredondar parcela|Truncar parcela|
+|---|---:|---:|---:|---:|---:|
+|PE|6.272|2.278|17,06%|21,06%|**100%**|
+|SP|8.548|2|15,36%|20,46%|**100%**|
+|BA|8.153|397|15,38%|20,51%|**100%**|
+
+Em nov/2026, regime SD, nas 3 UFs, truncar cada parcela a centavos reproduziu todas as 22.973 composições avaliadas. Isso vale para esse mês, regime e UFs. Não é declarado como regra nacional: faltam os regimes CD e SE, outras UFs e outros meses. Testes: `tests/test_sinapi_arredondamento.py` (fixture de 60 casos, 20 por UF, sempre roda) e, com `SINAPI_ZIP`, todas as composições das 3 UFs.
+
+**27 UFs × SD/CD/SE.** `extract()` tipo C rodou nas 81 combinações em ~180 s, com **pico de RSS de ~206 a 210 MiB** no processo de teste (inclui o ZIP de 16 MiB na memória), abaixo dos 512 MiB do Render. Nenhuma combinação veio vazia. Medido no sandbox de nuvem, não no Render.
