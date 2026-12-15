@@ -11,7 +11,7 @@ with sync_playwright() as p:
         t.evaluate("""()=>{const P=IE.novoProjeto('Lab'); IE.P=P;
           P.variaveis=P.variaveis.filter(v=>['valor_unitario','area_privativa','quartos'].includes(v.campo));
           P.variaveis.forEach(v=>{v.papel=v.campo==='valor_unitario'?'dependente':'independente'});
-          P.amostras=Array.from({length:24},(_,i)=>{const a=50+i*3+(i%4),u=5000+i*40+((i*7)%5)*60;return {id:i+1,usar:true,natureza:'oferta',tipo:'Apartamento',area_privativa:a,quartos:1+(i%3),valor_total:u*a,hist:[],_orig:{}}});
+          P.amostras=Array.from({length:24},(_,i)=>{const a=50+i*3+(i%4),u=5000+i*40+((i*7)%5)*60;return {id:i+1,usar:true,natureza:'oferta',tipo:'Apartamento',area_privativa:a,quartos:1+(i%3),valor_total:u*a,latitude:-8.1+(i%6)*0.004,longitude:-34.9+Math.floor(i/6)*0.004,hist:[],_orig:{}}});
           location.hash='laboratorio';}""")
         try:
             t.wait_for_selector("#lab-run"); t.eval_on_selector("#lab-run","e=>{for(let x=e;x;x=x.parentElement)if(x.tagName==='DETAILS')x.open=true}")
@@ -23,6 +23,8 @@ with sync_playwright() as p:
             t.locator(".lab-focus [role=status]").filter(has_text="válidas de 100").wait_for()
             txt=t.inner_text(".lab-focus")
             if "Validação cruzada" not in txt: falhas.append(f"{w}: sem CV: "+txt[:150])
+            if "Box-Cox da resposta" not in txt: falhas.append(f"{w}: sem Box-Cox")
+            if "I de Moran" not in txt or "indisponível" in txt.split("I de Moran")[1][:20]: falhas.append(f"{w}: sem Moran")
             sobra=t.evaluate("document.documentElement.scrollWidth-document.documentElement.clientWidth")
             if sobra>2: falhas.append(f"{w}: rolagem horizontal {sobra}px")
             if w==390: t.screenshot(path="/tmp/lab390.png")

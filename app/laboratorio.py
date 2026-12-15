@@ -117,7 +117,34 @@ def candidato(corpo, *, reamostrar=False):
         cv = {k: r[k] for k in ("k", "repeticoes", "semente", "n_predicoes", "rmse", "mae", "r2_fora_da_amostra")} | {"dobras_descartadas": len(r["dobras_descartadas"])}
     except (ValueError, ArithmeticError):
         cv = None   # sem validação cruzada quando o ajuste por dobras não é possível; nada é preenchido
+    # Box-Cox da resposta na escala original (diagnóstico; a transformação continua escolhida em Variáveis)
+    bc = None
+    try:
+        from .estatistica import box_cox
+        L = mat["linhas"]; nomes_x = [c["nome"] for c in mat["colunas"]]
+        y_orig = [_num(_valor_bruto(r, dep)) for r in regs]
+        if all(v is not None and v > 0 for v in y_orig) and len(y_orig) == len(L):
+            bc = box_cox(y_orig, {nx: [l["x"][nx] for l in L] for nx in nomes_x})
+            bc["transformacao_atual"] = dep.get("transformacao", "nenhuma")
+    except (ValueError, ArithmeticError):
+        bc = None
+    # I de Moran dos resíduos, só com coordenadas em pelo menos 80% das amostras (nunca completa coordenada)
+    mo = {"disponivel": False, "motivo": "Menos de 80% das amostras têm latitude e longitude."}
+    try:
+        from .estatistica import moran
+        res = {str(o["id"]): o["residuo"] for o in saida["observacoes"] if o.get("residuo") is not None}
+        pares = []
+        for r in regs:
+            la, lo = _num(r.get("latitude")), _num(r.get("longitude"))
+            if la is not None and lo is not None and -90 <= la <= 90 and -180 <= lo <= 180 and str(r["id"]) in res:
+                pares.append((res[str(r["id"])], (la, lo)))
+        if len(pares) >= max(8, 0.8 * len(regs)):
+            mo = {"disponivel": True, **moran([p[0] for p in pares], [p[1] for p in pares], k=min(5, len(pares) - 1),
+                                              permutacoes=499, semente=0), "com_coordenadas": len(pares), "total": len(regs)}
+    except (ValueError, ArithmeticError) as exc:
+        mo = {"disponivel": False, "motivo": str(exc)}
     return {
+        "box_cox": bc, "moran": mo,
         "cv": cv, "assinatura": mat["assinatura"], "falta": falta, "estimativa": centro,
         "ic": e.get("escala_original", {}).get("ic"), "precisao80": e.get("grau_precisao_ic80"),
         "fora": [k for k, v in e.get("extrapolacao", {}).items() if not v["dentro"]],

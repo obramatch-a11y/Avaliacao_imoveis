@@ -607,3 +607,159 @@ def bootstrap_coeficientes(y: Sequence[float], colunas: dict[str, Sequence[float
         out[nm] = {"inferior": percentil(col, a * 100), "superior": percentil(col, (1 - a) * 100)}
     return {"b": b, "validas": len(amostras), "descartadas": descartadas, "nivel": nivel, "semente": semente, "intervalos": out,
             "nota": "Percentílico, sem correção de viés. Em amostras pequenas pode ser estreito demais."}
+
+
+# ------------------------------------------------------------------------------------------------------------------
+# Box-Cox da variável dependente (perfil de verossimilhança) e autocorrelação espacial dos resíduos (I de Moran).
+# Ferramentas de diagnóstico do Laboratório: não escolhem o modelo sozinhas.
+
+def _base_ortonormal(X: list[list[float]]) -> list[list[float]]:
+    n, p = len(X), len(X[0])
+    Q: list[list[float]] = []
+    for j in range(p):
+        v = [X[r][j] for r in range(n)]
+        nv = math.sqrt(math.fsum(x * x for x in v))
+        if nv == 0.0:
+            raise ModeloSingular("coluna constante nula")
+        v = [x / nv for x in v]
+        for _ in range(2):
+            for q in Q:
+                d = math.fsum(q[r] * v[r] for r in range(n))
+                v = [v[r] - d * q[r] for r in range(n)]
+        rjj = math.sqrt(math.fsum(x * x for x in v))
+        if rjj < 1e-10:
+            raise ModeloSingular("variáveis numericamente colineares")
+        Q.append([x / rjj for x in v])
+    return Q
+
+
+def box_cox(y: Sequence[float], colunas: dict[str, Sequence[float]] | None = None,
+            lambdas: Sequence[float] | None = None) -> dict:
+    """λ de Box-Cox pela máxima verossimilhança perfilada da regressão de y transformado nas colunas (com intercepto).
+    llf(λ) = -n/2·ln(SQres(λ)/n) + (λ-1)·Σ ln y. IC 95% de λ: pontos com llf ≥ máx - χ²₁(0,95)/2 (1,9207).
+    Sugere, entre as transformações interpretáveis (−1 inversa, 0 ln, 0,5 raiz, 1 nenhuma), a que está DENTRO do IC
+    e mais perto de λ̂; se nenhuma estiver, informa só λ̂ (o engenheiro decide)."""
+    y = [float(v) for v in y]
+    n = len(y)
+    if n < 5 or any(not math.isfinite(v) or v <= 0 for v in y):
+        raise ValueError("Box-Cox exige ao menos 5 valores positivos da variável dependente.")
+    colunas = colunas or {}
+    X = [[1.0] + [float(colunas[c][i]) for c in colunas] for i in range(n)]
+    if n <= len(X[0]) + 1:
+        raise ValueError("Poucos dados para o número de variáveis.")
+    Q = _base_ortonormal(X)
+    soma_ln = math.fsum(math.log(v) for v in y)
+    gm = math.exp(soma_ln / n)
+
+    def llf(lam):
+        # versão escalada pela média geométrica (mesmo λ̂, melhor condicionamento numérico)
+        z = [gm * math.log(v) if abs(lam) < 1e-12 else (v ** lam - 1.0) / (lam * gm ** (lam - 1.0)) for v in y]
+        res = z[:]
+        for _ in range(2):   # resíduo direto (sem Σz² − Σ(q·z)², que cancela catastroficamente com y grande)
+            for q in Q:
+                d = math.fsum(q[r] * res[r] for r in range(n))
+                res = [res[r] - d * q[r] for r in range(n)]
+        sq = math.fsum(x * x for x in res)
+        if sq <= 0:
+            return -math.inf
+        return -n / 2.0 * math.log(sq / n)
+
+    grade = list(lambdas) if lambdas is not None else [round(-2.0 + 0.01 * i, 2) for i in range(401)]
+    perfil = [(lam, llf(lam)) for lam in grade]
+    lam_hat, l_max = max(perfil, key=lambda t: t[1])
+    # refino por seção áurea em torno do máximo da grade
+    a, b = lam_hat - 0.01, lam_hat + 0.01
+    g = (math.sqrt(5) - 1) / 2
+    for _ in range(40):
+        c, d = b - g * (b - a), a + g * (b - a)
+        if llf(c) > llf(d):
+            b = d
+        else:
+            a = c
+    if llf((a + b) / 2) > l_max:
+        lam_hat = (a + b) / 2
+        l_max = llf(lam_hat)
+    corte = l_max - 1.920729
+    dentro = [lam for lam, v in perfil if v >= corte]
+    ic = [min(dentro + [lam_hat]), max(dentro + [lam_hat])]
+    nomes = {-1.0: "inversa", 0.0: "ln", 0.5: "raiz", 1.0: "nenhuma"}
+    candidatos = [k for k in nomes if ic[0] <= k <= ic[1]]
+    sugerida = min(candidatos, key=lambda k: abs(k - lam_hat)) if candidatos else None
+    return {
+        "n": n, "lambda": round(lam_hat, 4), "ic95": [round(ic[0], 3), round(ic[1], 3)],
+        "ic_no_limite_da_grade": ic[0] <= grade[0] or ic[1] >= grade[-1],
+        "sugerida": None if sugerida is None else {"lambda": sugerida, "transformacao": nomes[sugerida]},
+        "llf_referencias": {nomes[k]: round(llf(k) - l_max, 4) for k in nomes},
+        "nota": "Diferença de verossimilhança em relação ao máximo; abaixo de −1,92 a transformação fica fora do IC 95%.",
+    }
+
+
+def _dist_km(a: tuple[float, float], b: tuple[float, float]) -> float:
+    la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
+    h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
+    return 2 * 6371.0088 * math.asin(min(1.0, math.sqrt(h)))
+
+
+def moran(valores: Sequence[float], coords: Sequence[tuple[float, float]] | None, k: int = 5,
+          permutacoes: int = 999, semente: int = 0, vizinhos: list[list[int]] | None = None) -> dict:
+    """I de Moran dos valores (ex.: resíduos) com pesos dos k vizinhos mais próximos (distância geodésica),
+    padronizados por linha. Inferência por permutação (pseudo p bilateral) e aproximação normal sob aleatorização.
+    I > E[I] com p pequeno indica resíduos parecidos entre vizinhos: falta variável de localização no modelo."""
+    import random
+    z0 = [float(v) for v in valores]
+    n = len(z0)
+    if n < 8 or (vizinhos is None and (coords is None or n != len(coords))):
+        raise ValueError("Moran exige ao menos 8 observações com coordenadas.")
+    if vizinhos is not None:   # vizinhança dada (testes contra bibliotecas de referência)
+        viz = [list(v) for v in vizinhos]
+        k = len(viz[0])
+        if len(viz) != n or any(len(v) != k or i in v for i, v in enumerate(viz)):
+            raise ValueError("Vizinhança inválida.")
+    else:
+        if any(c is None or len(c) != 2 or not all(isinstance(x, (int, float)) and math.isfinite(x) for x in c) for c in coords):
+            raise ValueError("Coordenadas ausentes ou inválidas.")
+        k = max(1, min(k, n - 1))
+        viz = []
+        for i in range(n):
+            d = sorted((_dist_km(coords[i], coords[j]), j) for j in range(n) if j != i)
+            viz.append([j for _, j in d[:k]])
+    m = math.fsum(z0) / n
+    z = [v - m for v in z0]
+    s2 = math.fsum(v * v for v in z)
+    if s2 == 0:
+        raise ValueError("Valores constantes: Moran indefinido.")
+
+    def I(zz):
+        num = math.fsum(zz[i] * math.fsum(zz[j] for j in viz[i]) / k for i in range(n))
+        return num / s2 * n / n   # S0 = n (pesos padronizados por linha)
+
+    i_obs = I(z)
+    ei = -1.0 / (n - 1)
+    # momentos sob aleatorização (Cliff & Ord), pesos w_ij = 1/k
+    W = {}
+    for i in range(n):
+        for j in viz[i]:
+            W[(i, j)] = W.get((i, j), 0.0) + 1.0 / k
+    S0 = float(n)
+    S1 = 0.5 * math.fsum((W.get((i, j), 0.0) + W.get((j, i), 0.0)) ** 2 for (i, j) in set(W) | {(j, i) for (i, j) in W})
+    S2 = math.fsum((1.0 + math.fsum(W.get((j, i), 0.0) for j in range(n))) ** 2 for i in range(n))
+    b2 = n * math.fsum(v ** 4 for v in z) / s2 ** 2
+    var = ((n * ((n * n - 3 * n + 3) * S1 - n * S2 + 3 * S0 * S0) - b2 * ((n * n - n) * S1 - 2 * n * S2 + 6 * S0 * S0))
+           / ((n - 1) * (n - 2) * (n - 3) * S0 * S0) - ei * ei)
+    zscore = (i_obs - ei) / math.sqrt(var) if var > 0 else None
+    rng = random.Random(semente)
+    extremos = 0
+    zz = z[:]
+    for _ in range(permutacoes):
+        rng.shuffle(zz)
+        if abs(I(zz) - ei) >= abs(i_obs - ei) - 1e-15:
+            extremos += 1
+    return {
+        "n": n, "k": k, "I": round(i_obs, 6), "E_I": round(ei, 6),
+        "z": None if zscore is None else round(zscore, 4),
+        "p_normal": None if zscore is None else round(2 * (1 - norm_cdf(abs(zscore))), 6),
+        "p_permutacao": round((extremos + 1) / (permutacoes + 1), 6), "permutacoes": permutacoes, "semente": semente,
+        "leitura": ("autocorrelação positiva: vizinhos com resíduos parecidos" if i_obs > ei and (extremos + 1) / (permutacoes + 1) < 0.05
+                    else "autocorrelação negativa" if i_obs < ei and (extremos + 1) / (permutacoes + 1) < 0.05
+                    else "sem evidência de autocorrelação espacial a 5%"),
+    }

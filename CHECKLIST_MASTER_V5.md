@@ -43,7 +43,7 @@
 |P05.c Ross/Heidecke|[X]|já existia, conferido com exemplo do Dantas|—|
 |P03.c reordenação semântica (LSA)|[X] negativo|VALIDACAO_BUSCA.md|Sem ganho acima do ruído; não incorporada. Substituída por desambiguação por pergunta: pedidos curtos 49,4% → 72,3% em até 3 perguntas (simulação)|
 |Aud. matemática independente (racionais exatos)|[X]|tests/test_auditoria_independente.py|Cobre BDI, Ross/Heidecke, evolutivo e planilha Orça. Não cobre adequação normativa dos parâmetros|
-|Lab. validação cruzada e bootstrap|[~]|tests/test_laboratorio_v51.py, tests/e2e/laboratorio_cv.py|CV na tela do Laboratório (4 larguras). Bootstrap sem tela. Sem Box-Cox nem validação espacial|
+|Lab. validação cruzada e bootstrap|[X]|tests/test_laboratorio_v51.py, tests/test_boxcox_moran.py, tests/e2e/laboratorio_cv.py|CV, bootstrap, Box-Cox (conferido com scipy) e I de Moran dos resíduos (conferido com esda) na tela, 4 larguras|
 |Evolutivo na tela (origem, bloqueio, sensibilidade)|[X]|tests/e2e/evolutivo_v51.py (320, 390, 768, 1366 px)|—|
 
 ## 15/12/2026 · Conferência com as normas fornecidas

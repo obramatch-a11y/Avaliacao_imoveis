@@ -32,3 +32,11 @@ Integração: `POST /api/laboratorio/candidato` agora devolve `cv` (5 dobras × 
 ## Bootstrap na inspeção de candidatos • 15/12/2026
 
 A rota /api/laboratorio/candidato/bootstrap reutiliza a matriz de candidato com as transformações selecionadas. Intervalos percentílicos na escala dos coeficientes, semente 0. O teste tests/e2e/laboratorio_cv.py pede 100 réplicas e confere retorno e largura a 320, 390, 768 e 1366 px. O ensaio em navegador não valida independência, cobertura ou inferência pós-seleção.
+
+## 15/12/2026 · Box-Cox e I de Moran no Laboratório
+**Box-Cox** (`estatistica.box_cox`): λ pela máxima verossimilhança perfilada da regressão da resposta (escala original) nas mesmas colunas do modelo, grade de −2 a 2 com refino por seção áurea e IC 95% pelo corte χ²₁/2. Indica a transformação usual (inversa, ln, raiz, nenhuma) que cai dentro do IC e mais perto de λ̂; não troca a transformação escolhida em Variáveis. Conferência: sem regressoras, igual a `scipy.stats.boxcox_normmax(method="mle")` (diferença < 0,002); com regressoras, igual ao MLE numérico em numpy (diferença < 0,002). Corrigido no caminho um cancelamento numérico (Σz² − Σ(q·z)²) que errava λ̂ com valores de imóveis da ordem de 10⁵: o resíduo agora é calculado diretamente.
+
+**I de Moran** (`estatistica.moran`): resíduos do modelo, k = 5 vizinhos mais próximos por distância geodésica, pesos padronizados por linha; p por 499 permutações (semente 0) e z sob aleatorização (Cliff e Ord). Só roda com coordenadas em pelo menos 80% das amostras; as sem coordenadas ficam fora e são contadas na tela. Conferência com `esda.Moran` (libpysal KNN, mesma vizinhança): I e z_rand iguais (< 10⁻⁴ e < 10⁻³). As coordenadas vão ao servidor só para este diagnóstico e não entram no modelo.
+
+Testes: `tests/test_boxcox_moran.py` (scipy e esda são usados só se instalados; o app não depende deles) e `tests/e2e/laboratorio_cv.py` (4 larguras).
+

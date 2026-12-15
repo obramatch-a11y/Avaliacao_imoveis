@@ -202,6 +202,23 @@
           (m.cv.dobras_descartadas ? " · " + m.cv.dobras_descartadas + " dobra(s) descartada(s) por ajuste singular" : "") +
           ' <span title="Cada imóvel é previsto por um modelo ajustado sem ele (e sem outros do mesmo grupo). Valores na escala da resposta ajustada, por exemplo ln se a resposta estiver em logaritmo. Não substitui os testes da NBR 14653 nem define grau de fundamentação.">ⓘ</span></p>'
         : '<p class="note">Validação cruzada indisponível para este modelo (dados insuficientes ou ajuste singular nas dobras).</p>';
+      const nomeTr = { nenhuma: "nenhuma", ln: "logaritmo (ln)", raiz: "raiz quadrada", inversa: "inversa" };
+      const bc = m.box_cox;
+      const bcHtml = bc
+        ? '<p class="note"><b>Box-Cox da resposta</b>: λ̂ = ' + bc.lambda.toFixed(2) + " (IC 95% de " + bc.ic95[0].toFixed(2) + " a " + bc.ic95[1].toFixed(2) + (bc.ic_no_limite_da_grade ? ", chega ao limite pesquisado de −2 a 2: dados pouco informativos sobre a transformação" : "") + ")" +
+          (bc.sugerida ? " · compatível com " + esc(nomeTr[bc.sugerida.transformacao]) : " · nenhuma transformação usual dentro do IC") +
+          " · resposta hoje: " + esc(bc.transformacao_atual) +
+          ' <span title="Perfil de verossimilhança da regressão com as mesmas variáveis. Diagnóstico: a transformação continua escolhida por você em Variáveis, com justificativa técnica.">ⓘ</span></p>'
+        : "";
+      const mo = m.moran;
+      const moHtml = mo
+        ? mo.disponivel
+          ? '<p class="note"><b>Autocorrelação espacial dos resíduos (I de Moran)</b>: I = ' + mo.I.toFixed(3) + " (esperado " + mo.E_I.toFixed(3) + "), p = " +
+            mo.p_permutacao.toFixed(3) + " por " + mo.permutacoes + " permutações, " + mo.k + " vizinhos · " + esc(mo.leitura) +
+            (mo.com_coordenadas < mo.total ? " · " + (mo.total - mo.com_coordenadas) + " amostra(s) sem coordenadas fora do teste" : "") +
+            ' <span title="Resíduos parecidos entre vizinhos indicam que falta no modelo uma variável de localização.">ⓘ</span></p>'
+          : '<p class="note">I de Moran indisponível: ' + esc(mo.motivo) + "</p>"
+        : "";
       q(".lab-focus").innerHTML =
         '<article class="card"><h3>' +
         esc(row.label) +
@@ -218,7 +235,7 @@
               : "Sem verificação de extrapolação.",
         ) +
         "</p>" +
-        cvHtml +
+        cvHtml + bcHtml + moHtml +
         m.alertas.map((a) => '<p class="warnbox">' + esc(a) + "</p>").join("") +
         "<p>Equação na escala ajustada · ŷ = " +
         fmt(m.coeficientes[0]) +
@@ -448,10 +465,11 @@
         fields.add(dep.derivada.a);
         fields.add(dep.derivada.b);
       }
+      // coordenadas vão junto só para o diagnóstico espacial (I de Moran); não entram no modelo
       const registros = ie
         .registrosAnalise(true)
         .map((r) =>
-          Object.fromEntries(Object.entries(r).filter(([k]) => fields.has(k))),
+          Object.fromEntries(Object.entries(r).filter(([k]) => fields.has(k) || k === "latitude" || k === "longitude")),
         );
       const perfil = {};
       for (const k of fields) {

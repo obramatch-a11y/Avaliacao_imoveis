@@ -136,3 +136,4 @@ Base 77d9e13, branch v5.1/e1-claude-sync (PR #4). Sem merge ou deploy. Pytest co
 - e2e de persistência corrigido (justificativa técnica ao retirar amostra): 47 verificações OK.
 - CUB: leitor por layout tolera letras espaçadas (GO mar/2026 com 19 projetos). Regressão em rede: 6 UFs × 11 meses = 66/66 completos.
 - Orça: guardar versão com nome e comparar com a atual (incluído/removido/alterado, delta explica o total; aviso quando UF/competência/regime diferem). tests/oficina.test.cjs e tests/e2e/desambiguacao.py.
+- Laboratório: Box-Cox da resposta e I de Moran dos resíduos (VALIDACAO_ESTATISTICA.md), conferidos com scipy e esda.
