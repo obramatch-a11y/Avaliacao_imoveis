@@ -28,4 +28,9 @@
 |P01.8 27 UFs × 3 regimes e memória|[X]|teste test_27_ufs_3_regimes (pico ~210 MiB)|Repetir no Render|
 |P01.9 pesquisa GitHub|[~]|REFERENCIAS_GITHUB.md|3 repositórios, falta ampliar|
 |P01.10 plano B|[X]|link oficial no 404|—|
-|P02 a P05|[ ]|—|Não iniciados nesta sessão|
+|P02.a interface de adaptador e registro|[X]|app/cub_adaptadores.py, tests/test_cub_adaptadores.py|—|
+|P02.b padrão pelo rótulo (sem inferir por preço)|[X]|testes de coluna, mutação BAIXO↔ALTO detectada|Validar com PDFs reais de cada UF|
+|P02.c tabela de 27 UFs|[X]|VALIDACAO_CUB.md|Todas com testado = não|
+|P02.d ≥6 UFs com adaptador testado|[!]|—|Falta PDF real de PB, CE, RN, BA, SE, PI, MA e PR (sites dos Sinduscons fora da rede da sessão)|
+|P02.e histórico nacional no IndexedDB, assistente de projeto-padrão, ajustes NBR 12721 no evolutivo|[ ]|—|Não iniciado|
+|P03 a P05|[ ]|—|Não iniciados|

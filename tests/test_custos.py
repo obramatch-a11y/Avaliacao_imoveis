@@ -138,9 +138,9 @@ def test_log_custos_registra_falha_cub(monkeypatch):
 def test_cub_boletim_oficial_todos_os_projetos(monkeypatch):
     from fastapi.testclient import TestClient
     from app import main, cub
-    txt = ("correspondentes ao mês de Outubro/2026. R-1 2.065,08 -0,09% R-1 2.390,78 0,03% R-1 2.957,51 0,18% PP-4 1.871,87 PP-4 2.320,73 R-8 2.403,32 "
-           "R-8 1.767,11 R-8 1.945,88 R-16 2.472,10 PIS 1.395,51 R-16 1.894,91 CAL-8 2.290,67 CAL-8 2.469,92 CSL-8 1.929,73 CSL-8 2.137,04 "
-           "CSL-16 2.576,35 CSL-16 2.843,97 RP1Q 1.906,89 GI 1.066,36")
+    txt = ("correspondentes ao mês de Outubro/2026. R-1-B 2.065,08 R-1-N 2.390,78 R-1-A 2.957,51 PP-4-B 1.871,87 PP-4-N 2.320,73 "
+           "R-8-B 1.767,11 R-8-N 1.945,88 R-8-A 2.403,32 R-16-N 1.894,91 R-16-A 2.472,10 PIS 1.395,51 CAL-8-N 2.290,67 CAL-8-A 2.469,92 "
+           "CSL-8-N 1.929,73 CSL-8-A 2.137,04 CSL-16-N 2.576,35 CSL-16-A 2.843,97 RP1Q 1.906,89 GI 1.066,36")
     t = cub.ler_tabela(txt)
     assert len(t) == 19 and t["R1-N"] == 2390.78 and t["R8-A"] == 2403.32 and t["R16-N"] == 1894.91 and t["GI"] == 1066.36
     assert cub.ler_mes(txt) == "2026-10"
@@ -174,7 +174,7 @@ def test_cbic_confere_sinduscon_e_tabela(monkeypatch):
     import asyncio
     from app import cub
     pag = "<input type='hidden' name='csrfmiddlewaretoken' value='tk1' /><select id=\"sinduscon\" name=\"sinduscon\"><option value=\"8\">Sinduscon-DF</option></select>"
-    txt_ok = "Sinduscon-DF Outubro/2026 R-1 2.065,08 R-1 2.390,78 R-1 2.957,51 PP-4 1.871,87 PP-4 2.320,73 R-8 2.403,32 R-8 1.767,11 R-8 1.945,88 R-16 2.472,10"
+    txt_ok = "Sinduscon-DF Outubro/2026 R-1-B 2.065,08 R-1-N 2.390,78 R-1-A 2.957,51 PP-4-B 1.871,87 PP-4-N 2.320,73 R-8-B 1.767,11 R-8-N 1.945,88 R-8-A 2.403,32 R-16-A 2.472,10"
     vistos = []
 
     class R:
@@ -230,3 +230,11 @@ def test_evolutivo_area_relativa_condominio():
     cfg["benfeitorias"][0]["coef_equiv"] = 0
     with pytest.raises(ValueError):
         evolutivo(cfg)
+
+
+def test_rotulo_sem_sufixo_nao_e_deduzido_pelo_preco():
+    """Antes, R-8 solto era atribuído a B/N/A pela ordem dos preços. Agora fica fora e é avisado."""
+    from app import cub
+    ni = []
+    t = cub.ler_tabela("R-8 1.000,00 R-8 1.500,00 R-8 2.000,00 GI 1.200,00 R-1-N 2.390,78", nao_identificados=ni)
+    assert t == {"R1-N": 2390.78, "GI": 1200.0} and ni == ["R8"]

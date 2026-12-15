@@ -1001,6 +1001,9 @@
                 "/m²</p>",
             )
             .join("") +
+          (j.nao_identificados && j.nao_identificados.length
+            ? "<p>Sem rótulo de padrão no boletim, não usados: " + e(j.nao_identificados.join(", ")) + ".</p>"
+            : "") +
           "Referência parcial. Confira exclusões, região e encargos no boletim.</article>";
       } catch (err) {
         out.textContent = "Consulta indisponível. " + err.message;

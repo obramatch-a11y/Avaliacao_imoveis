@@ -87,8 +87,10 @@ class TestV4(unittest.TestCase):
             self.assertEqual(client.get(url+"&projeto=GI").json()["projetos"],{"GI":1})
             self.assertEqual(client.get(url+"&projeto=XYZ").status_code,404)
 
-    def test_rotulo_inferido(self):
+    def test_rotulo_nao_e_inferido(self):
         from app.cub import ler_tabela
-        inferred = []
-        ler_tabela("R-8 1.000,00 R-8 1.500,00 R-8 2.000,00 GI 1.200,00", inferidos=inferred)
-        self.assertEqual(set(inferred), {"R8-B","R8-N","R8-A"})
+        inferred, nao = [], []
+        out = ler_tabela("R-8 1.000,00 R-8 1.500,00 R-8 2.000,00 GI 1.200,00", inferidos=inferred, nao_identificados=nao)
+        self.assertEqual(inferred, [])
+        self.assertEqual(out, {"GI": 1200.0})
+        self.assertEqual(nao, ["R8"])

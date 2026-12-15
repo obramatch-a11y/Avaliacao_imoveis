@@ -22,3 +22,43 @@ PB foi testado com resposta simulada. CE, BA, SP, MG, RJ, PR, RS e as demais UFs
 ## Evidências
 
 Executar python -m pytest -q tests/test_boletins.py tests/test_custos.py. Foram 44 testes aprovados. No ensaio integrado local com Chromium a 320 × 568, 390 × 844 e 1366 × 768, registrado AL R8-N em janeiro de 2026 no projeto local após confirmação, com valor de 1.957,77. O ensaio usou app.main e a estação integrada, sem transbordamento horizontal. Repetir na versão publicada.
+
+## V5.1 · interface de adaptador e status das 27 UFs (15/12/2026)
+
+Contrato em `app/cub_adaptadores.py`: `AdaptadorCUB.buscar(uf, competencia) -> BoletimCUB`. O padrão B/N/A vem do rótulo (sufixo explícito) ou da **coluna do cabeçalho BAIXO/NORMAL/ALTO localizada pela posição (x, y) no PDF**. Nunca pela ordem dos preços. Sem rótulo, o projeto vai para `nao_identificados` e não é usado. Leitores: PDF (`pypdf`), HTML (BeautifulSoup) e XLSX (XML próprio, sem DTD). OCR não foi implementado (se vier, deve rodar no navegador com tesseract.js).
+
+**Testado = existe fixture real reduzida e teste da UF.** Até aqui nenhuma UF atende, porque o ambiente não alcança os sites dos Sinduscons e os PDFs reais ainda não foram recebidos. O leitor foi validado com PDFs sintéticos (reportlab, layout colunar), não com documentos oficiais.
+
+|UF|Fonte oficial conhecida|Formato|Adaptador|Testado|Observação|
+|---|---|---|---|---|---|
+|AC|a pesquisar|pdf|sim (CBIC)|não||
+|AL|https://sinduscon.fiea.com.br|—|não|não|2 competências do R8 transcritas à mão. Fonte própria legada (WordPress) em cub.py, fora do registro novo|
+|AM|a pesquisar|pdf|sim (CBIC)|não||
+|AP|a pesquisar|—|não|não||
+|BA|https://sinduscon-ba.com.br/cub/|pdf|sim (CBIC)|não|Site publica PDFs por mês e tipo. Aguarda PDF real para fixture|
+|CE|https://sindusconce.com.br/cub/|pdf|sim (CBIC)|não|Aguarda PDF real para fixture|
+|DF|a pesquisar|pdf|sim (CBIC)|não||
+|ES|a pesquisar|pdf|sim (CBIC)|não||
+|GO|https://www.sinduscongoias.com.br/cub-custo-unitario-basico|pdf|sim (CBIC)|não|Publica um PDF por mês. Aguarda PDF real|
+|MA|a pesquisar|pdf|sim (CBIC)|não||
+|MG|a pesquisar|pdf|sim (CBIC)|não||
+|MS|a pesquisar|—|não|não||
+|MT|a pesquisar|pdf|sim (CBIC)|não||
+|PA|a pesquisar|pdf|sim (CBIC)|não||
+|PB|a pesquisar|pdf|sim (CBIC)|não||
+|PE|https://www.sindusconpe.com.br/cub|pdf|sim (CBIC)|não|2 competências do R8 transcritas à mão (jan e abr/2026). Fonte própria legada em cub.py|
+|PI|a pesquisar|pdf|sim (CBIC)|não||
+|PR|https://sindusconpr.com.br|pdf|sim (CBIC)|não|Layout colunar BAIXO/NORMAL/ALTO observado em boletim de nov/2026. Sem adaptador no registro; fonte legada em cub.py|
+|RJ|a pesquisar|pdf|sim (CBIC)|não||
+|RN|a pesquisar|pdf|sim (CBIC)|não||
+|RO|a pesquisar|pdf|sim (CBIC)|não||
+|RR|a pesquisar|pdf|sim (CBIC)|não||
+|RS|a pesquisar|—|não|não||
+|SC|a pesquisar|pdf|sim (CBIC)|não||
+|SE|a pesquisar|pdf|sim (CBIC)|não||
+|SP|a pesquisar|—|não|não||
+|TO|a pesquisar|—|não|não||
+
+"Adaptador sim (CBIC)" significa que a consulta usa o formulário do portal cub.org.br (UF e competência) e a leitura nova por coluna. Esse portal não foi alcançado nesta sessão. Prioridade seguinte: Nordeste (PB, CE, RN, BA, SE, PI, MA) e depois SP, RJ, MG, DF, com um PDF real de cada para a fixture.
+
+Mudança de comportamento: a rota antiga deixou de deduzir o padrão pelo preço. `padroes_inferidos` é sempre vazio e há `nao_identificados` e `avisos`.

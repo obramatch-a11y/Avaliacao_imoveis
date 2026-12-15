@@ -1,0 +1,408 @@
+"""CUB nacional · interface de adaptador por UF, leitores de PDF/HTML/XLSX e registro de status das 27 UFs.
+
+Regra central: o padrão de acabamento (B/N/A) vem do **rótulo** lido no boletim (sufixo explícito, ou o cabeçalho
+de coluna "PADRÃO BAIXO/NORMAL/ALTO" localizado pela posição no PDF). Nunca pela ordem dos preços. Se não houver
+rótulo, o projeto fica em `nao_identificados` e não é usado.
+"""
+from __future__ import annotations
+
+import hashlib
+import io
+import re
+import zipfile
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
+
+UFS = "AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split()
+# padrões que cada projeto tem em um boletim NBR 12721 (só como validação do rótulo lido, nunca para atribuir)
+VALIDOS = {"R1": "BNA", "PP4": "BN", "R8": "BNA", "R16": "NA", "CAL8": "NA", "CSL8": "NA", "CSL16": "NA",
+           "PIS": "", "RP1Q": "", "GI": ""}
+COLUNAS = {"BAIXO": "B", "NORMAL": "N", "ALTO": "A"}
+_ROTULO = re.compile(r"^(R\s?-?\s?16|R\s?-?\s?1|R\s?-?\s?8|PP\s?-?\s?4|PIS|RP\s?-?\s?1Q|CAL\s?-?\s?8|CSL\s?-?\s?16|CSL\s?-?\s?8|GI)$", re.I)
+_VALOR = re.compile(r"^(?:R\$\s*)?(\d{1,2}\.\d{3},\d{2}|\d{3},\d{2})$")
+_PCT = re.compile(r"^-?\d{1,3},\d{1,2}\s?%$")
+
+
+def canon(rotulo: str) -> str:
+    return re.sub(r"[\s-]", "", rotulo).upper()
+
+
+def numero(s: str) -> float:
+    return float(s.replace(".", "").replace(",", "."))
+
+
+@dataclass
+class BoletimCUB:
+    uf: str
+    competencia: str
+    regime: str
+    entidade: str
+    url: str
+    sha256: str
+    obtido: str
+    projetos: dict
+    paginas: dict = field(default_factory=dict)
+    nao_identificados: list = field(default_factory=list)
+    avisos: list = field(default_factory=list)
+    formato: str = "pdf"
+    verificacao: str = "Extração por rótulo. Conferência humana pendente"
+
+    def dict(self):
+        d = asdict(self)
+        d["mes"] = self.competencia          # compatível com a rota antiga
+        return d
+
+
+@dataclass
+class Leitura:
+    projetos: dict = field(default_factory=dict)
+    paginas: dict = field(default_factory=dict)
+    nao_identificados: list = field(default_factory=list)
+    avisos: list = field(default_factory=list)
+
+
+# ---- PDF por coordenadas -----------------------------------------------------------------------------------
+
+def fragmentos_pdf(dados: bytes, paginas: int = 4):
+    """[(pagina, texto, x, y)] na ordem de desenho. y cresce para cima, como no PDF."""
+    from pypdf import PdfReader
+    saida = []
+    for n, pg in enumerate(PdfReader(io.BytesIO(dados)).pages[:paginas], 1):
+        def visita(texto, cm, tm, fonte, tamanho, n=n):
+            t = " ".join(texto.split())
+            if t:
+                x = tm[4] * cm[0] + tm[5] * cm[2] + cm[4]
+                y = tm[4] * cm[1] + tm[5] * cm[3] + cm[5]
+                saida.append((n, t, round(x, 1), round(y, 1)))
+        pg.extract_text(visitor_text=visita)
+    return saida
+
+
+def _mesma_linha(a, b, tol=2.5):
+    return abs(a - b) <= tol
+
+
+def ler_colunas(frags) -> Leitura:
+    """Associa cada valor à coluna de cabeçalho BAIXO/NORMAL/ALTO mais próxima em x. Sem ordenar por preço."""
+    L = Leitura()
+    for pag in sorted({f[0] for f in frags}):
+        fs = [f for f in frags if f[0] == pag]
+        cab = [(f[1].upper(), f[2], f[3]) for f in fs
+               if re.fullmatch(r"(PADR[ÃA]O\s+)?(BAIXO|NORMAL|ALTO)", f[1].strip(), re.I)]
+        faixas, atual = [], []
+        for t, x, y in sorted(cab, key=lambda c: -c[2]):
+            if atual and not _mesma_linha(atual[0][2], y, 4):
+                faixas.append(atual); atual = []
+            atual.append((t, x, y))
+        if atual:
+            faixas.append(atual)
+        faixas = [sorted(f, key=lambda c: c[1]) for f in faixas if len({c[0].split()[-1] for c in f}) >= 2]
+        for i, faixa in enumerate(faixas):
+            topo = faixa[0][2]
+            base = faixas[i + 1][0][2] if i + 1 < len(faixas) else -1e9
+            centros = [(COLUNAS[c[0].split()[-1]], c[1]) for c in faixa]
+            passo = min([b[1] - a[1] for a, b in zip(centros, centros[1:])] or [1e9])
+            rotulos = [f for f in fs if base < f[3] < topo and _ROTULO.match(f[1])]
+            valores = [f for f in fs if base < f[3] < topo and _VALOR.match(f[1])]
+            for r in rotulos:
+                lab = canon(r[1])
+                mesmos = sorted([v for v in valores if _mesma_linha(v[3], r[3]) and v[2] > r[2]], key=lambda v: v[2])
+                # cada rótulo leva o primeiro valor à sua direita antes do próximo rótulo da linha
+                prox = [o[2] for o in rotulos if _mesma_linha(o[3], r[3]) and o[2] > r[2]]
+                limite = min(prox) if prox else 1e9
+                mesmos = [v for v in mesmos if v[2] < limite]
+                if not mesmos:
+                    L.nao_identificados.append(lab)
+                    L.avisos.append(f"{lab}: sem valor à direita do rótulo (página {pag}).")
+                    continue
+                v = mesmos[0]
+                if not VALIDOS[lab]:
+                    L.projetos.setdefault(lab, numero(_VALOR.match(v[1]).group(1))); L.paginas.setdefault(lab, pag)
+                    continue
+                col, dist = min(((c, abs(v[2] - cx)) for c, cx in centros), key=lambda p: p[1])
+                if dist > 0.6 * passo or col not in VALIDOS[lab]:
+                    L.nao_identificados.append(lab)
+                    L.avisos.append(f"{lab}: valor {v[1]} fora de uma coluna reconhecida (página {pag}).")
+                    continue
+                cod, valor = f"{lab}-{col}", numero(_VALOR.match(v[1]).group(1))
+                if cod in L.projetos and L.projetos[cod] != valor:
+                    L.avisos.append(f"{cod}: dois valores diferentes. Confira o original.")
+                    L.projetos.pop(cod); L.nao_identificados.append(cod)
+                    continue
+                L.projetos[cod] = valor; L.paginas[cod] = pag
+        # rótulo de padrão múltiplo fora de qualquer faixa de cabeçalho: não há como saber o padrão
+        for f in fs:
+            if _ROTULO.match(f[1]) and VALIDOS[canon(f[1])] and not any(
+                    (faixas[i + 1][0][2] if i + 1 < len(faixas) else -1e9) < f[3] < faixas[i][0][2] for i in range(len(faixas))):
+                L.nao_identificados.append(canon(f[1]))
+                L.avisos.append(f"{canon(f[1])}: sem cabeçalho de coluna BAIXO/NORMAL/ALTO acima (página {pag}).")
+    L.nao_identificados = sorted(set(L.nao_identificados) - {c.split("-")[0] for c in L.projetos if "-" in c})
+    return L
+
+
+# ---- texto com sufixo explícito (R8-N 1.234,56) --------------------------------------------------------------
+
+_EXPL = re.compile(r"(?<![A-Z0-9])(R\s?-?\s?16|R\s?-?\s?1|R\s?-?\s?8|PP\s?-?\s?4|PIS|RP1Q|CAL\s?-?\s?8|CSL\s?-?\s?16|CSL\s?-?\s?8|GI)"
+                   r"(?:\s?-\s?([BNA])|\s?([BNA])(?=\s))?(?![0-9])[ \t]*[|:]?[ \t]*(?:R\$\s*)?(\d{1,2}\.\d{3},\d{2}|\d{3},\d{2})(?![0-9])")
+
+
+def ler_texto_rotulado(texto: str) -> Leitura:
+    """Só aceita rótulo com sufixo explícito (ou projeto de padrão único). Rótulo sem sufixo vira não identificado."""
+    L = Leitura()
+    for pag, trecho in enumerate(texto.split("\f"), 1):
+        for m in _EXPL.finditer(trecho):
+            lab, suf, valor = canon(m.group(1)), m.group(2) or m.group(3), numero(m.group(4))
+            if not 300 <= valor <= 20000:
+                continue
+            if not VALIDOS[lab]:
+                L.projetos.setdefault(lab, valor); L.paginas.setdefault(lab, pag)
+            elif suf and suf in VALIDOS[lab]:
+                cod = f"{lab}-{suf}"
+                if cod in L.projetos and L.projetos[cod] != valor:
+                    L.avisos.append(f"{cod}: dois valores diferentes. Confira o original.")
+                    continue
+                L.projetos.setdefault(cod, valor); L.paginas.setdefault(cod, pag)
+            else:
+                L.nao_identificados.append(lab)
+    L.nao_identificados = sorted(set(L.nao_identificados) - {c.split("-")[0] for c in L.projetos if "-" in c})
+    return L
+
+
+def interpretar_pdf(dados: bytes, texto: str | None = None) -> Leitura:
+    """Rótulos explícitos do texto + colunas por coordenada. Em conflito, o projeto sai da leitura."""
+    a = ler_texto_rotulado(texto) if texto else Leitura()
+    try:
+        b = ler_colunas(fragmentos_pdf(dados))
+    except Exception as exc:  # noqa: BLE001  PDF sem coordenadas utilizáveis
+        b = Leitura(avisos=[f"Leitura por colunas indisponível: {type(exc).__name__}."])
+    L = Leitura(projetos=dict(a.projetos), paginas=dict(a.paginas), avisos=a.avisos + b.avisos)
+    for k, v in b.projetos.items():
+        if k in L.projetos and L.projetos[k] != v:
+            L.avisos.append(f"{k}: leituras divergentes ({L.projetos[k]} × {v}). Descartado.")
+            L.projetos.pop(k)
+        else:
+            L.projetos.setdefault(k, v); L.paginas.setdefault(k, b.paginas.get(k))
+    perdidos = {c.split("-")[0] for c in L.projetos}
+    L.nao_identificados = sorted((set(a.nao_identificados) | set(b.nao_identificados)) - perdidos)
+    return L
+
+
+# ---- HTML (BeautifulSoup) e XLSX (leitor próprio, sem openpyxl) ---------------------------------------------------
+
+def interpretar_html(html: str) -> Leitura:
+    """Tabelas HTML com cabeçalho BAIXO/NORMAL/ALTO na mesma tabela. Linha: rótulo e valores por coluna de <th>."""
+    from bs4 import BeautifulSoup
+    L = Leitura()
+    for tab in BeautifulSoup(html, "lxml").find_all("table"):
+        linhas = [[c.get_text(" ", strip=True) for c in tr.find_all(["th", "td"])] for tr in tab.find_all("tr")]
+        cab = next((l for l in linhas if sum(bool(re.search(r"BAIXO|NORMAL|ALTO", c, re.I)) for c in l) >= 2), None)
+        if not cab:
+            continue
+        cols = {i: COLUNAS[re.search(r"BAIXO|NORMAL|ALTO", c, re.I).group(0).upper()]
+                for i, c in enumerate(cab) if re.search(r"BAIXO|NORMAL|ALTO", c, re.I)}
+        for l in linhas:
+            if not l or not _ROTULO.match(l[0].strip()):
+                continue
+            lab = canon(l[0])
+            for i, c in enumerate(l[1:], 1):
+                m = _VALOR.match(c.strip())
+                if not m:
+                    continue
+                if not VALIDOS[lab]:
+                    L.projetos.setdefault(lab, numero(m.group(1)))
+                elif i in cols and cols[i] in VALIDOS[lab]:
+                    L.projetos.setdefault(f"{lab}-{cols[i]}", numero(m.group(1)))
+                else:
+                    L.nao_identificados.append(lab)
+    L.nao_identificados = sorted(set(L.nao_identificados) - {c.split("-")[0] for c in L.projetos})
+    return L
+
+
+def interpretar_xlsx(dados: bytes) -> Leitura:
+    """Primeira planilha: procura uma linha com BAIXO/NORMAL/ALTO e lê as linhas de rótulo abaixo dela."""
+    from lxml import etree as ET
+    z = zipfile.ZipFile(io.BytesIO(dados))
+    if sum(i.file_size for i in z.infolist()) > 60 * 1024**2:
+        raise ValueError("XLSX expandido muito grande.")
+    ns = "{*}"
+    textos = []
+    if "xl/sharedStrings.xml" in z.namelist():
+        textos = ["".join(si.itertext()) for si in ET.fromstring(z.read("xl/sharedStrings.xml"), ET.XMLParser(resolve_entities=False, no_network=True))]
+    nome = sorted(n for n in z.namelist() if re.fullmatch(r"xl/worksheets/sheet\d+\.xml", n))[0]
+    linhas = []
+    for row in ET.fromstring(z.read(nome), ET.XMLParser(resolve_entities=False, no_network=True)).iter(f"{ns}row"):
+        d = {}
+        for c in row:
+            v = c.findtext(f"{ns}v")
+            if v is None:
+                continue
+            col = re.match(r"[A-Z]+", c.get("r", "")).group(0)
+            d[col] = textos[int(v)] if c.get("t") == "s" else v
+        linhas.append(d)
+    L, cols = Leitura(), {}
+    for d in linhas:
+        achados = {k: COLUNAS[re.search(r"BAIXO|NORMAL|ALTO", v, re.I).group(0).upper()] for k, v in d.items()
+                   if re.search(r"BAIXO|NORMAL|ALTO", str(v), re.I)}
+        if len(achados) >= 2:
+            cols = achados
+            continue
+        rot = next((v for v in d.values() if _ROTULO.match(str(v).strip())), None)
+        if rot and cols:
+            lab = canon(rot)
+            for k, v in d.items():
+                try:
+                    valor = float(v)
+                except (TypeError, ValueError):
+                    continue
+                if not 300 <= valor <= 20000:
+                    continue
+                if not VALIDOS[lab]:
+                    L.projetos.setdefault(lab, round(valor, 2))
+                elif k in cols and cols[k] in VALIDOS[lab]:
+                    L.projetos.setdefault(f"{lab}-{cols[k]}", round(valor, 2))
+    return L
+
+
+# ---- interface de adaptador ---------------------------------------------------------------------------------------
+
+class AdaptadorCUB:
+    """Contrato: `buscar(uf, competencia) -> BoletimCUB`. Subclasses só dizem onde está o documento e em que formato."""
+    uf: str = ""
+    entidade: str = ""
+    formato: str = "pdf"           # pdf | html | xlsx
+    fonte: str = ""                # página oficial onde o boletim é publicado
+    regime: str = "Sem desoneração"
+
+    async def localizar(self, client, competencia: str) -> str:
+        """Devolve a URL do boletim da competência. Subclasses implementam."""
+        raise NotImplementedError
+
+    def auditar(self, texto: str, competencia: str):
+        from app import cub
+        if cub.ler_mes(texto) != competencia:
+            raise ValueError("Competência ausente ou divergente no documento recebido.")
+        if re.search(r"com\s+desonera|desonerado", texto, re.I) and not re.search(r"sem\s+desonera", texto, re.I):
+            raise ValueError("Regime divergente: o documento é desonerado.")
+        if self.entidade and self.entidade.lower() not in texto.lower():
+            raise ValueError("Entidade divergente no documento.")
+
+    def interpretar(self, dados: bytes, competencia: str, url: str = "") -> BoletimCUB:
+        from app import cub
+        if self.formato == "pdf":
+            texto = cub.pdf_texto(dados)
+            self.auditar(texto, competencia)
+            leitura = interpretar_pdf(dados, texto)
+        elif self.formato == "html":
+            texto = dados.decode("utf-8", "replace")
+            self.auditar(re.sub(r"<[^>]+>", " ", texto), competencia)
+            leitura = interpretar_html(texto)
+        else:
+            leitura = interpretar_xlsx(dados)
+        if not leitura.projetos:
+            raise ValueError("Nenhum projeto com rótulo identificado. Confira o boletim original.")
+        return BoletimCUB(uf=self.uf, competencia=competencia, regime=self.regime, entidade=self.entidade, url=url,
+                          sha256=hashlib.sha256(dados).hexdigest(), obtido=datetime.now(timezone.utc).isoformat(),
+                          projetos=leitura.projetos, paginas=leitura.paginas, nao_identificados=leitura.nao_identificados,
+                          avisos=leitura.avisos, formato=self.formato)
+
+    async def buscar(self, uf: str, competencia: str, client=None) -> BoletimCUB:
+        import httpx
+        if uf != self.uf:
+            raise ValueError("UF diferente da do adaptador.")
+        if not re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", competencia):
+            raise ValueError("Use competência AAAA-MM.")
+        dono = client is None
+        client = client or httpx.AsyncClient(timeout=25, follow_redirects=False)
+        try:
+            url = await self.localizar(client, competencia)
+            r = await client.get(url)
+            if r.status_code != 200:
+                raise LookupError(f"Boletim {uf} {competencia}: HTTP {r.status_code}.")
+            if len(r.content) > 8 * 1024**2:
+                raise ValueError("Boletim acima de 8 MiB.")
+            return self.interpretar(r.content, competencia, url)
+        finally:
+            if dono:
+                await client.aclose()
+
+
+class AdaptadorPorModelo(AdaptadorCUB):
+    """Fontes cujo endereço segue um modelo previsível com {ano}, {mes} (AAAA, MM) e {mes3} (JAN…DEZ)."""
+
+    def __init__(self, uf, entidade, fonte, modelo, formato="pdf"):
+        self.uf, self.entidade, self.fonte, self.modelo, self.formato = uf, entidade, fonte, modelo, formato
+
+    async def localizar(self, client, competencia):
+        ano, mes = competencia.split("-")
+        mes3 = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"][int(mes) - 1]
+        return self.modelo.format(ano=ano, mes=mes, mes3=mes3, aa=ano[2:])
+
+
+class AdaptadorCBIC(AdaptadorCUB):
+    """Portal nacional da CBIC (cub.org.br): formulário por UF e competência que devolve o PDF do Sinduscon."""
+    formato = "pdf"
+    fonte = "https://www.cub.org.br/cub-m2-estadual/"
+
+    def __init__(self, uf):
+        self.uf, self.entidade = uf, f"Sinduscon-{uf}"
+
+    async def buscar(self, uf, competencia, client=None):
+        import httpx
+        from app import cub
+        dono = client is None
+        client = client or httpx.AsyncClient(timeout=25, follow_redirects=False)
+        try:
+            r = await cub._cbic(client, uf, lambda _: None, competencia=competencia)
+        finally:
+            if dono:
+                await client.aclose()
+        if not r:
+            raise LookupError("O portal da CBIC não reconheceu a consulta.")
+        return BoletimCUB(uf=uf, competencia=competencia, regime=r.get("regime", self.regime), entidade=r.get("fonte", self.entidade),
+                          url=r.get("url", ""), sha256=r.get("sha256", ""), obtido=r.get("obtido", ""), projetos=r["projetos"],
+                          paginas=r.get("paginas", {}), nao_identificados=r.get("nao_identificados", []), avisos=r.get("avisos", []))
+
+
+# ---- registro das 27 UFs -------------------------------------------------------------------------------------------
+
+REGISTRO: dict[str, AdaptadorCUB] = {}
+
+
+def registrar(adaptador: AdaptadorCUB):
+    if adaptador.uf not in UFS:
+        raise ValueError("UF inválida.")
+    REGISTRO[adaptador.uf] = adaptador
+    return adaptador
+
+
+# Fontes oficiais já identificadas (página onde o Sinduscon publica). Nenhum endereço de arquivo é inventado:
+# onde o nome do arquivo não segue modelo conhecido não há adaptador e a UF aparece como "não coberta".
+FONTES_OFICIAIS = {
+    "PE": "https://www.sindusconpe.com.br/cub",
+    "AL": "https://sinduscon.fiea.com.br",
+    "PR": "https://sindusconpr.com.br",
+    "BA": "https://sinduscon-ba.com.br/cub/",
+    "CE": "https://sindusconce.com.br/cub/",
+    "GO": "https://www.sinduscongoias.com.br/cub-custo-unitario-basico",
+}
+# Fonte nacional de apoio, que republica as tabelas dos Sinduscons: CBIC (cub.org.br).
+
+
+def status_ufs(testadas: set | None = None) -> list[dict]:
+    """Uma linha por UF para o VALIDACAO_CUB.md. `testadas`: UFs com fixture real e teste."""
+    testadas = testadas or set()
+    linhas = []
+    for uf in UFS:
+        ad = REGISTRO.get(uf)
+        linhas.append(dict(uf=uf, fonte_oficial=FONTES_OFICIAIS.get(uf), formato=ad.formato if ad else None,
+                           adaptador=bool(ad), testado=uf in testadas))
+    return linhas
+
+
+def registrar_padrao():
+    from app import cub
+    for uf in sorted(cub.CBIC_UFS):
+        registrar(AdaptadorCBIC(uf))
+
+
+registrar_padrao()
