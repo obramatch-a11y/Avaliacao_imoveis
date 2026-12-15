@@ -100,8 +100,16 @@ def candidato(corpo):
                       {"variacao": delta, "sem_linha": pred})
     linhas.sort(key=lambda r: abs(r["variacao"]) if r["variacao"] is not None else -1,
                 reverse=True)
+    cv = None
+    try:
+        from .estatistica import validacao_cruzada
+        L = mat["linhas"]; nomes_x = [c["nome"] for c in mat["colunas"]]
+        r = validacao_cruzada([l["y"] for l in L], {n: [l["x"][n] for l in L] for n in nomes_x}, k=min(5, len(L)), repeticoes=3, semente=0)
+        cv = {k: r[k] for k in ("k", "repeticoes", "semente", "n_predicoes", "rmse", "mae", "r2_fora_da_amostra")} | {"dobras_descartadas": len(r["dobras_descartadas"])}
+    except (ValueError, ArithmeticError):
+        cv = None   # sem validação cruzada quando o ajuste por dobras não é possível; nada é preenchido
     return {
-        "assinatura": mat["assinatura"], "falta": falta, "estimativa": centro,
+        "cv": cv, "assinatura": mat["assinatura"], "falta": falta, "estimativa": centro,
         "ic": e.get("escala_original", {}).get("ic"), "precisao80": e.get("grau_precisao_ic80"),
         "fora": [k for k, v in e.get("extrapolacao", {}).items() if not v["dentro"]],
         "alertas": saida["alertas_modelo"], "observacoes": linhas,

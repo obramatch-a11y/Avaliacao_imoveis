@@ -96,3 +96,22 @@ assert.equal(specs.length,3);
 assert.ok(specs.every(s=>s[0].nome==="x"));
 assert.throws(()=>combinations(Array(6).fill(z)));
 """], cwd=Path(__file__).resolve().parents[1], check=True)
+
+
+def test_candidato_traz_validacao_cruzada_conferida_com_numpy():
+    np = pytest.importorskip("numpy")
+    import random
+    body = base()
+    r = client.post("/api/laboratorio/candidato", json=body).json()
+    cv = r["cv"]
+    assert cv["k"] == 5 and cv["repeticoes"] == 3 and cv["semente"] == 0 and cv["n_predicoes"] == 60 and cv["dobras_descartadas"] == 0
+    X = np.array([[1, g["x"], g["z"]] for g in body["registros"]], float); y = np.array([g["y"] for g in body["registros"]], float)
+    erros = []
+    for rep in range(3):
+        idx = list(range(20)); random.Random(rep).shuffle(idx)
+        for f in range(5):
+            teste = idx[f::5]; treino = [i for i in range(20) if i not in teste]
+            b = np.linalg.lstsq(X[treino], y[treino], rcond=None)[0]
+            erros += list(y[teste] - X[teste] @ b)
+    assert cv["rmse"] == pytest.approx(np.sqrt(np.mean(np.square(erros))), rel=1e-9)
+    assert cv["mae"] == pytest.approx(np.mean(np.abs(erros)), rel=1e-9)

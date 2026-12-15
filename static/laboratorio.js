@@ -196,6 +196,12 @@
             m.ic.map(fmt).join(" e ") +
             " · precisão (IC de 80%) " +
             esc(m.precisao80 || "pendente");
+      const cvHtml = m.cv
+        ? '<p class="note"><b>Validação cruzada (' + m.cv.k + " dobras × " + m.cv.repeticoes + ")</b>: erro fora da amostra, RMSE " +
+          fmt(m.cv.rmse) + ", MAE " + fmt(m.cv.mae) + (m.cv.r2_fora_da_amostra == null ? "" : ", R² fora da amostra " + m.cv.r2_fora_da_amostra.toFixed(3)) +
+          (m.cv.dobras_descartadas ? " · " + m.cv.dobras_descartadas + " dobra(s) descartada(s) por ajuste singular" : "") +
+          ' <span title="Cada imóvel é previsto por um modelo ajustado sem ele (e sem outros do mesmo grupo). Valores na escala da resposta ajustada, por exemplo ln se a resposta estiver em logaritmo. Não substitui os testes da NBR 14653 nem define grau de fundamentação.">ⓘ</span></p>'
+        : '<p class="note">Validação cruzada indisponível para este modelo (dados insuficientes ou ajuste singular nas dobras).</p>';
       q(".lab-focus").innerHTML =
         '<article class="card"><h3>' +
         esc(row.label) +
@@ -212,6 +218,7 @@
               : "Sem verificação de extrapolação.",
         ) +
         "</p>" +
+        cvHtml +
         m.alertas.map((a) => '<p class="warnbox">' + esc(a) + "</p>").join("") +
         "<p>Equação na escala ajustada · ŷ = " +
         fmt(m.coeficientes[0]) +
