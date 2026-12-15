@@ -16,6 +16,7 @@ from app.cub_adaptadores import fragmentos_pdf, ler_colunas
     ("PB", [1515.52, 1727.12, 2116.83]),
     ("PR", [2334.17, 2745.40, 3332.71]),
     ("DF", [2179.61, 2416.66, 2906.29]),
+    ("MG", [2265.94, 2575.15, 3161.06]),   # nov/2026; PDF anexado pelo André; pdftotext -layout. R-8 ALTO na linha do PP-4.
     ("CE", [2225.49, 2490.79, 2966.57]),   # nov/2026; conferido com pdftotext -layout. O R-8 ALTO fica na linha do PP-4.
 ])
 def test_r8(uf, esperado):
@@ -37,3 +38,11 @@ def test_pe_novembro_2026_r8():
     dados = ler_colunas(ref["fragmentos"])
     assert [dados.projetos["R8-" + k] for k in "BNA"] == [1992.13, 2264.50, 2778.31]
     assert len(dados.projetos) == 19 and ref["competencia"] == "2026-11"
+
+
+def test_mg_novembro_2026_19_projetos_sem_padroes_inexistentes():
+    ref = json.loads((Path(__file__).parent / "fixtures" / "cub" / "MG.json").read_text())
+    p = ler_colunas(ref["fragmentos"]).projetos
+    assert len(p) == 19 and ref["competencia"] == "2026-11"
+    assert p["R16-N"] == 2506.56 and p["R16-A"] == 3238.12 and p["PP4-N"] == 2962.78 and p["GI"] == 1323.91
+    assert "R16-B" not in p and "PP4-A" not in p and "R1-N" in p

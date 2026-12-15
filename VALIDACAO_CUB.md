@@ -41,7 +41,7 @@ Contrato em `app/cub_adaptadores.py`: `AdaptadorCUB.buscar(uf, competencia) -> B
 |ES|a pesquisar|pdf|sim (CBIC)|não||
 |GO|https://www.sinduscongoias.com.br/cub-custo-unitario-basico|pdf|sim (CBIC)|não|Publica um PDF por mês. Sem adaptador próprio ainda|
 |MA|a pesquisar|pdf|sim (CBIC)|não||
-|MG|a pesquisar|pdf|sim (CBIC)|não||
+|MG|https://sinduscon-mg.org.br/cub/tabela-do-cub/|pdf|sim (próprio, nome previsível)|sim (nov/2026)|Fixture real de nov/2026 (MG.json), PDF anexado pelo André. O download automático dá 403 na origem: o adaptador não foi testado em rede. Ver seção abaixo|
 |MS|a pesquisar|—|não|não||
 |MT|a pesquisar|pdf|sim (CBIC)|não||
 |PA|a pesquisar|pdf|sim (CBIC)|não||
@@ -119,5 +119,7 @@ Sinduscon-CE e Sinduscon-SP passaram a responder na sessão. Baixados e lidos pe
 
 **Regime do PE, limite.** O PDF não declara o regime no texto; o regime vem do próprio endereço (`cubSemDeson`) e da ausência de marcador de desoneração.
 
-## MG: só captura de tela (15/12/2026)
-O PDF de nov/2026 do Sinduscon-MG não foi baixado (o servidor de origem devolve 403 ao ambiente). Existe apenas uma captura de tela do arquivo aberto no celular do André: emissão 07/12/2026, R-8 B 2.265,94 / N 2.575,15 / A 3.161,06, igual ao mostrado pelo Buscador SINAPI. **Não conta como testado**: sem o arquivo não há hash nem teste do leitor. O PDF traz 15 padrões (R-1, PP-4, R-8, PIS, R-16, CAL-8, CSL-8, CSL-16, RP1Q, GI), sem R-16 baixo nem PP-4 alto.
+## MG: PDF recebido (15/12/2026)
+O servidor do Sinduscon-MG devolve 403 ao ambiente da sessão, então o André baixou `tabela_cub_novembro_2026.pdf` no navegador e anexou. Lido pelo leitor atual: **19 projetos**, sem nenhum não identificado. R-8: B 2.265,94, N 2.575,15, A 3.161,06, igual ao `pdftotext -layout` e ao Buscador SINAPI. Emissão 07/12/2026. O R-8 Alto fica na linha do PP-4 Normal; R-16 sem Baixo e PP-4 sem Alto (não existem). O PDF não declara o regime no texto, como em SP e PE. Hash e conferência em `tests/fixtures/cub/MG.json`.
+
+**Limite:** o adaptador `AdaptadorMG` (endereço `wp-content/uploads/AAAA/MM/tabela_cub_<mês>_AAAA.pdf`) bate com o endereço real, mas o download automático não foi testado em rede por causa do 403. A leitura do arquivo está validada; a busca automática, não.

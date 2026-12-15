@@ -125,5 +125,5 @@ Base 77d9e13, branch v5.1/e1-claude-sync (PR #4). Sem merge ou deploy. Pytest co
 - Ainda bloqueados: cub.org.br (RN, PI, MA, SE), Sinduscon-MG e Sinduscon-PE (www), PNCP.
 
 ## 15/12/2026 · CUB real de PE
-- `AdaptadorPE`: id sequencial (dez/2025 = 90 … nov/2026 = 101) só como pista; competência sempre conferida no PDF. 11 de 11 competências lidas; fixtures PE.json (abr) e PE-2026-11.json. MG: só captura de tela do André (R8-N 2.575,15), não testado até haver o PDF.
-
+- `AdaptadorPE`: id sequencial (dez/2025 = 90 … nov/2026 = 101) só como pista; competência sempre conferida no PDF. 11 de 11 competências lidas; fixtures PE.json (abr) e PE-2026-11.json. 
+- MG: PDF de nov/2026 anexado pelo André, 19 projetos lidos (R8-N 2.575,15), fixture MG.json. Download automático segue com 403 na origem.
