@@ -291,7 +291,7 @@ def test_listagem_sem_a_competencia_ou_via_http_ou_ambigua():
 
 
 def test_tipos_de_adaptador_no_registro():
-    assert ad.REGISTRO["BA"].tipo == ad.REGISTRO["PR"].tipo == "página" and ad.REGISTRO["CE"].tipo == "página" and ad.REGISTRO["GO"].tipo == "CBIC"
+    assert ad.REGISTRO["BA"].tipo == ad.REGISTRO["PR"].tipo == "página" and ad.REGISTRO["CE"].tipo == "página" and ad.REGISTRO["GO"].tipo == "página" and ad.REGISTRO["AM"].tipo == "CBIC"
 
 
 def test_mg_candidatas_usam_pasta_do_mes_seguinte():

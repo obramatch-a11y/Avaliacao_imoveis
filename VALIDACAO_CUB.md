@@ -39,7 +39,7 @@ Contrato em `app/cub_adaptadores.py`: `AdaptadorCUB.buscar(uf, competencia) -> B
 |CE|https://sindusconce.com.br/cub/|pdf em zip|sim (próprio, ZIP)|sim|Fixture real de nov/2026 (tests/fixtures/cub/CE.json). 11 de 11 competências de 2026 lidas em 15/12/2026. Ver seção abaixo|
 |DF|a pesquisar|pdf|sim (CBIC)|não||
 |ES|a pesquisar|pdf|sim (CBIC)|não||
-|GO|https://www.sinduscongoias.com.br/cub-custo-unitario-basico|pdf|sim (CBIC)|não|Publica um PDF por mês. Sem adaptador próprio ainda|
+|GO|https://www.sinduscongoias.com.br/cub-custo-unitario-basico|pdf|sim (próprio, página)|sim|Fixture real de nov/2026 (GO.json). 11 de 11 competências de 2026 lidas; mar/2026 só 13 projetos (comerciais com letras espaçadas no PDF, marcados como não identificados). Ver seção abaixo|
 |MA|a pesquisar|pdf|sim (CBIC)|não||
 |MG|https://sinduscon-mg.org.br/cub/tabela-do-cub/|pdf|sim (próprio, nome previsível)|sim (nov/2026)|Fixture real de nov/2026 (MG.json), PDF anexado pelo André. O download automático dá 403 na origem: o adaptador não foi testado em rede. Ver seção abaixo|
 |MS|a pesquisar|—|não|não||
@@ -123,3 +123,8 @@ Sinduscon-CE e Sinduscon-SP passaram a responder na sessão. Baixados e lidos pe
 O servidor do Sinduscon-MG devolve 403 ao ambiente da sessão, então o André baixou `tabela_cub_novembro_2026.pdf` no navegador e anexou. Lido pelo leitor atual: **19 projetos**, sem nenhum não identificado. R-8: B 2.265,94, N 2.575,15, A 3.161,06, igual ao `pdftotext -layout` e ao Buscador SINAPI. Emissão 07/12/2026. O R-8 Alto fica na linha do PP-4 Normal; R-16 sem Baixo e PP-4 sem Alto (não existem). O PDF não declara o regime no texto, como em SP e PE. Hash e conferência em `tests/fixtures/cub/MG.json`.
 
 **Limite:** o adaptador `AdaptadorMG` (endereço `wp-content/uploads/AAAA/MM/tabela_cub_<mês>_AAAA.pdf`) bate com o endereço real, mas o download automático não foi testado em rede por causa do 403. A leitura do arquivo está validada; a busca automática, não.
+
+## 15/12/2026 · GO lido nas fontes oficiais
+`AdaptadorGO`: a página oficial lista `cub-{mês}-{ano}.pdf` (só a tabela normal). O PDF não escreve "Sinduscon-GO" nem o regime; a entidade é conferida pelo rodapé `sinduscongoias.com.br`. **11 de 11 competências de 2026**, R-8 com baixo < normal < alto. Nov/2026: R-8 B 1.942,50, N 2.251,11, A 2.718,76 (R8-N igual ao Buscador SINAPI e ao `pdftotext -layout`).
+
+**Falha encontrada e corrigida no leitor.** Neste PDF o rótulo "CAL - 8" vem em fragmentos separados; a leitura por coordenadas perdia os 6 comerciais **sem avisar**, porque nenhum rótulo comercial era reconhecido. Agora, toda família citada no texto do documento e ausente da leitura aciona o leitor por layout (ancorado no cabeçalho da coluna) e, se ele também não achar, a família entra em `nao_identificados`. Nov/2026 passou de 13 para 19 projetos. Em **mar/2026** o PDF tem letras espaçadas ("CA  L - 8", "PADRÃO A  L TO") e o layout também não resolve: ficam os 13 projetos e os comerciais aparecem como não identificados, sem valor inventado.

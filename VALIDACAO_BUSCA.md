@@ -36,3 +36,13 @@ Consulta pública de 03/11/2026, PE, modalidade 4, primeira página, cinco contr
 
 Seis linhas, cinco códigos distintos também presentes nos pares de teste. O documento indica março de 2026 e a base de pares usa novembro. A presença do código em ambos não demonstra equivalência técnica. O processo inclui documento relativo à anulação. Este material serve apenas à pesquisa textual, sem importação de preços.
 Para filtrar cópias use scripts/pncp_coleta_orcamentos.py com --itens tests/fixtures/pncp_orla.json, --sinapi apontando para a lista oficial da competência e --saida em novo arquivo. A lista de pares gerada por regras não contém o catálogo. Revisar autoria, equivalência, especificações e duplicidade antes de medir precisão. Nenhum novo exemplo humano aprovado.
+
+## 15/12/2026 · Coleta automática nos anexos do PNCP (scripts/pncp_coleta_anexos.py)
+Janela 01–10/12/2026, Concorrência eletrônica, catálogo SINAPI 2026-01 PE SD (código, descrição e unidade). 103 requisições: 50 compras vistas, 40 triadas pelo objeto, 222 anexos listados, 94 arquivos lidos (PDF via `pdftotext -layout`, XLSX, ZIP com limites), 1 "banco de custos" descartado.
+
+Linhas com SINAPI + código do catálogo + unidade igual + quantidade: 1.460 candidatas. Descartes antes de `filtrar()`: outro banco 13, código fora do catálogo 146, unidade divergente 866, sem quantidade 2.216.
+
+**Resultado: nenhuma descrição humana confiável.** Quase todas as candidatas eram o próprio texto oficial do SINAPI, cortado na quebra de linha e às vezes com sobra da coluna do caderno técnico ("Livro SINAPI: Cálculos e…"). O filtro `trecho_do_oficial` (≥ 80 % das palavras no texto oficial, ou as 5 primeiras iguais) retirou 2.389; das 24 que sobraram, todas ainda eram texto oficial curto ou fragmento de coluna. Por isso **tests/fixtures/busca_humana.json não foi gravado**.
+
+Conclusão de método: os orçamentos de edital copiam a descrição da CAIXA. A base humana (P03) não sai de orçamentos lidos linha a linha; precisa de outra fonte (descrição do item no próprio PNCP, memorial descritivo, pedidos reais de usuários) ou de leitura que reconstrua a descrição em várias linhas e seja revisada por gente.
+

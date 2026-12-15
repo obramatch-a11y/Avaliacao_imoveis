@@ -268,6 +268,13 @@ def interpretar_pdf(dados: bytes, texto: str | None = None) -> Leitura:
         else:
             L.projetos.setdefault(k, v); L.paginas.setdefault(k, b.paginas.get(k))
     faltam = (set(a.nao_identificados) | set(b.nao_identificados)) - {c.split("-")[0] for c in L.projetos}
+    # família inteira ausente (ex.: "CAL - 8" quebrado em fragmentos no PDF do Sinduscon-GO) também aciona o layout,
+    # mas só se o texto do documento citar a família; nada é inventado.
+    if texto:
+        presentes = {canon(m.group(1)) for m in re.finditer(
+            r"(?<![A-Za-z0-9])(R\s?-?\s?16|R\s?-?\s?1|R\s?-?\s?8|PP\s?-?\s?4|PIS|RP\s?-?\s?1Q|CAL\s?-?\s?8|CSL\s?-?\s?16|CSL\s?-?\s?8|GI)(?![A-Za-z0-9])",
+            texto)}
+        faltam |= presentes - {c.split("-")[0] for c in L.projetos}
     if faltam:
         # PDFs sem coordenadas utilizáveis (pypdf devolve 0,0): usa o texto em modo layout só para o que ficou sem padrão
         try:
@@ -700,6 +707,27 @@ def status_ufs(testadas: set | None = None) -> list[dict]:
     return linhas
 
 
+def casa_go(nome, ano, mes):
+    """Sinduscon-GO: cub-novembro-2026.pdf (mês por extenso, sem acento). A página só lista a tabela normal."""
+    return re.fullmatch(rf"cub-{_MES_PT[mes - 1]}-{ano}\.pdf", nome, re.I) is not None
+
+
+class AdaptadorGO(AdaptadorPorPagina):
+    """O PDF do Sinduscon-GO não escreve o nome da entidade, só o endereço do site no rodapé: é isso que se confere."""
+
+    def __init__(self):
+        super().__init__("GO", "Sinduscon-GO", "https://www.sinduscongoias.com.br/cub-custo-unitario-basico", casa_go)
+
+    def auditar(self, texto, competencia):
+        if "sinduscongoias.com.br" not in texto.lower():
+            raise ValueError("Entidade divergente no documento (rodapé sinduscongoias.com.br ausente).")
+        ent, self.entidade = self.entidade, ""
+        try:
+            super().auditar(texto, competencia)
+        finally:
+            self.entidade = ent
+
+
 class AdaptadorPE(AdaptadorCUB):
     """Sinduscon-PE: /cub/download/<id>/cubSemDeson, com id sequencial (dez/2025 = 90, jan/2026 = 91, ... nov/2026 = 101,
     medido em 15/12/2026). O id só é a PISTA: a competência é sempre conferida no texto do PDF (auditar), então um
@@ -725,6 +753,7 @@ def registrar_padrao():
     for uf in sorted(cub.CBIC_UFS - {"PE"}):
         registrar(AdaptadorCBIC(uf))
     registrar(AdaptadorPE())
+    registrar(AdaptadorGO())
     # fontes próprias com nome de arquivo conhecido (a página lista, o adaptador escolhe pelo nome)
     registrar(AdaptadorPorPagina("BA", "Sinduscon-BA", FONTES_OFICIAIS["BA"], casa_ba))
     registrar(AdaptadorPorPagina("PR", "Sinduscon-PR", "https://sindusconpr.com.br/tabela-completa-370-p", casa_pr))

@@ -46,3 +46,15 @@ def test_mg_novembro_2026_19_projetos_sem_padroes_inexistentes():
     assert len(p) == 19 and ref["competencia"] == "2026-11"
     assert p["R16-N"] == 2506.56 and p["R16-A"] == 3238.12 and p["PP4-N"] == 2962.78 and p["GI"] == 1323.91
     assert "R16-B" not in p and "PP4-A" not in p and "R1-N" in p
+
+
+def test_go_novembro_2026_coordenadas_perdem_comerciais_e_layout_completa():
+    """No PDF do Sinduscon-GO o rótulo "CAL - 8" vem quebrado em fragmentos: por coordenada saem só os 13
+    residenciais/RP1Q/GI; o layout do texto completa os 6 comerciais pelo cabeçalho da coluna."""
+    ref = json.loads((Path(__file__).parent / "fixtures" / "cub" / "GO.json").read_text())
+    from app.cub_adaptadores import ler_layout_texto
+    c = ler_colunas(ref["fragmentos"]).projetos
+    assert [c["R8-" + k] for k in "BNA"] == [1942.50, 2251.11, 2718.76] and "CAL8-N" not in c
+    L = ler_layout_texto(ref["layout"]).projetos
+    assert len(L) == 19 and L["CAL8-N"] == 2556.54 and L["CSL16-A"] == 3236.85 and L["GI"] == 1261.17
+    assert all(L[k] == v for k, v in c.items())                 # as duas leituras concordam no que têm em comum

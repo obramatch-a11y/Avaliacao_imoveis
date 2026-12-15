@@ -31,7 +31,7 @@
 |P02.a interface de adaptador e registro|[X]|app/cub_adaptadores.py, tests/test_cub_adaptadores.py|—|
 |P02.b padrão pelo rótulo (sem inferir por preço)|[X]|testes de coluna, mutação BAIXO↔ALTO detectada|Validar com PDFs reais de cada UF|
 |P02.c tabela de 27 UFs|[X]|VALIDACAO_CUB.md|Todas com testado = não|
-|P02.d ≥6 UFs com adaptador testado|[~]|tests/fixtures/cub/CE.json, SP.json, tests/test_cub_reais.py|CE, SP, PE e MG (nov/2026, só leitura; download dá 403) testados com PDF real (11 de 11 competências de 2026 cada). Faltam PB, BA, PR, RJ, DF, GO, RS, RO e as do CBIC (RN, PI, MA, SE) (cub.org.br e demais sites ainda bloqueados na sessão)|
+|P02.d ≥6 UFs com adaptador testado|[~] 5 de 6|tests/fixtures/cub/CE.json, SP.json, tests/test_cub_reais.py|CE, SP, PE, GO e MG (nov/2026, só leitura; download dá 403) testados com PDF real (11 de 11 competências de 2026 cada). Faltam PB, BA, PR, RJ, DF, GO, RS, RO e as do CBIC (RN, PI, MA, SE) (cub.org.br e demais sites ainda bloqueados na sessão)|
 |P02.e histórico nacional no IndexedDB|[~]|static/cub-historico.js, tests/cub_historico.test.cjs, tests/e2e/cub_historico.py|Só boletins já disponíveis no app; falta PDF real por UF e ligar ao backup do projeto|
 |P03.a base ouro ≥300 pares e baseline|[~]|tests/fixtures/busca_ouro.json (425 pares), evidencias/v5/busca_ouro.json|Rotulagem é DERIVADA por regras, não humana. Falta base com consultas reais de orçamentistas|
 |P03.b top-1/top-5 antes e depois|[X]|VALIDACAO_BUSCA.md: 89,4%/97,9% antes; 89,4%/98,4% depois|Pedidos curtos: top-1 49,4%, limitado por ambiguidade. Reordenação semântica opcional não feita|
