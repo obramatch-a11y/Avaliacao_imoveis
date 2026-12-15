@@ -43,4 +43,5 @@
 |P05.c Ross/Heidecke|[X]|já existia, conferido com exemplo do Dantas|—|
 |P03.c reordenação semântica (LSA)|[X] negativo|VALIDACAO_BUSCA.md|Sem ganho acima do ruído; não incorporada. Embeddings neurais não testados|
 |Aud. matemática independente (racionais exatos)|[X]|tests/test_auditoria_independente.py|Cobre BDI, Ross/Heidecke, evolutivo e planilha Orça. Não cobre adequação normativa dos parâmetros|
-|Lab. validação cruzada e bootstrap|[~]|tests/test_laboratorio_v51.py|Só núcleo e API. Sem tela, sem Box-Cox, sem validação espacial|
+|Lab. validação cruzada e bootstrap|[~]|tests/test_laboratorio_v51.py, tests/e2e/laboratorio_cv.py|CV na tela do Laboratório (4 larguras). Bootstrap sem tela. Sem Box-Cox nem validação espacial|
+|Evolutivo na tela (origem, bloqueio, sensibilidade)|[X]|tests/e2e/evolutivo_v51.py (320, 390, 768, 1366 px)|—|

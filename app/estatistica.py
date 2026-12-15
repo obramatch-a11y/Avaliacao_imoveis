@@ -551,6 +551,8 @@ def validacao_cruzada(y: Sequence[float], colunas: dict[str, Sequence[float]], k
         raise ValueError("repetições deve ser inteiro de 1 a 50.")
     if any(len(c) != n for c in colunas.values()):
         raise ValueError("colunas com tamanhos diferentes")
+    if n * repeticoes > 250_000:      # ~15 s medidos no plano gratuito; acima disso a rota travaria o servidor
+        raise ValueError("Carga excessiva: observações × repetições deve ser até 250.000.")
     erros, descartadas, dobras = [], [], []
     for rep in range(repeticoes):
         idx = list(range(n)); random.Random(semente + rep).shuffle(idx)
@@ -585,6 +587,8 @@ def bootstrap_coeficientes(y: Sequence[float], colunas: dict[str, Sequence[float
         raise ValueError("b deve ser inteiro de 100 a 5000.")
     if not 0 < nivel < 1:
         raise ValueError("nível inválido.")
+    if n * b > 1_000_000:             # 500 obs × 1.000 réplicas levou ~7 s; 1 milhão é o teto de ~14 s
+        raise ValueError("Carga excessiva: observações × réplicas deve ser até 1.000.000.")
     rng, amostras = random.Random(semente), []
     descartadas = 0
     for _ in range(b):

@@ -96,3 +96,11 @@ def test_rotas_validam_entrada_e_respondem():
         assert cli.post(f"/api/laboratorio/{rota}", json=dict(y=[1, "a"], colunas={"x": [1, 2]})).status_code == 422
         assert cli.post(f"/api/laboratorio/{rota}", json=dict(y=y, colunas={})).status_code == 422
     assert cli.post("/api/laboratorio/validacao-cruzada", json=dict(y=y, colunas=c, k="5")).status_code == 422
+
+
+def test_tetos_de_carga_protegem_o_servidor():
+    y = [float(i % 7) + i * 0.01 for i in range(6000)]; c = {"x": [float(i) for i in range(6000)]}
+    with pytest.raises(ValueError, match="Carga excessiva"):
+        validacao_cruzada(y, c, k=5, repeticoes=50)
+    with pytest.raises(ValueError, match="Carga excessiva"):
+        bootstrap_coeficientes(y[:2000], {"x": c["x"][:2000]}, b=1000)
