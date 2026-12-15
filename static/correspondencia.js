@@ -167,7 +167,14 @@
       const badUnit = !unit(r.unit) || unit(r.unit) !== unit(item.unit),
         badSpecs = q.specs !== doc.specs;
       if (badUnit) score *= 0.4;
-      if (badSpecs) score *= 0.55;
+      if (badSpecs) {
+        // Pedido curto traz só parte das especificações: tudo o que ele informa constar na referência pesa menos
+        // do que informar algo que a referência não tem. Divergência de número continua pesando forte.
+        const qs = q.specs ? q.specs.split(" ") : [],
+          ds = new Set(doc.specs ? doc.specs.split(" ") : []);
+        const missing = qs.filter((t) => !ds.has(t)).length;
+        score *= qs.length && !missing ? 0.9 : 0.55;
+      }
       const validPrice = Number.isFinite(r.price) && r.price > 0;
       const retired =
         norm(r.status) && !["ativo", "ativa"].includes(norm(r.status));

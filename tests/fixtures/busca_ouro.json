@@ -1,0 +1,2988 @@
+{
+ "meta": {
+  "fonte": "CAIXA SINAPI, aba CSD (composição sem desoneração)",
+  "competencia": "2026-11",
+  "uf": "PE",
+  "zip_sha256": "a0cc876c6a202f5fa7d8ab9e0ab4aaaa0b3efe54fc74242ce0389eacaf4969c5",
+  "semente": 5101,
+  "rotulagem": "derivada por regras, não humana",
+  "observacao": "Mede robustez a variações de escrita. Não mede desempenho de produção nem substitui conferência de escopo."
+ },
+ "pares": [
+  {
+   "consulta": "ESCAVAÇÃO MECANIZADA DE VALA COM PROF. MAIOR QUE 4,5 M ATÉ 6,0 M (MÉDIA MONTANTE E JUSANTE/UMA COMPOSIÇÃO POR TRECHO) 1,2 M3 1,5 M 2,5 M",
+   "unidade": "M3",
+   "esperado": "90098",
+   "estilo": "curta",
+   "grupo": "Escavação de Valas"
+  },
+  {
+   "consulta": "KIT DE PORTA DE MADEIRA PARA PINTURA 210CM 3,5CM",
+   "unidade": "UN",
+   "esperado": "91312",
+   "estilo": "curta",
+   "grupo": "Esquadrias - Portas"
+  },
+  {
+   "consulta": "ARMAÇÃO DO SISTEMA DE PAREDES DE CONCRETO 6,3 MM",
+   "unidade": "KG",
+   "esperado": "91601",
+   "estilo": "curta",
+   "grupo": "Paredes de Concreto - Armação"
+  },
+  {
+   "consulta": "EMBOÇO OU MASSA ÚNICA EM ARGAMASSA TRAÇO 1:2:8 400 L 45 MM",
+   "unidade": "M2",
+   "esperado": "87801",
+   "estilo": "curta",
+   "grupo": "Massa Única Externa"
+  },
+  {
+   "consulta": "ALVENARIA DE VEDAÇÃO COM BLOCO DE VIDRO VAZADO 20CM",
+   "unidade": "M2",
+   "esperado": "101163",
+   "estilo": "curta",
+   "grupo": "Alvenarias Diversas"
+  },
+  {
+   "consulta": "ASSENTAMENTO DE CONEXÃO COM 2 ACESSOS 180 MM",
+   "unidade": "UN",
+   "esperado": "103403",
+   "estilo": "curta",
+   "grupo": "Redes de Água e Esgoto em PEAD Liso (Tubos e Conexões)"
+  },
+  {
+   "consulta": "RODAPÉ EM POLIESTIRENO 5 CM",
+   "unidade": "M",
+   "esperado": "98688",
+   "estilo": "curta",
+   "grupo": "Pisos"
+  },
+  {
+   "consulta": "ASSENTAMENTO DE CONEXÃO 3 ACESSOS DE FERRO FUNDIDO PARA REDE DE ÁGUA 900",
+   "unidade": "UN",
+   "esperado": "105345",
+   "estilo": "curta",
+   "grupo": "Assentamento de Tubos de PVC e Metálicos em Redes de Água"
+  },
+  {
+   "consulta": "CAMINHÃO BASCULANTE 14 M3 36000 KG 286",
+   "unidade": "H",
+   "esperado": "89871",
+   "estilo": "curta",
+   "grupo": "Depreciação, Juros, Impostos e Seguros, Manutenção e Materiais na Operação dos Equipamentos"
+  },
+  {
+   "consulta": "FABRICAÇÃO E INSTALAÇÃO DE MEIA TESOURA DE MADEIRA NÃO APARELHADA 5 M",
+   "unidade": "UN",
+   "esperado": "100369",
+   "estilo": "curta",
+   "grupo": "Estrutura e Trama para Cobertura"
+  },
+  {
+   "consulta": "LUVA EM COBRE 35 MM",
+   "unidade": "UN",
+   "esperado": "92295",
+   "estilo": "curta",
+   "grupo": "Instalações em Cobre"
+  },
+  {
+   "consulta": "GERADOR PORTÁTIL MONOFÁSICO 5500 13",
+   "unidade": "H",
+   "esperado": "93413",
+   "estilo": "curta",
+   "grupo": "Depreciação, Juros, Impostos e Seguros, Manutenção e Materiais na Operação dos Equipamentos"
+  },
+  {
+   "consulta": "TORNEIRA DE BOIA PARA CAIXA D'ÁGUA 2",
+   "unidade": "UN",
+   "esperado": "94800",
+   "estilo": "curta",
+   "grupo": "Válvulas e Registros para Sistemas Prediais"
+  },
+  {
+   "consulta": "JOELHO 90 GRAUS 50 MM",
+   "unidade": "UN",
+   "esperado": "89518",
+   "estilo": "curta",
+   "grupo": "Instalações Prediais de Águas Pluviais - Tubos, Conexões, Caixas e Ralos"
+  },
+  {
+   "consulta": "USINA DE CONCRETO FIXA 90 120 M3",
+   "unidade": "CHI",
+   "esperado": "5829",
+   "estilo": "curta",
+   "grupo": "Custos Horários Produtivo e Improdutivo dos Equipamentos"
+  },
+  {
+   "consulta": "CAIXA D´ÁGUA EM POLIÉSTER REFORÇADO COM FIBRA DE VIDRO 10000",
+   "unidade": "UN",
+   "esperado": "102619",
+   "estilo": "curta",
+   "grupo": "Caixas de Água para Edificações"
+  },
+  {
+   "consulta": "PIA DE AÇO INOX 0,55 1,20 1",
+   "unidade": "UN",
+   "esperado": "106772",
+   "estilo": "curta",
+   "grupo": "Louças e Metais"
+  },
+  {
+   "consulta": "ASSENTAMENTO E FORNECIMENTO DE CURVA PVC PBA 45 100 110 MM",
+   "unidade": "UN",
+   "esperado": "105296",
+   "estilo": "curta",
+   "grupo": "Assentamento de Tubos de PVC e Metálicos em Redes de Água"
+  },
+  {
+   "consulta": "PERFURATRIZ PARA FURO DIRECIONAL HORIZONTAL (HDD) COM CAPACIDADE ATÉ 89 KN 24,8 HP 80 HP",
+   "unidade": "CHI",
+   "esperado": "103225",
+   "estilo": "curta",
+   "grupo": "Custos Horários Produtivo e Improdutivo dos Equipamentos"
+  },
+  {
+   "consulta": "LAJE PRÉ-MOLDADA UNIDIRECIONAL 25 CM 3 17",
+   "unidade": "M2",
+   "esperado": "106075",
+   "estilo": "curta",
+   "grupo": "Lajes Pré-Moldadas"
+  },
+  {
+   "consulta": "TÊ 90 MM",
+   "unidade": "UN",
+   "esperado": "96763",
+   "estilo": "curta",
+   "grupo": "Instalações Hidráulicas - Reservação e Bombas de Recalque"
+  },
+  {
+   "consulta": "TUBO EM COBRE RÍGIDO 22 MM",
+   "unidade": "M",
+   "esperado": "92324",
+   "estilo": "curta",
+   "grupo": "Instalações em Cobre"
+  },
+  {
+   "consulta": "DRENO SUBSUPERFICIAL (SEÇÃO 0,40 X 0,40 M)",
+   "unidade": "M",
+   "esperado": "102665",
+   "estilo": "curta",
+   "grupo": "Drenos"
+  },
+  {
+   "consulta": "JOELHO PPR 45 32 MM",
+   "unidade": "UN",
+   "esperado": "105163",
+   "estilo": "curta",
+   "grupo": "Instalações Hidráulicas - Reservação e Bombas de Recalque"
+  },
+  {
+   "consulta": "TÊ COM BUCHA DE LATÃO NA BOLSA CENTRAL 25MM 1 2",
+   "unidade": "UN",
+   "esperado": "89396",
+   "estilo": "curta",
+   "grupo": "Instalações Prediais de Água Fria em PVC"
+  },
+  {
+   "consulta": "ADAPTADOR CURTO COM BOLSA E ROSCA PARA REGISTRO 40MM 1 1",
+   "unidade": "UN",
+   "esperado": "89570",
+   "estilo": "curta",
+   "grupo": "Instalações Prediais de Água Fria em PVC"
+  },
+  {
+   "consulta": "PROJETOR PNEUMÁTICO DE ARGAMASSA PARA CHAPISCO E REBOCO COM RECIPIENTE ACOPLADO 89 20",
+   "unidade": "CHP",
+   "esperado": "90668",
+   "estilo": "curta",
+   "grupo": "Custos Horários Produtivo e Improdutivo dos Equipamentos"
+  },
+  {
+   "consulta": "CURVA 90 GRAUS 40MM",
+   "unidade": "UN",
+   "esperado": "89499",
+   "estilo": "curta",
+   "grupo": "Instalações Prediais de Água Fria em PVC"
+  },
+  {
+   "consulta": "INSTALAÇÃO MONTANTE 2,40 5,00 M 2",
+   "unidade": "M",
+   "esperado": "106474",
+   "estilo": "curta",
+   "grupo": "Cercas, Protetores e Alambrados"
+  },
+  {
+   "consulta": "CURVA EM COBRE 28 MM 45",
+   "unidade": "UN",
+   "esperado": "103846",
+   "estilo": "curta",
+   "grupo": "Instalações em Cobre"
+  },
+  {
+   "consulta": "TRATOR DE PNEUS 85 4 4",
+   "unidade": "H",
+   "esperado": "5714",
+   "estilo": "curta",
+   "grupo": "Depreciação, Juros, Impostos e Seguros, Manutenção e Materiais na Operação dos Equipamentos"
+  },
+  {
+   "consulta": "ACOPLAMENTO RÍGIDO EM AÇO 65 2 1",
+   "unidade": "UN",
+   "esperado": "97431",
+   "estilo": "curta",
+   "grupo": "Instalações de Gás e Incêndio em Aço e Ferro Galvanizado"
+  },
+  {
+   "consulta": "ADAPTADOR COM FLANGE E ANEL DE VEDAÇÃO 28 MM",
+   "unidade": "UN",
+   "esperado": "94766",
+   "estilo": "curta",
+   "grupo": "Instalações Hidráulicas - Reservação e Bombas de Recalque"
+  },
+  {
+   "consulta": "CURVA 180 GRAUS PARA ELETRODUTO 25 MM 3 4",
+   "unidade": "UN",
+   "esperado": "91904",
+   "estilo": "curta",
+   "grupo": "Instalações Elétricas - Eletrodutos Embutidos, Cabos, Caixas, Tomadas e Interruptores"
+  },
+  {
+   "consulta": "FABRICAÇÃO 25 MM 2",
+   "unidade": "M2",
+   "esperado": "96533",
+   "estilo": "curta",
+   "grupo": "Fundações Rasas (Blocos, Sapatas, Vigas Baldrame)"
+  },
+  {
+   "consulta": "LUVA 42 MM",
+   "unidade": "UN",
+   "esperado": "94731",
+   "estilo": "curta",
+   "grupo": "Instalações Hidráulicas - Reservação e Bombas de Recalque"
+  },
+  {
+   "consulta": "ESCADA EM CONCRETO ARMADO MOLDADO IN LOCO 25 MPA 2",
+   "unidade": "M3",
+   "esperado": "102079",
+   "estilo": "curta",
+   "grupo": "Escadas"
+  },
+  {
+   "consulta": "UNIÃO 15 1 2",
+   "unidade": "UN",
+   "esperado": "92904",
+   "estilo": "curta",
+   "grupo": "Instalações de Gás e Incêndio em Aço e Ferro Galvanizado"
+  },
+  {
+   "consulta": "TRANSPORTE COM CAMINHÃO CARROCERIA COM GUINDAUTO (MUNCK) 11,7 30",
+   "unidade": "TXKM",
+   "esperado": "100953",
+   "estilo": "curta",
+   "grupo": "Transporte, Carga e Descarga de Materiais"
+  },
+  {
+   "consulta": "TRANSPORTE HORIZONTAL COM CARRINHO DE MÃO 50 KG",
+   "unidade": "KGXKM",
+   "esperado": "100201",
+   "estilo": "curta",
+   "grupo": "Transporte de Materiais dentro do Canteiro de Obras"
+  },
+  {
+   "consulta": "BUCHA DE REDUÇÃO 50 32 MM",
+   "unidade": "UN",
+   "esperado": "105146",
+   "estilo": "curta",
+   "grupo": "Instalações Hidráulicas - Reservação e Bombas de Recalque"
+  },
+  {
+   "consulta": "RECONSTRUÇÃO DE BASE E SUB-BASE PARA PAVIMENTAÇÃO DE CONCRETO COMPACTADO COM ROLO 10 CM",
+   "unidade": "M3",
+   "esperado": "105738",
+   "estilo": "curta",
+   "grupo": "Aterros, Bases, Sub bases e Imprimações"
+  },
+  {
+   "consulta": "JOELHO 90 GRAUS 32MM",
+   "unidade": "UN",
+   "esperado": "89413",
+   "estilo": "curta",
+   "grupo": "Instalações Prediais de Água Fria em PVC"
+  },
+  {
+   "consulta": "TUBO DE CONCRETO SIMPLES POROSO 200 MM",
+   "unidade": "M",
+   "esperado": "102707",
+   "estilo": "curta",
+   "grupo": "Drenos"
+  },
+  {
+   "consulta": "CURVA DE TRANSPOSIÇÃO EM BRONZE/LATÃO 28 MM",
+   "unidade": "UN",
+   "esperado": "93115",
+   "estilo": "curta",
+   "grupo": "Instalações em Cobre"
+  },
+  {
+   "consulta": "TUBO EM COBRE RÍGIDO 54 MM",
+   "unidade": "M",
+   "esperado": "97339",
+   "estilo": "curta",
+   "grupo": "Instalações em Cobre"
+  },
+  {
+   "consulta": "CURVA LONGA 90 GRAUS 40 MM",
+   "unidade": "UN",
+   "esperado": "89730",
+   "estilo": "curta",
+   "grupo": "Instalações Prediais de Esgoto - Tubos e Conexões"
+  },
+  {
+   "consulta": "CARGA 800 MM 11,7",
+   "unidade": "T",
+   "esperado": "101465",
+   "estilo": "curta",
+   "grupo": "Transporte, Carga e Descarga de Materiais"
+  },
+  {
+   "consulta": "PAREDE COM SISTEMA EM CHAPAS DE GESSO PARA DRYWALL 6 M2",
+   "unidade": "M2",
+   "esperado": "104718",
+   "estilo": "curta",
+   "grupo": "Paredes em Drywall"
+  },
+  {
+   "consulta": "COMPRESSOR DE AR REBOCAVEL 400 102 110",
+   "unidade": "CHP",
+   "esperado": "90999",
+   "estilo": "curta",
+   "grupo": "Custos Horários Produtivo e Improdutivo dos Equipamentos"
+  },
+  {
+   "consulta": "LUVA DE CORRER 150 MM",
+   "unidade": "UN",
+   "esperado": "89679",
+   "estilo": "curta",
+   "grupo": "Instalações Prediais de Águas Pluviais - Tubos, Conexões, Caixas e Ralos"
+  },
+  {
+   "consulta": "COMPACTADOR DE SOLOS DE PERCUSSÃO (SOQUETE) COM MOTOR A GASOLINA 4 TEMPOS 4",
+   "unidade": "H",
+   "esperado": "91532",
+   "estilo": "curta",
+   "grupo": "Depreciação, Juros, Impostos e Seguros, Manutenção e Materiais na Operação dos Equipamentos"
+  },
+  {
+   "consulta": "CAIXA SIFONADA 150 150 50 MM",
+   "unidade": "UN",
+   "esperado": "104328",
+   "estilo": "curta",
+   "grupo": "Instalações Prediais de Esgoto - Caixas e Ralos"
+  },
+  {
+   "consulta": "ESCAVAÇÃO HORIZONTAL 100HP 2,19M3 10M3",
+   "unidade": "M3",
+   "esperado": "101139",
+   "estilo": "curta",
+   "grupo": "Escavação Horizontal"
+  },
+  {
+   "consulta": "ESTUCAMENTO DE DENSIDADE ALTA NAS FACES INTERNAS DE PAREDES DO SISTEMA DE PAREDES DE CONCRETO 5",
+   "unidade": "M2",
+   "esperado": "105820",
+   "estilo": "curta",
+   "grupo": "Paredes de Concreto - Estucamento"
+  },
+  {
+   "consulta": "TUBO 22 MM",
+   "unidade": "M",
+   "esperado": "89716",
+   "estilo": "curta",
+   "grupo": "Instalações Prediais de Água Quente em CPVC"
+  },
+  {
+   "consulta": "EXECUÇÃO DE PERFURAÇÃO PARA TIRANTE 14 M 22 M 100 MM",
+   "unidade": "M",
+   "esperado": "104849",
+   "estilo": "curta",
+   "grupo": "Execução de Tirantes"
+  },
+  {
+   "consulta": "PISO EM LADRILHO HIDRÁULICO APLICADO EM AMBIENTES INTERNOS DE ÁREA ENTRE 5 E 15 M²",
+   "unidade": "M2",
+   "esperado": "101726",
+   "estilo": "curta",
+   "grupo": "Pisos"
+  },
+  {
+   "consulta": "CONCRETAGEM DE EDIFICAÇÕES (PAREDES E LAJES) FEITAS COM SISTEMA DE FÔRMAS MANUSEÁVEIS 25 MPA",
+   "unidade": "M3",
+   "esperado": "99439",
+   "estilo": "curta",
+   "grupo": "Paredes de Concreto - Concretagem"
+  },
+  {
+   "consulta": "TRANSPORTE COM CAMINHÃO CARROCERIA COM GUINDAUTO (MUNCK) 42,3",
+   "unidade": "TXKM",
+   "esperado": "106691",
+   "estilo": "curta",
+   "grupo": "Transporte, Carga e Descarga de Materiais"
+  },
+  {
+   "consulta": "CAIXA HIDRÁULICA QUADRADA ENTERRADA 0,40 0,40 0,40 M",
+   "unidade": "UN",
+   "esperado": "99258",
+   "estilo": "curta",
+   "grupo": "Caixas Enterradas"
+  },
+  {
+   "consulta": "CURVA EM COBRE 22 MM 45",
+   "unidade": "UN",
+   "esperado": "103842",
+   "estilo": "curta",
+   "grupo": "Instalações em Cobre"
+  },
+  {
+   "consulta": "CUMEEIRA PARA TELHA DE FIBROCIMENTO ESTRUTURAL E = 6 MM",
+   "unidade": "M",
+   "esperado": "94451",
+   "estilo": "curta",
+   "grupo": "Telhamento para Cobertura"
+  },
+  {
+   "consulta": "CURVA 90 GRAUS PARA ELETRODUTO 25 MM 1",
+   "unidade": "UN",
+   "esperado": "95764",
+   "estilo": "curta",
+   "grupo": "Instalações Elétricas - Eletrodutos, Conexões e Conduletes Aparentes"
+  },
+  {
+   "consulta": "APLICAÇÃO MANUAL DE GESSO DESEMPENADO (SEM TALISCAS) EM TETO DE AMBIENTES COM PAREDES EM PÉ DIREITO DUPLO E ÁREA ENTRE 5M² E 10M² 0,5CM",
+   "unidade": "M2",
+   "esperado": "104628",
+   "estilo": "curta",
+   "grupo": "Gesso"
+  },
+  {
+   "consulta": "EXECUÇÃO DE REVESTIMENTO DE CONCRETO PROJETADO COM ESPESSURA DE 7 CM 90 6 M3",
+   "unidade": "M2",
+   "esperado": "91094",
+   "estilo": "curta",
+   "grupo": "Concreto Projetado"
+  },
+  {
+   "consulta": "TUBO DE PVC PARA REDE COLETORA DE ESGOTO DE PAREDE MACIÇA 300 MM",
+   "unidade": "M",
+   "esperado": "90698",
+   "estilo": "curta",
+   "grupo": "Assentamento de Tubos de Esgoto em PVC e PEAD"
+  },
+  {
+   "consulta": "INSTALAÇÃO DE SURF DUPLO",
+   "unidade": "UN",
+   "esperado": "103209",
+   "estilo": "curta",
+   "grupo": "Parquinhos e Equipamentos de Ginástica ao Ar Livre"
+  },
+  {
+   "consulta": "TE DE REDUÇÃO 35 28 MM",
+   "unidade": "UN",
+   "esperado": "104017",
+   "estilo": "curta",
+   "grupo": "Instalações Prediais de Água Quente em CPVC"
+  },
+  {
+   "consulta": "COTOVELO/JOELHO COM ADAPTADOR 20 MM 1 2",
+   "unidade": "UN",
+   "esperado": "104046",
+   "estilo": "curta",
+   "grupo": "Ligações Prediais de Água e Esgoto"
+  },
+  {
+   "consulta": "MONTAGEM E DESMONTAGEM DE FÔRMA DE VIGA 2",
+   "unidade": "M2",
+   "esperado": "92450",
+   "estilo": "curta",
+   "grupo": "Fôrmas para Estruturas de Concreto Armado"
+  },
+  {
+   "consulta": "TUBO DE PVC BRANCO PARA REDE COLETORA DE ESGOTO CONDOMINIAL DE PAREDE MACIÇA 100 MM",
+   "unidade": "M",
+   "esperado": "102264",
+   "estilo": "curta",
+   "grupo": "Assentamento de Tubos de Esgoto em PVC e PEAD"
+  },
+  {
+   "consulta": "RODAPÉ EM MARMORITE 10CM",
+   "unidade": "M",
+   "esperado": "101741",
+   "estilo": "curta",
+   "grupo": "Pisos"
+  },
+  {
+   "consulta": "ENTRADA DE ENERGIA ELÉTRICA 16 2",
+   "unidade": "UN",
+   "esperado": "101526",
+   "estilo": "curta",
+   "grupo": "Instalações Elétricas - Rede de Distribuição"
+  },
+  {
+   "consulta": "TRAMA DE AÇO COMPOSTA POR RIPAS 2",
+   "unidade": "M2",
+   "esperado": "92577",
+   "estilo": "curta",
+   "grupo": "Estrutura e Trama para Cobertura"
+  },
+  {
+   "consulta": "TUBO 25 MM 20",
+   "unidade": "M",
+   "esperado": "96719",
+   "estilo": "curta",
+   "grupo": "Instalações Hidráulicas - Reservação e Bombas de Recalque"
+  },
+  {
+   "consulta": "TUBO PVC 100 MM",
+   "unidade": "M",
+   "esperado": "89512",
+   "estilo": "curta",
+   "grupo": "Instalações Prediais de Águas Pluviais - Tubos, Conexões, Caixas e Ralos"
+  },
+  {
+   "consulta": "LIMPEZA DE BACIA SANITÁRIA",
+   "unidade": "UN",
+   "esperado": "99818",
+   "estilo": "curta",
+   "grupo": "Limpeza de Obra"
+  },
+  {
+   "consulta": "COTOVELO EM COBRE 42 MM 90",
+   "unidade": "UN",
+   "esperado": "92290",
+   "estilo": "curta",
+   "grupo": "Instalações em Cobre"
+  },
+  {
+   "consulta": "CURVA DE TRANSPOSIÇÃO EM BRONZE/LATÃO 22 MM",
+   "unidade": "UN",
+   "esperado": "103822",
+   "estilo": "curta",
+   "grupo": "Instalações em Cobre"
+  },
+  {
+   "consulta": "TE DE REDUÇÃO 90 50 MM 32 MM",
+   "unidade": "UN",
+   "esperado": "103976",
+   "estilo": "curta",
+   "grupo": "Instalações Prediais de Água Fria em PVC"
+  },
+  {
+   "consulta": "PERFURATRIZ HIDRÁULICA SOBRE ESTEIRA 161 54 M 1500 MM",
+   "unidade": "H",
+   "esperado": "102873",
+   "estilo": "curta",
+   "grupo": "Depreciação, Juros, Impostos e Seguros, Manutenção e Materiais na Operação dos Equipamentos"
+  },
+  {
+   "consulta": "TRATOR DE ESTEIRAS 100 HP 9,4 2,19 M3",
+   "unidade": "H",
+   "esperado": "5724",
+   "estilo": "curta",
+   "grupo": "Depreciação, Juros, Impostos e Seguros, Manutenção e Materiais na Operação dos Equipamentos"
+  },
+  {
+   "consulta": "ASSENTAMENTO DE TUBO DE FERRO FUNDIDO PARA REDE DE ÁGUA 1200 MM",
+   "unidade": "M",
+   "esperado": "97156",
+   "estilo": "curta",
+   "grupo": "Assentamento de Tubos de PVC e Metálicos em Redes de Água"
+  },
+  {
+   "consulta": "ELETRODUTO RÍGIDO ROSCÁVEL 32 MM 1",
+   "unidade": "M",
+   "esperado": "91872",
+   "estilo": "curta",
+   "grupo": "Instalações Elétricas - Eletrodutos Embutidos, Cabos, Caixas, Tomadas e Interruptores"
+  },
+  {
+   "consulta": "ARMAÇÃO DE LAJE DE ESTRUTURA CONVENCIONAL DE conc. ARMADO UTILIZANDO AÇO CA-50 DE 8,0 MM - MONTAGEM",
+   "unidade": "KG",
+   "esperado": "92770",
+   "estilo": "abreviada",
+   "grupo": "Armação para Estruturas de Concreto Armado"
+  },
+  {
+   "consulta": "APLICAÇÃO DE LONA PLÁSTICA PARA EXECUÇÃO DE PAVIMENTOS DE conc.",
+   "unidade": "M2",
+   "esperado": "97113",
+   "estilo": "abreviada",
+   "grupo": "Pavimento Rígido de Concreto"
+  },
+  {
+   "consulta": "pint. COM TINTA ALQUÍDICA DE FUNDO E ACABAMENTO (ESMALTE SINTÉTICO GRAFITE) APLICADA A ROLO OU PINCEL SOBRE SUPERFÍCIES METÁLICAS (EXCETO PERFIL) EXECUTADO EM OBRA (POR DEMÃO)",
+   "unidade": "M2",
+   "esperado": "100726",
+   "estilo": "abreviada",
+   "grupo": "Pintura em Superfícies Metálicas"
+  },
+  {
+   "consulta": "assent. DE CONEXÃO 2 ACESSOS INCLINADOS DE FERRO FUNDIDO PARA REDE DE ÁGUA, DN 250, JUNTA ELÁSTICA, INSTALADO EM LOCAL COM NÍVEL ALTO DE INTERFERÊNCIAS (NÃO INCLUI FORNECIMENTO)",
+   "unidade": "UN",
+   "esperado": "105254",
+   "estilo": "abreviada",
+   "grupo": "Assentamento de Tubos de PVC e Metálicos em Redes de Água"
+  },
+  {
+   "consulta": "EMBOÇO, EM arg. TRAÇO 1:2:8, PREPARO MANUAL, APLICADO MANUALMENTE EM PAREDES INTERNAS DE AMBIENTES COM ÁREA MENOR QUE 5M², E = 17,5MM, COM TALISCAS",
+   "unidade": "M2",
+   "esperado": "87528",
+   "estilo": "abreviada",
+   "grupo": "Massa Única Interna"
+  },
+  {
+   "consulta": "EMBOÇO OU MASSA ÚNICA EM arg. TRAÇO 1:2:8, PREPARO MECÂNICA COM BETONEIRA 400 L, APLICADA MANUALMENTE EM PANOS DE FACHADA COM PRESENÇA DE VÃOS, esp. DE 25 MM, ACESSO POR ANDAIME",
+   "unidade": "M2",
+   "esperado": "104217",
+   "estilo": "abreviada",
+   "grupo": "Massa Única Externa"
+  },
+  {
+   "consulta": "assent. E FORNECIMENTO DE LUVA SIMPLES, PVC PBA, JE, DN 75 / DE 85 MM, PARA REDE AGUA, JUNTA ELÁSTICA INTEGRADA, INSTALADO EM LOCAL COM NÍVEL ALTO DE INTERFERÊNCIAS (INCLUI FORNECIMENTO)",
+   "unidade": "UN",
+   "esperado": "105288",
+   "estilo": "abreviada",
+   "grupo": "Assentamento de Tubos de PVC e Metálicos em Redes de Água"
+  },
+  {
+   "consulta": "REVESTIMENTO ceram. PARA PISO COM PLACAS TIPO ESMALTADA DE DIMENSÕES 35X35 CM APLICADA EM DIAGONAL EM AMBIENTES DE ÁREA ENTRE 5 M² E 10 M²",
+   "unidade": "M2",
+   "esperado": "104601",
+   "estilo": "abreviada",
+   "grupo": "Revestimentos Cerâmicos Internos"
+  },
+  {
+   "consulta": "CONSTRUÇÃO DE BASE E SUB-BASE PARA PAVIMENTAÇÃO DE SOLO (PREDOMINANTEMENTE ARENOSO) MELHORADO COM CIMENTO - 4%, MISTURA EM USINA, COM esp. DE 20 CM - EXCLUSIVE CARGA E TRANSPORTE",
+   "unidade": "M3",
+   "esperado": "105616",
+   "estilo": "abreviada",
+   "grupo": "Aterros, Bases, Sub bases e Imprimações"
+  },
+  {
+   "consulta": "assent. DE TUBO DE conc. PARA REDES COLETORAS DE ESGOTO SANITÁRIO, DIÂMETRO DE 800 MM, JUNTA ELÁSTICA, INSTALADO EM LOCAL COM BAIXO NÍVEL DE INTERFERÊNCIAS (NÃO INCLUI FORNECIMENTO)",
+   "unidade": "M",
+   "esperado": "92844",
+   "estilo": "abreviada",
+   "grupo": "Assentamento de tubos de esgoto ou drenagem pluvial em concreto"
+  },
+  {
+   "consulta": "EMBOÇO OU MASSA ÚNICA EM arg. TRAÇO 1:2:8, PREPARO MECÂNICO COM BETONEIRA 400 L, APLICADA MANUALMENTE EM SUPERFÍCIES EXTERNAS DA SACADA, esp. DE 45 MM, ACESSO POR ANDAIME, SEM USO DE TELA METÁLICA",
+   "unidade": "M2",
+   "esperado": "104257",
+   "estilo": "abreviada",
+   "grupo": "Massa Única Externa"
+  },
+  {
+   "consulta": "CHAPISCO APLICADO EM alv. (COM PRESENÇA DE VÃOS) E ESTRUTURAS DE conc. DE FACHADA, COM ROLO PARA TEXTURA ACRÍLICA. arg. TRAÇO 1:4 E EMULSÃO POLIMÉRICA (ADESIVO) COM PREPARO MANUAL",
+   "unidade": "M2",
+   "esperado": "87899",
+   "estilo": "abreviada",
+   "grupo": "Chapisco"
+  },
+  {
+   "consulta": "APLICAÇÃO DE GESSO PROJETADO COM EQUIPAMENTO DE PROJEÇÃO EM PAREDES, SARRAFEADO (COM TALISCAS), esp. DE 1,0CM",
+   "unidade": "M2",
+   "esperado": "87436",
+   "estilo": "abreviada",
+   "grupo": "Gesso"
+  },
+  {
+   "consulta": "BASE PARA POÇO DE VISITA RETANGULAR PARA ESGOTO, EM alv. COM BLOCOS DE CONCRETO, DIMENSÕES INTERNAS = 2,5X2,5 M, PROFUNDIDADE = 1,40 M, EXCLUINDO TAMPÃO",
+   "unidade": "UN",
+   "esperado": "98030",
+   "estilo": "abreviada",
+   "grupo": "Poços de Visita e Caixas para Bocas de Lobo"
+  },
+  {
+   "consulta": "assent. DE CONEXÃO COM 2 ACESSOS, FERRO FUNDIDO PARA REDE DE ÁGUA, DN 400 MM, JUNTA FLANGEADA (NÃO INCLUI O FORNECIMENTO)",
+   "unidade": "UN",
+   "esperado": "103112",
+   "estilo": "abreviada",
+   "grupo": "Tubulação Flangeada para Redes de Água"
+  },
+  {
+   "consulta": "CONSTRUÇÃO DE BASE E SUB-BASE PARA PAVIMENTAÇÃO DE BRITA GRADUADA SIMPLES, COM esp. DE 15 CM - EXCLUSIVE CARGA E TRANSPORTE",
+   "unidade": "M3",
+   "esperado": "96396",
+   "estilo": "abreviada",
+   "grupo": "Aterros, Bases, Sub bases e Imprimações"
+  },
+  {
+   "consulta": "assent. E FORNECIMENTO DE CURVA PVC PBA, JE, PB, 45 GRAUS, DN 100 / DE 110 MM, PARA REDE AGUA, JUNTA ELÁSTICA INTEGRADA, INSTALADO EM LOCAL COM NÍVEL BAIXO DE INTERFERÊNCIAS (INCLUI FORNECIMENTO)",
+   "unidade": "UN",
+   "esperado": "105374",
+   "estilo": "abreviada",
+   "grupo": "Assentamento de Tubos de PVC e Metálicos em Redes de Água"
+  },
+  {
+   "consulta": "ACRÉSCIMO PARA POÇO DE VISITA CIRCULAR PARA DRENAGEM, EM alv. COM TIJOLOS CERÂMICOS MACIÇOS, DIÂMETRO INTERNO = 0,8 M",
+   "unidade": "M",
+   "esperado": "99283",
+   "estilo": "abreviada",
+   "grupo": "Poços de Visita e Caixas para Bocas de Lobo"
+  },
+  {
+   "consulta": "assent. DE CONEXÃO COM 3 ACESSOS, FERRO FUNDIDO PARA REDE DE ÁGUA, DN 900 MM, JUNTA FLANGEADA (NÃO INCLUI O FORNECIMENTO)",
+   "unidade": "UN",
+   "esperado": "103134",
+   "estilo": "abreviada",
+   "grupo": "Tubulação Flangeada para Redes de Água"
+  },
+  {
+   "consulta": "INSTALAÇÃO DE ALONGADOR COM TRÊS ALTURAS, EM TUBO DE AÇO CARBONO - EQUIPAMENTO DE GINÁSTICA PARA ACADEMIA AO AR LIVRE / ACADEMIA DA TERCEIRA IDADE - ATI, INSTALADO SOBRE PISO DE conc. EXISTENTE",
+   "unidade": "UN",
+   "esperado": "103206",
+   "estilo": "abreviada",
+   "grupo": "Parquinhos e Equipamentos de Ginástica ao Ar Livre"
+  },
+  {
+   "consulta": "CAIXA PARA BOCA DE LOBO DUPLA RETANGULAR, EM alv. COM BLOCOS DE CONCRETO, DIMENSÕES INTERNAS: 0,6X2,2X1,2 M",
+   "unidade": "UN",
+   "esperado": "97957",
+   "estilo": "abreviada",
+   "grupo": "Poços de Visita e Caixas para Bocas de Lobo"
+  },
+  {
+   "consulta": "PEÇA CIRCULAR PRÉ-MOLDADA, VOLUME DE conc. ACIMA DE 100 LITROS, TAXA DE AÇO APROXIMADA DE 30KG/M³",
+   "unidade": "M3",
+   "esperado": "97740",
+   "estilo": "abreviada",
+   "grupo": "Estruturas Pré-Fabricadas e Pré-Moldadas"
+  },
+  {
+   "consulta": "ACRÉSCIMO PARA POÇO DE VISITA RETANGULAR PARA DRENAGEM, EM alv. COM BLOCOS DE CONCRETO, DIMENSÕES INTERNAS = 1X3 M",
+   "unidade": "M",
+   "esperado": "99277",
+   "estilo": "abreviada",
+   "grupo": "Poços de Visita e Caixas para Bocas de Lobo"
+  },
+  {
+   "consulta": "CONCRETAGEM DE ESCADAS EM EDIFICAÇÕES MULTIFAMILIARES FEITAS COM SISTEMA DE FÔRMAS MANUSEÁVEIS COM conc. USINADO BOMBEÁVEL, FCK 25 MPA - LANÇAMENTO, ADENSAMENTO E ACABAMENTO",
+   "unidade": "M3",
+   "esperado": "103183",
+   "estilo": "abreviada",
+   "grupo": "Paredes de Concreto - Concretagem"
+  },
+  {
+   "consulta": "assent. DE POSTE DE conc. COM COMPRIMENTO NOMINAL DE 10,5 M, CARGA NOMINAL DE 1000 DAN, ENGASTAMENTO BASE CONCRETADA COM 1 M DE conc. E 0,65 M DE SOLO (NÃO INCLUI FORNECIMENTO)",
+   "unidade": "UN",
+   "esperado": "100609",
+   "estilo": "abreviada",
+   "grupo": "Postes de Concreto e Metálicos"
+  },
+  {
+   "consulta": "assent. DE CONEXÃO 2 ACESSOS INCLINADOS DE FERRO FUNDIDO PARA REDE DE ÁGUA, DN 800, JUNTA ELÁSTICA, INSTALADO EM LOCAL COM NÍVEL ALTO DE INTERFERÊNCIAS (NÃO INCLUI FORNECIMENTO)",
+   "unidade": "UN",
+   "esperado": "105274",
+   "estilo": "abreviada",
+   "grupo": "Assentamento de Tubos de PVC e Metálicos em Redes de Água"
+  },
+  {
+   "consulta": "DEMOLIÇÃO DE LAJES, EM conc. ARMADO, DE FORMA MECANIZADA COM MARTELETE, SEM REAPROVEITAMENTO",
+   "unidade": "M3",
+   "esperado": "97629",
+   "estilo": "abreviada",
+   "grupo": "Demolições e Remoções"
+  },
+  {
+   "consulta": "assent. DE CONEXÃO 2 ACESSOS INCLINADOS DE PVC PBA PARA REDE DE ÁGUA, DN 50, JUNTA ELÁSTICA INTEGRADA, INSTALADO EM LOCAL COM NÍVEL ALTO DE INTERFERÊNCIAS (NÃO INCLUI FORNECIMENTO)",
+   "unidade": "UN",
+   "esperado": "105362",
+   "estilo": "abreviada",
+   "grupo": "Assentamento de Tubos de PVC e Metálicos em Redes de Água"
+  },
+  {
+   "consulta": "assent. DE CONEXÃO COM 2 ACESSOS, EM PEAD LISO PARA REDE DE ÁGUA OU ESGOTO, DIÂMETRO DE 32 MM, JUNTA SOLDADA (NÃO INCLUI O FORNECIMENTO E EXECUÇÃO DE SOLDA)",
+   "unidade": "UN",
+   "esperado": "103398",
+   "estilo": "abreviada",
+   "grupo": "Redes de Água e Esgoto em PEAD Liso (Tubos e Conexões)"
+  },
+  {
+   "consulta": "TRANSPORTE COM CAMINHÃO BASCULANTE DE 6 M³, EM VIA int. (DENTRO DO CANTEIRO - UNIDADE: M3XKM)",
+   "unidade": "M3XKM",
+   "esperado": "100937",
+   "estilo": "abreviada",
+   "grupo": "Transporte, Carga e Descarga de Materiais"
+  },
+  {
+   "consulta": "EXECUÇÃO DE PAVIMENTO EM PISO INTERTRAVADO, COM BLOCO SEXTAVADO DE 25 X 25 CM, esp. 6 CM",
+   "unidade": "M2",
+   "esperado": "92393",
+   "estilo": "abreviada",
+   "grupo": "Pavimento Intertravado"
+  },
+  {
+   "consulta": "ACRÉSCIMO PARA POÇO DE VISITA RETANGULAR PARA DRENAGEM, EM alv. COM BLOCOS DE CONCRETO, DIMENSÕES INTERNAS = 1X2 M",
+   "unidade": "M",
+   "esperado": "99266",
+   "estilo": "abreviada",
+   "grupo": "Poços de Visita e Caixas para Bocas de Lobo"
+  },
+  {
+   "consulta": "EXECUÇÃO DE VALETA DE conc. MOLDADO IN LOCO, esp. DE 0,08 M, GEOMETRIA TRAPEIZOIDAL, COM DIMENSÕES INTERNAS: B1=0,6M; B2=0,20 M; H=0,20 M",
+   "unidade": "M",
+   "esperado": "105988",
+   "estilo": "abreviada",
+   "grupo": "Canaletas, Grelhas e Caixas com Grelha para Drenagem"
+  },
+  {
+   "consulta": "CHAPISCO APLICADO NO TETO OU EM ESTRUTURA, COM DESEMPENADEIRA DENTADA. arg. INDUSTRIALIZADA COM PREPARO MANUAL",
+   "unidade": "M2",
+   "esperado": "87886",
+   "estilo": "abreviada",
+   "grupo": "Chapisco"
+  },
+  {
+   "consulta": "APLICAÇÃO MANUAL DE MASSA acr. EM PANOS DE FACHADA SEM PRESENÇA DE VÃOS, DE EDIFÍCIOS DE MÚLTIPLOS PAVIMENTOS, DUAS DEMÃOS",
+   "unidade": "M2",
+   "esperado": "96132",
+   "estilo": "abreviada",
+   "grupo": "Pintura Externa"
+  },
+  {
+   "consulta": "assent. DE CONEXÃO COM 2 ACESSOS, EM PEAD LISO PARA REDE DE ÁGUA OU ESGOTO, DIÂMETRO DE 63 MM, JUNTA SOLDADA (NÃO INCLUI O FORNECIMENTO E EXECUÇÃO DE SOLDA)",
+   "unidade": "UN",
+   "esperado": "103399",
+   "estilo": "abreviada",
+   "grupo": "Redes de Água e Esgoto em PEAD Liso (Tubos e Conexões)"
+  },
+  {
+   "consulta": "arg. TRAÇO 1:4 (EM VOLUME DE CIMENTO E AREIA GROSSA ÚMIDA) PARA CHAPISCO CONVENCIONAL, PREPARO MECÂNICO COM BETONEIRA ATÉ 600 L",
+   "unidade": "M3",
+   "esperado": "87316",
+   "estilo": "abreviada",
+   "grupo": "Argamassas"
+  },
+  {
+   "consulta": "ESTACA HÉLICE CONTÍNUA, DIÂMETRO DE 70 CM, INCLUSO conc. FCK=40MPA E BOMBEAMENTO (EXCLUSIVE ARMADURA, MOBILIZAÇÃO E DESMOBILIZAÇÃO)",
+   "unidade": "M",
+   "esperado": "106806",
+   "estilo": "abreviada",
+   "grupo": "Estacas em Hélice Contínua"
+  },
+  {
+   "consulta": "MASSA ÚNICA, EM arg. TRAÇO 1:2:8, PREPARO MANUAL, APLICADA MANUALMENTE EM PAREDES INTERNAS DE AMBIENTES COM PÉ-DIREITO DUPLO E ÁREA MAIOR QUE 10M², E = 17,5MM, COM TALISCAS",
+   "unidade": "M2",
+   "esperado": "104956",
+   "estilo": "abreviada",
+   "grupo": "Massa Única Interna"
+  },
+  {
+   "consulta": "pint. COM TINTA EPOXÍDICA DE ACABAMENTO PULVERIZADA SOBRE PERFIL METÁLICO EXECUTADO EM FÁBRICA (POR DEMÃO)",
+   "unidade": "M2",
+   "esperado": "100729",
+   "estilo": "abreviada",
+   "grupo": "Pintura em Superfícies Metálicas"
+  },
+  {
+   "consulta": "ARMAÇÃO DE ESCADA, DE UMA ESTRUTURA CONVENCIONAL DE conc. ARMADO UTILIZANDO AÇO CA-50 DE 6,3 MM - MONTAGEM",
+   "unidade": "KG",
+   "esperado": "95944",
+   "estilo": "abreviada",
+   "grupo": "Escadas"
+  },
+  {
+   "consulta": "BASE PARA POÇO DE VISITA RETANGULAR PARA DRENAGEM, EM alv. COM BLOCOS DE CONCRETO, DIMENSÕES INTERNAS = 1X2 M, PROFUNDIDADE = 1,40 M, EXCLUINDO TAMPÃO",
+   "unidade": "UN",
+   "esperado": "99265",
+   "estilo": "abreviada",
+   "grupo": "Poços de Visita e Caixas para Bocas de Lobo"
+  },
+  {
+   "consulta": "TANQUE SÉPTICO RETANGULAR, EM alv. COM TIJOLOS CERÂMICOS MACIÇOS, DIMENSÕES INTERNAS: 1,2 X 2,4 X H=1,6 M, VOLUME ÚTIL: 3456 L (PARA 13 CONTRIBUINTES)",
+   "unidade": "UN",
+   "esperado": "98067",
+   "estilo": "abreviada",
+   "grupo": "Fossas e Sumidouros"
+  },
+  {
+   "consulta": "assent. DE CONEXÃO 3 ACESSOS DE FERRO FUNDIDO PARA REDE DE ÁGUA, DN 350, JUNTA ELÁSTICA, INSTALADO EM LOCAL COM NÍVEL ALTO DE INTERFERÊNCIAS (NÃO INCLUI FORNECIMENTO)",
+   "unidade": "UN",
+   "esperado": "105349",
+   "estilo": "abreviada",
+   "grupo": "Assentamento de Tubos de PVC e Metálicos em Redes de Água"
+  },
+  {
+   "consulta": "ACRÉSCIMO PARA POÇO DE VISITA RETANGULAR PARA DRENAGEM, EM alv. COM BLOCOS DE CONCRETO, DIMENSÕES INTERNAS = 2X2,5 M",
+   "unidade": "M",
+   "esperado": "99317",
+   "estilo": "abreviada",
+   "grupo": "Poços de Visita e Caixas para Bocas de Lobo"
+  },
+  {
+   "consulta": "DIVISORIA SANITÁRIA, EM MÁRMORE BRANCO POLIDO, ESP = 3CM, ASSENTADO COM arg. COLANTE AC III-E",
+   "unidade": "M2",
+   "esperado": "102254",
+   "estilo": "abreviada",
+   "grupo": "Instalações de Divisórias Diversas"
+  },
+  {
+   "consulta": "pint. DE FAIXA DE PEDESTRE OU ZEBRADA TINTA RETRORREFLETIVA A BASE DE RESINA acr. COM MICROESFERAS DE VIDRO, E = 30 CM, APLICAÇÃO MANUAL",
+   "unidade": "M2",
+   "esperado": "102509",
+   "estilo": "abreviada",
+   "grupo": "Sinalização Horizontal Viária"
+  },
+  {
+   "consulta": "TUBO DE conc. PARA REDES COLETORAS DE ÁGUAS PLUVIAIS, DIÂMETRO DE 500 MM, JUNTA RÍGIDA, INSTALADO EM LOCAL COM BAIXO NÍVEL DE INTERFERÊNCIAS - FORNECIMENTO E assent.",
+   "unidade": "M",
+   "esperado": "92211",
+   "estilo": "abreviada",
+   "grupo": "Assentamento de tubos de esgoto ou drenagem pluvial em concreto"
+  },
+  {
+   "consulta": "MASSA ÚNICA, EM arg. TRAÇO 1:2:8, PREPARO MANUAL, APLICADA MANUALMENTE EM PAREDES INTERNAS DE AMBIENTES COM PÉ-DIREITO DUPLO E ÁREA ENTRE 5M² E 10M², E = 10MM, COM TALISCAS",
+   "unidade": "M2",
+   "esperado": "104970",
+   "estilo": "abreviada",
+   "grupo": "Massa Única Interna"
+  },
+  {
+   "consulta": "TANQUE SÉPTICO RETANGULAR, EM alv. COM BLOCOS DE CONCRETO, DIMENSÕES INTERNAS: 1,2 X 2,4 X H=1,6 M, VOLUME ÚTIL: 3456 L (PARA 13 CONTRIBUINTES)",
+   "unidade": "UN",
+   "esperado": "98083",
+   "estilo": "abreviada",
+   "grupo": "Fossas e Sumidouros"
+  },
+  {
+   "consulta": "assent. E FORNECIMENTO DE TUBO DE PVC DEFOFO OU PRFV OU RPVC PARA REDE DE ÁGUA, DN 100, JUNTA ELÁSTICA INTEGRADA, INSTALADO EM LOCAL COM NÍVEL ALTO DE INTERFERÊNCIAS (INCLUI FORNECIMENTO)",
+   "unidade": "M",
+   "esperado": "105331",
+   "estilo": "abreviada",
+   "grupo": "Assentamento de Tubos de PVC e Metálicos em Redes de Água"
+  },
+  {
+   "consulta": "MISTURADOR DUPLO HORIZONTAL DE ALTA TURBULÊNCIA, CAPACIDADE / VOLUME 2 X 500 LITROS, MOTORES ELÉTRICOS MÍNIMO 5 CV CADA, PARA NATA CIMENTO, arg. E OUTROS - MANUTENÇÃO",
+   "unidade": "H",
+   "esperado": "90635",
+   "estilo": "abreviada",
+   "grupo": "Depreciação, Juros, Impostos e Seguros, Manutenção e Materiais na Operação dos Equipamentos"
+  },
+  {
+   "consulta": "MASSA ÚNICA, EM arg. TRAÇO 1:2:8, PREPARO MANUAL, APLICADA MANUALMENTE EM PAREDES INTERNAS DE AMBIENTES COM PÉ-DIREITO DUPLO ÁREA MAIOR QUE 10M², E = 10MM, COM TALISCAS",
+   "unidade": "M2",
+   "esperado": "104974",
+   "estilo": "abreviada",
+   "grupo": "Massa Única Interna"
+  },
+  {
+   "consulta": "assent. DE TUBO DE FERRO FUNDIDO PARA REDE DE ÁGUA, DN 200 MM, JUNTA ELÁSTICA, INSTALADO EM LOCAL COM NÍVEL BAIXO DE INTERFERÊNCIAS (NÃO INCLUI FORNECIMENTO)",
+   "unidade": "M",
+   "esperado": "97160",
+   "estilo": "abreviada",
+   "grupo": "Assentamento de Tubos de PVC e Metálicos em Redes de Água"
+  },
+  {
+   "consulta": "ESTUCAMENTO DE DENSIDADE ALTA DE PANOS DE FACHADA DO SISTEMA DE PAREDES DE conc. EM EDIFICAÇÕES DE MÚLTIPLOS PAVIMENTOS, PAVIMENTOS SUPERIORES, UTILIZAÇÃO DE arg. POLIMÉRICA",
+   "unidade": "M2",
+   "esperado": "105822",
+   "estilo": "abreviada",
+   "grupo": "Paredes de Concreto - Estucamento"
+  },
+  {
+   "consulta": "RECONSTRUÇÃO DE BASE E SUB-BASE PARA PAVIMENTAÇÃO DE SOLO (PREDOMINANTEMENTE ARENOSO) BRITA - 40%-60%, MISTURA EM PISTA, COM esp. DE 15 CM - EXCLUSIVE ESCAVAÇÃO, CARGA E TRANSPORTE E SOLO",
+   "unidade": "M3",
+   "esperado": "105578",
+   "estilo": "abreviada",
+   "grupo": "Aterros, Bases, Sub bases e Imprimações"
+  },
+  {
+   "consulta": "ESCAVAÇÃO VERTICAL PARA INFRAESTUTURA, COM CARGA E DESCARGA DE SOLO DE 2ª CATEGORIA, COM ESCAVADEIRA HIDRÁULICA (CAÇAMBA: 1,2 M³ / 155 HP), CAMINHÃO BASCULANTE DE 18 M³, DESCARGA ext. À OBRA (SEM TRANSPORTE)",
+   "unidade": "M3",
+   "esperado": "107676",
+   "estilo": "abreviada",
+   "grupo": "Escavação Vertical a Céu Aberto"
+  },
+  {
+   "consulta": "assent. DE POSTE DE conc. COM COMPRIMENTO NOMINAL DE 11 M, CARGA NOMINAL DE 300 DAN, ENGASTAMENTO BASE CONCRETADA COM 1 M DE conc. E 0,7 M DE SOLO (NÃO INCLUI FORNECIMENTO)",
+   "unidade": "UN",
+   "esperado": "100610",
+   "estilo": "abreviada",
+   "grupo": "Postes de Concreto e Metálicos"
+  },
+  {
+   "consulta": "CONSTRUÇÃO DE BASE E SUB-BASE PARA PAVIMENTAÇÃO DE SOLO (PREDOMINANTEMENTE ARENOSO) BRITA - 50%-50%, MISTURA EM PISTA, COM esp. DE 20 CM - EXCLUSIVE ESCAVAÇÃO, CARGA E TRANSPORTE E SOLO",
+   "unidade": "M3",
+   "esperado": "105581",
+   "estilo": "abreviada",
+   "grupo": "Aterros, Bases, Sub bases e Imprimações"
+  },
+  {
+   "consulta": "EXECUÇÃO DE PISO INDUSTRIAL DE conc. ARMADO, FCK = 20 MPA, esp. DE 18,0 CM",
+   "unidade": "M2",
+   "esperado": "103916",
+   "estilo": "abreviada",
+   "grupo": "Pavimento Rígido de Concreto"
+  },
+  {
+   "consulta": "alv. DE VEDAÇÃO DE BLOCOS VAZADOS DE conc. APARENTE DE 9X19X39 CM (ESPESSURA 9 CM) E arg. DE assent. COM PREPARO EM BETONEIRA",
+   "unidade": "M2",
+   "esperado": "103336",
+   "estilo": "abreviada",
+   "grupo": "Alvenaria de Vedação"
+  },
+  {
+   "consulta": "CONTRAPISO EM arg. TRAÇO 1:4 (CIMENTO E AREIA), PREPARO MECÂNICO COM BETONEIRA 400 L, APLICADO EM ÁREAS MOLHADAS SOBRE LAJE, ADERIDO, ACABAMENTO NÃO REFORÇADO, esp. 3CM",
+   "unidade": "M2",
+   "esperado": "87745",
+   "estilo": "abreviada",
+   "grupo": "Contrapiso"
+  },
+  {
+   "consulta": "CONSTRUÇÃO DE BASE E SUB-BASE PARA PAVIMENTAÇÃO DE SOLO (PREDOMINANTEMENTE ARENOSO) COM CIMENTO - 6%, MISTURA EM USINA, COM esp. DE 15 CM - EXCLUSIVE CARGA E TRANSPORTE",
+   "unidade": "M3",
+   "esperado": "105609",
+   "estilo": "abreviada",
+   "grupo": "Aterros, Bases, Sub bases e Imprimações"
+  },
+  {
+   "consulta": "RECONSTRUÇÃO DE BASE E SUB-BASE PARA PAVIMENTAÇÃO DE SOLO (PREDOMINANTEMENTE ARENOSO) BRITA - 40%-60% COM CIMENTO - 8%, MISTURA EM PISTA, COM esp. DE 10 CM - EXCLUSIVE ESCAVAÇÃO, CARGA E TRANSPORTE E SOLO",
+   "unidade": "M3",
+   "esperado": "105662",
+   "estilo": "abreviada",
+   "grupo": "Aterros, Bases, Sub bases e Imprimações"
+  },
+  {
+   "consulta": "SOLEIRA EM GRANITO, LARGURA 15 CM, esp. 2,0 CM",
+   "unidade": "M",
+   "esperado": "98689",
+   "estilo": "abreviada",
+   "grupo": "Pisos"
+  },
+  {
+   "consulta": "RECONSTRUÇÃO DE BASE E SUB-BASE PARA PAVIMENTAÇÃO DE SOLO (PREDOMINANTEMENTE ARENOSO) BRITA - 40%-60%, MISTURA EM PISTA, COM esp. DE 20 CM - EXCLUSIVE ESCAVAÇÃO, CARGA E TRANSPORTE E SOLO",
+   "unidade": "M3",
+   "esperado": "105712",
+   "estilo": "abreviada",
+   "grupo": "Aterros, Bases, Sub bases e Imprimações"
+  },
+  {
+   "consulta": "TUBO DE conc. PARA REDES COLETORAS DE ÁGUAS PLUVIAIS, DIÂMETRO DE 700 MM, JUNTA RÍGIDA, INSTALADO EM LOCAL COM BAIXO NÍVEL DE INTERFERÊNCIAS - FORNECIMENTO E assent.",
+   "unidade": "M",
+   "esperado": "92213",
+   "estilo": "abreviada",
+   "grupo": "Assentamento de tubos de esgoto ou drenagem pluvial em concreto"
+  },
+  {
+   "consulta": "assent. DE CONEXÃO 2 ACESSOS INCLINADOS DE FERRO FUNDIDO PARA REDE DE ÁGUA, DN 300, JUNTA ELÁSTICA, INSTALADO EM LOCAL COM NÍVEL BAIXO DE INTERFERÊNCIAS (NÃO INCLUI FORNECIMENTO)",
+   "unidade": "UN",
+   "esperado": "105301",
+   "estilo": "abreviada",
+   "grupo": "Assentamento de Tubos de PVC e Metálicos em Redes de Água"
+  },
+  {
+   "consulta": "EXECUÇÃO DE SARJETA DE conc. USINADO, MOLDADA IN LOCO EM TRECHO RETO, 45 CM BASE X 15 CM ALTURA",
+   "unidade": "M",
+   "esperado": "94283",
+   "estilo": "abreviada",
+   "grupo": "Guias e sarjetas"
+  },
+  {
+   "consulta": "DRENO SUBSUPERFICIAL (SEÇÃO 0,40 X 0,40 M), COM TUBO DE conc. SIMPLES POROSO, DN 200 MM, ENCHIMENTO COM AREIA",
+   "unidade": "M",
+   "esperado": "102663",
+   "estilo": "abreviada",
+   "grupo": "Drenos"
+  },
+  {
+   "consulta": "RECONSTRUÇÃO DE BASE E SUB-BASE PARA PAVIMENTAÇÃO DE SOLO (PREDOMINANTEMENTE ARGILOSO) BRITA - 50%-50%, MISTURA EM PISTA, COM esp. DE 10 CM - EXCLUSIVE ESCAVAÇÃO, CARGA E TRANSPORTE E SOLO",
+   "unidade": "M3",
+   "esperado": "105593",
+   "estilo": "abreviada",
+   "grupo": "Aterros, Bases, Sub bases e Imprimações"
+  },
+  {
+   "consulta": "PEÇA CIRCULAR PRÉ-MOLDADA, VOLUME DE conc. DE 10 A 30 LITROS, TAXA DE FIBRA DE POLIPROPILENO APROXIMADA DE 6 KG/M³",
+   "unidade": "M3",
+   "esperado": "97738",
+   "estilo": "abreviada",
+   "grupo": "Estruturas Pré-Fabricadas e Pré-Moldadas"
+  },
+  {
+   "consulta": "assent. DE TUBO DE conc. PARA REDES COLETORAS DE ÁGUAS PLUVIAIS, DIÂMETRO DE 400 MM, JUNTA RÍGIDA, INSTALADO EM LOCAL COM BAIXO NÍVEL DE INTERFERÊNCIAS (NÃO INCLUI FORNECIMENTO)",
+   "unidade": "M",
+   "esperado": "92809",
+   "estilo": "abreviada",
+   "grupo": "Assentamento de tubos de esgoto ou drenagem pluvial em concreto"
+  },
+  {
+   "consulta": "assent. DE GUIA (MEIO-FIO) EM TRECHO CURVO, CONFECCIONADA EM conc. PRÉ-FABRICADO, DIMENSÕES 100X15X13X30 CM (COMPRIMENTO X BASE INFERIOR X BASE SUPERIOR X ALTURA)",
+   "unidade": "M",
+   "esperado": "94274",
+   "estilo": "abreviada",
+   "grupo": "Guias e sarjetas"
+  },
+  {
+   "consulta": "EXECUÇÃO DE PAVIMENTO DE conc. SIMPLES (PCS), FCK = 35 MPA, esp. DE 15,0 CM",
+   "unidade": "M2",
+   "esperado": "103904",
+   "estilo": "abreviada",
+   "grupo": "Pavimento Rígido de Concreto"
+  },
+  {
+   "consulta": "LIXAMENTO DE MADEIRA PARA APLICAÇÃO DE FUNDO OU pint.",
+   "unidade": "M2",
+   "esperado": "102193",
+   "estilo": "abreviada",
+   "grupo": "Pintura em Madeira"
+  },
+  {
+   "consulta": "FABRICAÇÃO E INSTALAÇÃO DE TESOURA (INTEIRA OU MEIA) EM AÇO, VÃOS MAIORES OU IGUAIS A 6,0 M E MENORES OU IGUAIS A 12,0 M, INCLUSO IÇAMENTO, EXCLUSIVE pint.",
+   "unidade": "KG",
+   "esperado": "100378",
+   "estilo": "abreviada",
+   "grupo": "Estrutura e Trama para Cobertura"
+  },
+  {
+   "consulta": "CAIXA PARA BOCA DE LOBO COMBINADA COM GRELHA RETANGULAR, EM alv. COM TIJOLOS CERÂMICOS MACIÇOS, DIMENSÕES INTERNAS: 1,3X1X1,2 M",
+   "unidade": "UN",
+   "esperado": "97951",
+   "estilo": "abreviada",
+   "grupo": "Poços de Visita e Caixas para Bocas de Lobo"
+  },
+  {
+   "consulta": "RAMPA DE ACESSIBILIDADE EM conc. MOLDADO IN LOCO, EM CALÇADA PRÉ EXISTENTE COM LARGURA MENOR À 3,00 M, FCK 25MPA, COM PISO PODOTÁTIL",
+   "unidade": "M2",
+   "esperado": "105005",
+   "estilo": "abreviada",
+   "grupo": "Acessibilidade"
+  },
+  {
+   "consulta": "ACRÉSCIMO PARA POÇO DE VISITA RETANGULAR PARA DRENAGEM, EM alv. COM BLOCOS DE CONCRETO, DIMENSÕES INTERNAS = 1,5X4 M",
+   "unidade": "M",
+   "esperado": "99297",
+   "estilo": "abreviada",
+   "grupo": "Poços de Visita e Caixas para Bocas de Lobo"
+  },
+  {
+   "consulta": "arg. TRAÇO 1:4 (EM VOLUME DE CIMENTO E AREIA MÉDIA ÚMIDA), PREPARO MANUAL",
+   "unidade": "M3",
+   "esperado": "88631",
+   "estilo": "abreviada",
+   "grupo": "Argamassas"
+  },
+  {
+   "consulta": "ACRÉSCIMO PARA POÇO DE VISITA RETANGULAR PARA DRENAGEM, EM alv. COM BLOCOS DE CONCRETO, DIMENSÕES INTERNAS = 2,5X3,5 M",
+   "unidade": "M",
+   "esperado": "99299",
+   "estilo": "abreviada",
+   "grupo": "Poços de Visita e Caixas para Bocas de Lobo"
+  },
+  {
+   "consulta": "FABRICAÇÃO E INSTALAÇÃO DE TESOURA INTEIRA EM MADEIRA NÃO APARELHADA, VÃO DE 4 M, PARA TELHA ceram. OU DE CONCRETO, INCLUSO IÇAMENTO",
+   "unidade": "UN",
+   "esperado": "92546",
+   "estilo": "abreviada",
+   "grupo": "Estrutura e Trama para Cobertura"
+  },
+  {
+   "consulta": "arg. TRAÇO 1:6 (EM VOLUME DE CIMENTO E AREIA MÉDIA ÚMIDA) PARA CONTRAPISO, PREPARO MANUAL",
+   "unidade": "M3",
+   "esperado": "87375",
+   "estilo": "abreviada",
+   "grupo": "Argamassas"
+  },
+  {
+   "consulta": "arg. TRAÇO 1:1:6 (EM VOLUME DE CIMENTO, CAL E AREIA MÉDIA ÚMIDA) PARA EMBOÇO/MASSA ÚNICA/ASSENTAMENTO DE alv. DE VEDAÇÃO, PREPARO MECÂNICO COM MISTURADOR DE EIXO HORIZONTAL DE 300 KG",
+   "unidade": "M3",
+   "esperado": "87331",
+   "estilo": "abreviada",
+   "grupo": "Argamassas"
+  },
+  {
+   "consulta": "CURSO DE CAPACITAÇÃO PARA PINTOR DE LETREIROS (ENCARGOS COMPLEMENTARES) - HORSITA",
+   "unidade": "H",
+   "esperado": "95373",
+   "estilo": "digitacao",
+   "grupo": "Livro SINAPI: Cálculos e Parâmetros"
+  },
+  {
+   "consulta": "RECOMPOSIÇÃO DE BASE E OU SUB-BASE PARA REMENDO PROFUNDO DE SOLO BRITA (50/50) COM CIMENTO (TEOR DE 4%) - INCLUSO RETIRADA E COLOCAÇÃO DO MATERAIL",
+   "unidade": "M3",
+   "esperado": "101832",
+   "estilo": "digitacao",
+   "grupo": "Recomposição de Pavimentos"
+  },
+  {
+   "consulta": "TESTE DE ESTANQUIEDADE PARA GÁS",
+   "unidade": "UN",
+   "esperado": "107319",
+   "estilo": "digitacao",
+   "grupo": "Sistemas de Medição de Gás"
+  },
+  {
+   "consulta": "REMOÇÃO DE RAÍZES REMANESCENTES DE TRNOCO DE ÁRVORE COM DIÂMETRO MAIOR OU IGUAL A 0,20 M E MENOR QUE 0,40 M",
+   "unidade": "UN",
+   "esperado": "98526",
+   "estilo": "digitacao",
+   "grupo": "Supressão Vegetal"
+  },
+  {
+   "consulta": "SEVRENTE DE OBRAS COM ENCARGOS COMPLEMENTARES",
+   "unidade": "MES",
+   "esperado": "101452",
+   "estilo": "digitacao",
+   "grupo": "Livro SINAPI: Cálculos e Parâmetros"
+  },
+  {
+   "consulta": "ACABAMENTOS PARA FORRO (RODA-FORRO EM MADIERA PINUS)",
+   "unidade": "M",
+   "esperado": "96122",
+   "estilo": "digitacao",
+   "grupo": "Forros"
+  },
+  {
+   "consulta": "CURSO DE CAPACITAÃÇO PARA OPERADOR DE GUINCHO (ENCARGOS COMPLEMENTARES) - HORISTA",
+   "unidade": "H",
+   "esperado": "95358",
+   "estilo": "digitacao",
+   "grupo": "Livro SINAPI: Cálculos e Parâmetros"
+  },
+  {
+   "consulta": "AUXILIAR DE TOPÓGRAFO COM ENCARGOS COMLPEMENTARES",
+   "unidade": "H",
+   "esperado": "88253",
+   "estilo": "digitacao",
+   "grupo": "Livro SINAPI: Cálculos e Parâmetros"
+  },
+  {
+   "consulta": "LUVA, PVC, ROSCÁVEL, 1\", PARA LIAGÇÃO PREDIAL DE ÁGUA",
+   "unidade": "UN",
+   "esperado": "104059",
+   "estilo": "digitacao",
+   "grupo": "Ligações Prediais de Água e Esgoto"
+  },
+  {
+   "consulta": "RECOMPOSIÇÃO DE BASE E OU SUB-BASE PARA REMENDO PROFUNDO DE SOLO BRITA (40/60) COM CIMENTO (TEOR DE 4%) - ICNLUSO RETIRADA E COLOCAÇÃO DO MATERIAL",
+   "unidade": "M3",
+   "esperado": "101829",
+   "estilo": "digitacao",
+   "grupo": "Recomposição de Pavimentos"
+  },
+  {
+   "consulta": "RALO SIFONADO, PVC, DN 100 X 40 MM, JUNTA SOLDÁVEL, FORNECIDO E INSTALDAO EM RAMAIS DE ENCAMINHAMENTO DE ÁGUA PLUVIAL",
+   "unidade": "UN",
+   "esperado": "89495",
+   "estilo": "digitacao",
+   "grupo": "Instalações Prediais de Águas Pluviais - Tubos, Conexões, Caixas e Ralos"
+  },
+  {
+   "consulta": "BUCHA DE REDUÇÃO, PPR, 32 X 25, CLASSE PN 25, INSTALADO EM RAMAL DE DISTIRBUIÇÃO DE ÁGUA FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "96662",
+   "estilo": "digitacao",
+   "grupo": "Instalações Hidráulicas em PPR"
+  },
+  {
+   "consulta": "CONECTOR SPLIT-BOLT, PARA SPDA, PARA CABOS ATÉ 35 MM2 - FORNECIMENTO E INSATLAÇÃO",
+   "unidade": "UN",
+   "esperado": "104752",
+   "estilo": "digitacao",
+   "grupo": "Sistema de Proteção contra Descargas Atmosféricas - SPDA"
+  },
+  {
+   "consulta": "REGISTRO DE ESFERA, PVC, ROSCÁVEL, COM VOLANTE, 1\" - FORNECIMENTO E INSTLAAÇÃO",
+   "unidade": "UN",
+   "esperado": "103037",
+   "estilo": "digitacao",
+   "grupo": "Válvulas e Registros para Sistemas Prediais"
+  },
+  {
+   "consulta": "TRANSFORMADOR DE DISTRIBUIÇÃO, 45 KVA, TRIFÁSICO, 60 HZ, CLASSE 15 KV, IEMRSO EM ÓLEO MINERAL, INSTALAÇÃO EM POSTE (NÃO INCLUSO SUPORTE) - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "102103",
+   "estilo": "digitacao",
+   "grupo": "Transformadores"
+  },
+  {
+   "consulta": "COTOVELO HORIZONTAL 90º, PARA ELETROCALHA, LISA OU PERUFRADA EM AÇO GALVANIZADO, LARGURA DE 250MM E ALTURA DE 50MM - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "97292",
+   "estilo": "digitacao",
+   "grupo": "Eletrocalhas"
+  },
+  {
+   "consulta": "CABO DE COBRE FLEXÍVEL ISOLADO, 4 MM², ANTI-CHAMA 450/750 V, PARA CIRCUITOS TERMNIAIS - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "M",
+   "esperado": "91928",
+   "estilo": "digitacao",
+   "grupo": "Instalações Elétricas - Eletrodutos Embutidos, Cabos, Caixas, Tomadas e Interruptores"
+  },
+  {
+   "consulta": "LAJE PRÉ-MOLDADA UNIDIRECIONAL COM VÃOS MAIORES QUE 3,0 M, BIAPOIADA, PARA PISO, ENCHIMENTO EM EPS, VIGOTA PROTENDIDA, ALTRUA TOTAL DA LAJE \"LT\" = 25 CM (ENCHIMENTO+CAPA) = (20+5)",
+   "unidade": "M2",
+   "esperado": "101962",
+   "estilo": "digitacao",
+   "grupo": "Lajes Pré-Moldadas"
+  },
+  {
+   "consulta": "GRUPO GERADOR ESTACIONÁRIO, MOTOR DIESEL POÊTNCIA 170 KVA - MATERIAIS NA OPERAÇÃO",
+   "unidade": "H",
+   "esperado": "73311",
+   "estilo": "digitacao",
+   "grupo": "Depreciação, Juros, Impostos e Seguros, Manutenção e Materiais na Operação dos Equipamentos"
+  },
+  {
+   "consulta": "LUVA, PPR, DN 32 MM, CLASSE PN 25, INSTALADO EM RAMAL DE DISTRIBUIÇÃO DE ÁGUA FORNECIMENTO E ISNTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "96659",
+   "estilo": "digitacao",
+   "grupo": "Instalações Hidráulicas em PPR"
+  },
+  {
+   "consulta": "REMOÇÃO DE CABOS ELÉTRICOS, COM SEÇÃO DE 10 MM², FORMA MANUAL, SEM REAPORVEITAMENTO",
+   "unidade": "M",
+   "esperado": "97661",
+   "estilo": "digitacao",
+   "grupo": "Demolições e Remoções"
+  },
+  {
+   "consulta": "ELETROCALHA LISA OU PERFURADA EM AÇO GALVANIZADO, LARGURA 200MM E ALTURA 50MM, INCLUSIVE EMENDA E FIXAÇÃO - FORNECIEMNTO E INSTALAÇÃO",
+   "unidade": "M",
+   "esperado": "97241",
+   "estilo": "digitacao",
+   "grupo": "Eletrocalhas"
+  },
+  {
+   "consulta": "ESOCRAMENTO DE VALA, TIPO BLINDAGEM, COM PROFUNDIDADE DE 1,5 A 3,0 M, LARGURA MENOR QUE 1,5 M - EXECUÇÃO, NÃO INCLUI MATERIAL",
+   "unidade": "M2",
+   "esperado": "101602",
+   "estilo": "digitacao",
+   "grupo": "Escoramento e Preparo de Fundo de Valas"
+  },
+  {
+   "consulta": "CURSO DE CAPACITAÇÃO PARA AUXILIAR TÉCNICO DE ENEGNHARIA (ENCARGOS COMPLEMENTARES) - MENSALISTA",
+   "unidade": "MES",
+   "esperado": "101302",
+   "estilo": "digitacao",
+   "grupo": "Livro SINAPI: Cálculos e Parâmetros"
+  },
+  {
+   "consulta": "FURO MECANIAZDO EM CONCRETO, COM PERFURATRIZ, PARA INSTALAÇÕES ELÉTRICAS, DIÂMETROS MAIORES QUE 75 MM E MENORES OU IGUAIS A 150 MM",
+   "unidade": "UN",
+   "esperado": "104778",
+   "estilo": "digitacao",
+   "grupo": "Rasgos e Fixações"
+  },
+  {
+   "consulta": "DISJUNTOR TRIPOALR TIPO DIN, CORRENTE NOMINAL DE 40A - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "93672",
+   "estilo": "digitacao",
+   "grupo": "Instalações Elétricas - Quadros, Cabos, Disjuntores, Contatores e Barramentos Blindados"
+  },
+  {
+   "consulta": "TRANSPORTE HORIOZNTAL MANUAL, DE CALHA QUADRADA NÚMERO 24 - CORTE 33 (UNIDADE: MXKM)",
+   "unidade": "MXKM",
+   "esperado": "100287",
+   "estilo": "digitacao",
+   "grupo": "Transporte de Materiais dentro do Canteiro de Obras"
+  },
+  {
+   "consulta": "BOMBA TRIPLEX, PARA INJEÇÃO DE NATA DE CIMENTO, VAZÃO MXÁIMA DE 100 LITROS/MINUTO, PRESSÃO MÁXIMA DE 70 BAR - DEPRECIAÇÃO",
+   "unidade": "H",
+   "esperado": "90639",
+   "estilo": "digitacao",
+   "grupo": "Depreciação, Juros, Impostos e Seguros, Manutenção e Materiais na Operação dos Equipamentos"
+  },
+  {
+   "consulta": "DISJUNTOR TRIPOLAR TIPO DIN, CORERNTE NOMINAL DE 50A - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "93673",
+   "estilo": "digitacao",
+   "grupo": "Instalações Elétricas - Quadros, Cabos, Disjuntores, Contatores e Barramentos Blindados"
+  },
+  {
+   "consulta": "BOCA PARA BUEIRO DUPLO CELULAR 300 X 300 CM EM CONCRETO, ALAS COM ESCONSIDADE DE 30°, INCLUINDO FÔRMAS E MAETRIAIS",
+   "unidade": "UN",
+   "esperado": "102768",
+   "estilo": "digitacao",
+   "grupo": "Bocas para Bueiros"
+  },
+  {
+   "consulta": "PREPARO DE FUNDO DE VALA COM LRAGURA MENOR QUE 1,5 M (ACERTO DO SOLO NATURAL), EM LOCAL COM NÍVEL ALTO DE INTERFERÊNCIA",
+   "unidade": "M2",
+   "esperado": "106672",
+   "estilo": "digitacao",
+   "grupo": "Escoramento e Preparo de Fundo de Valas"
+  },
+  {
+   "consulta": "APONTADOR OU APORPRIADOR COM ENCARGOS COMPLEMENTARES",
+   "unidade": "H",
+   "esperado": "90767",
+   "estilo": "digitacao",
+   "grupo": "Livro SINAPI: Cálculos e Parâmetros"
+  },
+  {
+   "consulta": "ESCAVAÇÃO HORIZONTAL, INCLUINDO ESCARIFICAÇÃO, CARGA, DESCARGA E TRANSPORTE EM SOLO DE 2A CATEGOIRA COM TRATOR DE ESTEIRAS (125HP/LÂMINA: 2,70M3) E CAMINHÃO BASCULANTE DE 14M3, DMT ATÉ 200M",
+   "unidade": "M3",
+   "esperado": "101153",
+   "estilo": "digitacao",
+   "grupo": "Escavação Horizontal"
+  },
+  {
+   "consulta": "ATERRO MECANIAZDO DE VALA COM MINICARREGADEIRA, COM SOLO ARGILO-ARENOSO",
+   "unidade": "M3",
+   "esperado": "104738",
+   "estilo": "digitacao",
+   "grupo": "Aterro e Reaterro de Valas"
+  },
+  {
+   "consulta": "MONTAGEM E DESMONTAGEM DE FÔRMA PARA ESCADA DUPLA COM 2 LANECS EM \"X\" E LAJE CASCATA, EM CHAPA DE MADEIRA COMPENSADA PLASTIFICADA, 6 UTILIZAÇÕES",
+   "unidade": "M2",
+   "esperado": "102070",
+   "estilo": "digitacao",
+   "grupo": "Escadas"
+  },
+  {
+   "consulta": "MONTAGEM DE ARMADURA DE ESTACAS, DIÂMTERO = 10,0 MM, INCLUSO PONTOS DE SOLDA",
+   "unidade": "KG",
+   "esperado": "107579",
+   "estilo": "digitacao",
+   "grupo": "Armação de Estacas"
+  },
+  {
+   "consulta": "CURSO DE CAPACITÇAÃO PARA ARMADOR (ENCARGOS COMPLEMENTARES) - HORISTA",
+   "unidade": "H",
+   "esperado": "95314",
+   "estilo": "digitacao",
+   "grupo": "Livro SINAPI: Cálculos e Parâmetros"
+  },
+  {
+   "consulta": "FRESADORA DE ASFALTO A FRIO SOBRE RODAS, LARGURA FRESAGEM DE 1,0 M, POTÊNICA 208 HP - MANUTENÇÃO",
+   "unidade": "H",
+   "esperado": "89232",
+   "estilo": "digitacao",
+   "grupo": "Depreciação, Juros, Impostos e Seguros, Manutenção e Materiais na Operação dos Equipamentos"
+  },
+  {
+   "consulta": "SESNOR DE PRESENÇA SEM FOTOCÉLULA, FIXAÇÃO EM TETO - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "97598",
+   "estilo": "digitacao",
+   "grupo": "Iluminação Predial e Monitoramento"
+  },
+  {
+   "consulta": "TOMADA BAIXA DE EMBUITR (2 MÓDULOS), 2P+T 20 A, SEM SUPORTE E SEM PLACA - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "92007",
+   "estilo": "digitacao",
+   "grupo": "Instalações Elétricas - Eletrodutos Embutidos, Cabos, Caixas, Tomadas e Interruptores"
+  },
+  {
+   "consulta": "MINICARREGDAEIRA SOBRE RODAS POTENCIA 47HP CAPACIDADE OPERACAO 646 KG, COM VASSOURA MECÂNICA ACOPLADA - MATERIAIS NA OPERAÇÃO",
+   "unidade": "H",
+   "esperado": "96062",
+   "estilo": "digitacao",
+   "grupo": "Depreciação, Juros, Impostos e Seguros, Manutenção e Materiais na Operação dos Equipamentos"
+  },
+  {
+   "consulta": "TUBO, PPR, DN 25, CLASSE PN 25 INSTAALDO EM RAMAL OU SUB-RAMAL DE ÁGUA FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "M",
+   "esperado": "96636",
+   "estilo": "digitacao",
+   "grupo": "Instalações Hidráulicas em PPR"
+  },
+  {
+   "consulta": "BOMBA SUBMERSÍVEL, TRIFÁSICA, 3,80 CV OU 3,75 HP, HM 5 A 25,5 M, Q 3,6 A 61,2 M3/H - FORNECIEMNTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "102126",
+   "estilo": "digitacao",
+   "grupo": "Bombas Hidráulicas - Centrífugas, Horizontais e Submersíveis"
+  },
+  {
+   "consulta": "CONTATOR TRIPOLAR I NOMIMAL 95A - FONRECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "101904",
+   "estilo": "digitacao",
+   "grupo": "Instalações Elétricas - Quadros, Cabos, Disjuntores, Contatores e Barramentos Blindados"
+  },
+  {
+   "consulta": "CABO DE ALUÍMNIO NÚ COM ALMA DE AÇO, BITOLA 2/0 AWG PARA REDE AÉREA DE DISTRIBUIÇÃO DE ENERGIA ELÉTRICA DE MÉDIA TENSÃO - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "M",
+   "esperado": "106504",
+   "estilo": "digitacao",
+   "grupo": "Instalações Elétricas - Rede de Distribuição"
+  },
+  {
+   "consulta": "REMOÇÃO DE PLAACS E PILARETES DE CONCRETO, DE FORMA MANUAL, SEM REAPROVEITAMENTO",
+   "unidade": "M2",
+   "esperado": "97639",
+   "estilo": "digitacao",
+   "grupo": "Demolições e Remoções"
+  },
+  {
+   "consulta": "ARMAÇÃO DE BLOCO E SPAATA UTILIZANDO AÇO CA-50 DE 25 MM - MONTAGEM",
+   "unidade": "KG",
+   "esperado": "104915",
+   "estilo": "digitacao",
+   "grupo": "Fundações Rasas (Blocos, Sapatas, Vigas Baldrame)"
+  },
+  {
+   "consulta": "EXTINTOR DE INCÊNDIO PORÁTTIL COM CARGA DE CO2 DE 4 KG, CLASSE BC - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "101906",
+   "estilo": "digitacao",
+   "grupo": "Instalações de Gás e Incêndio em Aço e Ferro Galvanizado"
+  },
+  {
+   "consulta": "INTERRUPTOR SIMPLES (1 MÓDULO) COM INTERRUPTOR PARALELO (1 MÓDULO), 10A/250V, SEM SUPORTE E SEM PLACA - FORNECIMENTO E INSTALAÃÇO",
+   "unidade": "UN",
+   "esperado": "91956",
+   "estilo": "digitacao",
+   "grupo": "Instalações Elétricas - Eletrodutos Embutidos, Cabos, Caixas, Tomadas e Interruptores"
+  },
+  {
+   "consulta": "TUBO, PVC, SOLDÁVEL, DE 32MM, INSTALDAO EM RAMAL DE DISTRIBUIÇÃO DE ÁGUA - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "M",
+   "esperado": "89403",
+   "estilo": "digitacao",
+   "grupo": "Instalações Prediais de Água Fria em PVC"
+  },
+  {
+   "consulta": "CONCRETAGEM DE VIGAS E LAJES, FCK=25 MPA, PARA LAJES PREMOLDAADS COM JERICAS EM CREMALHEIRA EM EDIFICAÇÃO DE MULTIPAVIMENTOS ATÉ 16 ANDARES - LANÇAMENTO, ADENSAMENTO E ACABAMENTO",
+   "unidade": "M3",
+   "esperado": "103678",
+   "estilo": "digitacao",
+   "grupo": "Concretagem para Estruturas de Concreto Armado"
+  },
+  {
+   "consulta": "SOLDA EM T OU TRANSPASSE EM CHAPA/PERFIL/TUBO DE AÇO, COM JUNTA DE FILETE, EELTRODO E6013, EM ALTURA, ESPESSURA=3/4''",
+   "unidade": "M",
+   "esperado": "107814",
+   "estilo": "digitacao",
+   "grupo": "Solda de Topo em Elementos de Aço"
+  },
+  {
+   "consulta": "INTERRUPTOR SIMPLES (3 MÓDULOS), 10A/250V, SEM SUPORTE E SEM PLACA - FORNECIMNETO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "91966",
+   "estilo": "digitacao",
+   "grupo": "Instalações Elétricas - Eletrodutos Embutidos, Cabos, Caixas, Tomadas e Interruptores"
+  },
+  {
+   "consulta": "TRANSPORTE HROIZONTAL MANUAL, DE VIGAS DE MADEIRA COM SEÇÃO TRANSVERSAL DE 6 X 16 CM (UNIDADE: MXKM)",
+   "unidade": "MXKM",
+   "esperado": "100259",
+   "estilo": "digitacao",
+   "grupo": "Transporte de Materiais dentro do Canteiro de Obras"
+  },
+  {
+   "consulta": "TUBO, PEX, MULTICAMADA, COM TUBO LUVA, DN 20 MM, INSTALDAO EM IMPLANTAÇÃO DE INSTALAÇÕES DE GÁS - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "M",
+   "esperado": "100800",
+   "estilo": "digitacao",
+   "grupo": "Instalações de Gás em PEX Multicamadas"
+  },
+  {
+   "consulta": "CURVA 45 GRAUS, EM AÇO, CONEXÃO SOLDADA, DN 50 (2\"), INSTALADO EM REDE DE ALIMENTAÇÃO PARA HIDARNTE - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "97485",
+   "estilo": "digitacao",
+   "grupo": "Instalações de Gás e Incêndio em Aço e Ferro Galvanizado"
+  },
+  {
+   "consulta": "ELETORDUTO FLEXÍVEL CORRUGADO REFORÇADO, PVC, DN 32 MM (1\"), PARA CIRCUITOS TERMINAIS, INSTALADO EM LAJE - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "M",
+   "esperado": "91847",
+   "estilo": "digitacao",
+   "grupo": "Instalações Elétricas - Eletrodutos Embutidos, Cabos, Caixas, Tomadas e Interruptores"
+  },
+  {
+   "consulta": "MISTURADOR MONOCOMANDO PARA CHUVEIRO, BASE BRUTA E ACABAMENTO CROMADO - FORNECMIENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "89354",
+   "estilo": "digitacao",
+   "grupo": "Válvulas e Registros para Sistemas Prediais"
+  },
+  {
+   "consulta": "CAMINHÃO BASCULANTE 18 M3, COM CAVALO MECÂNICO DE CAPACIDADE MÁXIMA DE TRAÇÃO COMBINADO DE 45000 KG, POTÊNCIA 330 CV, INCLUSIVE SEMIERBOQUE COM CAÇAMBA METÁLICA - MATERIAIS NA OPERAÇÃO",
+   "unidade": "H",
+   "esperado": "89882",
+   "estilo": "digitacao",
+   "grupo": "Depreciação, Juros, Impostos e Seguros, Manutenção e Materiais na Operação dos Equipamentos"
+  },
+  {
+   "consulta": "JEOLHO ROSCA FÊMEA, COM BASE FIXA, METÁLICO, PARA INSTALAÇÕES EM PEX ÁGUA, DN 20MM X 1/2\", CONEXÃO POR ANEL DESLIZANTE - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "96843",
+   "estilo": "digitacao",
+   "grupo": "Instalações Hidráulicas em PEX"
+  },
+  {
+   "consulta": "CONEXÃO FIXA, ROSCA FÊMEA, METÁLICA, PARA INSTALÇAÕES EM PEX ÁGUA, DN 25 MM X 1\", COM ANEL DESLIZANTE - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "96817",
+   "estilo": "digitacao",
+   "grupo": "Instalações Hidráulicas em PEX"
+  },
+  {
+   "consulta": "JOELHO 45 GRAUS, PVC, SOLDÁVEL, DN 32MM, INSTAALDO EM PRUMADA DE ÁGUA - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "89493",
+   "estilo": "digitacao",
+   "grupo": "Instalações Prediais de Água Fria em PVC"
+  },
+  {
+   "consulta": "AR CONDICIONADO SPLIT INVERTER, PISO TETO, 36000 BTU/H, CICLO FRIO, COM CONDENSADORA IÇADA COM GUINDASTE - FORNECIMNETO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "107244",
+   "estilo": "digitacao",
+   "grupo": "Instalações de ar condicionado"
+  },
+  {
+   "consulta": "GERADOR POTRÁTIL MONOFÁSICO, POTÊNCIA 5500 VA, MOTOR A GASOLINA, POTÊNCIA DO MOTOR 13 CV - CHI DIURNO",
+   "unidade": "CHI",
+   "esperado": "93416",
+   "estilo": "digitacao",
+   "grupo": "Custos Horários Produtivo e Improdutivo dos Equipamentos"
+  },
+  {
+   "consulta": "CARGA, MANOBRA E DESCARGA DE TUBOS METÁLICOS, DN 300 MM, EM CAIMNHÃO CARROCERIA COM GUINDAUTO (MUNCK) 11,7 TM",
+   "unidade": "T",
+   "esperado": "101469",
+   "estilo": "digitacao",
+   "grupo": "Transporte, Carga e Descarga de Materiais"
+  },
+  {
+   "consulta": "LUVA DE CORRER, PVC, SOLDÁVEL, DN 50MM, INSTALADO EM PRUMADA DE ÁGUA - FORNECIMENTO E ISNTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "89577",
+   "estilo": "digitacao",
+   "grupo": "Instalações Prediais de Água Fria em PVC"
+  },
+  {
+   "consulta": "CURVA DE TRANSPOSIÇÃO EM BRONZE/LATÃO, DN 22 MM, SEM ANEL DE SOLDA, BOLSA X BOLSA, INSTALDAO EM RAMAL E SUB-RAMAL DE AQUECIMENTO SOLAR - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "103891",
+   "estilo": "digitacao",
+   "grupo": "Instalações em Cobre"
+  },
+  {
+   "consulta": "DISJUNTOR BIPOLAR TIPO DR, CORRENTE NOMINAL DE 25A - FORNECIMENTO E INSTLAAÇÃO",
+   "unidade": "UN",
+   "esperado": "93674",
+   "estilo": "digitacao",
+   "grupo": "Instalações Elétricas - Quadros, Cabos, Disjuntores, Contatores e Barramentos Blindados"
+  },
+  {
+   "consulta": "AZULEJSITA OU LADRILHEIRO COM ENCARGOS COMPLEMENTARES",
+   "unidade": "MES",
+   "esperado": "101391",
+   "estilo": "digitacao",
+   "grupo": "Livro SINAPI: Cálculos e Parâmetros"
+  },
+  {
+   "consulta": "NIVELADOR COM ENCAGROS COMPLEMENTARES",
+   "unidade": "MES",
+   "esperado": "101425",
+   "estilo": "digitacao",
+   "grupo": "Livro SINAPI: Cálculos e Parâmetros"
+  },
+  {
+   "consulta": "CURVA 87 GRAUS E 30 MINUTOS, PVC, SERIE R, ÁGUA PLUVIAL, DN 100 MM, JUNTA ELÁSTICA, FORNECIDO E INSTALADO EM CONDUTORES VERTICAIS DE ÁGUAS PLUIVAIS",
+   "unidade": "UN",
+   "esperado": "89587",
+   "estilo": "digitacao",
+   "grupo": "Instalações Prediais de Águas Pluviais - Tubos, Conexões, Caixas e Ralos"
+  },
+  {
+   "consulta": "LUVA DE CORRER, PVC, SOLDÁVEL, DN 50MM, INSATLADO EM RAMAL DE DISTRIBUIÇÃO DE ÁGUA - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "103996",
+   "estilo": "digitacao",
+   "grupo": "Instalações Prediais de Água Fria em PVC"
+  },
+  {
+   "consulta": "ROLO COMPACTADOR VBIRATÓRIO REBOCÁVEL, CILINDRO DE AÇO LISO, POTÊNCIA DE TRAÇÃO DE 65 CV, PESO 4,7 T, IMPACTO DINÂMICO 18,3 T, LARGURA DE TRABALHO 1,67 M - DEPRECIAÇÃO",
+   "unidade": "H",
+   "esperado": "53818",
+   "estilo": "digitacao",
+   "grupo": "Depreciação, Juros, Impostos e Seguros, Manutenção e Materiais na Operação dos Equipamentos"
+  },
+  {
+   "consulta": "COLAR DE TOMADA, PVC, COM TRAVAS, DE 85 MM X 1/2\" OU 85 MM X 3/4\", PARA LGIAÇÃO PREDIAL DE ÁGUA",
+   "unidade": "UN",
+   "esperado": "104033",
+   "estilo": "digitacao",
+   "grupo": "Ligações Prediais de Água e Esgoto"
+  },
+  {
+   "consulta": "CURSO DE CAPACITAÇÃO PARA OPERADOR DE BETONEIRA ESTACIONÁRIA/MISTURADOR (ENCARGOS COMPLEMENTARES) - HROISTA",
+   "unidade": "H",
+   "esperado": "95389",
+   "estilo": "digitacao",
+   "grupo": "Livro SINAPI: Cálculos e Parâmetros"
+  },
+  {
+   "consulta": "ELETRDOUTO RÍGIDO ROSCÁVEL, PVC, DN 40 MM (1 1/4\"), PARA CIRCUITOS TERMINAIS, INSTALADO EM PAREDE - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "M",
+   "esperado": "91873",
+   "estilo": "digitacao",
+   "grupo": "Instalações Elétricas - Eletrodutos Embutidos, Cabos, Caixas, Tomadas e Interruptores"
+  },
+  {
+   "consulta": "CAP, PVC, SOLDÁVEL, DN 25MM, INSTAALDO EM RAMAL OU SUB-RAMAL DE ÁGUA - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "107727",
+   "estilo": "digitacao",
+   "grupo": "Instalações Prediais de Água Fria em PVC"
+  },
+  {
+   "consulta": "FIXAÇÃO DE TUBOS HORIZONTAIS DE PPR DIÂMETROS MENORES OU IGUAIS A 40 MM COM ARBAÇADEIRA METÁLICA RÍGIDA TIPO U PERFIL 1 1/4\", FIXADA EM PERFILADO EM LAJE",
+   "unidade": "M",
+   "esperado": "91167",
+   "estilo": "digitacao",
+   "grupo": "Rasgos e Fixações"
+  },
+  {
+   "consulta": "VIBROACABDAORA DE ASFALTO SOBRE ESTEIRAS, LARGURA DE PAVIMENTAÇÃO 2,13 M A 4,55 M, POTÊNCIA 100 HP CAPACIDADE 400 T/H - CHP DIURNO",
+   "unidade": "CHP",
+   "esperado": "89257",
+   "estilo": "digitacao",
+   "grupo": "Custos Horários Produtivo e Improdutivo dos Equipamentos"
+  },
+  {
+   "consulta": "JANELA DE MADEIRA PINUS/EUCALIPTO/ TAUARI/ VIROLA OU EQUIVALENTE, CAIXA DO BATENTE/ MARCO 10 CM, COM DUAS FOHLAS DE ABRIR TIPO VENEZIANAS E 2 FOLHAS GUILHOTINAS PARA VIDRO (VIDROS NÃO INCLUSOS), COM GUARNIÇÃO/ ALIZAR E FERRAGENS, FIXAÇÃO COM PARAFUSOS E ESPUMA EXPANSIVA, EXCLUSIVE CONTRAMARCO - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "M2",
+   "esperado": "100666",
+   "estilo": "digitacao",
+   "grupo": "Esquadrias - Janelas"
+  },
+  {
+   "consulta": "BOCA PARA BUEIRO DUPLO CELULAR 200 X 200 CM EM CONCRETO, ALAS COM ESCONSIDADE DE 30°, INCLUINDO FRÔMAS E MATERIAIS",
+   "unidade": "UN",
+   "esperado": "102766",
+   "estilo": "digitacao",
+   "grupo": "Bocas para Bueiros"
+  },
+  {
+   "consulta": "MARTELO DEMOLIDOR PNEMUÁTICO MANUAL, 32 KG - CHI DIURNO",
+   "unidade": "CHI",
+   "esperado": "95259",
+   "estilo": "digitacao",
+   "grupo": "Custos Horários Produtivo e Improdutivo dos Equipamentos"
+  },
+  {
+   "consulta": "PILAR DE MADEIRA SERRADA, MAÇARANDUBA OU EQUIVALENTE DA REGIÃO, NÃO APARELHADO, FIXADO COM VERGALHÃO, SEÇÃO QUADRADA 15 X 15 CM, APOIO ARTICULADO, COMPIRMENTO DE 3 M",
+   "unidade": "M",
+   "esperado": "105068",
+   "estilo": "digitacao",
+   "grupo": "Estruturas de Madeira"
+  },
+  {
+   "consulta": "OPERADOR PARA BATE ESTACAS COM ENCAGROS COMPLEMENTARES",
+   "unidade": "H",
+   "esperado": "88307",
+   "estilo": "digitacao",
+   "grupo": "Livro SINAPI: Cálculos e Parâmetros"
+  },
+  {
+   "consulta": "CONECTOR GRMAPO METÁLICO TIPO OLHAL, PARA SPDA, PARA HASTE DE ATERRAMENTO DE 3/4'' E CABOS DE 10 A 50 MM2 - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "104749",
+   "estilo": "digitacao",
+   "grupo": "Sistema de Proteção contra Descargas Atmosféricas - SPDA"
+  },
+  {
+   "consulta": "PARA ELETROCALHA, LISA OU PERFURADA EM AÇO GALVANIZADO, TÊ HORIZONTAL 90º, LARGURA DE 200MM E ALTURA DE 50MM - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "97318",
+   "estilo": "ordem_livre",
+   "grupo": "Eletrocalhas"
+  },
+  {
+   "consulta": "DIÂMETRO EXTERNO = 1 1/2\", EM ALUMÍNIO, CORRIMÃO SIMPLES FIXADO EM PAREDE",
+   "unidade": "M",
+   "esperado": "99857",
+   "estilo": "ordem_livre",
+   "grupo": "Guarda-Corpo, Corrimão e Grade para Esquadrias"
+  },
+  {
+   "consulta": "PPR, INSTALADO EM RESERVAÇÃO PREDIAL DE ÁGUA - FORNECIMENTO E INSTALAÇÃO, DN 50 MM, TÊ",
+   "unidade": "UN",
+   "esperado": "96760",
+   "estilo": "ordem_livre",
+   "grupo": "Instalações Hidráulicas - Reservação e Bombas de Recalque"
+  },
+  {
+   "consulta": "INSTALADO EM PRUMADA - FORNECIMENTO E INSTALAÇÃO, CABO TELEFÔNICO CCI-50 5 PARES, SEM BLINDAGEM",
+   "unidade": "M",
+   "esperado": "98274",
+   "estilo": "ordem_livre",
+   "grupo": "Redes de Lógica, Telefonia e Imagem"
+  },
+  {
+   "consulta": "LUVA, DN 40 (1 1/2\"), EM FERRO GALVANIZADO, INSTALADO EM REDE DE ALIMENTAÇÃO PARA HIDRANTE - FORNECIMENTO E INSTALAÇÃO, CONEXÃO ROSQUEADA",
+   "unidade": "UN",
+   "esperado": "92374",
+   "estilo": "ordem_livre",
+   "grupo": "Instalações de Gás e Incêndio em Aço e Ferro Galvanizado"
+  },
+  {
+   "consulta": "CLASSE E, TUBO EM COBRE RÍGIDO, INSTALADO EM PRUMADA DE HIDRÁULICA PREDIAL - FORNECIMENTO E INSTALAÇÃO, DN 54 MM, COM ISOLAMENTO",
+   "unidade": "M",
+   "esperado": "92285",
+   "estilo": "ordem_livre",
+   "grupo": "Instalações em Cobre"
+  },
+  {
+   "consulta": "DN 20 MM, JOELHO 90 GRAUS, INSTALADO EM RAMAL OU SUB-RAMAL DE ÁGUA - FORNECIMENTO E INSTALAÇÃO, PPR",
+   "unidade": "UN",
+   "esperado": "104199",
+   "estilo": "ordem_livre",
+   "grupo": "Instalações Hidráulicas em PPR"
+  },
+  {
+   "consulta": "DEMOLIÇÃO DE ARGAMASSAS, SEM REAPROVEITAMENTO, DE FORMA DE FORMA MECANIZADA COM MARTELETE",
+   "unidade": "M2",
+   "esperado": "104791",
+   "estilo": "ordem_livre",
+   "grupo": "Demolições e Remoções"
+  },
+  {
+   "consulta": "PROFUNDIDADE MÁXIMA 25 M, PERFURATRIZ HIDRÁULICA SOBRE ESTEIRA, DIÂMETRO MÁXIMO 115 MM, POTÊNCIA MOTOR 190 HP - MATERIAIS NA OPERAÇÃO, TORQUE MÁXIMO 98 KNM",
+   "unidade": "H",
+   "esperado": "102963",
+   "estilo": "ordem_livre",
+   "grupo": "Depreciação, Juros, Impostos e Seguros, Manutenção e Materiais na Operação dos Equipamentos"
+  },
+  {
+   "consulta": "INSTALADO EM RAMAL E SUB-RAMAL DE HIDRÁULICA PREDIAL - FORNECIMENTO E INSTALAÇÃO, SEM ANEL DE SOLDA, LUVA EM COBRE, DN 28 MM",
+   "unidade": "UN",
+   "esperado": "92331",
+   "estilo": "ordem_livre",
+   "grupo": "Instalações em Cobre"
+  },
+  {
+   "consulta": "EM FERRO GALVANIZADO, CONEXÃO ROSQUEADA, CURVA 90 GRAUS, INSTALADO EM RESERVAÇÃO PREDIAL DE ÁGUA - FORNECIMENTO E INSTALAÇÃO, DN 50 MM (2\")",
+   "unidade": "UN",
+   "esperado": "105209",
+   "estilo": "ordem_livre",
+   "grupo": "Instalações Hidráulicas - Reservação e Bombas de Recalque"
+  },
+  {
+   "consulta": "EM CHAPA DE MADEIRA COMPENSADA RESINADA, E = 17 MM, FABRICAÇÃO DE FÔRMA PARA PILARES E ESTRUTURAS SIMILARES",
+   "unidade": "M2",
+   "esperado": "92263",
+   "estilo": "ordem_livre",
+   "grupo": "Fôrmas para Estruturas de Concreto Armado"
+  },
+  {
+   "consulta": "2 UTILIZAÇÕES, COM 2 LANCES EM \"U\" E LAJE PLANA, MONTAGEM E DESMONTAGEM DE FÔRMA PARA ESCADAS, EM CHAPA DE MADEIRA COMPENSADA RESINADA",
+   "unidade": "M2",
+   "esperado": "101977",
+   "estilo": "ordem_livre",
+   "grupo": "Escadas"
+  },
+  {
+   "consulta": "COM CAIXA DE EMBUTIR, TRIFÁSICA, CABO DE 25 MM2 E DISJUNTOR DIN 50A (NÃO INCLUSA MURETA DE ALVENARIA), SUBTERRÂNEA, ENTRADA DE ENERGIA ELÉTRICA",
+   "unidade": "UN",
+   "esperado": "101535",
+   "estilo": "ordem_livre",
+   "grupo": "Instalações Elétricas - Rede de Distribuição"
+  },
+  {
+   "consulta": "JUNTA ELÁSTICA, DN 100 MM, FORNECIDO E INSTALADO EM RAMAL DE DESCARGA OU RAMAL DE ESGOTO SANITÁRIO, SERIE NORMAL, PVC, ESGOTO PREDIAL, JOELHO 90 GRAUS",
+   "unidade": "UN",
+   "esperado": "89744",
+   "estilo": "ordem_livre",
+   "grupo": "Instalações Prediais de Esgoto - Tubos e Conexões"
+  },
+  {
+   "consulta": "SEM ANEL DE SOLDA, BUCHA DE REDUÇÃO EM COBRE, INSTALADO EM RAMAL E SUB-RAMAL DE AQUECIMENTO SOLAR - FORNECIMENTO E INSTALAÇÃO, DN 28 MM X 22 MM",
+   "unidade": "UN",
+   "esperado": "103900",
+   "estilo": "ordem_livre",
+   "grupo": "Instalações em Cobre"
+  },
+  {
+   "consulta": "EUCALIPTO OU EQUIVALENTE DA REGIÃO, DIÂMETRO DE 12 A 15 CM, VIGA DE MADEIRA ROLIÇA",
+   "unidade": "M",
+   "esperado": "105099",
+   "estilo": "ordem_livre",
+   "grupo": "Estruturas de Madeira"
+  },
+  {
+   "consulta": "PERFURAÇÃO PARA SOLO GRAMPEADO COM COMPRIMENTO MAIOR QUE 6 M E MENOR OU IGUAL A 10 M, PERFURAÇÃO COM PERFURATRIZ SOBRE ESTEIRA, DIÂMETRO DE 7 CM",
+   "unidade": "M",
+   "esperado": "107259",
+   "estilo": "ordem_livre",
+   "grupo": "Execução de Grampo para Solo Grampeado"
+  },
+  {
+   "consulta": "1.000 IMPACTOS POR MINUTO, MARTELO DEMOLIDOR ELÉTRICO, COM POTÊNCIA DE 2.000 W, PESO DE 30 KG - DEPRECIAÇÃO",
+   "unidade": "H",
+   "esperado": "102270",
+   "estilo": "ordem_livre",
+   "grupo": "Depreciação, Juros, Impostos e Seguros, Manutenção e Materiais na Operação dos Equipamentos"
+  },
+  {
+   "consulta": "DN 25 (1\"), TÊ, INSTALADO EM RAMAIS E SUB-RAMAIS DE GÁS - FORNECIMENTO E INSTALAÇÃO, EM AÇO, CONEXÃO SOLDADA",
+   "unidade": "UN",
+   "esperado": "97554",
+   "estilo": "ordem_livre",
+   "grupo": "Instalações de Gás e Incêndio em Aço e Ferro Galvanizado"
+  },
+  {
+   "consulta": "CARGA, DN 800 MM, MANOBRA E DESCARGA DE TUBOS METÁLICOS, EM CAMINHÃO CARROCERIA COM GUINDAUTO (MUNCK) 11,7 TM",
+   "unidade": "T",
+   "esperado": "101475",
+   "estilo": "ordem_livre",
+   "grupo": "Transporte, Carga e Descarga de Materiais"
+  },
+  {
+   "consulta": "DN 15 MM, INSTALADO EM RAMAL E SUB-RAMAL DE GÁS MEDICINAL - FORNECIMENTO E INSTALAÇÃO, SEM ANEL DE SOLDA, LUVA EM COBRE",
+   "unidade": "UN",
+   "esperado": "103847",
+   "estilo": "ordem_livre",
+   "grupo": "Instalações em Cobre"
+  },
+  {
+   "consulta": "ALAS COM ESCONSIDADE DE 30°, INCLUINDO FÔRMAS E MATERIAIS, BOCA PARA BUEIRO SIMPLES TUBULAR D = 120 CM EM CONCRETO",
+   "unidade": "UN",
+   "esperado": "102753",
+   "estilo": "ordem_livre",
+   "grupo": "Bocas para Bueiros"
+  },
+  {
+   "consulta": "ADENSAMENTO E ACABAMENTO, CONCRETAGEM DE PILARES, FCK = 25 MPA, COM USO DE GRUA - LANÇAMENTO",
+   "unidade": "M3",
+   "esperado": "103671",
+   "estilo": "ordem_livre",
+   "grupo": "Concretagem para Estruturas de Concreto Armado"
+  },
+  {
+   "consulta": "45 GRAUS, SEM ANEL DE SOLDA, INSTALADO EM RAMAL DE DISTRIBUIÇÃO DE HIDRÁULICA PREDIAL - FORNECIMENTO E INSTALAÇÃO, BOLSA X BOLSA, CURVA EM COBRE, DN 22 MM",
+   "unidade": "UN",
+   "esperado": "93076",
+   "estilo": "ordem_livre",
+   "grupo": "Instalações em Cobre"
+  },
+  {
+   "consulta": "NIPLE, INSTALADO EM REDE DE ALIMENTAÇÃO PARA SPRINKLER - FORNECIMENTO E INSTALAÇÃO, EM FERRO GALVANIZADO, DN 80 (3\"), CONEXÃO ROSQUEADA",
+   "unidade": "UN",
+   "esperado": "92667",
+   "estilo": "ordem_livre",
+   "grupo": "Instalações de Gás e Incêndio em Aço e Ferro Galvanizado"
+  },
+  {
+   "consulta": "MARTELO DEMOLIDOR ELÉTRICO, 1.000 IMPACTOS POR MINUTO, COM POTÊNCIA DE 2.000 W, PESO DE 30 KG - MANUTENÇÃO",
+   "unidade": "H",
+   "esperado": "102272",
+   "estilo": "ordem_livre",
+   "grupo": "Depreciação, Juros, Impostos e Seguros, Manutenção e Materiais na Operação dos Equipamentos"
+  },
+  {
+   "consulta": "SOLDÁVEL, BUCHA DE REDUÇÃO CPVC, INSTALADO EM RESERVAÇÃO PREDIAL DE ÁGUA - FORNECIMENTO E INSTALAÇÃO, DN 28 X 22 MM",
+   "unidade": "UN",
+   "esperado": "105215",
+   "estilo": "ordem_livre",
+   "grupo": "Instalações Hidráulicas - Reservação e Bombas de Recalque"
+  },
+  {
+   "consulta": "INSTALADO EM RAMAIS E SUB-RAMAIS DE GÁS - FORNECIMENTO E INSTALAÇÃO, DN 20 (3/4\"), EM FERRO GALVANIZADO, CONEXÃO ROSQUEADA, LUVA",
+   "unidade": "UN",
+   "esperado": "92695",
+   "estilo": "ordem_livre",
+   "grupo": "Instalações de Gás e Incêndio em Aço e Ferro Galvanizado"
+  },
+  {
+   "consulta": "CARGA, EM CAMINHÃO CARROCERIA 15T, MANOBRA E DESCARGA MANUAL DE BLOCO CERAMICO FURADO NA VERTICAL",
+   "unidade": "T",
+   "esperado": "106758",
+   "estilo": "ordem_livre",
+   "grupo": "Transporte, Carga e Descarga de Materiais"
+  },
+  {
+   "consulta": "TRAÇÃO 4X4, CAÇAMBA CARREG. CAP. MÍN. 1 M3, PESO OPERACIONAL MÍN. 6.674 KG, CAÇAMBA RETRO CAP. 0,26 M3, POTÊNCIA LÍQ. 88 HP, RETROESCAVADEIRA SOBRE RODAS COM CARREGADEIRA, PROFUNDIDADE ESCAVAÇÃO MÁX. 4,37 M - CHI DIURNO",
+   "unidade": "CHI",
+   "esperado": "5679",
+   "estilo": "ordem_livre",
+   "grupo": "Custos Horários Produtivo e Improdutivo dos Equipamentos"
+  },
+  {
+   "consulta": "MOTOR ELÉTRICO TRIFÁSICO POTÊNCIA DE 2 CV - DEPRECIAÇÃO, DIÂMETRO DE PONTEIRA 45MM, VIBRADOR DE IMERSÃO",
+   "unidade": "H",
+   "esperado": "90582",
+   "estilo": "ordem_livre",
+   "grupo": "Depreciação, Juros, Impostos e Seguros, Manutenção e Materiais na Operação dos Equipamentos"
+  },
+  {
+   "consulta": "PARA ELETRODOS DE 2,0 A 4,0 MM - DEPRECIAÇÃO, TENSÃO DE 220 V, POTÊNCIA DE 7000 W, INVERSOR DE SOLDA MONOFÁSICO DE 160 A, TURBO VENTILADO, PROTEÇÃO POR TERMOSTATO",
+   "unidade": "H",
+   "esperado": "98760",
+   "estilo": "ordem_livre",
+   "grupo": "Depreciação, Juros, Impostos e Seguros, Manutenção e Materiais na Operação dos Equipamentos"
+  },
+  {
+   "consulta": "VÁLVULA PLÁSTICA E TORNEIRA DE METAL CROMADO PADRÃO POPULAR - FORNECIMENTO E INSTALAÇÃO, 20L OU EQUIVALENTE, TANQUE DE LOUÇA BRANCA SUSPENSO, INCLUSO SIFÃO TIPO GARRAFA EM PVC",
+   "unidade": "UN",
+   "esperado": "86923",
+   "estilo": "ordem_livre",
+   "grupo": "Louças e Metais"
+  },
+  {
+   "consulta": "DN 32 MM, INSTALADO EM DRENO DE AR CONDICIONADO - FORNECIMENTO E INSTALAÇÃO, PVC, JOELHO 90 GRAUS, SOLDÁVEL",
+   "unidade": "UN",
+   "esperado": "104319",
+   "estilo": "ordem_livre",
+   "grupo": "Drenagem de ar condicionado"
+  },
+  {
+   "consulta": "INSTALAÇÃO DE TELA DE ARAME GALVANIZADA, QUADRANGULAR / LOSANGULAR, FIO 2,11 MM (14 BWG), PARA ALAMBRADO COM MOURÕES DE CONCRETO, H = 2 M, MALHA 8 X 8 CM",
+   "unidade": "M2",
+   "esperado": "106468",
+   "estilo": "ordem_livre",
+   "grupo": "Cercas, Protetores e Alambrados"
+  },
+  {
+   "consulta": "POTÊNCIA DE 3 HP ATÉ 5 HP - DEPRECIAÇÃO, PARA AÇO DE DIÂMETRO ATÉ 1 1/2\", DOBRADEIRA ELETROMECÂNICA DE VERGALHÃO, MOTOR ELÉTRICO TRIFÁSICO",
+   "unidade": "H",
+   "esperado": "106410",
+   "estilo": "ordem_livre",
+   "grupo": "Depreciação, Juros, Impostos e Seguros, Manutenção e Materiais na Operação dos Equipamentos"
+  },
+  {
+   "consulta": "INCLUSIVE CARROCERIA FIXA ABERTA DE MADEIRA P/ TRANSPORTE GERAL DE CARGA SECA, CARGA ÚTIL MÁX. 10.685 KG, PBT 16.000 KG, DIMEN. APROX. 2,5 X 7,00 X 0,50 M - DEPRECIAÇÃO, CAMINHÃO TOCO, POTÊNCIA 189 CV, DIST. ENTRE EIXOS 4,8 M",
+   "unidade": "H",
+   "esperado": "89264",
+   "estilo": "ordem_livre",
+   "grupo": "Depreciação, Juros, Impostos e Seguros, Manutenção e Materiais na Operação dos Equipamentos"
+  },
+  {
+   "consulta": "BACIA SANITÁRIA EM LOUÇA BRANCA PARA PCD SEM FURO FRONTAL, SEM ASSENTO - FORNECIMENTO E INSTALAÇÃO, COM TUBO DE LIGAÇÃO CROMADO",
+   "unidade": "UN",
+   "esperado": "95471",
+   "estilo": "ordem_livre",
+   "grupo": "Louças e Metais"
+  },
+  {
+   "consulta": "SUBTERRÂNEA, ENTRADA DE ENERGIA ELÉTRICA, COM CAIXA DE EMBUTIR, BIFÁSICA, CABO DE 10 MM2 E DISJUNTOR DIN 50A (NÃO INCLUSA MURETA DE ALVENARIA)",
+   "unidade": "UN",
+   "esperado": "101525",
+   "estilo": "ordem_livre",
+   "grupo": "Instalações Elétricas - Rede de Distribuição"
+  },
+  {
+   "consulta": "UMA CAMADA, IMPERMEABILIZAÇÃO DE SUPERFÍCIE COM MANTA ASFÁLTICA, E=4MM, INCLUSIVE APLICAÇÃO DE PRIMER ASFÁLTICO",
+   "unidade": "M2",
+   "esperado": "98546",
+   "estilo": "ordem_livre",
+   "grupo": "Impermeabilização, Proteção Mecânica e Tratamento de Junta"
+  },
+  {
+   "consulta": "EM FERRO GALVANIZADO, CONEXÃO ROSQUEADA, 4\", UNIÃO, INSTALADO EM PRUMADAS - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "101919",
+   "estilo": "ordem_livre",
+   "grupo": "Instalações de Gás e Incêndio em Aço e Ferro Galvanizado"
+  },
+  {
+   "consulta": "15 CM BASE X 30 CM ALTURA, GUIA (MEIO-FIO) CONCRETO, MOLDADA IN LOCO EM TRECHO CURVO COM EXTRUSORA",
+   "unidade": "M",
+   "esperado": "94266",
+   "estilo": "ordem_livre",
+   "grupo": "Guias e sarjetas"
+  },
+  {
+   "consulta": "DN 40 MM, PPR, INSTALADO EM PRUMADA DE ÁGUA FORNECIMENTO E INSTALAÇÃO, CLASSE PN 25, JOELHO 90 GRAUS",
+   "unidade": "UN",
+   "esperado": "96688",
+   "estilo": "ordem_livre",
+   "grupo": "Instalações Hidráulicas em PPR"
+  },
+  {
+   "consulta": "EM MADEIRA SERRADA, E=25 MM, FABRICAÇÃO DE FÔRMA PARA ESCADAS, COM 2 LANCES EM \"U\" E LAJE PLANA",
+   "unidade": "M2",
+   "esperado": "101973",
+   "estilo": "ordem_livre",
+   "grupo": "Escadas"
+  },
+  {
+   "consulta": "CLASSE E, DN 54 MM, INSTALADO EM PRUMADA DE HIDRÁULICA PREDIAL - FORNECIMENTO E INSTALAÇÃO, SEM ISOLAMENTO, TUBO EM COBRE RÍGIDO",
+   "unidade": "M",
+   "esperado": "92279",
+   "estilo": "ordem_livre",
+   "grupo": "Instalações em Cobre"
+  },
+  {
+   "consulta": "DN 75 MM INSTALADO EM RESERVAÇÃO PREDIAL DE ÁGUA - FORNECIMENTO E INSTALAÇÃO, SOLDÁVEL, JOELHO 90 GRAUS, PVC",
+   "unidade": "UN",
+   "esperado": "94682",
+   "estilo": "ordem_livre",
+   "grupo": "Instalações Hidráulicas - Reservação e Bombas de Recalque"
+  },
+  {
+   "consulta": "EM CALÇADA, REASSENTAMENTO DE BLOCOS 16 FACES PARA PISO INTERTRAVADO, ESPESSURA DE 6 CM, COM REAPROVEITAMENTO DOS BLOCOS 16 FACES - INCLUSO RETIRADA E COLOCAÇÃO DO MATERIAL",
+   "unidade": "M2",
+   "esperado": "101867",
+   "estilo": "ordem_livre",
+   "grupo": "Recomposição de Pavimentos"
+  },
+  {
+   "consulta": "2 1/2\" X 1 1/2\", CONEXÃO ROSQUEADA, LUVA DE REDUÇÃO, EM FERRO GALVANIZADO, INSTALADO EM REDE DE ALIMENTAÇÃO PARA SPRINKLER - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "92949",
+   "estilo": "ordem_livre",
+   "grupo": "Instalações de Gás e Incêndio em Aço e Ferro Galvanizado"
+  },
+  {
+   "consulta": "2 UTILIZAÇÕES, PÉ-DIREITO DUPLO, EM CHAPA DE MADEIRA COMPENSADA RESINADA, MONTAGEM E DESMONTAGEM DE FÔRMA DE PILARES RETANGULARES E ESTRUTURAS SIMILARES",
+   "unidade": "M2",
+   "esperado": "92417",
+   "estilo": "ordem_livre",
+   "grupo": "Fôrmas para Estruturas de Concreto Armado"
+  },
+  {
+   "consulta": "EM ALVENARIA COM TIJOLOS CERÂMICOS MACIÇOS, DIMENSÕES INTERNAS: 1,0 X 2,0 X H=1,4 M, TANQUE SÉPTICO RETANGULAR, VOLUME ÚTIL: 2000 L (PARA 5 CONTRIBUINTES)",
+   "unidade": "UN",
+   "esperado": "98066",
+   "estilo": "ordem_livre",
+   "grupo": "Fossas e Sumidouros"
+  },
+  {
+   "consulta": "CLASSE PN 25, DN 50 MM, INSTALADO EM PRUMADA DE ÁGUA FORNECIMENTO E INSTALAÇÃO, JOELHO 90 GRAUS, PPR",
+   "unidade": "UN",
+   "esperado": "96690",
+   "estilo": "ordem_livre",
+   "grupo": "Instalações Hidráulicas em PPR"
+  },
+  {
+   "consulta": "PVC, DN 25MM, CURVA DE TRANSPOSIÇÃO, SOLDÁVEL, INSTALADO EM PRUMADA DE ÁGUA - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "89540",
+   "estilo": "ordem_livre",
+   "grupo": "Instalações Prediais de Água Fria em PVC"
+  },
+  {
+   "consulta": "FCK 30 MPA, ADENSAMENTO E ACABAMENTO, COM USO DE BOMBA - LANÇAMENTO, CONCRETAGEM DE SAPATA CORRIDA",
+   "unidade": "M3",
+   "esperado": "104924",
+   "estilo": "ordem_livre",
+   "grupo": "Fundações Rasas (Blocos, Sapatas, Vigas Baldrame)"
+  },
+  {
+   "consulta": "SEMI-OCA (LEVE OU MÉDIA), INCLUSO DOBRADIÇAS - FORNECIMENTO E INSTALAÇÃO, 60X210CM, PORTA DE MADEIRA PARA PINTURA, ESPESSURA DE 3,5CM",
+   "unidade": "UN",
+   "esperado": "90820",
+   "estilo": "ordem_livre",
+   "grupo": "Esquadrias - Portas"
+  },
+  {
+   "consulta": "SEM BARRAMENTO, QUADRO DE DISTRIBUIÇÃO DE ENERGIA EM PVC, PARA 3 DISJUNTORES - FORNECIMENTO E INSTALAÇÃO, DE EMBUTIR",
+   "unidade": "UN",
+   "esperado": "101877",
+   "estilo": "ordem_livre",
+   "grupo": "Instalações Elétricas - Quadros, Cabos, Disjuntores, Contatores e Barramentos Blindados"
+  },
+  {
+   "consulta": "DN 50 MM, SÉRIE R, ÁGUA PLUVIAL, FORNECIDO E INSTALADO EM RAMAL DE ENCAMINHAMENTO, TUBO PVC",
+   "unidade": "M",
+   "esperado": "89509",
+   "estilo": "ordem_livre",
+   "grupo": "Instalações Prediais de Águas Pluviais - Tubos, Conexões, Caixas e Ralos"
+  },
+  {
+   "consulta": "PREPARO MANUAL, CAL E AREIA MÉDIA ÚMIDA) PARA EMBOÇO/MASSA ÚNICA/ASSENTAMENTO DE ALVENARIA DE VEDAÇÃO, ARGAMASSA TRAÇO 1:2:9 (EM VOLUME DE CIMENTO",
+   "unidade": "M3",
+   "esperado": "87370",
+   "estilo": "ordem_livre",
+   "grupo": "Argamassas"
+  },
+  {
+   "consulta": "3 DEMÃOS, APLICAÇÃO MANUAL, PINTURA DE RODAPÉ EM PEDRA DECORATIVA COM VERNIZ DE POLIURETANO",
+   "unidade": "M",
+   "esperado": "102497",
+   "estilo": "ordem_livre",
+   "grupo": "Pintura para Pisos"
+  },
+  {
+   "consulta": "POTÊNCIA 5,5 CV - CHI DIURNO, PLACA VIBRATÓRIA REVERSÍVEL COM MOTOR 4 TEMPOS A GASOLINA, FORÇA CENTRÍFUGA DE 25 KN (2500 KGF)",
+   "unidade": "CHI",
+   "esperado": "91278",
+   "estilo": "ordem_livre",
+   "grupo": "Custos Horários Produtivo e Improdutivo dos Equipamentos"
+  },
+  {
+   "consulta": "PARA PIA DE COZINHA - FORNECIMENTO E INSTALAÇÃO, DE 1,50 X 0,60 M, BANCADA DE GRANITO CINZA POLIDO",
+   "unidade": "UN",
+   "esperado": "86889",
+   "estilo": "ordem_livre",
+   "grupo": "Louças e Metais"
+  },
+  {
+   "consulta": "PARA LAJES MACIÇAS OU NERVURADAS COM GRUA DE CAÇAMBA DE 500 L EM EDIFICAÇÃO DE MULTIPAVIMENTOS ATÉ 16 ANDARES - LANÇAMENTO, FCK=25 MPA, CONCRETAGEM DE VIGAS E LAJES, ADENSAMENTO E ACABAMENTO",
+   "unidade": "M3",
+   "esperado": "103681",
+   "estilo": "ordem_livre",
+   "grupo": "Concretagem para Estruturas de Concreto Armado"
+  },
+  {
+   "consulta": "INSTALADA EM LAJE - FORNECIMENTO E INSTALAÇÃO, DN 25 MM (3/4\"), PVC, ROSCÁVEL, LUVA PARA ELETRODUTO, PARA CIRCUITOS TERMINAIS",
+   "unidade": "UN",
+   "esperado": "91879",
+   "estilo": "ordem_livre",
+   "grupo": "Instalações Elétricas - Eletrodutos Embutidos, Cabos, Caixas, Tomadas e Interruptores"
+  },
+  {
+   "consulta": "DMT ATÉ 30KM (UNIDADE: M³XKM), TRANSPORTE COM CAMINHÃO PIPA DE 14 M³, EM VIA URBANA PAVIMENTADA",
+   "unidade": "M3XKM",
+   "esperado": "106694",
+   "estilo": "ordem_livre",
+   "grupo": "Transporte, Carga e Descarga de Materiais"
+  },
+  {
+   "consulta": "CAPACIDADE NOMINAL DE 90 A 120 M3/H, SEM SILO - CHP DIURNO, USINA DE CONCRETO FIXA",
+   "unidade": "CHP",
+   "esperado": "5823",
+   "estilo": "ordem_livre",
+   "grupo": "Custos Horários Produtivo e Improdutivo dos Equipamentos"
+  },
+  {
+   "consulta": "COM ESCAVADEIRA HIDRÁULICA (CAÇAMBA: 0,8 M³ / 111 HP), COM CARGA E DESCARGA DE SOLO DE 2ª CATEGORIA, CAMINHÃO BASCULANTE DE 14 M³, DESCARGA EXTERNA À OBRA (SEM TRANSPORTE), ESCAVAÇÃO VERTICAL PARA EDIFICAÇÃO",
+   "unidade": "M3",
+   "esperado": "107639",
+   "estilo": "ordem_livre",
+   "grupo": "Escavação Vertical a Céu Aberto"
+  },
+  {
+   "consulta": "DISTÂNCIA ENTRE EIXOS 4,76 M, PESO BRUTO TOTAL 14.300 KG, POTÊNCIA 185 CV (NÃO INCLUI CARROCERIA) - MATERIAIS NA OPERAÇÃO, CAMINHÃO TOCO, CARGA ÚTIL MÁXIMA 9590 KG",
+   "unidade": "H",
+   "esperado": "53827",
+   "estilo": "ordem_livre",
+   "grupo": "Depreciação, Juros, Impostos e Seguros, Manutenção e Materiais na Operação dos Equipamentos"
+  },
+  {
+   "consulta": "SEM BLINDAGEM, INSTALADO EM DISTRIBUIÇÃO DE EDIFICAÇÃO INSTITUCIONAL - FORNECIMENTO E INSTALAÇÃO, CABO TELEFÔNICO CCI-50 2 PARES",
+   "unidade": "M",
+   "esperado": "98288",
+   "estilo": "ordem_livre",
+   "grupo": "Redes de Lógica, Telefonia e Imagem"
+  },
+  {
+   "consulta": "ROSCA FÊMEA, METÁLICA, CONEXÃO FIXA, PARA INSTALAÇÕES EM PEX ÁGUA, DN 20 MM X 1/2\", COM ANEL DESLIZANTE. FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "96812",
+   "estilo": "ordem_livre",
+   "grupo": "Instalações Hidráulicas em PEX"
+  },
+  {
+   "consulta": "FIXAÇÃO COM PREENCHIMENTO TOTAL DE ESPUMA EXPANSIVA - FORNECIMENTO E INSTALAÇÃO, 80X210CM, PORTA-PRONTA DE MADEIRA, FOLHA LEVE OU MÉDIA",
+   "unidade": "UN",
+   "esperado": "106143",
+   "estilo": "ordem_livre",
+   "grupo": "Esquadrias - Portas"
+  },
+  {
+   "consulta": "COM ESPESSURA DE 10 CM - EXCLUSIVE CARGA E TRANSPORTE, MISTURA EM USINA, CONSTRUÇÃO DE BASE E SUB-BASE PARA PAVIMENTAÇÃO DE SOLO (PREDOMINANTEMENTE ARENOSO) BRITA - 40%-60%",
+   "unidade": "M3",
+   "esperado": "105705",
+   "estilo": "ordem_livre",
+   "grupo": "Aterros, Bases, Sub bases e Imprimações"
+  },
+  {
+   "consulta": "POTÊNCIA 180 CV, CAMINHONETE COM MOTOR A DIESEL, CABINE DUPLA, 4X4 - CHI DIURNO",
+   "unidade": "CHI",
+   "esperado": "92139",
+   "estilo": "ordem_livre",
+   "grupo": "Custos Horários Produtivo e Improdutivo dos Equipamentos"
+  },
+  {
+   "consulta": "EM SOLO, FORNECIMENTO E INSTALAÇÃO DE SUPORTE DE MADEIRA PARA PLACAS DE SINALIZAÇÃO, COM H= DE 2,0 M E SEÇÃO DE 7,5 X 7,5 CM",
+   "unidade": "UN",
+   "esperado": "103695",
+   "estilo": "ordem_livre",
+   "grupo": "Sinalização Vertical Viária"
+  },
+  {
+   "consulta": "INCLINAÇÃO DE 90°, UTILIZANDO EQUIPAMENTO DE PROJEÇÃO COM 3 M3/H DE CAPACIDADE, ARMADO COM TELA, EXECUÇÃO DE REVESTIMENTO DE CONCRETO PROJETADO COM ESPESSURA DE 7 CM, APLICAÇÃO DESCONTÍNUA",
+   "unidade": "M2",
+   "esperado": "91092",
+   "estilo": "ordem_livre",
+   "grupo": "Concreto Projetado"
+  },
+  {
+   "consulta": "INSTALADO EM REDE DE ALIMENTAÇÃO PARA HIDRANTE - FORNECIMENTO E INSTALAÇÃO, JOELHO 45 GRAUS, EM FERRO GALVANIZADO, CONEXÃO ROSQUEADA, DN 40 (1 1/2\")",
+   "unidade": "UN",
+   "esperado": "92385",
+   "estilo": "ordem_livre",
+   "grupo": "Instalações de Gás e Incêndio em Aço e Ferro Galvanizado"
+  },
+  {
+   "consulta": "CPVC, ROSCÁVEL, INSTALADO EM RESERVAÇÃO PREDIAL DE ÁGUA - FORNECIMENTO E INSTALAÇÃO, ADAPTADOR COM FLANGE E ANEL DE VEDAÇÃO, DN 54 MM",
+   "unidade": "UN",
+   "esperado": "94769",
+   "estilo": "ordem_livre",
+   "grupo": "Instalações Hidráulicas - Reservação e Bombas de Recalque"
+  },
+  {
+   "consulta": "CAMINHÃO BASCULANTE 10 M3, COM DISTRIBUIDOR DE AGREGADOS ACOPLADO - JUROS, INCLUSIVE CAÇAMBA METÁLICA, POTÊNCIA 230 CV, TRUCADO",
+   "unidade": "H",
+   "esperado": "96031",
+   "estilo": "ordem_livre",
+   "grupo": "Depreciação, Juros, Impostos e Seguros, Manutenção e Materiais na Operação dos Equipamentos"
+  },
+  {
+   "consulta": "GEOMETRIA RETANGULAR, COM DIMENSÕES INTERNAS: L=0,80 M; H=0,60 M, EXECUÇÃO DE CANALETA DE CONCRETO MOLDADO IN LOCO, COM GRELHA DE CONCRETO; ESPESSURA DE 0,20 M",
+   "unidade": "M",
+   "esperado": "106015",
+   "estilo": "ordem_livre",
+   "grupo": "Canaletas, Grelhas e Caixas com Grelha para Drenagem"
+  },
+  {
+   "consulta": "ASSENTAMENTO E FORNECIMENTO DE TUBO DE PVC DEFOFO PARA REDE DE ÁGUA, INSTALADO EM LOCAL COM NÍVEL BAIXO DE INTERFERÊNCIAS (INCLUI FORNECIMENTO), DN 200, JUNTA ELÁSTICA INTEGRADA",
+   "unidade": "M",
+   "esperado": "105334",
+   "estilo": "ordem_livre",
+   "grupo": "Assentamento de Tubos de PVC e Metálicos em Redes de Água"
+  },
+  {
+   "consulta": "DMT ATÉ 30KM (UNIDADE: TXKM), TRANSPORTE COM CAMINHÃO TANQUE DE TRANSPORTE DE MATERIAL ASFÁLTICO DE 30000 L, EM VIA URBANA PAVIMENTADA",
+   "unidade": "TXKM",
+   "esperado": "102330",
+   "estilo": "ordem_livre",
+   "grupo": "Transporte, Carga e Descarga de Materiais"
+  },
+  {
+   "consulta": "DN 42 MM, 45 GRAUS, INSTALADO EM PRUMADA DE HIDRÁULICA PREDIAL - FORNECIMENTO E INSTALAÇÃO, CURVA EM COBRE, BOLSA X BOLSA, SEM ANEL DE SOLDA",
+   "unidade": "UN",
+   "esperado": "93124",
+   "estilo": "ordem_livre",
+   "grupo": "Instalações em Cobre"
+  },
+  {
+   "consulta": "DIÂMETRO MÁXIMO DE 1500 MM, PROFUNDIDADE MÁXIMA DE 20 M, MESA ROTATIVA COM TORQUE MÁXIMO DE 30 KNM - JUROS, POTÊNCIA INSTALADA DE 137 HP, PERFURATRIZ HIDRÁULICA SOBRE CAMINHÃO COM TRADO CURTO ACOPLADO",
+   "unidade": "H",
+   "esperado": "90677",
+   "estilo": "ordem_livre",
+   "grupo": "Depreciação, Juros, Impostos e Seguros, Manutenção e Materiais na Operação dos Equipamentos"
+  },
+  {
+   "consulta": "CAP, PVC, DN 32MM, SOLDÁVEL, INSTALADO EM RAMAL OU SUB-RAMAL DE ÁGUA - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "107728",
+   "estilo": "ordem_livre",
+   "grupo": "Instalações Prediais de Água Fria em PVC"
+  },
+  {
+   "consulta": "DIÂMETRO DE 200 MM, JUNTA SOLDADA POR ELETROFUSÃO (NÃO INCLUI A EXECUÇÃO DE SOLDA), EM PEAD LISO PARA REDE DE ÁGUA OU ESGOTO, COTOVELO 45 GRAUS",
+   "unidade": "UN",
+   "esperado": "103432",
+   "estilo": "ordem_livre",
+   "grupo": "Redes de Água e Esgoto em PEAD Liso (Tubos e Conexões)"
+  },
+  {
+   "consulta": "PPR, CLASSE PN 25, INSTALADO EM PRUMADA DE ÁGUA FORNECIMENTO E INSTALAÇÃO, TUBO, DN 110",
+   "unidade": "M",
+   "esperado": "96683",
+   "estilo": "ordem_livre",
+   "grupo": "Instalações Hidráulicas em PPR"
+  },
+  {
+   "consulta": "RETIRADA DE SALVA PISO DO CHÃO",
+   "unidade": "M2",
+   "esperado": "106171",
+   "estilo": "sem_sufixo",
+   "grupo": "Limpeza de Obra"
+  },
+  {
+   "consulta": "ASSENTO SANITÁRIO INFANTIL - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "100851",
+   "estilo": "sem_sufixo",
+   "grupo": "Louças e Metais"
+  },
+  {
+   "consulta": "CONTENÇÃO EM PERFIL PRANCHADO COM PRANCHÃO DE MADEIRA, PERFIS ESPAÇADOS A 1,5 M PARA 1 SUBSOLO",
+   "unidade": "M2",
+   "esperado": "105805",
+   "estilo": "sem_sufixo",
+   "grupo": "Estruturas de Contenção - Perfis Pranchados, Cortinas e Muros de Arrimo"
+  },
+  {
+   "consulta": "JATEAMENTO ABRASIVO COM GRANALHA DE AÇO EM PERFIL METÁLICO EM FÁBRICA",
+   "unidade": "M2",
+   "esperado": "100716",
+   "estilo": "sem_sufixo",
+   "grupo": "Pintura em Superfícies Metálicas"
+  },
+  {
+   "consulta": "LIMPEZA DE RUA COM CAMINHÃO PIPA",
+   "unidade": "M2",
+   "esperado": "106167",
+   "estilo": "sem_sufixo",
+   "grupo": "Limpeza de Obra"
+  },
+  {
+   "consulta": "AJUDANTE ESPECIALIZADO COM ENCARGOS COMPLEMENTARES",
+   "unidade": "MES",
+   "esperado": "101380",
+   "estilo": "sem_sufixo",
+   "grupo": "Livro SINAPI: Cálculos e Parâmetros"
+  },
+  {
+   "consulta": "USINA DE MISTURA ASFÁLTICA À QUENTE, TIPO CONTRA FLUXO, PROD 40 A 80 TON/HORA - MANUTENÇÃO",
+   "unidade": "H",
+   "esperado": "93431",
+   "estilo": "sem_sufixo",
+   "grupo": "Depreciação, Juros, Impostos e Seguros, Manutenção e Materiais na Operação dos Equipamentos"
+  },
+  {
+   "consulta": "APARELHO PARA CORTE E SOLDA OXI-ACETILENO SOBRE RODAS, INCLUSIVE CILINDROS E MAÇARICOS - CHI DIURNO",
+   "unidade": "CHI",
+   "esperado": "92717",
+   "estilo": "sem_sufixo",
+   "grupo": "Custos Horários Produtivo e Improdutivo dos Equipamentos"
+  },
+  {
+   "consulta": "MONTAGEM E DESMONTAGEM DE FÔRMA PARA ESCADAS, COM 2 LANCES EM \"U\" E LAJE CASCATA, EM MADEIRA SERRADA, 2 UTILIZAÇÕES",
+   "unidade": "M2",
+   "esperado": "102001",
+   "estilo": "sem_sufixo",
+   "grupo": "Escadas"
+  },
+  {
+   "consulta": "RECOMPOSIÇÃO DE BASE E OU SUB-BASE PARA FECHAMENTO DE VALAS DE SOLO BRITA (50/50) - INCLUSO RETIRADA E COLOCAÇÃO DO MATERIAL",
+   "unidade": "M3",
+   "esperado": "101842",
+   "estilo": "sem_sufixo",
+   "grupo": "Recomposição de Pavimentos"
+  },
+  {
+   "consulta": "MONTAGEM DE ARMADURA TRANSVERSAL DE ESTACAS DE SEÇÃO CIRCULAR, DIÂMETRO = 6,30 MM",
+   "unidade": "KG",
+   "esperado": "95584",
+   "estilo": "sem_sufixo",
+   "grupo": "Armação de Estacas"
+  },
+  {
+   "consulta": "CURSO DE CAPACITAÇÃO PARA JARDINEIRO (ENCARGOS COMPLEMENTARES) - MENSALISTA",
+   "unidade": "MES",
+   "esperado": "101326",
+   "estilo": "sem_sufixo",
+   "grupo": "Livro SINAPI: Cálculos e Parâmetros"
+  },
+  {
+   "consulta": "ARGAMASSA TRAÇO 1:6 (EM VOLUME DE CIMENTO E AREIA MÉDIA ÚMIDA) COM ADIÇÃO DE PLASTIFICANTE PARA EMBOÇO/MASSA ÚNICA/ASSENTAMENTO DE ALVENARIA DE VEDAÇÃO, PREPARO MANUAL",
+   "unidade": "M3",
+   "esperado": "87366",
+   "estilo": "sem_sufixo",
+   "grupo": "Argamassas"
+  },
+  {
+   "consulta": "INSTALAÇÃO DE CONCERTINA DUPLA CLIPADA, ESPIRAL DE 300 MM",
+   "unidade": "M",
+   "esperado": "105127",
+   "estilo": "sem_sufixo",
+   "grupo": "Instalações para Canteiros de Obras"
+  },
+  {
+   "consulta": "APLICAÇÃO MANUAL DE PINTURA COM TINTA TEXTURIZADA ACRÍLICA EM PANOS CEGOS DE FACHADA (SEM PRESENÇA DE VÃOS) DE EDIFÍCIOS DE MÚLTIPLOS PAVIMENTOS, UMA COR",
+   "unidade": "M2",
+   "esperado": "88417",
+   "estilo": "sem_sufixo",
+   "grupo": "Pintura Externa"
+  },
+  {
+   "consulta": "SOLDADOR COM ENCARGOS COMPLEMENTARES",
+   "unidade": "MES",
+   "esperado": "101453",
+   "estilo": "sem_sufixo",
+   "grupo": "Livro SINAPI: Cálculos e Parâmetros"
+  },
+  {
+   "consulta": "CURSO DE CAPACITAÇÃO PARA MOTORISTA DE CAMINHÃO E CARRETA (ENCARGOS COMPLEMENTARES) - HORISTA",
+   "unidade": "H",
+   "esperado": "95348",
+   "estilo": "sem_sufixo",
+   "grupo": "Livro SINAPI: Cálculos e Parâmetros"
+  },
+  {
+   "consulta": "TOMADA BAIXA DE EMBUTIR (4 MÓDULOS), 2P+T 10 A, SEM SUPORTE E SEM PLACA - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "92018",
+   "estilo": "sem_sufixo",
+   "grupo": "Instalações Elétricas - Eletrodutos Embutidos, Cabos, Caixas, Tomadas e Interruptores"
+  },
+  {
+   "consulta": "CARGA, MANOBRA E DESCARGA DE SOLOS E MATERIAIS GRANULARES EM CAMINHÃO BASCULANTE 14 M³ - CARGA COM ESCAVADEIRA HIDRÁULICA (CAÇAMBA DE 1,20 M³ / 155 HP) E DESCARGA LIVRE (UNIDADE: M3)",
+   "unidade": "M3",
+   "esperado": "100979",
+   "estilo": "sem_sufixo",
+   "grupo": "Transporte, Carga e Descarga de Materiais"
+  },
+  {
+   "consulta": "CAIXA D´ÁGUA EM POLIÉSTER REFORÇADO COM FIBRA DE VIDRO, 500 LITROS - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "102611",
+   "estilo": "sem_sufixo",
+   "grupo": "Caixas de Água para Edificações"
+  },
+  {
+   "consulta": "TERMOFUSORA PARA TUBOS E CONEXÕES EM PPR COM DIÂMETROS DE 75 A 110 MM, POTÊNCIA DE *1100* W, TENSÃO 220 V - JUROS",
+   "unidade": "H",
+   "esperado": "104094",
+   "estilo": "sem_sufixo",
+   "grupo": "Depreciação, Juros, Impostos e Seguros, Manutenção e Materiais na Operação dos Equipamentos"
+  },
+  {
+   "consulta": "FURO EM CAIXA D'ÁGUA COM ESPESSURA DE 2 ATÉ 5 MM E DIÂMETRO DE 20 MM",
+   "unidade": "UN",
+   "esperado": "102589",
+   "estilo": "sem_sufixo",
+   "grupo": "Caixas de Água para Edificações"
+  },
+  {
+   "consulta": "CABO DE ALUMÍNIO NÚ SEM ALMA DE AÇO, BITOLA 4 AWG PARA REDE AÉREA DE DISTRIBUIÇÃO DE ENERGIA ELÉTRICA DE MÉDIA TENSÃO - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "M",
+   "esperado": "106509",
+   "estilo": "sem_sufixo",
+   "grupo": "Instalações Elétricas - Rede de Distribuição"
+  },
+  {
+   "consulta": "ALVENARIA DE VEDAÇÃO DE BLOCOS DE CONCRETO CELULAR DE 15X30X60CM (ESPESSURA 15CM) E ARGAMASSA DE ASSENTAMENTO COM PREPARO EM BETONEIRA",
+   "unidade": "M2",
+   "esperado": "101155",
+   "estilo": "sem_sufixo",
+   "grupo": "Alvenarias Diversas"
+  },
+  {
+   "consulta": "CURSO DE CAPACITAÇÃO PARA AUXILIAR DE ENCANADOR OU BOMBEIRO HIDRÁULICO (ENCARGOS COMPLEMENTARES) - MENSALISTA",
+   "unidade": "MES",
+   "esperado": "101296",
+   "estilo": "sem_sufixo",
+   "grupo": "Livro SINAPI: Cálculos e Parâmetros"
+  },
+  {
+   "consulta": "ARMAÇÃO DE SOLEIRA UTILIZANDO AÇO CA-50 DE 6,3 MM - MONTAGEM",
+   "unidade": "KG",
+   "esperado": "102734",
+   "estilo": "sem_sufixo",
+   "grupo": "Bocas para Bueiros"
+  },
+  {
+   "consulta": "ESTACA HÉLICE CONTÍNUA, DIÂMETRO DE 50 CM, INCLUSO CONCRETO FCK=40MPA E BOMBEAMENTO (EXCLUSIVE ARMADURA, MOBILIZAÇÃO E DESMOBILIZAÇÃO)",
+   "unidade": "M",
+   "esperado": "106805",
+   "estilo": "sem_sufixo",
+   "grupo": "Estacas em Hélice Contínua"
+  },
+  {
+   "consulta": "RECONSTRUÇÃO DE BASE E SUB-BASE PARA PAVIMENTAÇÃO DE BRITA GRADUADA SIMPLES, COM ESPESSURA DE 20 CM - EXCLUSIVE CARGA E TRANSPORTE",
+   "unidade": "M3",
+   "esperado": "105731",
+   "estilo": "sem_sufixo",
+   "grupo": "Aterros, Bases, Sub bases e Imprimações"
+  },
+  {
+   "consulta": "APLICAÇÃO MANUAL DE FUNDO SELADOR ACRÍLICO EM PANOS CEGOS DE FACHADA (SEM PRESENÇA DE VÃOS) DE EDIFÍCIOS DE MÚLTIPLOS PAVIMENTOS",
+   "unidade": "M2",
+   "esperado": "88412",
+   "estilo": "sem_sufixo",
+   "grupo": "Pintura Externa"
+  },
+  {
+   "consulta": "TRANSPORTE HORIZONTAL MANUAL, DE PORTA (UNIDADE: UNIDXKM)",
+   "unidade": "UNXKM",
+   "esperado": "100266",
+   "estilo": "sem_sufixo",
+   "grupo": "Transporte de Materiais dentro do Canteiro de Obras"
+  },
+  {
+   "consulta": "PINTURA TINTA DE ACABAMENTO (PIGMENTADA) A ÓLEO EM MADEIRA, 2 DEMÃOS",
+   "unidade": "M2",
+   "esperado": "102217",
+   "estilo": "sem_sufixo",
+   "grupo": "Pintura em Madeira"
+  },
+  {
+   "consulta": "LUVA COM REDUÇÃO, EM AÇO, CONEXÃO SOLDADA, DN 32 X 25 MM (1 1/4\" X 1\"), INSTALADO EM REDE DE ALIMENTAÇÃO PARA HIDRANTE - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "97465",
+   "estilo": "sem_sufixo",
+   "grupo": "Instalações de Gás e Incêndio em Aço e Ferro Galvanizado"
+  },
+  {
+   "consulta": "TÊ, EM FERRO GALVANIZADO, CONEXÃO ROSQUEADA, DN 15 (1/2\"), INSTALADO EM RAMAIS E SUB-RAMAIS DE GÁS - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "92704",
+   "estilo": "sem_sufixo",
+   "grupo": "Instalações de Gás e Incêndio em Aço e Ferro Galvanizado"
+  },
+  {
+   "consulta": "VÁLVULA DE RETENÇÃO HORIZONTAL, DE BRONZE, ROSCÁVEL, 1\" - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "99620",
+   "estilo": "sem_sufixo",
+   "grupo": "Válvulas e Registros para Sistemas Prediais"
+  },
+  {
+   "consulta": "ASSENTAMENTO DE CONEXÃO 3 ACESSOS DE FERRO FUNDIDO PARA REDE DE ÁGUA, DN 150, JUNTA ELÁSTICA, INSTALADO EM LOCAL COM NÍVEL ALTO DE INTERFERÊNCIAS (NÃO INCLUI FORNECIMENTO)",
+   "unidade": "UN",
+   "esperado": "105280",
+   "estilo": "sem_sufixo",
+   "grupo": "Assentamento de Tubos de PVC e Metálicos em Redes de Água"
+  },
+  {
+   "consulta": "TRAMA DE AÇO COMPOSTA POR RIPAS PARA TELHADOS DE ATÉ 2 ÁGUAS PARA TELHA CERÂMICA CAPA-CANAL, INCLUSO TRANSPORTE VERTICAL, EXCLUSIVE PINTURA",
+   "unidade": "M2",
+   "esperado": "92576",
+   "estilo": "sem_sufixo",
+   "grupo": "Estrutura e Trama para Cobertura"
+  },
+  {
+   "consulta": "INSTALAÇÃO DE MOURÃO DE CONCRETO PONTA INCLINADA (CURVA), *10 X 10* CM, H= *2,60* M + CURVA DE 0,40 M",
+   "unidade": "UN",
+   "esperado": "106483",
+   "estilo": "sem_sufixo",
+   "grupo": "Cercas, Protetores e Alambrados"
+  },
+  {
+   "consulta": "JOELHO 90°, EM FERRO GALVANIZADO, 4\", CONEXÃO ROSQUEADA, INSTALADO EM REDE DE ALIMENTAÇÃO PARA HIDRANTE - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "101934",
+   "estilo": "sem_sufixo",
+   "grupo": "Instalações de Gás e Incêndio em Aço e Ferro Galvanizado"
+  },
+  {
+   "consulta": "SOLDA DE TOPO EM CHAPA/PERFIL/TUBO DE AÇO, COM JUNTA EM I, ELETRODO E7018, EM ALTURA, ESPESSURA=1/8''",
+   "unidade": "M",
+   "esperado": "107815",
+   "estilo": "sem_sufixo",
+   "grupo": "Solda de Topo em Elementos de Aço"
+  },
+  {
+   "consulta": "CONECTOR GRAMPO METÁLICO TIPO OLHAL, PARA SPDA, PARA HASTE DE ATERRAMENTO DE 5/8'' E CABOS DE 10 A 50 MM2 - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "104750",
+   "estilo": "sem_sufixo",
+   "grupo": "Sistema de Proteção contra Descargas Atmosféricas - SPDA"
+  },
+  {
+   "consulta": "ESCAVAÇÃO MECANIZADA DE VALA COM PROF. MAIOR QUE 3,0 M ATÉ 4,5 M (MÉDIA MONTANTE E JUSANTE/UMA COMPOSIÇÃO POR TRECHO), ESCAVADEIRA (0,8 M3), LARG. MENOR QUE 1,5 M, EM SOLO MOLE, EM LOCAIS COM ALTO NÍVEL DE INTERFERÊNCIA",
+   "unidade": "M3",
+   "esperado": "102285",
+   "estilo": "sem_sufixo",
+   "grupo": "Escavação de Valas"
+  },
+  {
+   "consulta": "COTOVELO RETO 90º, PARA ELETROCALHA, LISA OU PERFURADA EM AÇO GALVANIZADO, LARGURA DE 150MM E ALTURA DE 50MM - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "97288",
+   "estilo": "sem_sufixo",
+   "grupo": "Eletrocalhas"
+  },
+  {
+   "consulta": "CURSO DE CAPACITAÇÃO PARA OPERADOR DE MOTO SCRAPER (ENCARGOS COMPLEMENTARES) - MENSALISTA",
+   "unidade": "MES",
+   "esperado": "101349",
+   "estilo": "sem_sufixo",
+   "grupo": "Livro SINAPI: Cálculos e Parâmetros"
+  },
+  {
+   "consulta": "BOCA PARA BUEIRO DUPLO TUBULAR D = 150 CM EM GABIÃO, ALAS COM ESCONSIDADE DE 45°, INCLUINDO FÔRMAS E MATERIAIS",
+   "unidade": "UN",
+   "esperado": "102784",
+   "estilo": "sem_sufixo",
+   "grupo": "Bocas para Bueiros"
+  },
+  {
+   "consulta": "MÁQUINA EXTRUSORA DE CONCRETO PARA GUIAS E SARJETAS, MOTOR A DIESEL, POTÊNCIA 14 CV - DEPRECIAÇÃO",
+   "unidade": "H",
+   "esperado": "92956",
+   "estilo": "sem_sufixo",
+   "grupo": "Depreciação, Juros, Impostos e Seguros, Manutenção e Materiais na Operação dos Equipamentos"
+  },
+  {
+   "consulta": "VIBROACABADORA DE ASFALTO SOBRE ESTEIRAS, LARGURA DE PAVIMENTAÇÃO 2,13 M A 4,55 M, POTÊNCIA 100 HP, CAPACIDADE 400 T/H - MATERIAIS NA OPERAÇÃO",
+   "unidade": "H",
+   "esperado": "89256",
+   "estilo": "sem_sufixo",
+   "grupo": "Depreciação, Juros, Impostos e Seguros, Manutenção e Materiais na Operação dos Equipamentos"
+  },
+  {
+   "consulta": "AR CONDICIONADO SPLIT ON/OFF, CASSETE (TETO), 36000 BTU/H, CICLO QUENTE/FRIO - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "103272",
+   "estilo": "sem_sufixo",
+   "grupo": "Instalações de ar condicionado"
+  },
+  {
+   "consulta": "EXECUÇÃO DE REVESTIMENTO DE CONCRETO PROJETADO COM ESPESSURA DE 10 CM, ARMADO COM TELA, INCLINAÇÃO DE 90°, APLICAÇÃO CONTÍNUA, UTILIZANDO EQUIPAMENTO DE PROJEÇÃO COM 3 M3/H DE CAPACIDADE",
+   "unidade": "M2",
+   "esperado": "91076",
+   "estilo": "sem_sufixo",
+   "grupo": "Concreto Projetado"
+  },
+  {
+   "consulta": "LUVA DE TRANSIÇÃO, CPVC, SOLDÁVEL, DN 22 MM X 1/2\", INSTALADO EM RAMAL OU SUB-RAMAL - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "107862",
+   "estilo": "sem_sufixo",
+   "grupo": "Instalações Prediais de Água Quente em CPVC"
+  },
+  {
+   "consulta": "CONTRAVERGA MOLDADA IN LOCO COM UTILIZAÇÃO DE BLOCOS CANALETA, ESPESSURA DE *10* CM",
+   "unidade": "M",
+   "esperado": "105032",
+   "estilo": "sem_sufixo",
+   "grupo": "Vergas, contravergas e fixação de alvenaria"
+  },
+  {
+   "consulta": "TIL (TERMINAL DE INSPEÇÃO E LIMPEZA) CONDOMINIAL PARA ESGOTO, EM PVC, DN 100 X 100 MM",
+   "unidade": "UN",
+   "esperado": "98112",
+   "estilo": "sem_sufixo",
+   "grupo": "Caixas Enterradas"
+  },
+  {
+   "consulta": "JOELHO ROSCA FÊMEA, COM BASE FIXA, METÁLICO, PARA INSTALAÇÕES EM PEX ÁGUA, DN 25MM X 3/4\", CONEXÃO POR ANEL DESLIZANTE - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "96847",
+   "estilo": "sem_sufixo",
+   "grupo": "Instalações Hidráulicas em PEX"
+  },
+  {
+   "consulta": "BUCHA DE REDUÇÃO, PPR, DN 32 X 25 MM, INSTALADO EM RESERVAÇÃO PREDIAL DE ÁGUA - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "105231",
+   "estilo": "sem_sufixo",
+   "grupo": "Instalações Hidráulicas - Reservação e Bombas de Recalque"
+  },
+  {
+   "consulta": "CURSO DE CAPACITAÇÃO PARA AJUDANTE DE PEDREIRO (ENCARGOS COMPLEMENTARES) - HORISTA",
+   "unidade": "H",
+   "esperado": "95312",
+   "estilo": "sem_sufixo",
+   "grupo": "Livro SINAPI: Cálculos e Parâmetros"
+  },
+  {
+   "consulta": "OPERADOR DE ESCAVADEIRA COM ENCARGOS COMPLEMENTARES",
+   "unidade": "MES",
+   "esperado": "101431",
+   "estilo": "sem_sufixo",
+   "grupo": "Livro SINAPI: Cálculos e Parâmetros"
+  },
+  {
+   "consulta": "ESCAVAÇÃO MECANIZADA DE VALA COM PROF. MAIOR QUE 4,5 M ATÉ 6,0 M (MÉDIA MONTANTE E JUSANTE/UMA COMPOSIÇÃO POR TRECHO), ESCAVADEIRA (1,2 M3), LARG. DE 1,5 M A 2,5 M, EM SOLO MOLE, LOCAIS COM BAIXO NÍVEL DE INTERFERÊNCIA",
+   "unidade": "M3",
+   "esperado": "102297",
+   "estilo": "sem_sufixo",
+   "grupo": "Escavação de Valas"
+  },
+  {
+   "consulta": "JANELA DE ALUMÍNIO DE CORRER COM 3 FOLHAS (2 VENEZIANAS E 1 FOLHA PARA VIDRO,VIDRO INCLUSO), BATENTE/ REQUADRO 6 A 14 CM, SEM ACABAMENTO, FIXAÇÃO COM PARAFUSO, SEM GUARNIÇÃO/ ALIZAR, DIMENSÕES 100X120 CM, VEDAÇÃO COM SILICONE, EXCLUSIVE CONTRAMARCO - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "M2",
+   "esperado": "94572",
+   "estilo": "sem_sufixo",
+   "grupo": "Esquadrias - Janelas"
+  },
+  {
+   "consulta": "PUXADOR CENTRAL PARA ESQUADRIA DE MADEIRA",
+   "unidade": "UN",
+   "esperado": "100703",
+   "estilo": "sem_sufixo",
+   "grupo": "Esquadrias - Portas"
+  },
+  {
+   "consulta": "COMPACTADOR DE SOLOS DE PERCUSSÃO (SOQUETE) COM MOTOR A GASOLINA 4 TEMPOS, POTÊNCIA 4 CV - DEPRECIAÇÃO",
+   "unidade": "H",
+   "esperado": "91529",
+   "estilo": "sem_sufixo",
+   "grupo": "Depreciação, Juros, Impostos e Seguros, Manutenção e Materiais na Operação dos Equipamentos"
+  },
+  {
+   "consulta": "OPERADOR DE MOTO-ESCREIPER COM ENCARGOS COMPLEMENTARES",
+   "unidade": "H",
+   "esperado": "88299",
+   "estilo": "sem_sufixo",
+   "grupo": "Livro SINAPI: Cálculos e Parâmetros"
+  },
+  {
+   "consulta": "MOTORISTA OPERADOR DE MUNCK COM ENCARGOS COMPLEMENTARES",
+   "unidade": "H",
+   "esperado": "88286",
+   "estilo": "sem_sufixo",
+   "grupo": "Livro SINAPI: Cálculos e Parâmetros"
+  },
+  {
+   "consulta": "CURSO DE CAPACITAÇÃO PARA AJUDANTE DE SERRALHEIRO (ENCARGOS COMPLEMENTARES) - MENSALISTA",
+   "unidade": "MES",
+   "esperado": "101291",
+   "estilo": "sem_sufixo",
+   "grupo": "Livro SINAPI: Cálculos e Parâmetros"
+  },
+  {
+   "consulta": "TUBO, PEX, MULTICAMADA, DN 32 MM, INSTALADO EM RAMAL INTERNO DE INSTALAÇÕES DE GÁS - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "M",
+   "esperado": "100806",
+   "estilo": "sem_sufixo",
+   "grupo": "Instalações de Gás em PEX Multicamadas"
+  },
+  {
+   "consulta": "GRAUTEAMENTO DE CINTA INTERMEDIÁRIA OU DE CONTRAVERGA EM ALVENARIA ESTRUTURAL, FGK = 30 MPA",
+   "unidade": "M3",
+   "esperado": "105802",
+   "estilo": "sem_sufixo",
+   "grupo": "Graute e Armação"
+  },
+  {
+   "consulta": "EXECUÇÃO DE PAVIMENTO EM PISO INTERTRAVADO, COM BLOCO RAQUETE 22 X 13,5 CM, ESPESSURA 6 CM",
+   "unidade": "M2",
+   "esperado": "104433",
+   "estilo": "sem_sufixo",
+   "grupo": "Pavimento Intertravado"
+  },
+  {
+   "consulta": "CURVA 180 GRAUS PARA ELETRODUTO, PVC, ROSCÁVEL, DN 20 MM (1/2\"), PARA CIRCUITOS TERMINAIS, INSTALADA EM PAREDE - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "91913",
+   "estilo": "sem_sufixo",
+   "grupo": "Instalações Elétricas - Eletrodutos Embutidos, Cabos, Caixas, Tomadas e Interruptores"
+  },
+  {
+   "consulta": "EXECUÇÃO DE RADIER, ESPESSURA DE 25 CM, FCK = 30 MPA, COM USO DE FORMAS EM MADEIRA SERRADA",
+   "unidade": "M2",
+   "esperado": "103072",
+   "estilo": "sem_sufixo",
+   "grupo": "Radier, Piso de Concreto e Laje sobre Solo"
+  },
+  {
+   "consulta": "ATERRO MANUAL DE VALAS COM SOLO ARGILO-ARENOSO",
+   "unidade": "M3",
+   "esperado": "94319",
+   "estilo": "sem_sufixo",
+   "grupo": "Aterro e Reaterro de Valas"
+  },
+  {
+   "consulta": "LUMINÁRIA DE EMERGÊNCIA, COM 30 LÂMPADAS LED DE 2 W, SEM REATOR - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "97599",
+   "estilo": "sem_sufixo",
+   "grupo": "Iluminação Predial e Monitoramento"
+  },
+  {
+   "consulta": "CABO DE ALUMÍNIO NÚ COM ALMA DE AÇO, BITOLA 1/0 AWG PARA REDE AÉREA DE DISTRIBUIÇÃO DE ENERGIA ELÉTRICA DE MÉDIA TENSÃO - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "M",
+   "esperado": "106502",
+   "estilo": "sem_sufixo",
+   "grupo": "Instalações Elétricas - Rede de Distribuição"
+  },
+  {
+   "consulta": "LUVA PASSANTE EM COBRE, DN 28 MM, SEM ANEL DE SOLDA, INSTALADO EM RAMAL E SUB-RAMAL DE GÁS MEDICINAL - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "103860",
+   "estilo": "sem_sufixo",
+   "grupo": "Instalações em Cobre"
+  },
+  {
+   "consulta": "ESCAVAÇÃO MECANIZADA DE VALA COM PROF. MAIOR QUE 4,5 M ATÉ 6,0 M (MÉDIA MONTANTE E JUSANTE/UMA COMPOSIÇÃO POR TRECHO), ESCAVADEIRA (1,2 M3), LARG. DE 1,5 M A 2,5 M, EM SOLO DE 2A CATEGORIA, EM LOCAIS COM ALTO NÍVEL DE INTERFERÊNCIA",
+   "unidade": "M3",
+   "esperado": "102313",
+   "estilo": "sem_sufixo",
+   "grupo": "Escavação de Valas"
+  },
+  {
+   "consulta": "JUNÇÃO DUPLA DE PVC, SÉRIE NORMAL, PARA ESGOTO PREDIAL, DN 100 X 100 X 100 MM, INSTALADA EM DRENO - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "102711",
+   "estilo": "sem_sufixo",
+   "grupo": "Drenos"
+  },
+  {
+   "consulta": "POSTE DE AÇO CÔNICO CONTÍNUO CURVO SIMPLES, FLANGEADO, H=7M - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "105958",
+   "estilo": "sem_sufixo",
+   "grupo": "Postes de Concreto e Metálicos"
+  },
+  {
+   "consulta": "TANQUE SÉPTICO RETANGULAR, EM ALVENARIA COM TIJOLOS CERÂMICOS MACIÇOS, DIMENSÕES INTERNAS: 1,6 X 4,8 X H=2,0 M, VOLUME ÚTIL: 12288 L (PARA 86 CONTRIBUINTES)",
+   "unidade": "UN",
+   "esperado": "98070",
+   "estilo": "sem_sufixo",
+   "grupo": "Fossas e Sumidouros"
+  },
+  {
+   "consulta": "CABO TELEFÔNICO CCI-50 4 PARES, SEM BLINDAGEM, INSTALADO EM PRUMADA - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "M",
+   "esperado": "98273",
+   "estilo": "sem_sufixo",
+   "grupo": "Redes de Lógica, Telefonia e Imagem"
+  },
+  {
+   "consulta": "FURO EM CAIXA D'ÁGUA COM ESPESSURA DE 6 ATÉ 8 MM E DIÂMETRO DE 32 MM",
+   "unidade": "UN",
+   "esperado": "102594",
+   "estilo": "sem_sufixo",
+   "grupo": "Caixas de Água para Edificações"
+  },
+  {
+   "consulta": "MONTAGEM DE ARMADURA DE ESTACAS, DIÂMETRO = 16,0 MM",
+   "unidade": "KG",
+   "esperado": "95579",
+   "estilo": "sem_sufixo",
+   "grupo": "Armação de Estacas"
+  },
+  {
+   "consulta": "COTOVELO EM COBRE, DN 35 MM, 90 GRAUS, SEM ANEL DE SOLDA, INSTALADO EM PRUMADA DE HIDRÁULICA PREDIAL - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "92289",
+   "estilo": "sem_sufixo",
+   "grupo": "Instalações em Cobre"
+  },
+  {
+   "consulta": "CONSTRUÇÃO DE BASE E SUB-BASE PARA PAVIMENTAÇÃO DE SOLO (PREDOMINANTEMENTE ARGILOSO) BRITA - 40%-60%, MISTURA EM USINA, COM ESPESSURA DE 15 CM - EXCLUSIVE CARGA E TRANSPORTE",
+   "unidade": "M3",
+   "esperado": "105719",
+   "estilo": "sem_sufixo",
+   "grupo": "Aterros, Bases, Sub bases e Imprimações"
+  },
+  {
+   "consulta": "ESCAVAÇÃO MECANIZADA DE VALA COM PROF. MAIOR QUE 1,5 M E ATÉ 3,0 M (MÉDIA MONTANTE E JUSANTE/UMA COMPOSIÇÃO POR TRECHO), ESCAVADEIRA (0,8 M3), LARG. MENOR QUE 1,5 M, EM SOLO MOLE, LOCAIS COM BAIXO NÍVEL DE INTERFERÊNCIA",
+   "unidade": "M3",
+   "esperado": "102292",
+   "estilo": "sem_sufixo",
+   "grupo": "Escavação de Valas"
+  },
+  {
+   "consulta": "JOELHO 90 GRAUS, EM FERRO GALVANIZADO, DN 25 (1\"), CONEXÃO ROSQUEADA, INSTALADO EM REDE DE ALIMENTAÇÃO PARA HIDRANTE - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "92382",
+   "estilo": "sem_sufixo",
+   "grupo": "Instalações de Gás e Incêndio em Aço e Ferro Galvanizado"
+  },
+  {
+   "consulta": "TAMPA CIRCULAR PARA ESGOTO E DRENAGEM, EM CONCRETO PRÉ-MOLDADO, DIÂMETRO INTERNO = 0,90 M E ALTURA = 0,10 M",
+   "unidade": "UN",
+   "esperado": "107858",
+   "estilo": "sem_sufixo",
+   "grupo": "Caixas Enterradas"
+  },
+  {
+   "consulta": "CONJUNTO PISTOLA MANUAL, COM LANÇA RÍGIDA CONVENCIONAL, E MOTOBOMBA PARA HIDROJATEAMENTO DE ULTRA-ALTA PRESSÃO, ACIONAMENTO A DIESEL, POTÊNCIA 160 KW, PRESSÃO MÁXIMA DE TRABALHO ENTRE 2.750 E 3.000 BAR - MATERIAIS NA OPERAÇÃO",
+   "unidade": "H",
+   "esperado": "107732",
+   "estilo": "sem_sufixo",
+   "grupo": "Depreciação, Juros, Impostos e Seguros, Manutenção e Materiais na Operação dos Equipamentos"
+  },
+  {
+   "consulta": "LUVA, EM FERRO GALVANIZADO, DN 32 (1 1/4\"), CONEXÃO ROSQUEADA, INSTALADO EM REDE DE ALIMENTAÇÃO PARA HIDRANTE - FORNECIMENTO E INSTALAÇÃO",
+   "unidade": "UN",
+   "esperado": "92372",
+   "estilo": "sem_sufixo",
+   "grupo": "Instalações de Gás e Incêndio em Aço e Ferro Galvanizado"
+  }
+ ]
+}
