@@ -33,7 +33,7 @@
 |P02.c tabela de 27 UFs|[X]|VALIDACAO_CUB.md|Todas com testado = não|
 |P02.d ≥6 UFs com adaptador testado|[X]|tests/fixtures/cub/*.json, tests/test_cub_reais.py, VALIDACAO_CUB.md|CE, SP, PE, GO, BA e PR lidos pela rede (11 competências de 2026 cada) e MG pelo PDF anexado. Próximas: PB e DF (hosts a liberar), RJ, ES, SE, AL, AP, MA|
 |P02.e histórico nacional no IndexedDB|[X]|static/cub-historico.js, tests/cub_historico.test.cjs, tests/e2e/cub_historico.py, static/base-core.js (anexo no backup), tests/backup_cub.test.cjs|Histórico vai junto no backup do projeto e é mesclado na importação sem sobrescrever|
-|P03.a base ouro ≥300 pares e baseline|[~]|tests/fixtures/busca_ouro.json (425 pares), evidencias/v5/busca_ouro.json|Rotulagem é DERIVADA por regras, não humana. Falta base com consultas reais de orçamentistas|
+|P03.a base ouro ≥300 pares e baseline|[~]|tests/fixtures/busca_ouro.json (425 pares), evidencias/v5/busca_ouro.json, scripts/base_humana_busca.py|Base derivada por regras. Base humana: coleta implantada (Exportar pares confirmados no Orça); PNCP descartado como fonte (copia texto da CAIXA). Falta acumular confirmações reais|
 |P03.b top-1/top-5 antes e depois|[X]|VALIDACAO_BUSCA.md: 89,4%/97,9% antes; 89,4%/98,4% depois|Pedidos curtos: top-1 49,4%, limitado por ambiguidade. Reordenação semântica opcional não feita|
 |P04.a Excel com fórmulas vivas, curva S|[X]|app/orca_xlsx.py, tests/test_orca_xlsx.py (recálculo no LibreOffice)|Ligar à tela do Orça|
 |P04.b cotações de fornecedores|[~]|static/cotacoes.js, tests/cotacoes.test.cjs|Só a função. Sem tela, sem anexo de proposta|
@@ -41,7 +41,7 @@
 |P05.a trava de dupla depreciação|[X]|app/custos.py, tests/test_evolutivo_v51.py (mutação detectada)|Teste em navegador não executado|
 |P05.b gráfico de sensibilidade|[~]|custos.evolutivo()['sensibilidade'], static/base-modules.js|Barras simples. Tela só com verificação de sintaxe|
 |P05.c Ross/Heidecke|[X]|já existia, conferido com exemplo do Dantas|—|
-|P03.c reordenação semântica (LSA)|[X] negativo|VALIDACAO_BUSCA.md|Sem ganho acima do ruído; não incorporada. Embeddings neurais não testados|
+|P03.c reordenação semântica (LSA)|[X] negativo|VALIDACAO_BUSCA.md|Sem ganho acima do ruído; não incorporada. Substituída por desambiguação por pergunta: pedidos curtos 49,4% → 72,3% em até 3 perguntas (simulação)|
 |Aud. matemática independente (racionais exatos)|[X]|tests/test_auditoria_independente.py|Cobre BDI, Ross/Heidecke, evolutivo e planilha Orça. Não cobre adequação normativa dos parâmetros|
 |Lab. validação cruzada e bootstrap|[~]|tests/test_laboratorio_v51.py, tests/e2e/laboratorio_cv.py|CV na tela do Laboratório (4 larguras). Bootstrap sem tela. Sem Box-Cox nem validação espacial|
 |Evolutivo na tela (origem, bloqueio, sensibilidade)|[X]|tests/e2e/evolutivo_v51.py (320, 390, 768, 1366 px)|—|

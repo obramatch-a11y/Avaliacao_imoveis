@@ -1,0 +1,67 @@
+{
+ "curta": {
+  "n": 83,
+  "top1": 41,
+  "perguntas_1": 38,
+  "perguntas_2": 28,
+  "perguntas_3": 19,
+  "acerto_ate_3": 3,
+  "acerto_ate_1": 9,
+  "acerto_ate_2": 7,
+  "top1_pct": 49.4,
+  "top1_com_ate_1_pergunta(s)_pct": 60.2,
+  "top1_com_ate_2_pergunta(s)_pct": 68.7,
+  "top1_com_ate_3_pergunta(s)_pct": 72.3
+ },
+ "abreviada": {
+  "n": 83,
+  "top1": 82,
+  "top1_pct": 98.8,
+  "top1_com_ate_1_pergunta(s)_pct": 98.8,
+  "top1_com_ate_2_pergunta(s)_pct": 98.8,
+  "top1_com_ate_3_pergunta(s)_pct": 98.8
+ },
+ "digitacao": {
+  "n": 80,
+  "top1": 79,
+  "perguntas_1": 1,
+  "acerto_ate_1": 1,
+  "top1_pct": 98.8,
+  "top1_com_ate_1_pergunta(s)_pct": 100,
+  "top1_com_ate_2_pergunta(s)_pct": 100,
+  "top1_com_ate_3_pergunta(s)_pct": 100
+ },
+ "ordem_livre": {
+  "n": 80,
+  "top1": 79,
+  "perguntas_1": 1,
+  "perguntas_2": 1,
+  "perguntas_3": 1,
+  "top1_pct": 98.8,
+  "top1_com_ate_1_pergunta(s)_pct": 98.8,
+  "top1_com_ate_2_pergunta(s)_pct": 98.8,
+  "top1_com_ate_3_pergunta(s)_pct": 98.8
+ },
+ "sem_sufixo": {
+  "n": 79,
+  "top1": 79,
+  "top1_pct": 100,
+  "top1_com_ate_1_pergunta(s)_pct": 100,
+  "top1_com_ate_2_pergunta(s)_pct": 100,
+  "top1_com_ate_3_pergunta(s)_pct": 100
+ },
+ "TOTAL": {
+  "n": 405,
+  "top1": 360,
+  "perguntas_1": 40,
+  "perguntas_2": 29,
+  "perguntas_3": 20,
+  "acerto_ate_3": 3,
+  "acerto_ate_1": 10,
+  "acerto_ate_2": 7,
+  "top1_pct": 88.9,
+  "top1_com_ate_1_pergunta(s)_pct": 91.4,
+  "top1_com_ate_2_pergunta(s)_pct": 93.1,
+  "top1_com_ate_3_pergunta(s)_pct": 93.8
+ }
+}

@@ -467,12 +467,24 @@
                         "</p>",
                     )
                     .join("") || "Sem referência disponível") +
+                  (!l.accepted && !l.options.some((o) => o.ok)
+                    ? '<p class="refino"><button type="button" data-chips="' +
+                      i +
+                      '">Detalhar o serviço</button></p>'
+                    : "") +
+                  (l.refinos?.length
+                    ? "<p>Detalhes informados · " +
+                      e(l.refinos.join(", ")) +
+                      ' <button type="button" data-limpar="' +
+                      i +
+                      '">Desfazer detalhes</button></p>'
+                    : "") +
                   ' <button data-i="' +
                   i +
                   '">Rejeitar</button></article>',
               )
               .join("") +
-            '<button id="export">Exportar CSV</button> <button id="excel">Gerar Excel no servidor</button> <button id="print">Imprimir / PDF</button> ' +
+            '<button id="export">Exportar CSV</button> <button id="excel">Gerar Excel no servidor</button> <button id="print">Imprimir / PDF</button> <button type="button" id="pares-busca" title="Descrições suas com o código SINAPI que você confirmou, para melhorar a busca">Exportar pares confirmados</button> ' +
             (!t.pending && b.report == null && d.report == null
               ? '<form id="transfer">' +
                 fields({
@@ -573,6 +585,47 @@
           l.rejected = !r;
           l.accepted = r && l.accepted !== r.code ? r.code : null;
           save();
+        }),
+    );
+    // Desambiguação: mostra os termos que separam os candidatos; o usuário diz qual vale e a busca é refeita.
+    const refazer = (l, refs) => {
+      l.options = match({ ...l, desc: [l.desc, ...(l.refinos || [])].join(" ") }, refs);
+      l.accepted = null;
+      l.rejected = false;
+      save();
+    };
+    root.querySelectorAll("[data-chips]").forEach(
+      (btn) =>
+        (btn.onclick = () => {
+          const l = lines[btn.dataset.chips],
+            refs = read(b.refs, true, b),
+            alvo = btn.parentElement,
+            ts = (window.termosQueSeparam || (() => []))(
+              { ...l, desc: [l.desc, ...(l.refinos || [])].join(" ") },
+              refs,
+            );
+          alvo.textContent = ts.length
+            ? "Qual destes vale para o serviço? "
+            : "Nenhum detalhe distingue os candidatos. Confira as composições ou reescreva a descrição.";
+          for (const t of ts) {
+            const c = document.createElement("button");
+            c.type = "button";
+            c.textContent = t.termo;
+            c.title = t.candidatos.length + " candidato(s) com este termo";
+            c.onclick = () => {
+              l.refinos = (l.refinos || []).concat(t.termo);
+              refazer(l, refs);
+            };
+            alvo.append(" ", c);
+          }
+        }),
+    );
+    root.querySelectorAll("[data-limpar]").forEach(
+      (btn) =>
+        (btn.onclick = () => {
+          const l = lines[btn.dataset.limpar];
+          l.refinos = [];
+          refazer(l, read(b.refs, true, b));
         }),
     );
     root.querySelectorAll("[data-review]").forEach(
@@ -725,6 +778,34 @@
           save();
         }),
     );
+    // Base humana da busca (P03): cada serviço confirmado pelo responsável vira um par (descrição dele, código).
+    // Só sai o que foi confirmado; preço e quantidades não entram. O arquivo é do usuário: nada é enviado.
+    root.querySelector("#pares-busca").onclick = () => {
+      const pares = lines
+        .filter((l) => l.accepted && !l.rejected)
+        .map((l) => {
+          const r = l.options.find((o) => o.code === l.accepted);
+          return {
+            consulta: l.desc,
+            refinos: l.refinos || [],
+            unidade: l.unit,
+            esperado: l.accepted,
+            descricao_oficial: r?.desc || "",
+            equivalencia_declarada: r?.rationale || null,
+          };
+        });
+      if (!pares.length) return IE.u.toast("Confirme ao menos um serviço antes de exportar.", true);
+      const corpo = JSON.stringify(
+        { tipo: "om-busca-pares", versao: 1, origem: "confirmação humana no Orça", uf: b.uf, competencia: b.month, regime: b.regime, exportado_em: new Date().toISOString(), pares },
+        null,
+        1,
+      );
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([corpo], { type: "application/json" }));
+      a.download = "pares-busca-" + (b.uf || "") + "-" + (b.month || "") + ".json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
     root.querySelector("#export").onclick = () =>
       csv([
         [

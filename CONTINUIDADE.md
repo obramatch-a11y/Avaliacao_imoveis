@@ -132,4 +132,6 @@ Base 77d9e13, branch v5.1/e1-claude-sync (PR #4). Sem merge ou deploy. Pytest co
 - BA e PR: adaptadores corrigidos e testados pela rede (11 competências cada). P02.d concluído (6 UFs pela rede + MG por anexo).
 - Histórico CUB no backup do projeto: `anexos.cub_historico` com soma própria; importação mescla sem sobrescrever (docs/formato-backup.md, tests/backup_cub.test.cjs). P02.e concluído.
 - tests/e2e/navegador_persistencia.py já falhava antes destas mudanças (timeout em wait_for_function após "nova tentativa conclui a migração"); conferido com git stash. Pendente investigar.
+- Busca SINAPI: "Detalhar o serviço" no Orça (termos que separam candidatos, refino reversível). Pedidos curtos: top-1 49,4% → 60,2% / 68,7% / 72,3% com 1/2/3 perguntas (simulação conservadora). VALIDACAO_BUSCA.md.
+- e2e de persistência corrigido (justificativa técnica ao retirar amostra): 47 verificações OK.
 

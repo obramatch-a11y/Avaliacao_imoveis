@@ -46,3 +46,18 @@ Linhas com SINAPI + código do catálogo + unidade igual + quantidade: 1.460 can
 
 Conclusão de método: os orçamentos de edital copiam a descrição da CAIXA. A base humana (P03) não sai de orçamentos lidos linha a linha; precisa de outra fonte (descrição do item no próprio PNCP, memorial descritivo, pedidos reais de usuários) ou de leitura que reconstrua a descrição em várias linhas e seja revisada por gente.
 
+## 15/12/2026 · Desambiguação por pergunta ("Detalhar o serviço")
+A análise anterior mostrou que as falhas de top-1 dos pedidos curtos são ambiguidade, não falta de semântica. Solução adotada: quando nenhum candidato coincide, o Orça oferece **Detalhar o serviço**, que lista até 6 termos que separam os 10 primeiros candidatos (presentes em uns e não em outros, sem números, unidades ou palavras genéricas). O usuário escolhe o que vale para o serviço dele, a busca é refeita com o termo acrescentado, e a descrição original não muda (`refinos` fica registrado na linha e pode ser desfeito). Nada é aceito automaticamente.
+
+Medição (`node scripts/avaliar_desambiguacao.cjs refs.json busca_ouro.json 3`, catálogo PE SD 2026-01, 405 pares cujo código existe nesse catálogo). Usuário simulado **conservador**: escolhe o PRIMEIRO termo mostrado que consta da descrição do código esperado, não o melhor.
+
+|Estilo|n|Top-1 sem pergunta|com até 1|até 2|até 3|
+|---|---|---|---|---|---|
+|curta|83|49,4%|60,2%|68,7%|72,3%|
+|**Total**|405|88,9%|91,4%|93,1%|93,8%|
+
+Limite: simulação sobre a base derivada por regras; o usuário real pode escolher termo diferente. Resultado em `evidencias/v5/desambiguacao.json`; testes em `tests/desambiguacao.test.cjs` e `tests/e2e/desambiguacao.py` (320 e 1366 px).
+
+## 15/12/2026 · Base humana: caminho definitivo
+Os editais do PNCP copiam o texto da CAIXA (ver seção anterior), então a base humana passa a vir de quem usa o app. No Orça, **Exportar pares confirmados** gera `om-busca-pares` com a descrição escrita pelo responsável, os detalhes escolhidos em "Detalhar o serviço", a unidade e o código que ele confirmou (sem preço nem quantidade; nada é enviado a servidor). `scripts/base_humana_busca.py` junta esses arquivos em `tests/fixtures/busca_humana.json`, descartando texto oficial (inteiro, cortado ou com as 5 primeiras palavras iguais), consulta curta, duplicata e o mesmo texto confirmado com códigos diferentes (listado como conflito). Testes: `tests/test_base_humana_busca.py` e `tests/e2e/desambiguacao.py`. **A base ainda está vazia**: depende de orçamentos reais confirmados no app.
+
