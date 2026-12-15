@@ -176,7 +176,27 @@ window.IE = window.IE || {};
     sha: function (txt) { var sub = window.crypto && window.crypto.subtle; if (!sub) return Promise.resolve(""); return sub.digest("SHA-256", new TextEncoder().encode(txt)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); }); },
     gerar: function () {
       var P = IE.P, corpo = JSON.stringify(P);
-      return IE.backup.sha(corpo).then(function (h) { return JSON.stringify({ formato: IE.backup.FORMATO, versao: IE.backup.VERSAO, esquema_projeto: 1, exportado_em: agora(), aplicacao: { commit: IE.versao || "" }, integridade: { algoritmo: "SHA-256", projeto: h }, documentacao: "docs/formato-backup.md", projeto: P }, null, 1); });
+      return Promise.all([IE.backup.sha(corpo), IE.backup.anexoCub()]).then(function (r) {
+        var o = { formato: IE.backup.FORMATO, versao: IE.backup.VERSAO, esquema_projeto: 1, exportado_em: agora(), aplicacao: { commit: IE.versao || "" }, integridade: { algoritmo: "SHA-256", projeto: r[0] }, documentacao: "docs/formato-backup.md" };
+        if (r[1]) o.anexos = { cub_historico: r[1] };   /* fora do hash do projeto: tem soma própria */
+        o.projeto = P; return JSON.stringify(o, null, 1);
+      });
+    },
+    /* histórico CUB do navegador (IndexedDB om-cub-historico-v1) levado junto no backup; falha aqui nunca impede o backup */
+    hist: function () { return (window.cubHistorico && window.indexedDB) ? window.cubHistorico.historico(window.cubHistorico.backendIndexedDB(window.indexedDB)) : null; },
+    anexoCub: function () {
+      var h = IE.backup.hist(); if (!h) return Promise.resolve(null);
+      return h.exportar().then(function (t) { var j = JSON.parse(t); if (!j.registros || !j.registros.length) return null;
+        return IE.backup.sha(JSON.stringify(j.registros)).then(function (s) { return { tipo: j.tipo, versao: j.versao, sha256: s, registros: j.registros }; }); }).catch(function () { return null; });
+    },
+    /* mescla o histórico do backup com o do navegador: nada é sobrescrito (conflito fica como está) */
+    restaurarCub: function (a) {
+      var h = IE.backup.hist(); if (!a || !h) return Promise.resolve(null);
+      if (!Array.isArray(a.registros) || a.registros.length > 20000) return Promise.resolve({ erro: "Histórico CUB do backup malformado; ignorado." });
+      return IE.backup.sha(JSON.stringify(a.registros)).then(function (s) {
+        if (s && a.sha256 && s !== a.sha256) return { erro: "Histórico CUB do backup com soma divergente; ignorado." };
+        return h.importar(JSON.stringify({ tipo: "om-cub-historico", versao: a.versao || 1, registros: a.registros }));
+      }).catch(function (e) { return { erro: String(e && e.message || e).slice(0, 120) }; });
     },
     /* valida sem confiar no conteúdo: tamanho, formato, versão, integridade, tipos e chaves perigosas */
     validar: function (txt) {
@@ -194,12 +214,13 @@ window.IE = window.IE || {};
         if (p.variaveis != null && !Array.isArray(p.variaveis)) throw new Error("Variáveis malformadas no backup.");
         if (p.nome != null && (typeof p.nome !== "string" || p.nome.length > 300)) throw new Error("Nome do projeto inválido.");
         var info = { legado: legado, integridade: "não verificável (backup antigo)" };
-        if (legado) return { p: p, info: info };
+        var anexos = (j.anexos && typeof j.anexos === "object" && !Array.isArray(j.anexos)) ? j.anexos : null;
+        if (legado) return { p: p, info: info, anexos: anexos };
         var h = j.integridade && j.integridade.projeto;
         if (!h) throw new Error("Backup sem soma de verificação.");
         return IE.backup.sha(JSON.stringify(p)).then(function (calc) {
           if (calc && calc !== h) throw new Error("A integridade do backup falhou: o conteúdo foi alterado ou corrompido.");
-          info.integridade = calc ? "SHA-256 conferida" : "não conferida neste navegador"; return { p: p, info: info };
+          info.integridade = calc ? "SHA-256 conferida" : "não conferida neste navegador"; return { p: p, info: info, anexos: anexos };
         });
       });
     }
@@ -210,7 +231,8 @@ window.IE = window.IE || {};
     return IE.backup.validar(txt).then(function (r) {
       var p = r.p; p.id = uid(); p.nome = (p.nome || "Projeto") + " (importado)"; p.atualizado = agora();
       p.historico_projeto = (p.historico_projeto || []).concat([{ t: agora(), tipo: "importacao", nota: "Importado de backup (" + r.info.integridade + ")" }]);
-      return gravaProj(p).then(function () { var idx = IE.indice(); idx.unshift({ id: p.id, nome: p.nome, atualizado: p.atualizado, n: p.amostras.length }); gravaIndice(idx); return p.id; });
+      return gravaProj(p).then(function () { var idx = IE.indice(); idx.unshift({ id: p.id, nome: p.nome, atualizado: p.atualizado, n: p.amostras.length }); gravaIndice(idx);
+        return IE.backup.restaurarCub(r.anexos && r.anexos.cub_historico).then(function (c) { IE.ultimaRestauracaoCub = c; return p.id; }); });
     });
   };
 

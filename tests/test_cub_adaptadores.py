@@ -3,6 +3,7 @@ Os PDFs são sintéticos (reportlab, só em requirements-dev.txt): reproduzem o 
 visto em boletins de Sinduscons, mas não são documentos oficiais."""
 import asyncio
 import io
+import re
 import zipfile
 
 import httpx
@@ -514,3 +515,48 @@ def test_pe_id_sequencial_e_competencia_conferida_no_pdf():
                 cabecalho=("Sinduscon-PE", "CUB/m2 NBR 12.721 Outubro/2026 sem desoneração"))
     with pytest.raises(ValueError, match="Competência"):
         a.interpretar(outro, "2026-11")
+
+
+def test_ba_nomes_reais_de_2026():
+    assert ad.casa_ba("CUB-Out-2026-1.pdf", "2026", 10) and ad.casa_ba("CUB-Marco-2026.pdf", "2026", 3)
+    assert ad.casa_ba("CUB-Setembro-2026.pdf", "2026", 9) and ad.casa_ba("CUB-Maio-2026-3.pdf", "2026", 5)
+    assert not ad.casa_ba("CUB-Out-2026_Desonerado-1.pdf", "2026", 10) and not ad.casa_ba("CUB-Nov-2026.pdf", "2026", 10)
+
+
+def test_pr_nomes_reais_de_2026():
+    assert ad.casa_pr("2026-10-Tabela-CUB.pdf", "2026", 10) and ad.casa_pr("2026-9-Tabela-CUB-m2.pdf", "2026", 9)
+    assert ad.casa_pr("f280-abril-2026-sem-desoneracao.pdf", "2026", 4)
+    assert not ad.casa_pr("e1ff-abril-2026-desonerado.pdf", "2026", 4) and not ad.casa_pr("f280-abril-2026-sem-desoneracao.pdf", "2026", 5)
+
+
+_PR_PAG = ('<a href="https://sindusconpr.com.br/wp-content/uploads/2026/12/2026-11-Tabela-CUB-m2.pdf">x</a>'
+           '<a href="https://sindusconpr.com.br/wp-content/uploads/2026/12/2026-11-Tabela-CUB-m2-desonerado.pdf">x</a>'
+           '<a data-url="https://sindusconpr.com.br/cubpr/17155/?ajax=true">Out</a>'
+           '<a data-url="https://sindusconpr.com.br/cubpr/8373/?ajax=true">Abr</a>')
+_PR_FRAG = {"17155": '<a href="https://sindusconpr.com.br/wp-content/uploads/2026/11/2026-10-Tabela-CUB.pdf">t</a>'
+                     '<a href="https://sindusconpr.com.br/wp-content/uploads/2026/11/2026-10-Tabela-CUB-desonerado.pdf">d</a>',
+            "8373": '<a href="https://sindusconpr.com.br/wp-content/uploads/2026/05/f280-abril-2026-sem-desoneracao.pdf">t</a>'
+                    '<a href="https://sindusconpr.com.br/wp-content/uploads/2026/05/e1ff-abril-2026-desonerado.pdf">d</a>'}
+
+
+def _loc_pr(comp):
+    vistos = []
+
+    def h(req):
+        vistos.append(str(req.url))
+        m = re.search(r"/cubpr/(\d+)/", str(req.url))
+        return httpx.Response(200, text=_PR_FRAG[m.group(1)] if m else _PR_PAG)
+
+    async def go():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(h)) as c:
+            return await ad.AdaptadorPR().localizar(c, comp)
+    return asyncio.run(go()), vistos
+
+
+def test_pr_pagina_e_fragmentos_por_mes():
+    u, v = _loc_pr("2026-11")
+    assert u.endswith("2026-11-Tabela-CUB-m2.pdf") and len(v) == 1          # mês mais recente: só a página
+    u, v = _loc_pr("2026-04")
+    assert u.endswith("f280-abril-2026-sem-desoneracao.pdf") and len(v) == 3  # do fragmento mais novo ao mais antigo
+    with pytest.raises(LookupError):
+        _loc_pr("2025-01")

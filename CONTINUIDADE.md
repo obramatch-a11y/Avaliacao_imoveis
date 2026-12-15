@@ -129,4 +129,7 @@ Base 77d9e13, branch v5.1/e1-claude-sync (PR #4). Sem merge ou deploy. Pytest co
 - MG: PDF de nov/2026 anexado pelo André, 19 projetos lidos (R8-N 2.575,15), fixture MG.json. Download automático segue com 403 na origem.
 - GO: `AdaptadorGO`, 11 de 11 competências; leitor corrigido (família citada no texto e ausente da leitura aciona o layout ou vira não identificada). mar/2026 fica com 13 projetos.
 - PNCP: scripts/pncp_coleta_anexos.py (anexos, catálogo com unidade, banco de custos, filtro de texto oficial), testes em tests/test_pncp_anexos.py. Coleta real 01–10/12/2026 sem descrição humana confiável; resultado em VALIDACAO_BUSCA.md.
+- BA e PR: adaptadores corrigidos e testados pela rede (11 competências cada). P02.d concluído (6 UFs pela rede + MG por anexo).
+- Histórico CUB no backup do projeto: `anexos.cub_historico` com soma própria; importação mescla sem sobrescrever (docs/formato-backup.md, tests/backup_cub.test.cjs). P02.e concluído.
+- tests/e2e/navegador_persistencia.py já falhava antes destas mudanças (timeout em wait_for_function após "nova tentativa conclui a migração"); conferido com git stash. Pendente investigar.
 

@@ -480,14 +480,21 @@ class AdaptadorPorPagina(AdaptadorCUB):
 _MES_PT3 = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"]
 
 
+_MES_PT_EXT = ["Janeiro", "Fevereiro", "Mar[cç]o", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro",
+               "Novembro", "Dezembro"]
+
+
 def casa_ba(nome, ano, mes):
-    """Sinduscon-BA: CUB-Nov-2026.pdf (sem desoneração). Desonerado e Composição terminam diferente e já foram excluídos."""
-    return re.fullmatch(rf"CUB-{_MES_PT3[mes - 1]}-{ano}\.pdf", nome, re.I) is not None
+    """Sinduscon-BA: CUB-Nov-2026.pdf, CUB-Out-2026-1.pdf (reenvio do WordPress) ou CUB-Outubro-2025.pdf (sem
+    desoneração). Desonerado e Composição já foram excluídos pelo nome; a competência é conferida no PDF."""
+    return re.fullmatch(rf"CUB-(?:{_MES_PT3[mes - 1]}|{_MES_PT_EXT[mes - 1]})-{ano}(?:-\d)?\.pdf", nome, re.I) is not None
 
 
 def casa_pr(nome, ano, mes):
-    """Sinduscon-PR: 2026-10-Tabela-CUB.pdf ou 2026-8-Tabela-CUB-m2.pdf (mês com ou sem zero)."""
-    return re.fullmatch(rf"{ano}-0?{mes}-Tabela-CUB(?:-m2)?\.pdf", nome, re.I) is not None
+    """Sinduscon-PR: 2026-10-Tabela-CUB.pdf, 2026-8-Tabela-CUB-m2.pdf (mês com ou sem zero) ou, nos arquivos migrados
+    de jan a jun/2026, f280-abril-2026-sem-desoneracao.pdf (prefixo hexadecimal de 4 dígitos)."""
+    return (re.fullmatch(rf"{ano}-0?{mes}-Tabela-CUB(?:-m2)?\.pdf", nome, re.I) is not None or
+            re.fullmatch(rf"[0-9a-f]{{4}}-{_MES_PT[mes - 1]}-{ano}-sem-desoneracao\.pdf", nome, re.I) is not None)
 
 
 _MES_PT = ["janeiro", "fevereiro", "marco", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro",
@@ -728,6 +735,44 @@ class AdaptadorGO(AdaptadorPorPagina):
             self.entidade = ent
 
 
+class AdaptadorPR(AdaptadorCUB):
+    """Sinduscon-PR: a página /economia/cub-pr/ mostra só o mês mais recente e carrega os outros por fragmentos
+    /cubpr/<id>/?ajax=true (um por mês, ids sem relação com o mês). O adaptador procura o arquivo da competência
+    primeiro na página e depois nos fragmentos, do mais novo ao mais antigo, até 30 consultas. O nome do arquivo
+    (2026-10-Tabela-CUB.pdf ou 2026-9-Tabela-CUB-m2.pdf) é só pista: a competência é conferida no PDF."""
+    uf, entidade, formato = "PR", "Sinduscon-PR", "pdf"
+    fonte = "https://sindusconpr.com.br/economia/cub-pr/"
+    tipo = "página"
+    MAX_FRAGMENTOS = 30
+
+    def _achar(self, html, ano, mes):
+        achados = set()
+        for h in re.findall(r"""href\s*=\s*["'](https://sindusconpr\.com\.br/wp-content/uploads/[^"']+\.pdf)["']""", html, re.I):
+            nome = h.rsplit("/", 1)[-1]
+            if not re.search(r"(?<!sem-)deson|composi|relatorio", nome, re.I) and casa_pr(nome, ano, mes):
+                achados.add(h)
+        if len(achados) > 1:
+            raise ValueError(f"Sinduscon-PR: mais de um arquivo para {ano}-{mes:02d}: {sorted(achados)}")
+        return next(iter(achados), None)
+
+    async def localizar(self, client, competencia):
+        ano, mes = competencia.split("-")
+        r = await client.get(self.fonte)
+        if r.status_code != 200:
+            raise LookupError(f"Página do Sinduscon-PR: HTTP {r.status_code}.")
+        u = self._achar(r.text, ano, int(mes))
+        if u:
+            return u
+        ids = sorted({int(i) for i in re.findall(r'data-url="https://sindusconpr\.com\.br/cubpr/(\d+)/\?ajax=true"', r.text)}, reverse=True)
+        for i in ids[: self.MAX_FRAGMENTOS]:
+            f = await client.get(f"https://sindusconpr.com.br/cubpr/{i}/?ajax=true")
+            if f.status_code == 200:
+                u = self._achar(f.text, ano, int(mes))
+                if u:
+                    return u
+        raise LookupError(f"Sinduscon-PR: boletim de {competencia} não encontrado na página nem em {min(len(ids), self.MAX_FRAGMENTOS)} fragmentos.")
+
+
 class AdaptadorPE(AdaptadorCUB):
     """Sinduscon-PE: /cub/download/<id>/cubSemDeson, com id sequencial (dez/2025 = 90, jan/2026 = 91, ... nov/2026 = 101,
     medido em 15/12/2026). O id só é a PISTA: a competência é sempre conferida no texto do PDF (auditar), então um
@@ -756,7 +801,7 @@ def registrar_padrao():
     registrar(AdaptadorGO())
     # fontes próprias com nome de arquivo conhecido (a página lista, o adaptador escolhe pelo nome)
     registrar(AdaptadorPorPagina("BA", "Sinduscon-BA", FONTES_OFICIAIS["BA"], casa_ba))
-    registrar(AdaptadorPorPagina("PR", "Sinduscon-PR", "https://sindusconpr.com.br/tabela-completa-370-p", casa_pr))
+    registrar(AdaptadorPR())
     registrar(AdaptadorMG())
     registrar(AdaptadorCE())
     registrar(AdaptadorSP())

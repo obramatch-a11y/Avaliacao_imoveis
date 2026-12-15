@@ -35,7 +35,7 @@ Contrato em `app/cub_adaptadores.py`: `AdaptadorCUB.buscar(uf, competencia) -> B
 |AL|https://sinduscon.fiea.com.br|—|não|não|2 competências do R8 transcritas à mão. Fonte própria legada (WordPress) em cub.py, fora do registro novo|
 |AM|a pesquisar|pdf|sim (CBIC)|não||
 |AP|a pesquisar|—|não|não||
-|BA|https://sinduscon-ba.com.br/cub/|pdf|sim (página)|não|Nome do arquivo conforme leitura secundária da página (CUB-Nov-2026.pdf). Falta PDF real|
+|BA|https://sinduscon-ba.com.br/cub/|pdf|sim (página)|sim|11 de 11 competências de 2026 lidas pela rede em 15/12/2026; fixture BA.json é o PDF real de nov/2026 (mesmo SHA-256)|
 |CE|https://sindusconce.com.br/cub/|pdf em zip|sim (próprio, ZIP)|sim|Fixture real de nov/2026 (tests/fixtures/cub/CE.json). 11 de 11 competências de 2026 lidas em 15/12/2026. Ver seção abaixo|
 |DF|a pesquisar|pdf|sim (CBIC)|não||
 |ES|a pesquisar|pdf|sim (CBIC)|não||
@@ -48,7 +48,7 @@ Contrato em `app/cub_adaptadores.py`: `AdaptadorCUB.buscar(uf, competencia) -> B
 |PB|a pesquisar|pdf|sim (CBIC)|não|O CUB da Paraíba é divulgado pelo Sinduscon-JP (João Pessoa). Conferir o nome da entidade no PDF antes de usar o adaptador|
 |PE|https://www.sindusconpe.com.br/cub|pdf|sim (próprio, id sequencial)|sim|Fixtures reais de abr/2026 (PE.json) e nov/2026 (PE-2026-11.json). 11 de 11 competências de 2026 lidas em 15/12/2026. Ver seção abaixo|
 |PI|a pesquisar|pdf|sim (CBIC)|não||
-|PR|https://sindusconpr.com.br/tabela-completa-370-p|pdf|sim (página)|não|Arquivos com nomes irregulares (2026-10-Tabela-CUB.pdf, 2026-8-Tabela-CUB-m2.pdf). Layout em 3 blocos reproduzido em teste sintético. Falta PDF real|
+|PR|https://sindusconpr.com.br/economia/cub-pr/|pdf|sim (página + fragmentos por mês)|sim|11 de 11 competências de 2026 lidas pela rede em 15/12/2026; fixture PR.json é o PDF real de out/2026 (mesmo SHA-256)|
 |RJ|a pesquisar|pdf|sim (CBIC)|não||
 |RN|a pesquisar|pdf|sim (CBIC)|não||
 |RO|a pesquisar|pdf|sim (CBIC)|não||
@@ -128,3 +128,10 @@ O servidor do Sinduscon-MG devolve 403 ao ambiente da sessão, então o André b
 `AdaptadorGO`: a página oficial lista `cub-{mês}-{ano}.pdf` (só a tabela normal). O PDF não escreve "Sinduscon-GO" nem o regime; a entidade é conferida pelo rodapé `sinduscongoias.com.br`. **11 de 11 competências de 2026**, R-8 com baixo < normal < alto. Nov/2026: R-8 B 1.942,50, N 2.251,11, A 2.718,76 (R8-N igual ao Buscador SINAPI e ao `pdftotext -layout`).
 
 **Falha encontrada e corrigida no leitor.** Neste PDF o rótulo "CAL - 8" vem em fragmentos separados; a leitura por coordenadas perdia os 6 comerciais **sem avisar**, porque nenhum rótulo comercial era reconhecido. Agora, toda família citada no texto do documento e ausente da leitura aciona o leitor por layout (ancorado no cabeçalho da coluna) e, se ele também não achar, a família entra em `nao_identificados`. Nov/2026 passou de 13 para 19 projetos. Em **mar/2026** o PDF tem letras espaçadas ("CA  L - 8", "PADRÃO A  L TO") e o layout também não resolve: ficam os 13 projetos e os comerciais aparecem como não identificados, sem valor inventado.
+
+## 15/12/2026 · BA e PR lidos pela rede
+**BA** (`sinduscon-ba.com.br`): a página lista cada mês com nomes irregulares (`CUB-Out-2026-1.pdf`, `CUB-Marco-2026.pdf`, `CUB-Maio-2026-3.pdf`, `CUB-Setembro-2026.pdf`). `casa_ba` aceita mês abreviado ou por extenso e o sufixo numérico do WordPress; desonerado e composição seguem excluídos. **11 de 11 competências de 2026**, 19 projetos cada. Nov/2026 R-8: 2.017,21 / 2.258,33 / 2.681,87 (R8-N igual ao Buscador SINAPI). A fixture BA.json já existente tem o mesmo SHA-256 do PDF baixado agora.
+
+**PR** (`sindusconpr.com.br`): a antiga `tabela-completa-370-p` redireciona para `/economia/cub-pr/`, que só mostra o mês mais recente; os demais vêm de fragmentos `/cubpr/<id>/?ajax=true` sem relação entre id e mês. `AdaptadorPR` procura na página e depois nos fragmentos (no máximo 30). Jan a jun/2026 têm outro nome (`f280-abril-2026-sem-desoneracao.pdf`). **11 de 11 competências de 2026**, 19 projetos cada; out/2026 bate com a fixture PR.json (mesmo SHA-256).
+
+**Com BA e PR, 6 UFs leem pela rede com conferência (CE, SP, PE, GO, BA, PR) e MG pelo PDF anexado.** PB (`sindusconjp.com.br`) e DF (`sinduscondf.org.br`) já têm fixture real; falta só liberar os hosts para testar o adaptador em rede.

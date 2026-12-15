@@ -17,6 +17,12 @@ Arquivo JSON, UTF-8, gerado em *Exportação → Backup do projeto*. É uma cóp
 
 O objeto `projeto` contém: identificação, parâmetros originais da coleta (imutáveis), base amostral com valores originais (`_orig`) e corrigidos, seleções (`usar`), variáveis personalizadas e codificações, matrizes, observações técnicas, histórico de alterações e URLs/metadados das fotografias. Imagens não são armazenadas no backup.
 
+## Anexo opcional: histórico do CUB (desde 15/12/2026)
+Quando o navegador tem histórico CUB guardado (aba Custos → "Guardar no histórico"), o backup leva também
+`"anexos": { "cub_historico": { "tipo": "om-cub-historico", "versao": 1, "sha256": "<SHA-256 de JSON.stringify(registros)>", "registros": [ … ] } }`.
+O anexo fica fora do hash do projeto e tem soma própria; a versão do formato continua 3 (leitores antigos ignoram a chave).
+Na importação o histórico é **mesclado** com o do navegador pelas mesmas regras do painel: registro igual é ignorado, conflito não sobrescreve, registro inválido é rejeitado. Soma divergente ou anexo malformado fazem o anexo ser ignorado, sem impedir a importação do projeto.
+
 ## Importação (validações)
 - tamanho máximo 50 MB e 20.000 amostras; JSON válido; `formato` e `versao` (2 a 3) reconhecidos;
 - a soma SHA-256 deve coincidir (versão 3); a versão 2 (`inferencia-estatistica-projeto`) é aceita sem verificação de integridade;
