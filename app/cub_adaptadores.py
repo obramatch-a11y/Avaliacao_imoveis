@@ -373,6 +373,9 @@ class AdaptadorPorPagina(AdaptadorCUB):
     `casa(nome, ano, mes)` decide se o arquivo é o boletim normal (sem desoneração e sem composição) da competência."""
     tipo = "página"
 
+    extensoes = ("pdf",)
+    excluir = r"deson|composi"
+
     def __init__(self, uf, entidade, pagina, casa, formato="pdf"):
         self.uf, self.entidade, self.fonte, self.casa, self.formato = uf, entidade, pagina, casa, formato
 
@@ -383,10 +386,11 @@ class AdaptadorPorPagina(AdaptadorCUB):
             raise LookupError(f"Página do {self.entidade}: HTTP {r.status_code}.")
         ano, mes = competencia.split("-")
         achados = []
-        for h in re.findall(r"""href\s*=\s*["']([^"']+\.pdf)(?:\?[^"']*)?["']""", r.text, re.I):
+        ext = "|".join(self.extensoes)
+        for h in re.findall(rf"""href\s*=\s*["']([^"']+\.(?:{ext}))(?:\?[^"']*)?["']""", r.text, re.I):
             u = urljoin(self.fonte, h)
             nome = unquote(urlparse(u).path.rsplit("/", 1)[-1])
-            if urlparse(u).scheme == "https" and not re.search(r"deson|composi", nome, re.I) and self.casa(nome, ano, int(mes)):
+            if urlparse(u).scheme == "https" and not (self.excluir and re.search(self.excluir, nome, re.I)) and self.casa(nome, ano, int(mes)):
                 achados.append(u)
         achados = sorted(set(achados))
         if not achados:
@@ -451,6 +455,52 @@ def casa_sp(nome, ano, mes):
 def unicodedata_ascii(t):
     import unicodedata
     return unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode()
+
+
+def casa_ce(nome, ano, mes):
+    """Sinduscon-CE: nomes irregulares (cubjan26.zip, cub_fev2026.zip, maio2026.zip, 2026-11-Tabela-...zip,
+    cub042024.zip). Aceita o ano (AAAA ou AA colado ao mês) e o mês (número, abreviação ou nome).
+    A competência é conferida de novo DENTRO do PDF, então um nome ambíguo nunca vira valor errado."""
+    n = unicodedata_ascii(nome).lower()
+    aa = ano[2:]
+    m3, mn = _MES_PT3[mes - 1].lower(), _MES_PT[mes - 1]
+    padroes = [rf"^{ano}-0?{mes}-", rf"(?:{m3}|{mn})_?(?:{ano}|{aa})(?!\d)", rf"cub_?0?{mes}_?{ano}(?!\d)",
+               rf"^re?cub{mn}{aa}\.", rf"^{mn}{ano}\."]
+    return any(re.search(p, n) for p in padroes)
+
+
+class AdaptadorCE(AdaptadorPorPagina):
+    """Sinduscon-CE publica cada mês num ZIP. Lê o ZIP na memória (sem gravar em disco) e escolhe o PDF da tabela
+    normal: nome com 'tabela' e sem 'deson'; se houver um único PDF, usa esse; se houver dúvida, pede escolha."""
+    extensoes = ("zip",)
+    excluir = ""
+    LIMITE_ZIP = 16 * 1024**2
+
+    def __init__(self):
+        super().__init__("CE", "Sinduscon-CE", FONTES_OFICIAIS["CE"], casa_ce)
+
+    @staticmethod
+    def pdf_do_zip(dados: bytes) -> bytes:
+        import io, zipfile
+        with zipfile.ZipFile(io.BytesIO(dados)) as z:
+            pdfs = [i for i in z.infolist() if i.filename.lower().endswith(".pdf") and not i.is_dir()]
+            if any(i.file_size > 8 * 1024**2 for i in pdfs):
+                raise ValueError("PDF dentro do ZIP acima de 8 MiB.")
+            normais = [i for i in pdfs if "deson" not in i.filename.lower()]
+            tabelas = [i for i in normais if "tabela" in i.filename.lower()]
+            escolha = tabelas if len(tabelas) == 1 else normais if len(normais) == 1 else []
+            if not escolha:
+                raise ValueError(f"ZIP do Sinduscon-CE com {len(pdfs)} PDFs; escolha manualmente: "
+                                 f"{[i.filename for i in pdfs]}")
+            return z.read(escolha[0])
+
+    def interpretar(self, dados: bytes, competencia: str, url: str = "") -> BoletimCUB:
+        import hashlib
+        if len(dados) > self.LIMITE_ZIP:
+            raise ValueError("ZIP acima de 16 MiB.")
+        b = super().interpretar(self.pdf_do_zip(dados) if dados[:2] == b"PK" else dados, competencia, url)
+        b.sha256 = hashlib.sha256(dados).hexdigest()   # o hash é do arquivo baixado (o ZIP), não do PDF interno
+        return b
 
 
 class AdaptadorCBIC(AdaptadorCUB):
@@ -525,6 +575,7 @@ def registrar_padrao():
     registrar(AdaptadorPorPagina("BA", "Sinduscon-BA", FONTES_OFICIAIS["BA"], casa_ba))
     registrar(AdaptadorPorPagina("PR", "Sinduscon-PR", "https://sindusconpr.com.br/tabela-completa-370-p", casa_pr))
     registrar(AdaptadorMG())
+    registrar(AdaptadorCE())
     registrar(AdaptadorPorPagina("SP", "Sinduscon-SP", FONTES_OFICIAIS["SP"], casa_sp))
 
 

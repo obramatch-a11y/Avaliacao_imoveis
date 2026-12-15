@@ -207,7 +207,7 @@ def test_adaptador_http_e_uf_e_competencia():
 def test_registro_e_status_das_27_ufs():
     st = ad.status_ufs()
     assert [l["uf"] for l in st] == ad.UFS and len(st) == 27
-    assert {l["uf"] for l in st if l["adaptador"]} == set(ad.REGISTRO) == cub.CBIC_UFS | {"SP"}
+    assert {l["uf"] for l in st if l["adaptador"]} == set(ad.REGISTRO) == cub.CBIC_UFS | {"SP", "CE"}
     assert all(not l["testado"] for l in st)            # ninguém é "testado" sem fixture real
     with pytest.raises(ValueError):
         ad.registrar(ad.AdaptadorPorModelo("XX", "x", "", ""))
@@ -291,7 +291,7 @@ def test_listagem_sem_a_competencia_ou_via_http_ou_ambigua():
 
 
 def test_tipos_de_adaptador_no_registro():
-    assert ad.REGISTRO["BA"].tipo == ad.REGISTRO["PR"].tipo == "página" and ad.REGISTRO["CE"].tipo == "CBIC"
+    assert ad.REGISTRO["BA"].tipo == ad.REGISTRO["PR"].tipo == "página" and ad.REGISTRO["CE"].tipo == "página" and ad.REGISTRO["GO"].tipo == "CBIC"
 
 
 def test_mg_candidatas_usam_pasta_do_mes_seguinte():
@@ -324,3 +324,51 @@ def test_sp_casa_ano_e_mes_e_registro():
     assert ad.casa_sp("CUB-Novembro-2026.pdf", "2026", 11) and ad.casa_sp("cub_2026-11.pdf", "2026", 11)
     assert not ad.casa_sp("cub_2026-10.pdf", "2026", 11) and not ad.casa_sp("cub_2025-11.pdf", "2026", 11)
     assert {"MG", "SP"} <= set(ad.REGISTRO) and ad.REGISTRO["MG"].tipo == "modelo"
+
+
+@pytest.mark.parametrize("nome,ano,mes", [
+    ("cubjan26.zip", "2026", 1), ("cub_fev2026.zip", "2026", 2), ("cubmar26.zip", "2026", 3),
+    ("cub_abr26.zip", "2026", 4), ("maio2026.zip", "2026", 5),
+    ("2026-11-Tabela-CUB-m2-variacao-percentualPublicado-1.zip", "2026", 11),
+    ("2026-9-Relatorio-5-composicao-cub-m2-valores-em-reais.zip", "2026", 9),
+    ("cub_nov2025.zip", "2025", 11), ("cub042024.zip", "2024", 4), ("recubjaneiro24.zip", "2024", 1),
+])
+def test_ce_reconhece_nomes_reais_da_pagina(nome, ano, mes):
+    assert ad.casa_ce(nome, ano, mes)
+    assert not ad.casa_ce(nome, ano, 12 if mes != 12 else 1)
+
+
+def _zip(arquivos):
+    import io, zipfile
+    b = io.BytesIO()
+    with zipfile.ZipFile(b, "w") as z:
+        for n, d in arquivos.items():
+            z.writestr(n, d)
+    return b.getvalue()
+
+
+def test_ce_le_pdf_de_dentro_do_zip_e_guarda_hash_do_zip():
+    import hashlib
+    a = ad.AdaptadorCE()
+    a.entidade = "Sinduscon-PB"          # o boletim sintético de teste é rotulado PB
+    corpo_pdf = boletim_pb()
+    z = _zip({"2026-11-Tabela-CUB-m2.pdf": corpo_pdf, "2026-11-Tabela-CUB-desonerado.pdf": b"x"})
+    b = a.interpretar(z, "2026-11", "https://sindusconce.com.br/x.zip")
+    assert b.uf == "CE" and b.projetos["R8-N"] == 1945.88
+    assert b.sha256 == hashlib.sha256(z).hexdigest()
+
+
+def test_ce_zip_ambiguo_pede_escolha():
+    z = _zip({"a.pdf": b"1", "b.pdf": b"2"})
+    with pytest.raises(ValueError, match="escolha manualmente"):
+        ad.AdaptadorCE.pdf_do_zip(z)
+
+
+def test_ce_localiza_zip_pela_pagina():
+    pagina = ('<a href="https://sindusconce.com.br/wp-content/uploads/2026/12/2026-11-Tabela-CUB-m2-variacao-'
+              'percentualPublicado-1.zip">Nov</a><a href="https://sindusconce.com.br/wp-content/uploads/2026/02/cubjan26.zip">Jan</a>')
+
+    async def go():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(lambda r: httpx.Response(200, text=pagina))) as c:
+            return await ad.AdaptadorCE().localizar(c, "2026-11")
+    assert asyncio.run(go()).endswith("2026-11-Tabela-CUB-m2-variacao-percentualPublicado-1.zip")

@@ -67,3 +67,10 @@ Incorporados %AS, origens dos dados e novas abas de Excel, navegação de ativid
 - SINAPI: o catálogo passa a ler o índice SharePoint da CAIXA (`API_DOWNLOADS`) com retentativa. Uma única consulta real autorizada devolveu **302 sem corpo**; não foi repetida. Testado só com respostas simuladas.
 - P03: `scripts/pncp_coleta_orcamentos.py` filtra descrições humanas (descarta cópia literal, código inexistente, curta, duplicada). A coleta em rede ficou para quem rodar.
 - CE, RN, PI, MA, SE: sem fonte oficial em arquivo achada; dependem de PDF enviado pelo Sinduscon.
+
+## 15/12/2026 · CE pela fonte oficial (PR #4)
+- Sinduscon-CE publica cada competência num ZIP na página https://sindusconce.com.br/cub/ (2024 a nov/2026 listados em 15/12/2026, nomes irregulares). Novo `AdaptadorCE`: escolhe o ZIP pelo nome, abre na memória, usa o PDF da tabela normal e confere a competência dentro do PDF. SHA-256 guardado é o do ZIP baixado.
+- Substitui o adaptador CBIC do CE (tabelas da CBIC exigem login).
+- Pendente: baixar um ZIP real (o ambiente bloqueia o host) para virar fixture e confirmar o conteúdo interno. A página tem erros conhecidos (2023 aponta para arquivos de 2022); a conferência interna da competência barra isso.
+- SP: há uma página de arquivos por ano (/downloads/2026-cub/), mas a lista não veio na leitura; o adaptador segue na /servicos/cub/.
+- MG: o PDF de maio/2024 confirma o padrão de pasta e nome e usa o mesmo leiaute do PR. O site de MG bloqueia leitura automática (robots), então 2026 não foi conferido.
