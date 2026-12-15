@@ -19,6 +19,7 @@ from app.scrapers.olx import OLXScraper
 
 from app.cub import router as boletins_router
 from app.sinapi_caixa import router as caixa_router, sinapi as sinapi_router
+from app.orca_xlsx import orca as orca_router
 from app.laboratorio import router as laboratorio_router
 
 FONTES = {"olx": OLXScraper, "chaves": ChavesNaMaoMCPScraper}
@@ -57,6 +58,7 @@ app = FastAPI(title="Inferência Estatística", version="0.2.0")
 app.include_router(boletins_router)
 app.include_router(caixa_router)
 app.include_router(sinapi_router)
+app.include_router(orca_router)
 app.include_router(laboratorio_router)
 
 

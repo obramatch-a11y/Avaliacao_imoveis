@@ -16,7 +16,14 @@ def _col(i: int) -> str:
     return s
 
 
+class Formula(str):
+    """Fórmula montada pelo servidor a partir de modelo fixo. Texto vindo do cliente nunca é convertido em Formula."""
+
+
 def _celula(ref: str, v, estilo: int = 0) -> str:
+    if isinstance(v, Formula):
+        st0 = f' s="{estilo}"' if estilo else ""
+        return f'<c r="{ref}"{st0}><f>{escape(str(v))}</f></c>'
     if v is None or v == "":
         return ""
     st = f' s="{estilo}"' if estilo else ""
