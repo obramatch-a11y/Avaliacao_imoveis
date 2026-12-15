@@ -535,3 +535,71 @@ def grau_precisao(amplitude_ic80_relativa: float | None) -> str | None:
         if amplitude_ic80_relativa <= AMPLITUDE_MAX_PRECISAO[g]:
             return g
     return None
+
+
+def validacao_cruzada(y: Sequence[float], colunas: dict[str, Sequence[float]], k: int = 5, repeticoes: int = 1, semente: int = 0) -> dict:
+    """Validação cruzada k-fold repetida do modelo linear com intercepto.
+
+    Embaralha com semente fixa, ajusta em k-1 partes e prediz a parte retida. Mede o erro FORA da amostra, na escala de `y`
+    (se y for ln(preço), o erro está em ln; converta antes de interpretar em reais). Dobra cujo ajuste fica singular ou sem
+    graus de liberdade é descartada e listada, nunca preenchida. Não substitui os testes da NBR 14653."""
+    import random
+    n, nomes = len(y), list(colunas)
+    if not isinstance(k, int) or isinstance(k, bool) or not 2 <= k <= n:
+        raise ValueError("k deve ser inteiro entre 2 e o número de observações.")
+    if not isinstance(repeticoes, int) or isinstance(repeticoes, bool) or not 1 <= repeticoes <= 50:
+        raise ValueError("repetições deve ser inteiro de 1 a 50.")
+    if any(len(c) != n for c in colunas.values()):
+        raise ValueError("colunas com tamanhos diferentes")
+    erros, descartadas, dobras = [], [], []
+    for rep in range(repeticoes):
+        idx = list(range(n)); random.Random(semente + rep).shuffle(idx)
+        partes = [idx[i::k] for i in range(k)]
+        for f, teste in enumerate(partes):
+            ts = set(teste); treino = [i for i in idx if i not in ts]
+            try:
+                m = regressao([y[i] for i in treino], {nm: [colunas[nm][i] for i in treino] for nm in nomes}, _vif=False)
+            except (ModeloSingular, ValueError) as e:
+                descartadas.append({"repeticao": rep, "dobra": f, "motivo": str(e)[:120]}); continue
+            for i in sorted(teste):
+                p = m["coeficientes"][0] + sum(b * float(colunas[nm][i]) for b, nm in zip(m["coeficientes"][1:], nomes))
+                erros.append((rep, i, y[i] - p))
+            dobras.append({"repeticao": rep, "dobra": f, "teste": sorted(teste)})
+    if not erros:
+        raise ValueError("Nenhuma dobra pôde ser ajustada (dados insuficientes ou colineares).")
+    e = [x[2] for x in erros]
+    yb = sum(y) / n
+    rmse = math.sqrt(sum(x * x for x in e) / len(e))
+    sst = sum((v - yb) ** 2 for v in y) / n
+    return {"k": k, "repeticoes": repeticoes, "semente": semente, "n_predicoes": len(e), "rmse": rmse, "mae": sum(abs(x) for x in e) / len(e),
+            "r2_fora_da_amostra": (1 - rmse ** 2 / sst) if sst > 0 else None, "dobras_descartadas": descartadas, "dobras": dobras,
+            "erros": [{"repeticao": r, "indice": i, "erro": x} for r, i, x in erros],
+            "nota": "Erro fora da amostra na escala de y. Dobras descartadas não entram nas médias."}
+
+
+def bootstrap_coeficientes(y: Sequence[float], colunas: dict[str, Sequence[float]], b: int = 1000, nivel: float = 0.95, semente: int = 0) -> dict:
+    """Bootstrap de pares: intervalo percentílico de cada coeficiente. Réplicas singulares são descartadas e contadas."""
+    import random
+    n, nomes = len(y), list(colunas)
+    if not isinstance(b, int) or isinstance(b, bool) or not 100 <= b <= 5000:
+        raise ValueError("b deve ser inteiro de 100 a 5000.")
+    if not 0 < nivel < 1:
+        raise ValueError("nível inválido.")
+    rng, amostras = random.Random(semente), []
+    descartadas = 0
+    for _ in range(b):
+        ix = [rng.randrange(n) for _ in range(n)]
+        try:
+            m = regressao([y[i] for i in ix], {nm: [colunas[nm][i] for i in ix] for nm in nomes}, _vif=False)
+        except (ModeloSingular, ValueError):
+            descartadas += 1; continue
+        amostras.append(m["coeficientes"])
+    if len(amostras) < 0.8 * b:
+        raise ValueError("Mais de 20% das réplicas ficaram singulares: o modelo é instável para este tamanho de amostra.")
+    a = (1 - nivel) / 2
+    out = {}
+    for j, nm in enumerate(["(Intercepto)"] + nomes):
+        col = sorted(r[j] for r in amostras)
+        out[nm] = {"inferior": percentil(col, a * 100), "superior": percentil(col, (1 - a) * 100)}
+    return {"b": b, "validas": len(amostras), "descartadas": descartadas, "nivel": nivel, "semente": semente, "intervalos": out,
+            "nota": "Percentílico, sem correção de viés. Em amostras pequenas pode ser estreito demais."}

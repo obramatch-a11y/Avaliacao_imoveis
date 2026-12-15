@@ -962,3 +962,39 @@ async def exportar_csv(
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="{nome_arquivo}"'},
     )
+
+
+def _num_lista(v, rot):
+    if not isinstance(v, list) or any(isinstance(x, bool) or not isinstance(x, (int, float)) or x != x or abs(x) == float("inf") for x in v):
+        raise ValueError(f"{rot}: lista numérica inválida.")
+    return v
+
+
+def _entrada_lab(corpo):
+    y = _num_lista(corpo.get("y"), "y")
+    cols = corpo.get("colunas")
+    if not isinstance(cols, dict) or not cols or len(cols) > 15:
+        raise ValueError("colunas: informe de 1 a 15 variáveis.")
+    if len(y) > 5000:
+        raise ValueError("Limite de 5.000 observações.")
+    return y, {str(k): _num_lista(v, str(k)) for k, v in cols.items()}
+
+
+@app.post("/api/laboratorio/validacao-cruzada")
+async def api_validacao_cruzada(corpo: dict = Body(...)):
+    from app.estatistica import validacao_cruzada
+    try:
+        y, c = _entrada_lab(corpo)
+        return validacao_cruzada(y, c, corpo.get("k", 5), corpo.get("repeticoes", 1), corpo.get("semente", 0))
+    except (ValueError, TypeError) as e:
+        return JSONResponse({"erro": str(e)}, status_code=422)
+
+
+@app.post("/api/laboratorio/bootstrap")
+async def api_bootstrap(corpo: dict = Body(...)):
+    from app.estatistica import bootstrap_coeficientes
+    try:
+        y, c = _entrada_lab(corpo)
+        return bootstrap_coeficientes(y, c, corpo.get("b", 1000), corpo.get("nivel", 0.95), corpo.get("semente", 0))
+    except (ValueError, TypeError) as e:
+        return JSONResponse({"erro": str(e)}, status_code=422)

@@ -1,3 +1,8 @@
+# 15/12/2026 • V5.1 · Entrega 1 · laboratório e auditoria
+- Novo: `validacao_cruzada` (k-fold repetido) e `bootstrap_coeficientes`, com rotas `POST /api/laboratorio/validacao-cruzada` e `/bootstrap`.
+- Auditoria matemática independente com `fractions.Fraction`: BDI, Ross/Heidecke, evolutivo e planilha do Orça.
+- P03: reordenação semântica LSA testada e **não incorporada** (sem ganho acima do ruído). Sem migração.
+
 # 15/12/2026 • V5.1 · Entrega 1 · P03, P04 e P05 (parcial)
 - P03: base ouro derivada (425 pares sobre CSD PE nov/2026), `scripts/base_ouro_busca.py` e `scripts/avaliar_busca_ouro.cjs`. Medição antes/depois: top-1 89,4% → 89,4%, top-5 97,9% → 98,4%. Ajuste em `static/correspondencia.js`: especificações do pedido contidas na referência pesam 0,9 em vez de 0,55.
 - P04: `POST /api/orca/xlsx` gera Excel com fórmulas vivas (BDI multiplicativo, totais, peso, curva S) a partir de modelos fixos. Custo ausente não vira zero. `static/cotacoes.js` analisa cotações (descarta inválidas, avisa menos de 3, frete misturado e preço muito abaixo da mediana).

@@ -41,3 +41,6 @@
 |P05.a trava de dupla depreciação|[X]|app/custos.py, tests/test_evolutivo_v51.py (mutação detectada)|Teste em navegador não executado|
 |P05.b gráfico de sensibilidade|[~]|custos.evolutivo()['sensibilidade'], static/base-modules.js|Barras simples. Tela só com verificação de sintaxe|
 |P05.c Ross/Heidecke|[X]|já existia, conferido com exemplo do Dantas|—|
+|P03.c reordenação semântica (LSA)|[X] negativo|VALIDACAO_BUSCA.md|Sem ganho acima do ruído; não incorporada. Embeddings neurais não testados|
+|Aud. matemática independente (racionais exatos)|[X]|tests/test_auditoria_independente.py|Cobre BDI, Ross/Heidecke, evolutivo e planilha Orça. Não cobre adequação normativa dos parâmetros|
+|Lab. validação cruzada e bootstrap|[~]|tests/test_laboratorio_v51.py|Só núcleo e API. Sem tela, sem Box-Cox, sem validação espacial|

@@ -20,3 +20,9 @@ Medição: `node scripts/avaliar_busca_ouro.cjs refs.json pares.json`. Resultado
 |**Total**|425|89,4%|89,4%|97,9%|98,4%|
 
 Mudança: o pedido cujas especificações numéricas constam todas na referência passou a pesar 0,9 (antes 0,55). Ganho só em top-5 de pedidos curtos. O top-1 dos pedidos curtos (49,4%) é limitado por ambiguidade real: várias composições do SINAPI diferem só por um detalhe que o pedido não traz. Por isso a tela segue exigindo conferência do escopo e não aceita nada sozinha. Os pisos do teste `tests/busca_ouro.test.cjs` (top-1 ≥ 87%, top-5 ≥ 96%) só rodam com `BUSCA_REFS` apontando para as referências geradas.
+
+## V5.1 · reordenação semântica: resultado negativo (15/12/2026)
+
+Teste: reordenar os 5 primeiros por similaridade LSA (TF-IDF + SVD de 100 e 200 dimensões sobre as 10.757 composições de PE), somada ao escore atual com peso 0,1 a 0,35. Resultado sobre os 425 pares: top-1 total entre 89,2% e 90,1% contra 89,6% sem reordenar (o mesmo conjunto reordenado em Python). A variação é de 1 a 2 acertos em 85, ruído. **Não foi incorporada.** O top-5 não muda por reordenar os mesmos cinco.
+
+Diagnóstico das 43 falhas de top-1 nos pedidos curtos: em nenhuma o primeiro colocado difere do esperado apenas em números. São composições de descrição diferente que o pedido curto não distingue. Isso é ambiguidade do pedido, não falta de semântica. O caminho com mais chance é perguntar ao usuário o detalhe que falta (a tela já lista "só na referência" e "só no pedido") e uma base ouro humana. Embeddings neurais não foram testados (exigiriam modelo local no navegador ou API paga de terceiros, fora da regra de custo zero sem BYOK).
