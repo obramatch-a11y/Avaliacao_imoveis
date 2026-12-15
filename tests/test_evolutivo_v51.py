@@ -70,3 +70,24 @@ def test_api_devolve_avisos_e_sensibilidade_e_bloqueio_422():
     assert r.status_code == 200 and "sensibilidade" in r.json() and r.json()["avisos"] == []
     r = cli.post("/api/custos/evolutivo", json=cfg(origem_custo="ja_depreciado"))
     assert r.status_code == 422 and "dupla depreciação" in str(r.json())
+
+
+# ---- NBR 12721:2006, 8.3.5 e 5.7.3 ---------------------------------------------------------------------------------
+
+def test_cub_puro_avisa_itens_fora_do_cub():
+    r = evolutivo(cfg(origem_custo="novo", base_custo="cub"))
+    assert any("8.3.5" in a and "elevadores" in a for a in r["avisos"])
+    r2 = evolutivo(cfg(origem_custo="novo", base_custo="cub", parcelas_adicionais=True))
+    assert not any("8.3.5" in a for a in r2["avisos"])
+    r3 = evolutivo(cfg(origem_custo="novo", base_custo="orcamento"))
+    assert r3["avisos"] == []
+
+
+def test_base_custo_invalida():
+    with pytest.raises(ValueError, match="base do custo"):
+        evolutivo(cfg(origem_custo="novo", base_custo="chute"))
+
+
+def test_coeficiente_fora_da_faixa_5_7_3_avisa_sem_bloquear():
+    r = evolutivo(cfg(origem_custo="novo", coef_equiv=0.3, dependencia="garagem_subsolo"))
+    assert any("5.7.3" in a for a in r["avisos"]) and r["benfeitorias"][0]["coef_equiv"] == 0.3

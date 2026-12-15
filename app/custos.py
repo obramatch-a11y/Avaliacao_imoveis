@@ -135,8 +135,21 @@ def evolutivo(cfg: dict) -> dict:
             raise ValueError(f"{rot}: área e custo unitário devem ser positivos.")
         if not 0 <= res <= 100:
             raise ValueError(f"{rot}: o residual deve estar entre 0 e 100%.")
+        base_c = b.get("base_custo")
+        if base_c not in (None, "", "cub", "orcamento", "outro"):
+            raise ValueError(f"{rot}: base do custo inválida (use «cub», «orcamento» ou «outro»).")
+        if base_c == "cub" and not b.get("parcelas_adicionais"):
+            from app.nbr12721 import NAO_INCLUIDOS_NO_CUB
+            avisos.append(f"{rot}: o CUB não inclui, entre outros, {NAO_INCLUIDOS_NO_CUB[0]}; {NAO_INCLUIDOS_NO_CUB[1]}; "
+                          f"{NAO_INCLUIDOS_NO_CUB[7]}; {NAO_INCLUIDOS_NO_CUB[8]} (NBR 12721, 8.3.5). Some essas parcelas ao custo "
+                          "(NBR 14653-2, 8.3.1.1.3) ou declare que já estão incluídas.")
         ac = _f(b.get("area_comum")) or 0.0
         ce = _f(b.get("coef_equiv"))
+        if ce is not None and b.get("dependencia"):
+            from app.nbr12721 import verificar_coeficiente
+            aviso_c = verificar_coeficiente(b["dependencia"], ce)
+            if aviso_c:
+                avisos.append(f"{rot}: {aviso_c}")
         if ac < 0:
             raise ValueError(f"{rot}: a área comum não pode ser negativa.")
         if ce is not None and ce <= 0:

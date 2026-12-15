@@ -34,3 +34,19 @@ A Parte 3 escreve "dobro do limite amostral superior"; isso reforça a leitura 2
 - NBR 12721 continua faltando (projetos-padrão do CUB e área equivalente).
 
 Evidência: `pytest -q` 445 passed, 24 skipped, 0 failed; `node --test` 71/71.
+
+## ABNT NBR 12721:2006 (versão corrigida 3, 19/01/2021), recebida em 15/12/2026
+Conferido e correto: padrões publicados por projeto em `cub_adaptadores.VALIDOS` (R1 BNA, PP-4 BN, R8 BNA, R16 NA,
+CAL-8/CSL-8/CSL-16 NA, PIS/RP1Q/GI sem padrão), igual às Tabelas 4 a 9 (teste cruzado em tests/test_nbr12721.py).
+Conceito de área equivalente da ajuda `evo_area_rel` coerente com o 5.7.1.
+
+Novo, app/nbr12721.py:
+- Tabela 1: áreas real e equivalente e composição de cada projeto-padrão (GI sem área equivalente na norma).
+- 5.7.3: faixas dos coeficientes médios; o evolutivo AVISA (não bloqueia) coeficiente fora da faixa, porque o 5.7.2 admite outro valor demonstrado.
+- 8.3.5: dez itens fora do CUB; o evolutivo avisa quando a base do custo é o CUB e as parcelas não foram declaradas.
+- NBR 14653-2:2011, 8.3.1.1.3: C = [CUB + (OE + OI + (OFe − OFd))/S]·(1+A)(1+F)(1+L). O sinal de OFd foi conferido na
+  imagem da página, porque a extração de texto embaralhou a fórmula. Endpoint POST /api/nbr12721/custo-unitario (ainda sem tela).
+- Assistente de projeto-padrão (GET /api/nbr12721/projetos): sugere pelo tipo, pavimentos e quartos; o padrão B/N/A
+  é escolhido pelos acabamentos (8.2.1), resumidos com palavras próprias a partir da Tabela 2.
+Evidência: pytest 455 passed, 24 skipped; node 71/71; e2e tests/e2e/evolutivo_12721.py em 320, 390 e 1366 px sem falhas;
+e2e evolutivo_v51.py segue sem falhas.

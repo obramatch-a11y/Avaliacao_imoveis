@@ -86,3 +86,6 @@ Incorporados %AS, origens dos dados e novas abas de Excel, navegação de ativid
 - Tratamento por fatores corrigido contra a NBR 14653-2:2011 (Anexo B.3, Tabela 3 itens 2 e 4, B.2.2, Tabela 5). A citação '±30 % (8.2.1.4)' não existia na norma.
 - Novo app/nbr14653_3.py (rural, 14653-3:2019), testado com o exemplo resolvido da própria norma.
 - Detalhes em VALIDACAO_NORMAS.md. Nenhum PDF de norma versionado.
+
+## 15/12/2026 · NBR 12721 no evolutivo
+- Avisos do CUB sem as parcelas do 8.3.5 e do coeficiente fora do 5.7.3; assistente de projeto-padrão; fórmula 8.3.1.1.3 da 14653-2 (API). Ver VALIDACAO_NORMAS.md.

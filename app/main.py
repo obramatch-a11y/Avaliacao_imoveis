@@ -735,6 +735,23 @@ async def api_fatores(corpo: dict = Body(...)):
         return JSONResponse({"erro": str(e)}, status_code=422)
 
 
+@app.get("/api/nbr12721/projetos")
+async def api_12721_projetos(tipo: str, pavimentos: int | None = None, dormitorios: int | None = None):
+    from app.nbr12721 import sugerir_projeto
+    return {"candidatos": sugerir_projeto(tipo, pavimentos, dormitorios)[:3],
+            "nota": "Sugestão pela Tabela 1 da NBR 12721. O padrão B/N/A se decide pelos acabamentos (8.2.1); o enquadramento é do avaliador."}
+
+
+@app.post("/api/nbr12721/custo-unitario")
+async def api_12721_custo(corpo: dict = Body(...)):
+    from app.nbr12721 import custo_unitario_construcao
+    try:
+        c = custo_unitario_construcao(**{k: float(v) for k, v in corpo.items() if v not in (None, "")})
+    except (TypeError, ValueError) as e:
+        return JSONResponse({"erro": str(e)}, status_code=422)
+    return {"custo_unitario": c, "formula": "C = [CUB + (OE + OI + (OFe − OFd))/S]·(1+A)(1+F)(1+L) — NBR 14653-2:2011, 8.3.1.1.3"}
+
+
 @app.post("/api/custos/evolutivo")
 async def api_evolutivo(corpo: dict = Body(...)):
     from app.custos import evolutivo
