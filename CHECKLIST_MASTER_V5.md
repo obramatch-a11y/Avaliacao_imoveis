@@ -45,3 +45,8 @@
 |Aud. matemática independente (racionais exatos)|[X]|tests/test_auditoria_independente.py|Cobre BDI, Ross/Heidecke, evolutivo e planilha Orça. Não cobre adequação normativa dos parâmetros|
 |Lab. validação cruzada e bootstrap|[~]|tests/test_laboratorio_v51.py, tests/e2e/laboratorio_cv.py|CV na tela do Laboratório (4 larguras). Bootstrap sem tela. Sem Box-Cox nem validação espacial|
 |Evolutivo na tela (origem, bloqueio, sensibilidade)|[X]|tests/e2e/evolutivo_v51.py (320, 390, 768, 1366 px)|—|
+
+## 15/12/2026 · Conferência com as normas fornecidas
+- Tratamento por fatores corrigido contra a NBR 14653-2:2011 (Anexo B.3, Tabela 3 itens 2 e 4, B.2.2, Tabela 5). A citação '±30 % (8.2.1.4)' não existia na norma.
+- Novo app/nbr14653_3.py (rural, 14653-3:2019), testado com o exemplo resolvido da própria norma.
+- Detalhes em VALIDACAO_NORMAS.md. Nenhum PDF de norma versionado.
