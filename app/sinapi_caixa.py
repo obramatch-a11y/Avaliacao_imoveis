@@ -1,4 +1,5 @@
 """Leitura seletiva de Referência SINAPI XLSX. Não executa fórmulas nem extrai arquivos no disco."""
+from functools import lru_cache
 import asyncio
 import hashlib
 import io
@@ -19,7 +20,7 @@ router = APIRouter(prefix="/api/custos/caixa")
 UFS = "AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split()
 REGIMES = {"SD": "SEM DESONERACAO", "CD": "COM DESONERACAO", "SE": "SEM ENCARGOS SOCIAIS"}
 MAX_BYTES = 32 * 1024**2
-VERSION = "referencia-1"
+VERSION = "referencia-2"
 gate = asyncio.Lock()
 _cache = {}
 
@@ -105,6 +106,14 @@ def rows(book, sheet):
                 del row.getparent()[0]
 
 
+@lru_cache(maxsize=1024)
+def adjacent(col):
+    check(re.fullmatch("[A-Z]{1,3}",col),"Coluna inválida.")
+    if col.endswith("Z"):
+        return (adjacent(col[:-1]) if len(col)>1 else "A")+"A"
+    return col[:-1]+chr(ord(col[-1])+1)
+
+
 def table(book, sheet, month):
     iterator = rows(book, sheet)
     expected = month[5:] + "/" + month[:4]
@@ -129,6 +138,7 @@ def table(book, sheet, month):
             check(len(mapping) == sum(x in UFS for x in line.values()) and mapping, "Colunas de UF ambíguas.")
             if sheet.startswith("C"):
                 check(all("CUSTO" in normalized(row.get(c)) for c in mapping.values()), "Coluna de custo deslocada.")
+                check(all(row.get(adjacent(c)) == "%AS" for c in mapping.values()), "Coluna %AS não reconhecida.")
             return iterator, mapping
         previous = row
     raise ValueError("Cabeçalho não reconhecido.")
@@ -153,7 +163,16 @@ def references(book, sheet, month, states):
         check(code.isdigit() and int(code) and code not in seen and r.get("C") and r.get("D"),
               f"Registro incompleto ou repetido em {sheet} ({code[:16]}).")
         seen.add(code)
-        yield code, r["C"], r["D"], r.get("A", ""), [price(r.get(cols[u])) for u in states]
+        shares = []
+        if sheet.startswith("C"):
+            for u in states:
+                raw = r.get(adjacent(cols[u]))
+                value = None if raw in (None,"","-") else float(raw)
+                check(value is None or math.isfinite(value), "Percentual inválido.")
+                shares.append(value)
+        else:
+            shares = [None]*len(states)
+        yield code, r["C"], r["D"], r.get("A", ""), [price(r.get(cols[u])) for u in states], shares
     check(seen, "Sem registros.")
 
 
@@ -168,7 +187,7 @@ def extract(data, month, state, regime, kind):
                 check(math.isfinite(coef) and coef >= 0 and r["B"].isdigit() and r["D"].isdigit(), "Item analítico inconsistente.")
                 result.append([r["B"], r["C"], r["D"], coef])
         return result
-    return [[code, desc, unit, group, costs[0]] for code, desc, unit, group, costs in
+    return [[code, desc, unit, group, costs[0], shares[0]] for code, desc, unit, group, costs, shares in
             references(book, kind+regime, month, [state])]
 
 
@@ -179,6 +198,8 @@ async def download(month):
         return _cache[month][1:]
     async with httpx.AsyncClient(timeout=35, follow_redirects=False) as client:
         async with client.stream("GET", address) as res:
+            if res.status_code in (301,302,307,308) and res.headers.get("location")==address:
+                raise HTTPException(503,"A CAIXA redirecionou para o mesmo endereço. Tente baixar o ZIP ou use o cache.")
             if res.status_code != 200:
                 raise HTTPException(503, f"CAIXA retornou HTTP {res.status_code}. Confira o portal de downloads.")
             buf = bytearray()
@@ -222,7 +243,7 @@ async def api(request: Request, competencia: str, uf: str, regime: str, tipo: st
                     hash=sha, obtido=stamp, versao=VERSION, url=address if not manual else None,
                     registros=records),headers={"ETag":etag,"Cache-Control":"no-store"})
             return await asyncio.to_thread(run)
-        except httpx.HTTPError as exc:
+        except (httpx.HTTPError,ImportError) as exc:
             raise HTTPException(503, "Falha de comunicação com a CAIXA.") from exc
         except HTTPException:
             raise

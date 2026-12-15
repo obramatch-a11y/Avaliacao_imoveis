@@ -29,3 +29,7 @@ Em Chromium isolado com o CSS do Orça, um ensaio sintético de duas unidades a 
 - [Autodesk](https://help.autodesk.com/cloudhelp/ENU/Build-Cost/files/budgets-and-contracts/Cost_Budget_Code_Setup.html), [Procore](https://support.procore.com/faq/what-fields-are-in-an-estimate-and-how-are-they-calculated), [CostX](https://www.rib-software.com/pdf/en/rib-costx-brochure.pdf#page=4) e [referência do TRF2 ao Volare](https://trf2.jus.br/sites/default/publico/2026-04/ter-volare.pdf#page=2) serviram para identificar escopos de orçamento e comparação. Sem reprodução de bases privadas ou alegação de superioridade. Compor 90 e TCPO demandam fontes mais completas.
 
 Permanecem pendentes a ligação direta a arquivos analíticos nacionais da CAIXA, reconciliação dimensional e tributária, múltiplos grupos de BDI dentro da mesma proposta, planilhas analíticas com fórmulas, PDF dedicado, cotações, fornecedores, cronograma e curva S.
+
+## Conferência do Excel em 15/12/2026
+
+O arquivo baixado em tests/e2e/sinapi_v5.py contém as abas ABC de serviços, ABC de insumos, Abertura, Conferência e Aceites. O Excel também registra fontes e, quando há dados, pendências e cenários de BDI. As abas complementares representam o cálculo no momento da exportação. Apenas a multiplicação do orçamento sintético é uma fórmula dinâmica. Para recalcular a decomposição após alterações, gerar outra planilha no sistema. Não somar a coluna de auxiliares com a de insumos.

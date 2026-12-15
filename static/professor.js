@@ -218,7 +218,7 @@
     function lock() {
       id = key = salt = record = state = null;
       host.innerHTML =
-        '<h2>ObraMatch Professor</h2><p>Curso livre · três aulas interativas e orientação local por comandos. A prática PRESS acima permanece separada. O caderno do Professor é cifrado neste navegador. Guarde o identificador e a frase secreta. Eles são independentes do Google e não há recuperação de senha.</p><p role="alert"></p><form><label>Identificador pessoal<input name="student" required maxlength="64" autocomplete="off"></label><label>Frase secreta (mínimo 12 caracteres)<input name="secret" type="password" minlength="12" required autocomplete="off"></label><button>Abrir caderno</button><button value="new">Criar caderno</button></form>';
+        '<h2>ObraMatch Professor</h2><p>Curso livre · três aulas interativas e orientação local por comandos. A prática PRESS tem registro separado neste navegador. O caderno do Professor é cifrado neste navegador. Guarde o identificador e a frase secreta. Eles são independentes do Google e não há recuperação de senha.</p><p role="alert"></p><form><label>Identificador pessoal<input name="student" required maxlength="64" autocomplete="off"></label><label>Frase secreta (mínimo 12 caracteres)<input name="secret" type="password" minlength="12" required autocomplete="off"></label><button>Abrir caderno</button><button value="new">Criar caderno</button></form>';
       const form = q("form");
       form.onsubmit = async (ev) => {
         ev.preventDefault();

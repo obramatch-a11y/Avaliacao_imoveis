@@ -90,12 +90,13 @@
     return result;
   }
   function describe(data) {
-    return data.registros.map(([code, desc, unit, group, price]) => ({
+    return data.registros.map(([code, desc, unit, group, price, share]) => ({
       code,
       desc,
       unit,
       group,
       price,
+      share,
     }));
   }
   window.sinapiV5 = (root, ufs, read) => {
@@ -226,6 +227,13 @@
                   esc(r.desc) +
                   "<br>" +
                   esc(r.group) +
+                  (p.tipo === "C" && r.price && r.share != null
+                    ? " · Parcela com preços atribuídos de SP (%AS) " +
+                      r.share.toLocaleString("pt-BR", {
+                        style: "percent",
+                        maximumFractionDigits: 3,
+                      })
+                    : "") +
                   "</article>",
               )
               .join("");
@@ -286,6 +294,9 @@
                 url: data.url,
                 versao: data.versao,
                 manual: !!file,
+                shares: Object.fromEntries(
+                  [...selected.values()].map((r) => [r.code, r.share]),
+                ),
               };
               form.closest("details").open = true;
               if (data.url) form.requestSubmit();

@@ -21,4 +21,4 @@ Em PE, SD, novembro de 2026, código 104658, o custo publicado é 169,53 por m²
 
 ## Limitações externas
 
-Consultas a outubro, setembro, agosto, julho e janeiro de 2026, dezembro e junho de 2025 retornaram redirecionamento repetido no ambiente. A repetição de novembro também recebeu HTTP 302. Isso não prova ausência de boletim. Não homologados outros layouts, retificações reais, descoberta automática da última competência ou processamento em produção no Render. Falta expor a participação %AS e conferir as notas de atribuição de preços de SP por composição.
+Consultas a outubro, setembro, agosto, julho e janeiro de 2026, dezembro e junho de 2025 retornaram redirecionamento repetido no ambiente. A repetição de novembro também recebeu HTTP 302. Isso não prova ausência de boletim. Não homologados outros layouts, retificações reais, descoberta automática da última competência ou processamento em produção no Render. A parcela %AS foi conferida por célula em CSD, CCD e CSE e exibida na consulta e nas propostas. Em PE, CSD, 4.241 das 8.550 composições com preço registram participação não nula de preços de SP. Verificar a pertinência local antes de adotar o custo.

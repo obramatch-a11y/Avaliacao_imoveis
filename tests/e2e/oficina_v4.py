@@ -52,10 +52,10 @@ with TemporaryDirectory() as folder, sync_playwright() as p:
  t.fill('[name=answer]','16')
  t.select_option('[name=essential]','Sim')
  t.click('.oficina form button')
- assert '7/10' in t.locator('.oficina > p[role=status]').inner_text()
+ assert '7/10' in t.locator('.practice p[role=status]').inner_text()
  t.select_option('[name=essential]','Não')
  t.click('.oficina form button')
- assert '10/10' in t.locator('.oficina > p[role=status]').inner_text()
+ assert '10/10' in t.locator('.practice p[role=status]').inner_text()
  t.evaluate("IE.ir('diagnostico')")
  t.fill("[name=date]","2026-01-01")
  for k in ["where","sign","proof","cause","prognosis","specialist","test","next"]:

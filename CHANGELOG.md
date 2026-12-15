@@ -35,3 +35,7 @@ Adicionados Orça, Diagnóstico, pesquisa por competência, investigação de FC
 ## V5 · desenvolvimento
 
 Laboratório de regressão, busca lexical, leitura seletiva SINAPI, boletins CUB, orçamento analítico e ABC, cenários de BDI, tutor local e casos simulados. Revisão normativa dirigida. Sem publicação.
+
+### V5 · conferência de custos e acesso ao ensino
+
+Incorporados %AS, origens dos dados e novas abas de Excel, navegação de atividades e modos de orientação. A classificação ABC é configurável. A exportação não autoriza substituir o custo publicado pelo resultado de uma decomposição.

@@ -45,4 +45,8 @@ Prioridade seguinte é confrontar recortes e boletins com originais de PE e AL d
 
 Checkpoint anterior recuperável b3dca3034d5bae812e59abdaec17107c90fcb24c no PR 2. Base main e /versao consultados em 4c21cf7. Consultar git log -1 e git diff --stat b3dca30..HEAD para identificar a revisão e os arquivos desta entrega. Não substituir a árvore inteira pela cópia local, que contém apenas arquivos selecionados via conector. Preservar as pastas dos projetos e não versionar PDFs privados.
 
-Executar pytest nos testes recuperados, node --test tests/*.cjs e tests/e2e/v5.py com servidor local na porta 8835. Para o ZIP oficial seguir VALIDACAO_SINAPI.md. Próxima tarefa é verificar o download de uma segunda competência, manter rejeição explícita de redirecionamento circular e conferir %AS. O restante está em CHECKLIST_MASTER_V5.md.
+Executar pytest nos testes recuperados, node --test tests/*.cjs e tests/e2e/v5.py com servidor local na porta 8835. Para o ZIP oficial seguir VALIDACAO_SINAPI.md. Próxima tarefa é verificar o download de uma segunda competência, manter rejeição explícita de redirecionamento circular e conferir retificações. O restante está em CHECKLIST_MASTER_V5.md.
+
+### Segundo checkpoint V5
+
+Primeiro commit V5 no PR 2 · 94c6df89443befda82e750b21d4406e55a0a6b0b. O incremento seguinte confere %AS com o arquivo de novembro, exporta abas de análise no Excel e integra os modos de orientação e a navegação da Academia. Bateria recuperada de 77 testes Python e 64 Node, ensaios Chromium v5.py e sinapi_v5.py. Não há confirmação de carga horária nem de publicação. Arquivos temporários de desenvolvimento e exemplares normativos ficam fora da árvore remota.

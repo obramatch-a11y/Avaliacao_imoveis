@@ -187,6 +187,56 @@
           }
         }),
     );
+    const help = {
+      diagnostico: [
+        "Comece pelo que foi observado",
+        "Registre o ambiente e a extensão do dano. Descreva evidências antes de formular hipóteses. Guarde a fotografia original.",
+        "Vincule cada recuperação ao registro da vistoria e confronte o valor com a depreciação antes de adotá-lo.",
+      ],
+      referencias: [
+        "Escolha a referência adequada",
+        "Use o IBGE para comparar indicadores, o CUB para projetos-padrão e o Orça para pesquisar composições da CAIXA.",
+        "A competência filtra o período publicado. Verifique a origem dos rótulos, o regime e a compatibilidade das datas do FC.",
+      ],
+      orca: [
+        "Do quantitativo à confirmação",
+        "Primeiro cole os serviços na planilha. Depois escolha a UF, o mês e os encargos em SINAPI CAIXA. Confirme cada serviço após conferir unidade e especificações.",
+        "Confira a versão pelo hash do arquivo. Compare custo publicado, abertura dos auxiliares e preços indisponíveis antes de simular o BDI.",
+      ],
+      academia: [
+        "Escolha uma atividade",
+        "Entre no Professor para estudar teoria e exemplos. Na prática PRESS, calcule o erro de exclusão. No escritório, resolva uma demanda simulada.",
+        "O caderno do Professor é local e cifrado. Práticas avulsas e casos não compõem uma certificação profissional.",
+      ],
+    }[IE.atual];
+    if (help) {
+      const bar = document.createElement("div"),
+        guide = document.createElement("div");
+      guide.className = "mode-guide";
+      bar.className = "office-mode";
+      bar.innerHTML =
+        '<label>Modo de trabalho<select aria-label="Modo de trabalho"><option>Aprendiz</option><option>Profissional</option><option>Especialista</option></select></label>';
+      const select = bar.querySelector("select");
+      select.value = localStorage.getItem("om-view-mode") || "Profissional";
+      function apply() {
+        const expert = select.value === "Especialista";
+        root.dataset.mode = select.value;
+        guide.hidden = select.value === "Profissional";
+        guide.innerHTML =
+          "<b>" +
+          (expert ? "Conferência técnica" : help[0]) +
+          "</b><br>" +
+          help[expert ? 2 : 1];
+        if (IE.atual === "orca" && expert && root.querySelector("#caixa-v5"))
+          root.querySelector("#caixa-v5").open = true;
+      }
+      select.onchange = () => {
+        localStorage.setItem("om-view-mode", select.value);
+        apply();
+      };
+      root.querySelector("h1").after(bar, guide);
+      apply();
+    }
     return root;
   }
   const data = () => (IE.P.oficina ??= { reports: [], samples: [] });
@@ -389,6 +439,13 @@
                         (r.price ? money(r.price) : "—") +
                         " · " +
                         e(r.reason) +
+                        (r.price && b.caixa?.shares?.[r.code] != null
+                          ? " · Preços atribuídos de SP (%AS) " +
+                            b.caixa.shares[r.code].toLocaleString("pt-BR", {
+                              style: "percent",
+                              maximumFractionDigits: 3,
+                            })
+                          : "") +
                         (r.ok
                           ? ' <button data-i="' +
                             i +
@@ -685,6 +742,9 @@
           "SHA256 texto",
           "Importação",
           "Ocorrência",
+          "Parcela SP (fração)",
+          "Justificativa",
+          "SHA-256 original",
         ],
         ...lines.map((l) => {
           const r = l.options.find((x) => x.code === l.accepted);
@@ -705,6 +765,9 @@
             b.hash,
             b.at,
             d.reports[b.report]?.sign,
+            b.caixa?.shares?.[r?.code],
+            r?.rationale,
+            b.originalRefs,
           ];
         }),
       ]);
@@ -754,8 +817,41 @@
                   "Endereço",
                   "SHA-256 do texto",
                   "Importação",
+                  "SHA-256 original",
+                  "Layout",
+                  "Obtenção",
                 ],
-                linhas: [[b.uf, b.month, b.regime, b.url, b.hash, b.at]],
+                linhas: [
+                  [
+                    b.uf,
+                    b.month,
+                    b.regime,
+                    b.url,
+                    b.hash,
+                    b.at,
+                    b.originalRefs,
+                    b.caixa?.versao,
+                    b.caixa?.obtido,
+                  ],
+                ],
+              },
+              ...window.planilhasAnaliticas(b),
+              {
+                nome: "Aceites",
+                cabecalho: [
+                  "Código",
+                  "Descrição original",
+                  "Parcela SP (fração)",
+                  "Justificativa de equivalência",
+                ],
+                linhas: lines
+                  .filter((l) => l.accepted)
+                  .map((l) => [
+                    l.accepted,
+                    l.desc,
+                    b.caixa?.shares?.[l.accepted],
+                    l.options.find((o) => o.code === l.accepted)?.rationale,
+                  ]),
               },
             ],
           }),
@@ -937,7 +1033,7 @@
         (number(x.answer) === (2 * r) ** 2 ? 7 : 0) +
         (x.essential === "Não" ? 3 : 0);
       localStorage.setItem(key + "grade", String(grade));
-      root.querySelector("[role=status]").textContent =
+      root.querySelector(".practice [role=status]").textContent =
         grade +
         "/10 · " +
         (grade > 7 ? "Prática concluída. " : "Revise e tente novamente. ") +
@@ -957,7 +1053,37 @@
       localStorage.removeItem(key + "grade");
       IE.render();
     };
-    window.professor?.(root);
-    window.casosV5?.(root);
+    const title = root.querySelector("h1");
+    title.textContent = "Academia ObraMatch";
+    const nav = document.createElement("div");
+    nav.className = "learning-nav";
+    nav.setAttribute("role", "group");
+    nav.setAttribute("aria-label", "Atividades");
+    const press = [...root.children].slice(
+      [...root.children].indexOf(root.querySelector("a")),
+    );
+    const practice = document.createElement("section");
+    practice.className = "practice";
+    practice.append(...press);
+    root.append(nav, practice);
+    window.professor(root);
+    window.casosV5(root);
+    const sections = [
+      practice,
+      root.querySelector(".omprof"),
+      root.querySelector(".casos-v5"),
+    ];
+    ["Prática PRESS", "Professor", "Escritório virtual"].forEach((label, i) => {
+      const btn = document.createElement("button");
+      btn.textContent = label;
+      btn.onclick = () => {
+        sections.forEach((section, j) => {
+          section.hidden = i !== j;
+          nav.children[j].setAttribute("aria-pressed", String(i === j));
+        });
+      };
+      nav.append(btn);
+    });
+    nav.firstChild.click();
   });
 })();

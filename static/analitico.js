@@ -249,8 +249,163 @@
       total: safe(priced.reduce((s, r) => s + r.sale, 0)),
     };
   }
+  function sheets(budget) {
+    const state = budget.analitico || { a: 80, b: 95, scenarios: [] };
+    const rows = services(budget.lines),
+      tabs = [];
+    const add = (nome, cabecalho, linhas) =>
+      tabs.push({ nome, cabecalho, linhas });
+    const curve = (name, items) =>
+      add(
+        name,
+        [
+          "Código",
+          "Descrição",
+          "Unidade",
+          "Quantidade",
+          "Unitário",
+          "Total",
+          "Peso (%)",
+          "Acumulado (%)",
+          "Classe",
+          "Fim A (%)",
+          "Fim B (%)",
+        ],
+        abc(items, state.a, state.b).map((r) => [
+          r.code,
+          r.name,
+          r.unit,
+          r.qty,
+          r.price,
+          r.total,
+          r.pct,
+          r.acc,
+          r.group,
+          state.a,
+          state.b,
+        ]),
+      );
+    const issues = budget.lines.flatMap((l, i) =>
+      l.accepted
+        ? []
+        : [
+            [
+              i + 1,
+              l.desc,
+              l.rejected ? "Rejeitado" : "Pendente",
+              l.options.map((o) => o.code + " · " + o.reason).join(" | ") ||
+                "Sem candidato",
+            ],
+          ],
+    );
+    if (rows.length) curve("ABC de serviços", rows);
+    if (state.recipe && rows.length) {
+      try {
+        const { resources, pending, breakdown } = decompose(
+          state.recipe.text,
+          rows,
+        );
+        for (const code of pending)
+          issues.push([
+            null,
+            code,
+            "Sem abertura",
+            "Não incluído no ABC de insumos",
+          ]);
+        curve("ABC de insumos", resources);
+        add(
+          "Abertura",
+          [
+            "Serviço",
+            "Nível",
+            "Tipo",
+            "Componente",
+            "Descrição",
+            "Unidade",
+            "Coeficiente",
+            "Quantidade expandida",
+            "Unitário",
+            "Custo de insumo",
+            "Subtotal auxiliar (não somar)",
+          ],
+          breakdown.flatMap((r) =>
+            r.trace.map((t) => [
+              r.code,
+              t.depth,
+              t.type,
+              t.code,
+              t.name,
+              t.unit,
+              t.coef,
+              t.qty,
+              t.price,
+              t.branch ? null : t.extended,
+              t.branch ? t.extended : null,
+            ]),
+          ),
+        );
+        add(
+          "Conferência",
+          ["Código", "Direto", "Decomposto", "Diferença", "Origem", "Memória"],
+          breakdown.map((r) => [
+            r.code,
+            r.total,
+            r.computed,
+            r.difference,
+            state.recipe.origin,
+            state.recipe.basis,
+          ]),
+        );
+      } catch (e) {
+        issues.push([null, "Composições", "Revisar abertura", e.message]);
+      }
+    }
+    if (state.scenarios?.length) {
+      const data = [];
+      for (const x of state.scenarios) {
+        try {
+          const s = scenario(rows, x);
+          data.push([
+            x.title,
+            x.scope === "*"
+              ? "Todos"
+              : rows.find((r) => String(r.id) === x.scope)?.code,
+            ...Object.keys(inputs).map((k) => value(x[k], k, true)),
+            100 * s.rate,
+            s.total,
+            x.basis,
+          ]);
+        } catch (e) {
+          issues.push([null, x.title, "Revisar BDI", e.message]);
+        }
+      }
+      add(
+        "Cenários BDI",
+        [
+          "Cenário",
+          "Escopo",
+          ...Object.keys(inputs).map((k) => k + " (%)"),
+          "BDI (%)",
+          "Venda dos confirmados",
+          "Justificativa",
+        ],
+        data,
+      );
+    }
+    if (issues.length)
+      add("Pendências", ["Linha", "Serviço", "Situação", "Motivo"], issues);
+    return tabs;
+  }
   if (typeof window === "undefined") {
-    module.exports = { header, abc, bdi, services, decompose, scenario };
+    module.exports = {
+      header,
+      abc,
+      bdi,
+      services,
+      decompose,
+      scenario,
+      sheets,
+    };
     return;
   }
   const format = (n, p = 3) =>
@@ -281,6 +436,7 @@
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
+  window.planilhasAnaliticas = sheets;
   window.analitico = function (root, b, save) {
     const esc = window.IE.u.esc,
       host = document.createElement("section");

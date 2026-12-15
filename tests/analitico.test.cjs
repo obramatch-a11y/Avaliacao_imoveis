@@ -122,3 +122,20 @@ test("recusa auxiliar sem origem", () =>
     () => decompose(header + "\n01;auxiliar;03;B;m;2;", accepted),
     /Falta/,
   ));
+
+require("node:test")("Abas de orçamento parcial, sem preço inventado", () => {
+  const { sheets } = require("../static/analitico.js"),
+    assert = require("node:assert/strict");
+  const lines = [
+    { desc: "Sem preço", options: [] },
+    {
+      desc: "Ensaio",
+      accepted: "X",
+      qty: 2,
+      options: [{ code: "X", unit: "m", ok: true, price: 3 }],
+    },
+  ];
+  const tabs = sheets({ lines });
+  assert.equal(tabs.find((t) => t.nome === "ABC de serviços").linhas[0][5], 6);
+  assert.equal(tabs.find((t) => t.nome === "Pendências").linhas.length, 1);
+});

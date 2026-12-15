@@ -49,4 +49,12 @@ with sync_playwright() as p:
  t.click('#cost-graph button')
  print(t.locator('#recipe-report').inner_text()[:320])
  assert t.locator('#recipe-report').inner_text().strip()
+ from zipfile import ZipFile
+ with t.expect_download() as event:
+  t.click("#excel")
+ with ZipFile(event.value.path()) as z:
+  wb=z.read('xl/workbook.xml').decode()
+  for tab in ['ABC de serviços','ABC de insumos','Abertura','Conferência','Aceites']:
+   assert tab in wb,wb
+ assert "169,53" in t.locator("#cost-graph").locator("..").inner_text()
  print('PASS')
