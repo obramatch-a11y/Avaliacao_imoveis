@@ -123,3 +123,7 @@ Base 77d9e13, branch v5.1/e1-claude-sync (PR #4). Sem merge ou deploy. Pytest co
 - **SP**: novo `AdaptadorSP` (página de download do Boletim Econômico; a página repete o mesmo arquivo em dois links, prefere o com `filename=`). O PDF não tem coordenadas, então `ler_layout` lê o texto em modo layout, ancorado no cabeçalho de coluna, só para projetos não resolvidos por coordenada, com aviso de conferência humana. R8-N de jan a nov/2026 igual à série oficial do Sinduscon-SP, 11 de 11.
 - Fixtures: tests/fixtures/cub/CE.json e SP.json (fragmentos + SHA-256, sem PDFs). Detalhes e limite do regime do SP em VALIDACAO_CUB.md.
 - Ainda bloqueados: cub.org.br (RN, PI, MA, SE), Sinduscon-MG e Sinduscon-PE (www), PNCP.
+
+## 15/12/2026 · CUB real de PE
+- `AdaptadorPE`: id sequencial (dez/2025 = 90 … nov/2026 = 101) só como pista; competência sempre conferida no PDF. 11 de 11 competências lidas; fixtures PE.json (abr) e PE-2026-11.json. MG: só captura de tela do André (R8-N 2.575,15), não testado até haver o PDF.
+

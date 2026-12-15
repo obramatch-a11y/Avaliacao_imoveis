@@ -501,3 +501,16 @@ def test_sp_auditoria_recusa_desonerado_e_competencia_errada():
 
 def test_registro_sp_e_ce_sao_adaptadores_proprios():
     assert type(ad.REGISTRO["SP"]).__name__ == "AdaptadorSP" and type(ad.REGISTRO["CE"]).__name__ == "AdaptadorCE"
+
+
+def test_pe_id_sequencial_e_competencia_conferida_no_pdf():
+    a = ad.AdaptadorPE()
+    assert [a.id_do_mes(c) for c in ("2025-12", "2026-01", "2026-04", "2026-11", "2027-01")] == [90, 91, 94, 101, 103]
+    with pytest.raises(LookupError):
+        a.id_do_mes("2025-11")
+    assert type(ad.REGISTRO["PE"]).__name__ == "AdaptadorPE"
+    # id que aponta para o mês errado: o PDF diz outra competência e é recusado
+    outro = pdf(tabela({("R-8", "BAIXO"): 1900.0, ("R-8", "NORMAL"): 2100.0, ("R-8", "ALTO"): 2500.0}),
+                cabecalho=("Sinduscon-PE", "CUB/m2 NBR 12.721 Outubro/2026 sem desoneração"))
+    with pytest.raises(ValueError, match="Competência"):
+        a.interpretar(outro, "2026-11")

@@ -700,10 +700,31 @@ def status_ufs(testadas: set | None = None) -> list[dict]:
     return linhas
 
 
+class AdaptadorPE(AdaptadorCUB):
+    """Sinduscon-PE: /cub/download/<id>/cubSemDeson, com id sequencial (dez/2025 = 90, jan/2026 = 91, ... nov/2026 = 101,
+    medido em 15/12/2026). O id só é a PISTA: a competência é sempre conferida no texto do PDF (auditar), então um
+    id que mude de ritmo falha em vez de entregar o mês errado."""
+    uf, entidade, formato = "PE", "Sinduscon-PE", "pdf"
+    fonte = "https://www.sindusconpe.com.br/cub"
+    BASE = "https://www.sindusconpe.com.br/cub/download/{id}/cubSemDeson"
+    ID_DEZ_2025 = 90
+
+    def id_do_mes(self, competencia):
+        ano, mes = (int(x) for x in competencia.split("-"))
+        n = (ano - 2025) * 12 + mes - 12
+        if n < 0:
+            raise LookupError("Sinduscon-PE: ids conhecidos só a partir de 2025-12.")
+        return self.ID_DEZ_2025 + n
+
+    async def localizar(self, client, competencia):
+        return self.BASE.format(id=self.id_do_mes(competencia))
+
+
 def registrar_padrao():
     from app import cub
-    for uf in sorted(cub.CBIC_UFS):
+    for uf in sorted(cub.CBIC_UFS - {"PE"}):
         registrar(AdaptadorCBIC(uf))
+    registrar(AdaptadorPE())
     # fontes próprias com nome de arquivo conhecido (a página lista, o adaptador escolhe pelo nome)
     registrar(AdaptadorPorPagina("BA", "Sinduscon-BA", FONTES_OFICIAIS["BA"], casa_ba))
     registrar(AdaptadorPorPagina("PR", "Sinduscon-PR", "https://sindusconpr.com.br/tabela-completa-370-p", casa_pr))

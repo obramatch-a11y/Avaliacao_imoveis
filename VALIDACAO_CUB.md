@@ -46,7 +46,7 @@ Contrato em `app/cub_adaptadores.py`: `AdaptadorCUB.buscar(uf, competencia) -> B
 |MT|a pesquisar|pdf|sim (CBIC)|não||
 |PA|a pesquisar|pdf|sim (CBIC)|não||
 |PB|a pesquisar|pdf|sim (CBIC)|não|O CUB da Paraíba é divulgado pelo Sinduscon-JP (João Pessoa). Conferir o nome da entidade no PDF antes de usar o adaptador|
-|PE|https://www.sindusconpe.com.br/cub|pdf|sim (CBIC)|não|2 competências do R8 transcritas à mão (jan e abr/2026). Fonte própria legada em cub.py|
+|PE|https://www.sindusconpe.com.br/cub|pdf|sim (próprio, id sequencial)|sim|Fixtures reais de abr/2026 (PE.json) e nov/2026 (PE-2026-11.json). 11 de 11 competências de 2026 lidas em 15/12/2026. Ver seção abaixo|
 |PI|a pesquisar|pdf|sim (CBIC)|não||
 |PR|https://sindusconpr.com.br/tabela-completa-370-p|pdf|sim (página)|não|Arquivos com nomes irregulares (2026-10-Tabela-CUB.pdf, 2026-8-Tabela-CUB-m2.pdf). Layout em 3 blocos reproduzido em teste sintético. Falta PDF real|
 |RJ|a pesquisar|pdf|sim (CBIC)|não||
@@ -112,3 +112,12 @@ Sinduscon-CE e Sinduscon-SP passaram a responder na sessão. Baixados e lidos pe
 **Regime do SP, limite.** O PDF "sem desoneração" **não declara o regime no texto**; o desonerado traz "(desonerado)" no título e encargos de 160,31 % (contra 176,74 %). O regime é provado pela página de origem, pela ausência do marcador e pelo casamento com a série. Isso fica registrado em `avisos` do boletim. Se o Sinduscon-SP mudar o nome da página, o adaptador falha em vez de adivinhar.
 
 **Ainda sem acesso nesta sessão:** cub.org.br (CBIC), Sinduscon-MG e Sinduscon-PE (www). RN, PI, MA e SE, que dependem do cub.org.br, seguem sem fixture real.
+
+## 15/12/2026 · PE lido nas fontes oficiais
+
+`https://www.sindusconpe.com.br/cub/download/<id>/cubSemDeson`: id sequencial, dez/2025 = 90, jan/2026 = 91, …, nov/2026 = 101 (conferido pela competência impressa em cada PDF, 12 arquivos). O adaptador `AdaptadorPE` usa o id só como pista e recusa o arquivo se a competência impressa for outra. **11 de 11 competências de 2026**, 19 projetos cada, baixo < normal < alto no R-8 em todas. Jan e abr batem com as transcrições antigas (1.853,51 / 2.116,15 / 2.583,05 e 1.934,61 / 2.182,65 / 2.680,02). Nov/2026 conferido com `pdftotext -layout`: R-8 B 1.992,13, N 2.264,50, A 2.778,31 (emissão 09/12/2026). Ago e set repetem o R8-B (1.979,73): é o que o PDF imprime, não erro de leitura.
+
+**Regime do PE, limite.** O PDF não declara o regime no texto; o regime vem do próprio endereço (`cubSemDeson`) e da ausência de marcador de desoneração.
+
+## MG: só captura de tela (15/12/2026)
+O PDF de nov/2026 do Sinduscon-MG não foi baixado (o servidor de origem devolve 403 ao ambiente). Existe apenas uma captura de tela do arquivo aberto no celular do André: emissão 07/12/2026, R-8 B 2.265,94 / N 2.575,15 / A 3.161,06, igual ao mostrado pelo Buscador SINAPI. **Não conta como testado**: sem o arquivo não há hash nem teste do leitor. O PDF traz 15 padrões (R-1, PP-4, R-8, PIS, R-16, CAL-8, CSL-8, CSL-16, RP1Q, GI), sem R-16 baixo nem PP-4 alto.

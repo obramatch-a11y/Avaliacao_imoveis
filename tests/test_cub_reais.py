@@ -29,3 +29,11 @@ def test_r8(uf, esperado):
         dados = ler_colunas(frags)
         assert [dados.projetos["R8-"+k] for k in "BNA"] == esperado
         assert dados.paginas["R8-N"] == (4 if uf == "AL" else 1)
+
+
+def test_pe_novembro_2026_r8():
+    """Segunda fixture de PE (nov/2026, id 101); a de abril (id 94) segue em test_r8."""
+    ref = json.loads((Path(__file__).parent / "fixtures" / "cub" / "PE-2026-11.json").read_text())
+    dados = ler_colunas(ref["fragmentos"])
+    assert [dados.projetos["R8-" + k] for k in "BNA"] == [1992.13, 2264.50, 2778.31]
+    assert len(dados.projetos) == 19 and ref["competencia"] == "2026-11"
