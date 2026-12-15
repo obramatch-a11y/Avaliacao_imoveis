@@ -560,3 +560,15 @@ def test_pr_pagina_e_fragmentos_por_mes():
     assert u.endswith("f280-abril-2026-sem-desoneracao.pdf") and len(v) == 3  # do fragmento mais novo ao mais antigo
     with pytest.raises(LookupError):
         _loc_pr("2025-01")
+
+
+def test_layout_com_letras_espacadas_go_marco_2026():
+    """Trecho real do layout (pypdf) do PDF de mar/2026 do Sinduscon-GO: letras espaçadas nos rótulos e cabeçalhos."""
+    t = ("                PADRÃO NORMAL                                                                   PADRÃO A  L TO\n"
+         "       CA  L - 8                           2.435,84                                   CA  L - 8                            2.614,02\n"
+         "       CS  L - 8                           2.111,67                                   CS  L - 8                            2.321,32\n"
+         "     CS  L - 16                            2.811,35                                 CS  L - 16                             3.087,78\n")
+    L = ad.ler_layout_texto([t])
+    assert L.projetos == {"CAL8-N": 2435.84, "CAL8-A": 2614.02, "CSL8-N": 2111.67, "CSL8-A": 2321.32,
+                          "CSL16-N": 2811.35, "CSL16-A": 3087.78}
+    assert len(ad._junta_letras("CA  L - 8   1,00")) == len("CA  L - 8   1,00")      # colunas não se deslocam

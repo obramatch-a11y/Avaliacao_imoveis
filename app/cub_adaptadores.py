@@ -172,8 +172,21 @@ def ler_colunas(frags) -> Leitura:
 
 # ---- PDF por layout de texto (fallback quando o PDF não entrega coordenadas) ------------------------------------
 _CAB_LAYOUT = re.compile(r"PADR[ÃA]O\s+(BAIXO|NORMAL|ALTO)", re.I)
-_PAR_LAYOUT = re.compile(r"(?<![A-Z0-9])(R\s?-?\s?16|R\s?-?\s?1|R\s?-?\s?8|PP\s?-?\s?4|PIS|RP\s?-?\s?1Q|CAL\s?-?\s?8|CSL\s?-?\s?16|CSL\s?-?\s?8|GI)"
+_PAR_LAYOUT = re.compile(r"(?<![A-Z0-9])(R\s{0,4}-?\s{0,2}16|R\s{0,4}-?\s{0,2}1|R\s{0,4}-?\s{0,2}8|PP\s{0,4}-?\s{0,2}4|PIS|RP\s{0,4}-?\s{0,2}1Q|CAL\s{0,4}-?\s{0,2}8|CSL\s{0,4}-?\s{0,2}16|CSL\s{0,4}-?\s{0,2}8|GI)"
                          r"[ \t]{1,40}(\d{1,2}\.\d{3},\d{2}|\d{3},\d{2})(?![0-9])", re.I)
+
+
+_PALAVRAS_ESPACADAS = [re.compile(r"(?<![A-Za-z0-9])" + r"[ ]{0,2}".join(re.escape(c) for c in w) + r"(?![A-Za-z0-9])", re.I)
+                       for w in ("BAIXO", "NORMAL", "ALTO", "PADRÃO", "CAL", "CSL", "PIS", "RP1Q")]
+
+
+def _junta_letras(linha: str) -> str:
+    """Alguns PDFs (Sinduscon-GO, mar/2026) saem com letras espaçadas: "PADRÃO A  L TO", "CA  L - 8", "RP1 Q".
+    Junta só essas palavras conhecidas e completa com espaços no fim, para a linha manter o comprimento e as
+    colunas continuarem na mesma posição."""
+    for rx in _PALAVRAS_ESPACADAS:
+        linha = rx.sub(lambda m: re.sub(r"[ ]", "", m.group(0)) + " " * m.group(0).count(" "), linha)
+    return linha
 
 
 def ler_layout_texto(paginas: list[str]) -> Leitura:
@@ -184,6 +197,7 @@ def ler_layout_texto(paginas: list[str]) -> Leitura:
     for pag, texto in enumerate(paginas, 1):
         colunas, passo = [], 1e9                       # [(coluna B/N/A, centro)]
         for linha in texto.split("\n"):
+            linha = _junta_letras(linha)
             cab = [(COLUNAS[m.group(1).upper()], (m.start() + m.end()) / 2) for m in _CAB_LAYOUT.finditer(linha)]
             if len({c for c, _ in cab}) >= 2:
                 colunas = sorted(cab, key=lambda c: c[1])

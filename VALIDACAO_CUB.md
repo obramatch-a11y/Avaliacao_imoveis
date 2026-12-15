@@ -39,7 +39,7 @@ Contrato em `app/cub_adaptadores.py`: `AdaptadorCUB.buscar(uf, competencia) -> B
 |CE|https://sindusconce.com.br/cub/|pdf em zip|sim (próprio, ZIP)|sim|Fixture real de nov/2026 (tests/fixtures/cub/CE.json). 11 de 11 competências de 2026 lidas em 15/12/2026. Ver seção abaixo|
 |DF|a pesquisar|pdf|sim (CBIC)|não||
 |ES|a pesquisar|pdf|sim (CBIC)|não||
-|GO|https://www.sinduscongoias.com.br/cub-custo-unitario-basico|pdf|sim (próprio, página)|sim|Fixture real de nov/2026 (GO.json). 11 de 11 competências de 2026 lidas; mar/2026 só 13 projetos (comerciais com letras espaçadas no PDF, marcados como não identificados). Ver seção abaixo|
+|GO|https://www.sinduscongoias.com.br/cub-custo-unitario-basico|pdf|sim (próprio, página)|sim|Fixture real de nov/2026 (GO.json). 11 de 11 competências de 2026 lidas; mar/2026 com letras espaçadas no PDF, corrigido. Ver seção abaixo|
 |MA|a pesquisar|pdf|sim (CBIC)|não||
 |MG|https://sinduscon-mg.org.br/cub/tabela-do-cub/|pdf|sim (próprio, nome previsível)|sim (nov/2026)|Fixture real de nov/2026 (MG.json), PDF anexado pelo André. O download automático dá 403 na origem: o adaptador não foi testado em rede. Ver seção abaixo|
 |MS|a pesquisar|—|não|não||
@@ -135,3 +135,8 @@ O servidor do Sinduscon-MG devolve 403 ao ambiente da sessão, então o André b
 **PR** (`sindusconpr.com.br`): a antiga `tabela-completa-370-p` redireciona para `/economia/cub-pr/`, que só mostra o mês mais recente; os demais vêm de fragmentos `/cubpr/<id>/?ajax=true` sem relação entre id e mês. `AdaptadorPR` procura na página e depois nos fragmentos (no máximo 30). Jan a jun/2026 têm outro nome (`f280-abril-2026-sem-desoneracao.pdf`). **11 de 11 competências de 2026**, 19 projetos cada; out/2026 bate com a fixture PR.json (mesmo SHA-256).
 
 **Com BA e PR, 6 UFs leem pela rede com conferência (CE, SP, PE, GO, BA, PR) e MG pelo PDF anexado.** PB (`sindusconjp.com.br`) e DF (`sinduscondf.org.br`) já têm fixture real; falta só liberar os hosts para testar o adaptador em rede.
+
+## 15/12/2026 · Letras espaçadas (GO mar/2026) e regressão das 6 UFs
+O layout do PDF de mar/2026 do Sinduscon-GO sai como "PADRÃO A  L TO" e "CA  L - 8". O leitor por layout junta só as palavras conhecidas (BAIXO, NORMAL, ALTO, PADRÃO, CAL, CSL, PIS, RP1Q) preservando o comprimento da linha, e o rótulo aceita até 4 espaços antes do hífen. Mar/2026 passou de 13 para 19 projetos, iguais ao `pdftotext -layout` (CAL-8 N 2.435,84 / A 2.614,02).
+
+Regressão em rede depois da mudança: **CE, SP, PE, GO, BA e PR, jan a nov/2026: 66 de 66 boletins com 19 projetos**, R-8 com baixo < normal < alto em todos e nenhum projeto não identificado.
