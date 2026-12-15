@@ -1,0 +1,108 @@
+.page.oficina {
+  max-width: 1020px;
+  margin: auto;
+  padding: clamp(12px, 3vw, 36px);
+  font:
+    15px/1.55 Inter,
+    system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+  --ink: #0a3d91;
+  --paper: white;
+  --line: #ced8e7;
+  color: #172033;
+  background: #f5f7fa;
+}
+[data-theme="dark"] .oficina.page {
+  --ink: #94c3ff;
+  --paper: #142a46;
+  --line: #48627f;
+  background: #0b1f3a;
+  color: white;
+}
+.oficina small,
+.oficina a,
+.oficina summary {
+  color: var(--ink);
+  font-weight: 650;
+}
+.oficina small {
+  letter-spacing: 0.08em;
+  border-left: 4px solid #ff6f00;
+  padding-left: 10px;
+}
+.oficina :is(form, article, aside) {
+  padding: 16px;
+  margin: 16px 0;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.oficina form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 14px;
+  align-items: end;
+}
+.oficina :is(label, input, textarea, select) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+.oficina :is(input, textarea, select, button) {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+  color: inherit;
+  background: var(--paper);
+  margin-top: 4px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.oficina :is(button, summary) {
+  cursor: pointer;
+  white-space: normal;
+  height: auto;
+}
+.oficina form button,
+.oficina #export {
+  background: #0a3d91;
+  color: white;
+}
+.oficina .wide {
+  grid-column: 1/-1;
+}
+.oficina aside {
+  border-left: 4px solid #ff6f00;
+}
+.oficina [role="alert"]:not(:empty) {
+  padding: 14px;
+  background: #fff1df;
+  color: #782b00;
+}
+.oficina h1 {
+  font-size: clamp(22px, 4vw, 32px);
+}
+.oficina h2 {
+  font-size: 18px;
+}
+.oficina progress {
+  accent-color: var(--ink);
+  max-width: 100%;
+}
+@media print {
+  body:has(.oficina),
+  body:has(.oficina) #view {
+    height: auto !important;
+    overflow: visible !important;
+    position: static !important;
+    display: block !important;
+  }
+  body:has(.oficina) :is(header, nav, footer, button, form, details) {
+    display: none !important;
+  }
+  .oficina article {
+    break-inside: avoid;
+  }
+}

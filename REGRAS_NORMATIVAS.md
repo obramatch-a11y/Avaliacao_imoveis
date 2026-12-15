@@ -20,3 +20,7 @@ N indica texto conferido na edição indicada. T significa orientação técnica
 |C01|Nível da interface|80, 90, 95 ou 99% para intervalos complementares|test_referencia_fixa|
 
 Parte 3:2019, imóveis rurais e componentes, identificada e segregada. Sua tabela 6 e anexo A exigem trabalho independente. Não atribuir enquadramento rural com a matriz urbana.
+
+## Escopo do incremento V4
+
+Não foram homologados novos limites ABNT. Revalidar as regras anteriores contra exemplares autorizados e edições aplicáveis antes da liberação. Validações de domínio, separação de custos, aceite humano e nota superior a sete são critérios do produto. A associação de padrões CUB por preço precisa de conferência no boletim. A foto registra manifestação e não confirma causa. A análise de FC exige decisão sobre independência, escopo e data. A igualdade textual da data não prova equivalência econômica. Ver PESQUISA_V4.md.

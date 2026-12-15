@@ -768,16 +768,36 @@ _MESES_PT = ["", "janeiro", "fevereiro", "março", "abril", "maio", "junho", "ju
 _CACHE_SINAPI: dict = {}
 
 
+def selecionar_custo(d, competencia="", projeto=""):
+    """Filtra exclusivamente as referências disponíveis, inclusive no cache."""
+    import re
+    if competencia and not re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", competencia):
+        return JSONResponse({"erro": "Informe a competência em AAAA-MM."}, status_code=422)
+    if "meses" in d:
+        meses = [m for m in d["meses"] if not competencia or m["mes"] == competencia]
+        if meses:
+            return {**d, "meses": meses}
+    elif not competencia or competencia == d.get("mes"):
+        codigo = projeto.strip().upper()
+        if not codigo:
+            return d
+        if codigo in d["projetos"]:
+            return {**d, "projetos": {codigo: d["projetos"][codigo]}}
+    return JSONResponse({"erro": "Referência indisponível nesta consulta. Confira competência e projeto."}, status_code=404)
+
+
 @app.get("/api/custos/sinapi")
-async def api_custos_sinapi(uf: str = ""):
+async def api_custos_sinapi(uf: str = "", competencia: str = ""):
     """Custo médio SINAPI (R$/m²) por UF, direto da API oficial do IBGE (SIDRA, tabela 2296)."""
     import time
     uf = uf.strip().upper()
     if uf not in _UF_IBGE:
         return JSONResponse({"erro": "Informe a sigla da UF (ex.: PE)."}, status_code=422)
+    def selecionar(d):
+        return selecionar_custo(d, competencia)
     c = _CACHE_SINAPI.get(uf)
     if c and time.time() - c[0] < 6 * 3600:
-        return c[1]
+        return selecionar(c[1])
     url = f"https://apisidra.ibge.gov.br/values/t/2296/n3/{_UF_IBGE[uf]}/v/48/p/last%2012/f/c"
     try:
         async with httpx.AsyncClient(timeout=20.0) as cli:
@@ -791,16 +811,18 @@ async def api_custos_sinapi(uf: str = ""):
     for d in dados:
         try:
             v, p = float(d["V"]), str(d["D3C"])
+            if not (len(p) == 6 and p.isdigit() and 1 <= int(p[4:]) <= 12 and 0 < v < float("inf")):
+                continue
             meses.append({"mes": f"{p[:4]}-{p[4:6]}", "nome": f"{_MESES_PT[int(p[4:6])]} {p[:4]}", "valor": v})
-        except (KeyError, ValueError):
+        except (KeyError, ValueError, TypeError, IndexError):
             continue
     meses.sort(key=lambda m: m["mes"])
     if not meses:
         return JSONResponse({"erro": "O IBGE não retornou valores para esta UF."}, status_code=404)
     _log_custos("SINAPI-IBGE", uf, True, f"{len(meses)} meses, último {meses[-1]['mes']} = {meses[-1]['valor']}")
-    res = {"uf": uf, "fonte": "IBGE/SIDRA, tabela 2296 (SINAPI), custo médio por m²", "meses": meses}
+    res = {"tipo": "indicador_m2", "url": url, "uf": uf, "fonte": "IBGE/SIDRA, tabela 2296 (SINAPI), custo médio por m²", "meses": meses}
     _CACHE_SINAPI[uf] = (time.time(), res)
-    return res
+    return selecionar(res)
 
 
 _MES_ABREV = {"jan": 1, "fev": 2, "mar": 3, "abr": 4, "mai": 5, "jun": 6, "jul": 7, "ago": 8, "set": 9, "out": 10, "nov": 11, "dez": 12}
@@ -811,22 +833,24 @@ _ESTADO_CUB: dict = {}
 
 
 @app.get("/api/custos/cub")
-async def api_custos_cub(uf: str = "", projeto: str = ""):
+async def api_custos_cub(uf: str = "", projeto: str = "", competencia: str = ""):
     """CUB/m² de todos os projetos-padrão da UF, lido do boletim oficial do Sinduscon; o R8-N cai para o agregador se o boletim falhar."""
     import time
     from app import cub
     uf = uf.strip().upper()
     if uf not in _UF_IBGE:
         return JSONResponse({"erro": "Informe a sigla da UF (ex.: AL)."}, status_code=422)
+    def selecionar(d):
+        return selecionar_custo(d, competencia, projeto)
     c = _CACHE_CUB.get(uf)
     if c and time.time() - c[0] < 6 * 3600:
-        return c[1]
+        return selecionar(c[1])
     motivo = ""
     try:
         res = await cub.buscar(uf, lambda d: _log_custos("CUB", uf, False, d), _ESTADO_CUB)
         _log_custos("CUB", uf, True, f"{res['mes']}: {len(res['projetos'])} projetos de {res['url']}")
         _CACHE_CUB[uf] = (time.time(), res)
-        return res
+        return selecionar(res)
     except LookupError as e:
         motivo = {"sem_fonte": "este estado não publica no portal da CBIC e o site do Sinduscon local ainda não está ligado ao app", "boletim_nao_encontrado": "não achei o boletim mais recente no site do Sinduscon", "tabela_nao_reconhecida": "abri o boletim, mas não reconheci a tabela"}.get(str(e), str(e))
         _log_custos("CUB", uf, False, motivo)
@@ -834,7 +858,7 @@ async def api_custos_cub(uf: str = "", projeto: str = ""):
         motivo = "o site do Sinduscon não respondeu"
         _log_custos("CUB", uf, False, type(e).__name__ + ": " + str(e)[:200])
     if c:
-        return {**c[1], "desatualizado": True}
+        return selecionar({**c[1], "desatualizado": True})
     return JSONResponse({"erro": f"Não consegui o CUB de {uf}: {motivo}. Tente de novo mais tarde.", "motivo": motivo}, status_code=503)
 
 

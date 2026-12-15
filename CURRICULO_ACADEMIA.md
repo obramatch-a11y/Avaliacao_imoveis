@@ -1,0 +1,43 @@
+# Academia • plano de desenvolvimento
+
+Formação livre de aperfeiçoamento. As 420 horas são uma hipótese de planejamento. Cronometrar leitura, demonstração, exercício guiado, tarefa independente e revisão em turmas piloto antes de anunciar a carga. Preservar tentativas e classificar competências separadamente. Nenhuma atribuição profissional ou reconhecimento acadêmico é concedido.
+
+|Módulo|Horas propostas|Evidência esperada|
+|---|---:|---|
+|01 Fundamentos|20|Termo de escopo com finalidade e data|
+|02 Normas e responsabilidade|20|Mapa de requisitos e fontes|
+|03 Pesquisa de mercado|25|Base deduplicada, exclusões justificadas|
+|04 Vistoria|20|Ficha do avaliando e limites de acesso|
+|05 Estatística descritiva|25|Distribuição e identificação de extremos|
+|06 Inferência e Excel|35|Planilha com erros padrão e intervalos|
+|07 Regressão múltipla|40|Especificação e coerência dos sinais|
+|08 Diagnóstico de modelos|30|PRESS, influência e análise das retiradas|
+|09 Comparativo direto|30|Avaliação simulada de apartamento|
+|10 Evolutivo|25|Terreno, componentes, FC e sensibilidade|
+|11 Involutivo e renda|20|Fluxos de caixa e premissas|
+|12 Engenharia diagnóstica|35|Matriz de hipóteses e evidências|
+|13 Inspeção e perícia|20|Plano de ensaios e resposta a quesitos|
+|14 Orçamento|30|Composições documentadas e BDI|
+|15 Laudos|20|Revisão por pares com rastreabilidade|
+|16 Integração|25|Defesa de caso simulado|
+
+## Prática implementada no módulo 08
+
+Em #academia, interpretar o erro de previsão por exclusão. A demonstração usa Excel, um exemplo resolvido e uma verificação numérica e conceitual. O aluno deve superar sete e rejeitar a conclusão baseada apenas no menor erro. Nova tentativa altera o resíduo. A pontuação é da prática e não aprova o módulo. Registro local controlado pelo aluno.
+
+## Residência a desenvolver
+
+Sequência proposta de dossiês fictícios e principal conflito a resolver.
+
+1. Jaboatão, apartamento com anúncios duplicados.
+2. Recife, terreno com restrição urbanística a conferir.
+3. Residência com áreas comuns e privativas.
+4. Imóvel com umidade e causa inconclusiva.
+5. Fachada com escopo de reparação incompleto.
+6. Loja com vacância e despesas ausentes.
+7. Terreno de incorporação com cronograma inconsistente.
+8. Laudo com influência excessiva e extrapolação.
+9. Garantia simulada com divergência documental.
+10. Integração de diagnóstico, orçamento e valor sem dupla dedução.
+
+Para cada dossiê, isolar a base profissional, ocultar solução até a tentativa e registrar o nível de ajuda. Conteúdos completos, arquivos de campo, tutor adaptativo e rubricas ainda pendentes.

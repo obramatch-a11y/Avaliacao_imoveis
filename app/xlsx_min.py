@@ -49,6 +49,9 @@ def gerar_xlsx(abas: list) -> bytes:
         xml = []
         for r, lin in enumerate(linhas[:100000], start=1):
             cs = "".join(_celula(f"{_col(c)}{r}", v, 1 if r == 1 else 0) for c, v in enumerate(list(lin)[:200]))
+            if a.get("total_orca") is True and r > 1 and len(lin) == 8 and lin[7] == "Confirmado":
+                # Fórmula fixa. Nenhum texto da planilha de entrada vira fórmula.
+                cs += f'<c r="I{r}"><f>IF(AND(ISNUMBER(D{r}),ISNUMBER(G{r}),D{r}&gt;0,G{r}&gt;0,H{r}="Confirmado"),D{r}*G{r},"")</f></c>'
             xml.append(f'<row r="{r}">{cs}</row>')
         folhas.append('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetData>' + "".join(xml) + "</sheetData></worksheet>")
     n = len(folhas)

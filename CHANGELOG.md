@@ -27,3 +27,7 @@ Cenários multivariados temporários com IC e predição. Gráficos de regressã
 
 ## 14/12/2026 • V3.3
 Modelagem permite selecionar versões A e B e investigar a observação de maior impacto absoluto na estimativa. Salvar o resumo ou a revisão documental preserva o ajuste ativo. Editar a especificação exige novo ajuste. Evidências em docs/v3/decisao-390.jpg e decisao-1366.jpg.
+
+## V4 • incremento de 15/12/2026
+
+Adicionados Orça, Diagnóstico, pesquisa por competência, investigação de FC e prática PRESS na estação principal. Incluídos alertas no Copiloto, tolerância no motor, validação de entradas do evolutivo e fórmulas restritas na exportação. Entrega em branch de desenvolvimento sem alteração da produção.

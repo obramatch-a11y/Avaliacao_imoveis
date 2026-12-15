@@ -27,6 +27,8 @@ def _f(x):
 
 def ross(idade: float, vida_util: float) -> float:
     """Depreciação de Ross como fração do custo depreciável: (α² + α)/2, α = idade/vida útil (limitado a 1)."""
+    if idade < 0:
+        raise ValueError("A idade não pode ser negativa.")
     if vida_util <= 0:
         raise ValueError("A vida útil deve ser maior que zero.")
     a = min(max(idade / vida_util, 0.0), 1.0)
@@ -60,6 +62,8 @@ def evolutivo(cfg: dict) -> dict:
         a, u = _f(t.get("area")), _f(t.get("valor_unitario"))
         if a is None or u is None:
             raise ValueError("Terreno: informe o valor total ou a área e o valor unitário (R$/m²).")
+        if a <= 0 or u <= 0:
+            raise ValueError("Informe área e preço unitário positivos.")
         vt = a * u
     if vt < 0:
         raise ValueError("Terreno: valor negativo.")
@@ -84,6 +88,8 @@ def evolutivo(cfg: dict) -> dict:
         if b.get("estado") not in HEIDECKE:
             raise ValueError(f"{rot}: escolha o estado de conservação.")
         area, cu, res, idade, vida = (_f(b[k]) for k in ("area", "custo_unitario", "residual_pct", "idade", "vida_util"))
+        if area <= 0 or cu <= 0:
+            raise ValueError(f"{rot}: área e custo unitário devem ser positivos.")
         if not 0 <= res <= 100:
             raise ValueError(f"{rot}: o residual deve estar entre 0 e 100%.")
         ac = _f(b.get("area_comum")) or 0.0

@@ -1,0 +1,6 @@
+# Custos • auditoria do código
+
+- /api/custos/sinapi usa SIDRA 2296, variável 48, últimos 12 períodos solicitados por UF, cache de seis horas. Indicador por m², sem seleção de encargos. Em falha retorna erro. A competência filtra apenas a janela retornada. Não é composição CAIXA.
+- /api/custos/cub usa app/cub.py. Há caminhos dedicados para PE, AL e PR, portal CBIC com busca retroativa e alternativa Paggo identificada como não oficial. Cobertura efetiva depende da publicação e leitura do PDF. Cache por UF de seis horas, leitura anterior sinalizada em falha. A nova consulta recusa valores desatualizados ou não oficiais. A tela antiga mantém a alternativa identificada. O filtro projeto restringe o mapa disponível. Não há arquivo histórico persistente. Padrões deduzidos pela ordem dos valores são sinalizados. Conferir competência, região, regime e exclusões no original.
+- Orça recebe recorte de composições CAIXA fornecido pelo usuário. Mantém URL declarada, regime, UF, mês, horário de importação, hash do texto e, quando importado sem edição, hash do arquivo de referências. O endereço e o hash não autenticam os preços. O arquivo completo deve ser guardado pelo usuário. Não há ingestão automática nacional nem validação contra duas competências reais.
+- Fontes e notas de atualização em PESQUISA_V4.md. Testes de rede utilizam respostas simuladas.

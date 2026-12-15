@@ -29,7 +29,7 @@ def ler_mes(texto: str) -> str | None:
     return None
 
 
-def ler_tabela(texto: str) -> dict:
+def ler_tabela(texto: str, *, inferidos=None) -> dict:
     """{projeto: valor} a partir do texto de um boletim. Sem sufixo explícito, os padrões são atribuídos pela ordem dos valores
     (baixo < normal < alto), o que vale qualquer que seja a ordem das colunas no PDF."""
     explicitos: dict = {}
@@ -53,6 +53,8 @@ def ler_tabela(texto: str) -> dict:
         vals = sorted(vals[: len(pads)])  # primeira tabela do boletim
         if len(vals) == len(pads):
             for p, v in zip(pads, vals):
+                if inferidos is not None and f"{rot}-{p}" not in out:
+                    inferidos.append(f"{rot}-{p}")
                 out.setdefault(f"{rot}-{p}", v)
     return {k: out[k] for k in PROJETOS if k in out}
 
@@ -130,7 +132,7 @@ CBIC_UFS = set("AC AM BA CE DF ES GO MA MT MG PR PB PA PE PI RN RJ RO RR SC SE".
 
 
 async def _cbic(cli, uf: str, log) -> dict | None:
-    """Portal oficial da CBIC (cub.org.br): pede a 'Tabela do CUB/m²' do Sinduscon da UF, do mês mais recente publicado (PDF)."""
+    """Portal oficial da CBIC (cub.org.br). Confira os padrões no original, pois rótulos ausentes podem ser inferidos por preço: pede a 'Tabela do CUB/m²' do Sinduscon da UF, do mês mais recente publicado (PDF)."""
     import datetime as dt
     if uf not in CBIC_UFS:
         return None
@@ -154,12 +156,13 @@ async def _cbic(cli, uf: str, log) -> dict | None:
         if r2.content[:4] != b"%PDF":
             continue  # "Relatório ainda não foi publicado"
         txt = pdf_texto(r2.content)
-        tab = ler_tabela(txt)
+        inferidos = []
+        tab = ler_tabela(txt, inferidos=inferidos)
         if snome.strip() not in txt or len(tab) < 5:
             log(f"CBIC {uf} {a}-{m:02d}: PDF não confere ({snome} ausente ou {len(tab)} projetos)")
             continue
-        return {"uf": uf, "mes": ler_mes(txt) or f"{a}-{m:02d}", "projetos": tab, "sinduscon": snome,
-                "fonte": f"{snome} via portal oficial do CUB/m² da CBIC (cub.org.br)", "url": url}
+        return {"uf": uf, "mes": ler_mes(txt) or f"{a}-{m:02d}", "projetos": tab, "padroes_inferidos": inferidos, "sinduscon": snome,
+                "fonte": f"{snome} via portal oficial do CUB/m² da CBIC (cub.org.br). Confira os padrões no original, pois rótulos ausentes podem ser inferidos por preço", "url": url}
     log(f"CBIC {uf}: nenhum relatório publicado nos últimos 15 meses")
     return None
 
@@ -219,12 +222,13 @@ async def buscar(uf: str, log, estado: dict) -> dict:
                 log(f"{u}: HTTP {r.status_code}")
                 continue
             txt = pdf_texto(r.content)
-            tab = ler_tabela(txt)
+            inferidos = []
+            tab = ler_tabela(txt, inferidos=inferidos)
             if len(tab) >= 5:
                 m = re.search(r"/download/(\d+)/", u)
                 if m:
                     estado["pe_id"] = int(m.group(1))
-                return {"uf": uf, "mes": ler_mes(txt), "projetos": tab, "fonte": f"{f['nome']}, boletim oficial do CUB/m² (NBR 12.721)", "url": u}
+                return {"uf": uf, "mes": ler_mes(txt), "projetos": tab, "padroes_inferidos": inferidos, "fonte": f"{f['nome']}, boletim do CUB/m² (NBR 12.721). Confira os padrões no original, pois rótulos ausentes podem ser inferidos por preço", "url": u}
             log(f"{u}: tabela não reconhecida ({len(tab)} projetos)")
     raise LookupError("tabela_nao_reconhecida")
 

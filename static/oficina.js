@@ -1,0 +1,939 @@
+/* Orça • importação local de recortes documentados. */
+(function () {
+  "use strict";
+  const norm = (x) =>
+    String(x ?? "")
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .trim()
+      .replace(/\s+/g, " ");
+  function number(x) {
+    const s = String(x ?? "").trim();
+    if (!/^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d+)?$/.test(s)) return null;
+    const n = Number(s.replaceAll(".", "").replace(",", "."));
+    return n > 0 && Number.isFinite(n) ? n : null;
+  }
+  const fail = (m) => {
+    throw Error(m);
+  };
+  function read(text, base = false, context = {}) {
+    const rows = text
+      .replace(/[\r\n]+$/, "")
+      .split(/\r?\n/)
+      .filter((s) => s.trim());
+    const start = rows.findIndex(
+      (s) => norm(s).includes("descricao") && norm(s).includes("unidade"),
+    );
+    if (start < 0) fail("Inclua o cabeçalho do modelo.");
+    const sep = rows[start].includes("\t") ? "\t" : ";";
+    const cells = (s) =>
+      s.split(sep).map((x) => x.trim().replace(/^"([^"]*)"$/, "$1"));
+    const header = cells(rows[start]).map(norm);
+    if (new Set(header).size !== header.length) fail("Cabeçalho duplicado.");
+    const required = base
+      ? ["codigo", "descricao", "unidade", "preco"]
+      : ["descricao", "unidade", "quantidade"];
+    if (required.some((k) => !header.includes(k)))
+      fail("Colunas necessárias: " + required.join(", "));
+    const seen = new Set();
+    if (rows.length <= start + 1 || rows.length > 15000)
+      fail("Use entre 1 e 14.999 linhas de dados.");
+    return rows.slice(start + 1).map((line, i) => {
+      const c = cells(line),
+        at = (k) => c[header.indexOf(k)] || "",
+        desc = at("descricao"),
+        unit = at("unidade"),
+        code = at("codigo");
+      if (
+        c.length !== header.length ||
+        !desc ||
+        !unit ||
+        /^(sub\s*total|total)\b/.test(norm(desc)) ||
+        c.some((x) => x.includes('"'))
+      )
+        fail(
+          "Confira título, subtotal ou separador na linha " + (i + start + 2),
+        );
+      const key = base
+        ? code
+        : JSON.stringify([norm(desc), norm(unit), norm(at("etapa"))]);
+      if (seen.has(key))
+        fail(
+          "Duplicidade na linha " +
+            (i + start + 2) +
+            ". Consolide ou separe por etapa.",
+        );
+      seen.add(key);
+      if (base) {
+        for (const [name, expected] of [
+          ["uf", context.uf],
+          ["competencia", context.month],
+          ["regime", context.regime],
+        ]) {
+          if (
+            expected &&
+            header.includes(name) &&
+            norm(at(name)) !== norm(expected)
+          )
+            fail("Divergência em " + name + " na linha " + (i + start + 2));
+        }
+        if (!code) fail("Falta código na referência.");
+        return {
+          code,
+          desc,
+          unit,
+          price: number(at("preco")),
+          status: at("situacao"),
+        };
+      }
+      const qty = number(at("quantidade"));
+      if (!qty) fail("Quantidade inválida na linha " + (i + start + 2));
+      return { code, desc, unit, qty, stage: at("etapa") };
+    });
+  }
+  function match(item, refs) {
+    const words = (x) =>
+      new Set(
+        norm(x)
+          .split(/[^a-z0-9]+/)
+          .filter((w) => w.length > 2),
+      );
+    const terms = words(item.desc),
+      specs = (x) => (norm(x).match(/\d+(?:[.,]\d+)?/g) || []).join("|");
+    const list = [];
+    for (const r of refs) {
+      const same = norm(item.desc) === norm(r.desc);
+      const shared = [...words(r.desc)].filter((x) => terms.has(x)).length;
+      if (item.code ? item.code !== r.code : !same && !shared) continue;
+      const reason =
+        norm(item.unit) !== norm(r.unit)
+          ? "Unidade incompatível"
+          : r.status && !["ativo", "ativa"].includes(norm(r.status))
+            ? "Verificar situação: " + r.status
+            : !r.price
+              ? "Preço indisponível"
+              : specs(item.desc) !== specs(r.desc)
+                ? "Especificações numéricas divergentes"
+                : same
+                  ? "Descrição coincidente"
+                  : "Requer esclarecimento";
+      list.push({
+        ...r,
+        reason,
+        ok: reason === "Descrição coincidente",
+        score: same ? 2 : shared / Math.max(1, terms.size),
+      });
+    }
+    return list.sort((a, b) => b.score - a.score).slice(0, 5);
+  }
+  function totals(lines) {
+    let direct = 0,
+      provisional = 0,
+      pending = 0,
+      missing = 0;
+    for (const l of lines) {
+      const r = l.options.find(
+        (x) => x.ok && (!l.accepted || x.code === l.accepted),
+      );
+      if (
+        !l.options.some((x) => x.price && norm(x.unit) === norm(l.unit)) ||
+        l.rejected
+      )
+        missing++;
+      if (!l.accepted) pending++;
+      if (r && !l.rejected) {
+        if (l.accepted === r.code) direct += r.price * l.qty;
+        else if (l.options.filter((x) => x.ok).length === 1)
+          provisional += r.price * l.qty;
+      }
+    }
+    return { direct, provisional, pending, missing };
+  }
+  function factors(rows) {
+    const a = rows
+      .map((r) => r.market / (r.land + r.build))
+      .sort((a, b) => a - b);
+    const n = a.length,
+      mean = a.reduce((s, x) => s + x, 0) / n;
+    return {
+      a,
+      mean,
+      median: (a[Math.floor(n / 2)] + a[Math.floor((n - 1) / 2)]) / 2,
+      range: a[n - 1] - a[0],
+      sd:
+        n > 1
+          ? Math.sqrt(a.reduce((s, x) => s + (x - mean) ** 2, 0) / (n - 1))
+          : null,
+    };
+  }
+  if (typeof window === "undefined") {
+    module.exports = { number, read, match, totals, factors };
+    return;
+  }
+  const IE = window.IE,
+    e = IE.u.esc,
+    money = (n) =>
+      n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const modes = [
+    ["diagnostico", "Diagnóstico"],
+    ["orca", "Orçamentos"],
+    ["referencias", "Custos"],
+    ["academia", "Academia"],
+  ];
+  IE.TABS.splice(-1, 0, ...modes);
+  const fields = (names, data = {}) =>
+    Object.entries(names)
+      .map(
+        ([key, label]) =>
+          "<label>" +
+          label +
+          '<input name="' +
+          key +
+          '" required value="' +
+          e(data[key]) +
+          '"></label>',
+      )
+      .join("");
+  function page(v, title, html) {
+    v.innerHTML =
+      '<div class="page oficina"><small>OBRAMATCH &nbsp; / &nbsp; ' +
+      e(IE.P.nome) +
+      "</small><h1>" +
+      title +
+      '</h1><div role="alert"></div>' +
+      html +
+      "</div>";
+    const root = v.firstChild;
+    root.querySelectorAll("form").forEach(
+      (form) =>
+        (form.onsubmit = async (ev) => {
+          ev.preventDefault();
+          try {
+            await form.actionFn(Object.fromEntries(new FormData(form)));
+          } catch (err) {
+            const a = root.querySelector("[role=alert]");
+            a.textContent = err.message;
+            a.scrollIntoView();
+          }
+        }),
+    );
+    return root;
+  }
+  const data = () => (IE.P.oficina ??= { reports: [], samples: [] });
+  function save() {
+    IE.salvar(true);
+    IE.render();
+  }
+  async function fingerprint(file) {
+    const bytes = await crypto.subtle.digest(
+      "SHA-256",
+      await file.arrayBuffer(),
+    );
+    return Array.from(new Uint8Array(bytes), (x) =>
+      x.toString(16).padStart(2, "0"),
+    ).join("");
+  }
+  IE.registrar("diagnostico", "Diagnóstico", (v) => {
+    const d = data(),
+      labels = {
+        date: "Data da inspeção",
+        where: "Ambiente e elemento",
+        sign: "Manifestação observada",
+        proof: "Evidências e extensão",
+        cause: "Hipótese a investigar",
+        prognosis: "Prognóstico e incertezas",
+        specialist: "Necessidade de especialista",
+        test: "Ensaios e limitações",
+        next: "Recomendação e prioridade",
+      };
+    const root = page(
+      v,
+      "Registro de inspeção",
+      "<p>Separe o que foi observado das causas ainda em investigação.</p><form>" +
+        fields(labels) +
+        '<label class="wide">Fotografia opcional · somente prévia e hash no projeto. Guarde o original.<input type="file" accept="image/jpeg,image/png,image/webp"></label>' +
+        "<button>Registrar ocorrência</button></form>" +
+        d.reports
+          .map(
+            (x, i) =>
+              "<article><h2>" +
+              e(x.sign) +
+              "</h2>" +
+              (x.photo?.startsWith("data:image/jpeg;base64,")
+                ? '<figure><img style="max-width:100%;max-height:260px" alt="Registro da inspeção" src="' +
+                  e(x.photo) +
+                  '"><figcaption>SHA-256 do original · ' +
+                  e(x.sha) +
+                  "</figcaption></figure>"
+                : "") +
+              Object.keys(labels)
+                .map((k) => "<p><b>" + labels[k] + "</b> · " + e(x[k]) + "</p>")
+                .join("") +
+              '<button data-index="' +
+              i +
+              '">Orçar recuperação</button></article>',
+          )
+          .join(""),
+    );
+    root.querySelector("[name=date]").type = "date";
+    root.querySelector("form").actionFn = async (x) => {
+      const file = root.querySelector("[type=file]").files[0];
+      if (file) {
+        if (
+          file.size > 8000000 ||
+          !["image/jpeg", "image/png", "image/webp"].includes(file.type)
+        )
+          fail("Selecione JPG, PNG ou WebP até 8 MB.");
+        const image = await createImageBitmap(file);
+        const canvas = document.createElement("canvas"),
+          scale = Math.min(1, 800 / Math.max(image.width, image.height));
+        canvas.width = Math.max(1, Math.round(image.width * scale));
+        canvas.height = Math.max(1, Math.round(image.height * scale));
+        canvas
+          .getContext("2d")
+          .drawImage(image, 0, 0, canvas.width, canvas.height);
+        image.close();
+        x.photo = canvas.toDataURL("image/jpeg", 0.8);
+        x.sha = await fingerprint(file);
+      }
+      if (!root.isConnected || IE.P.oficina !== d) return;
+      d.reports.push(x);
+      save();
+    };
+    root.querySelectorAll("[data-index]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          d.report = Number(b.dataset.index);
+          IE.salvar(true);
+          IE.ir("orca");
+        }),
+    );
+  });
+  const model = "Etapa;Código;Descrição;Unidade;Quantidade\n",
+    catalog = "Código;Descrição;Unidade;Preço;Situação\n";
+  function csv(rows) {
+    const content = rows
+      .map((row) =>
+        row
+          .map(
+            (x) =>
+              '"' +
+              String(x ?? "")
+                .replace(/^[\s]*[=+@\x2d]/, "'$&")
+                .replaceAll('"', '""') +
+              '"',
+          )
+          .join(";"),
+      )
+      .join("\r\n");
+    const a = document.createElement("a");
+    a.download = "ObraMatch-Orca.csv";
+    a.href = URL.createObjectURL(
+      new Blob(["\ufeff" + content], { type: "text/csv" }),
+    );
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  function importer(key, title, sample, value) {
+    return (
+      '<label class="wide">' +
+      title +
+      '<input type="file" accept=".csv,.tsv,.txt,.xlsx" data-for="' +
+      key +
+      '"><textarea rows="4" name="' +
+      key +
+      '" required>' +
+      e(value || sample) +
+      "</textarea></label>"
+    );
+  }
+  const uf =
+    "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(
+      " ",
+    );
+  IE.registrar("orca", "Orçamentos", (v) => {
+    const d = data(),
+      b = d.budget,
+      lines = b?.lines || [],
+      t = totals(lines),
+      report = d.reports[d.report];
+    const root = page(
+      v,
+      "Pré-orçamento",
+      '<p>Use um recorte de composições da CAIXA conferido por você. O indicador IBGE e o CUB ficam em <a href="#referencias">Custos</a>.</p>' +
+        (report
+          ? "<aside>Recuperação · " +
+            e(report.where + " — " + report.sign) +
+            '. Defina o serviço e o quantitativo. Não desconte o mesmo dano novamente na avaliação. <button id="unlink">Desvincular</button></aside>'
+          : "") +
+        "<details " +
+        (!b || d.report !== b.report ? "open" : "") +
+        "><summary>Planilhas e origem dos preços</summary><p>Cole do Excel ou carregue XLSX (uma aba de valores, códigos em texto) ou CSV UTF-8 com ponto e vírgula. Use vírgula decimal e mantenha os códigos como texto. Para corrigir, edite as células abaixo e processe outra versão.</p><form>" +
+        fields(
+          {
+            uf: "UF",
+            month: "Competência · AAAA-MM",
+            regime: "Regime de encargos",
+            url: "URL da publicação CAIXA",
+          },
+          b,
+        ) +
+        importer("items", "01 · Serviços", model, b?.items) +
+        importer("refs", "02 · Composições", catalog, b?.refs) +
+        "<button>Pesquisar composições</button></form></details>" +
+        (b
+          ? "<aside>" +
+            e(b.uf + " · " + b.month + " · " + b.regime) +
+            " · Fonte informada pelo usuário<br>Confirmado <strong>" +
+            money(t.direct) +
+            "</strong> · Provisório " +
+            money(t.provisional) +
+            "<br>" +
+            t.pending +
+            " pendentes · " +
+            t.missing +
+            " sem preço aplicável · Sem BDI</aside>" +
+            lines
+              .map(
+                (l, i) =>
+                  "<article><h2>" +
+                  e((l.stage || i + 1) + " · " + l.desc) +
+                  "</h2><p>" +
+                  e(l.qty + " " + l.unit) +
+                  " · " +
+                  (l.accepted
+                    ? "Confirmado"
+                    : l.rejected
+                      ? "Rejeitado"
+                      : "Pendente") +
+                  "</p>" +
+                  (l.options
+                    .map(
+                      (r, j) =>
+                        "<p>" +
+                        e(r.code + " · " + r.desc + " · " + r.unit) +
+                        " · " +
+                        (r.price ? money(r.price) : "—") +
+                        " · " +
+                        e(r.reason) +
+                        (r.ok
+                          ? ' <button data-i="' +
+                            i +
+                            '" data-j="' +
+                            j +
+                            '">' +
+                            (l.accepted === r.code
+                              ? "Desfazer"
+                              : "Confirmar escopo e preço") +
+                            "</button>"
+                          : "") +
+                        "</p>",
+                    )
+                    .join("") || "Sem referência disponível") +
+                  ' <button data-i="' +
+                  i +
+                  '">Rejeitar</button></article>',
+              )
+              .join("") +
+            '<button id="export">Exportar CSV</button> <button id="excel">Gerar Excel no servidor</button> <button id="print">Imprimir / PDF</button> ' +
+            (!t.pending && b.report == null && d.report == null
+              ? '<form id="transfer">' +
+                fields({
+                  area: "Área equivalente (m²)",
+                  scope: "Escopo da reprodução e exclusões",
+                }) +
+                "<button>Salvar custo direto no evolutivo</button></form>"
+              : "")
+          : ""),
+    );
+    root.querySelectorAll("[data-for]").forEach(
+      (f) =>
+        (f.onchange = async () => {
+          const file = f.files[0],
+            target = f.form.elements[f.dataset.for],
+            alert = root.querySelector("[role=alert]");
+          if (!file) return;
+          target.value = "";
+          alert.textContent = "Lendo arquivo…";
+          f.disabled = true;
+          try {
+            if (file.size > 3000000) fail("Use um recorte de até 3 MB.");
+            target.dataset.sha = await fingerprint(file);
+            target.oninput = () => {
+              delete target.dataset.sha;
+            };
+            target.value = /\.xlsx$/i.test(file.name)
+              ? await (await import("./leitura-xlsx.js")).planilha(file)
+              : new TextDecoder("utf-8", { fatal: true }).decode(
+                  await file.arrayBuffer(),
+                );
+            alert.textContent = "";
+          } catch (err) {
+            alert.textContent = err.message;
+          } finally {
+            f.disabled = false;
+          }
+        }),
+    );
+    root.querySelector("form").actionFn = async (x) => {
+      x.uf = x.uf.trim().toUpperCase();
+      if (
+        !uf.includes(x.uf) ||
+        !/^\d{4}-(0[1-9]|1[0-2])$/.test(x.month) ||
+        !/^https:\/\/(?:[\w-]+\.)*caixa\.gov\.br\//i.test(x.url) ||
+        !x.regime.trim()
+      )
+        fail("Confira UF, mês, regime e endereço HTTPS da CAIXA.");
+      const items = read(x.items),
+        refs = read(x.refs, true, x);
+      if (items.length * refs.length > 300000 || items.length > 500)
+        fail("Reduza o recorte antes de pesquisar.");
+      const hash = await crypto.subtle.digest(
+        "SHA-256",
+        new TextEncoder().encode(x.refs),
+      );
+      if (!root.isConnected || IE.P.oficina !== d) return;
+      d.versions ??= [];
+      if (b) d.versions.push(b);
+      d.budget = {
+        ...x,
+        originalRefs:
+          root.querySelector("[name=refs]").dataset.sha ||
+          (b?.refs === x.refs && b.originalRefs) ||
+          null,
+        report: d.report,
+        at: new Date().toISOString(),
+        hash: Array.from(new Uint8Array(hash), (n) =>
+          n.toString(16).padStart(2, "0"),
+        ).join(""),
+        lines: items.map((l) => ({ ...l, options: match(l, refs) })),
+      };
+      save();
+    };
+    root.querySelectorAll("[data-i]").forEach(
+      (btn) =>
+        (btn.onclick = () => {
+          const l = lines[btn.dataset.i],
+            r = l.options[btn.dataset.j];
+          l.rejected = !r;
+          l.accepted = r && l.accepted !== r.code ? r.code : null;
+          save();
+        }),
+    );
+    const unlink = root.querySelector("#unlink");
+    if (unlink)
+      unlink.onclick = () => {
+        delete d.report;
+        save();
+      };
+    if (!b) return;
+    const source = document.createElement("p");
+    source.textContent =
+      "Origem declarada · " +
+      b.url +
+      " · " +
+      b.at +
+      " · SHA-256 do texto importado " +
+      b.hash +
+      (b.originalRefs
+        ? " · SHA-256 do arquivo importado " + b.originalRefs
+        : "");
+    root.append(source);
+    const analysis = document.createElement("section");
+    const stages = new Map();
+    for (const l of lines) {
+      const price = l.options.find((x) => x.code === l.accepted)?.price;
+      if (price)
+        stages.set(
+          l.stage || "Sem etapa",
+          (stages.get(l.stage || "Sem etapa") || 0) + price * l.qty,
+        );
+    }
+    analysis.innerHTML =
+      "<h2>Participação no custo direto confirmado</h2>" +
+      ([...stages]
+        .sort((a, b) => b[1] - a[1])
+        .map(
+          ([name, value]) =>
+            "<p>" +
+            e(name) +
+            " · " +
+            money(value) +
+            ' <progress value="' +
+            value +
+            '" max="' +
+            t.direct +
+            '"></progress> ' +
+            ((100 * value) / t.direct).toFixed(1) +
+            "%</p>",
+        )
+        .join("") ||
+        "Confirme o escopo dos serviços para analisar as etapas.") +
+      "<details><summary>Versões anteriores · " +
+      (d.versions || []).length +
+      "</summary>" +
+      (d.versions || [])
+        .map((previous, i) => {
+          const old = totals(previous.lines);
+          return (
+            "<p>" +
+            e(
+              previous.at +
+                " · " +
+                previous.month +
+                " · " +
+                previous.uf +
+                " · " +
+                previous.regime,
+            ) +
+            " · " +
+            money(old.direct) +
+            " · " +
+            old.pending +
+            ' pendentes <button data-version="' +
+            i +
+            '">Abrir versão</button></p>'
+          );
+        })
+        .join("") +
+      "</details>";
+    root.append(analysis);
+    if (t.direct) {
+      const form = document.createElement("form");
+      form.innerHTML =
+        fields(
+          { rate: "BDI informado (%)", basis: "Memória e referência do BDI" },
+          b.bdi,
+        ) + "<button>Simular sobre confirmados</button>";
+      const scenario = document.createElement("aside");
+      const calculate = () => {
+        const value = (t.direct * number(b.bdi.rate)) / 100;
+        scenario.textContent =
+          "Simulação sobre confirmados · BDI " +
+          money(value) +
+          " · Preço " +
+          money(t.direct + value) +
+          ". Não altera a referência de custo direto.";
+      };
+      analysis.append(form);
+      if (b.bdi) {
+        calculate();
+        analysis.append(scenario);
+      }
+      form.onsubmit = (ev) => {
+        ev.preventDefault();
+        const input = Object.fromEntries(new FormData(form));
+        if (!number(input.rate) || !input.basis.trim()) {
+          scenario.textContent = "Informe percentual positivo e fundamentação.";
+          analysis.append(scenario);
+          return;
+        }
+        b.bdi = input;
+        calculate();
+        analysis.append(scenario);
+        IE.salvar(true);
+      };
+    }
+    analysis.querySelectorAll("[data-version]").forEach(
+      (btn) =>
+        (btn.onclick = () => {
+          const [selected] = d.versions.splice(+btn.dataset.version, 1);
+          d.versions.push(b);
+          d.budget = selected;
+          d.report = selected.report;
+          save();
+        }),
+    );
+    root.querySelector("#export").onclick = () =>
+      csv([
+        [
+          "Etapa",
+          "Descrição",
+          "Quantidade",
+          "Unidade",
+          "Código",
+          "Composição",
+          "Unitário",
+          "Total direto",
+          "Situação",
+          "UF",
+          "Competência",
+          "Regime",
+          "URL informada",
+          "SHA256 texto",
+          "Importação",
+          "Ocorrência",
+        ],
+        ...lines.map((l) => {
+          const r = l.options.find((x) => x.code === l.accepted);
+          return [
+            l.stage,
+            l.desc,
+            String(l.qty).replace(".", ","),
+            l.unit,
+            r?.code || l.code,
+            r?.desc,
+            r?.price.toLocaleString("pt-BR", { maximumFractionDigits: 10 }),
+            r ? money(r.price * l.qty) : "",
+            r ? "Confirmado" : l.rejected ? "Rejeitado" : "Pendente",
+            b.uf,
+            b.month,
+            b.regime,
+            b.url,
+            b.hash,
+            b.at,
+            d.reports[b.report]?.sign,
+          ];
+        }),
+      ]);
+    root.querySelector("#print").onclick = () => window.print();
+    root.querySelector("#excel").onclick = async () => {
+      const rows = lines.map((l) => {
+        const r = l.options.find((o) => o.code === l.accepted);
+        return [
+          l.stage,
+          l.desc,
+          l.unit,
+          l.qty,
+          r?.code || l.code,
+          r?.desc,
+          r?.price,
+          r ? "Confirmado" : l.rejected ? "Rejeitado" : "Pendente",
+        ];
+      });
+      try {
+        const res = await fetch("/api/exportar/xlsx", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            abas: [
+              {
+                nome: "Pré-orçamento sem BDI",
+                total_orca: true,
+                cabecalho: [
+                  "Etapa",
+                  "Serviço",
+                  "Unidade",
+                  "Quantidade",
+                  "Código",
+                  "Composição",
+                  "Preço",
+                  "Situação",
+                  "Total direto",
+                ],
+                linhas: rows,
+              },
+              {
+                nome: "Origem informada",
+                cabecalho: [
+                  "UF",
+                  "Competência",
+                  "Regime",
+                  "Endereço",
+                  "SHA-256 do texto",
+                  "Importação",
+                ],
+                linhas: [[b.uf, b.month, b.regime, b.url, b.hash, b.at]],
+              },
+            ],
+          }),
+        });
+        if (
+          !res.ok ||
+          !res.headers.get("content-type")?.includes("spreadsheetml")
+        )
+          fail("Falha ao gerar Excel. Use o CSV local.");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(await res.blob());
+        a.download = "ObraMatch-Orca.xlsx";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      } catch (err) {
+        root.querySelector("[role=alert]").textContent = err.message;
+      }
+    };
+    const transfer = root.querySelector("#transfer");
+    if (transfer)
+      transfer.actionFn = (x) => {
+        if (d.report != null)
+          fail("Recuperação não representa reprodução integral.");
+        if (!number(x.area) || !x.scope.trim())
+          fail("Informe área positiva e escopo.");
+        const k = (IE.P.custos ??= {});
+        (k.ref ??= []).push({
+          tipo: "Orça",
+          uf: b.uf,
+          mes: b.month,
+          valor: t.direct / number(x.area),
+          fonte:
+            "Custo direto sem BDI · " +
+            x.scope +
+            " · " +
+            b.regime +
+            " · " +
+            b.url +
+            " · " +
+            b.hash +
+            " · " +
+            x.area +
+            " m²",
+        });
+        IE.salvar(true);
+        IE.ir("custos");
+      };
+  });
+  IE.registrar("referencias", "Custos", (v) => {
+    const d = data(),
+      f = d.samples.length ? factors(d.samples) : null;
+    const root = page(
+      v,
+      "Referências de custo",
+      "<form>" +
+        fields({ uf: "UF", competencia: "Competência · AAAA-MM" }) +
+        '<label>Referência<select name="tipo"><option value="sinapi">SINAPI IBGE · indicador</option><option value="cub">CUB · projetos publicados</option></select></label><button>Consultar</button></form><section aria-live="polite"></section>' +
+        '<h2>Fator de comercialização</h2><p>Use elementos independentes, na mesma data e com escopos compatíveis. FC individual = mercado ÷ (terreno + reedição). A escolha exige justificativa no <a href="#custos">evolutivo</a>.</p><form id="fc">' +
+        fields({
+          source: "Identificação e fonte",
+          date: "Data-base",
+          market: "Mercado (R$)",
+          land: "Terreno (R$)",
+          build: "Reedição (R$)",
+          scope: "Compatibilidade de escopo",
+        }) +
+        "<button>Adicionar elemento</button></form>" +
+        (f
+          ? "<aside>Média " +
+            f.mean.toFixed(4) +
+            " · Mediana " +
+            f.median.toFixed(4) +
+            " · Amplitude " +
+            f.range.toFixed(4) +
+            " · Desvio amostral " +
+            (f.sd?.toFixed(4) ?? "indisponível") +
+            "</aside>" +
+            d.samples
+              .map(
+                (x, i) =>
+                  "<p>" +
+                  e(x.source + " · " + x.date + " · " + x.scope) +
+                  " · " +
+                  (x.market / (x.land + x.build)).toFixed(4) +
+                  ' <button data-remove="' +
+                  i +
+                  '">Remover</button></p>',
+              )
+              .join("")
+          : ""),
+    );
+    root.querySelector("#fc").actionFn = (x) => {
+      if (
+        d.samples.some(
+          (y) => norm(y.source) === norm(x.source) || y.date !== x.date,
+        )
+      )
+        fail("Confira duplicidade e data-base comum.");
+      for (const k of ["market", "land", "build"])
+        x[k] = number(x[k]) || fail("Use valores positivos em reais.");
+      d.samples.push(x);
+      save();
+    };
+    root.querySelectorAll("[data-remove]").forEach(
+      (btn) =>
+        (btn.onclick = () => {
+          d.samples.splice(+btn.dataset.remove, 1);
+          save();
+        }),
+    );
+    const form = root.querySelector("form"),
+      out = root.querySelector("section");
+    form.actionFn = async ({ uf, competencia, tipo }) => {
+      out.textContent = "Consultando…";
+      form.querySelector("button").disabled = true;
+      try {
+        const res = await fetch(
+          "/api/custos/" +
+            tipo +
+            "?" +
+            new URLSearchParams({ uf, competencia }),
+        );
+        const j = await res.json();
+        if (
+          !res.ok ||
+          j.nao_oficial ||
+          j.desatualizado ||
+          (j.mes ?? j.meses?.[0]?.mes) !== competencia
+        )
+          fail(j.erro || "Sem fonte oficial atualizada para esta competência.");
+        out.innerHTML =
+          "<article>" +
+          e(j.uf + " · " + competencia + " · " + j.fonte) +
+          "<p>" +
+          e(j.url) +
+          "</p>" +
+          Object.entries(j.projetos || { "Indicador médio": j.meses[0].valor })
+            .map(
+              ([k, n]) =>
+                "<p>" +
+                e(k) +
+                (j.padroes_inferidos?.includes(k)
+                  ? " · padrão inferido, confirmar no PDF"
+                  : "") +
+                " · " +
+                money(n) +
+                "/m²</p>",
+            )
+            .join("") +
+          "Referência parcial. Confira exclusões, região e encargos no boletim.</article>";
+      } catch (err) {
+        out.textContent = "Consulta indisponível. " + err.message;
+      } finally {
+        form.querySelector("button").disabled = false;
+      }
+    };
+  });
+  IE.registrar("academia", "Academia", (v) => {
+    const key = "om-aula-press",
+      n = Number(localStorage.getItem(key) || 0),
+      r = 2 + (n % 7);
+    const root = page(
+      v,
+      "Validação fora da amostra",
+      '<a href="/static/estudo.html">Abrir trilha de estudos</a><h2>Simulação · apartamento em Jaboatão</h2><p>Um modelo ajusta bem os apartamentos pesquisados. Quanto ele erra quando cada venda é retirada e prevista pelas demais?</p><p>Em mínimos quadrados com especificação fixa, divida cada resíduo por (1 − alavancagem). Uma observação com alavancagem alta pode parecer bem ajustada porque influencia sua própria previsão. Se a retirada tornar a matriz singular, interrompa o cálculo.</p><article>Exemplo em milhares de reais · com resíduo 3 e alavancagem 0,25, o erro de exclusão é 3 ÷ 0,75 = 4. A contribuição ao PRESS é 4² = 16. No Excel, coloque o resíduo em A2 e a alavancagem em B2 e use =(A2/(1-B2))^2. Some a coluna e divida pelo número de vendas antes de extrair a raiz para obter o RMSE.</article><p>Na modelagem, compare o erro na mesma escala e amostra. A exclusão individual pode ser otimista se houver anúncios duplicados ou imóveis do mesmo edifício.</p><form>' +
+        fields({
+          answer:
+            "Com resíduo " +
+            r +
+            " e alavancagem 0,5, qual a contribuição ao PRESS?",
+        }) +
+        '<label>Um erro menor basta para adotar o modelo?<select name="essential" required><option value="">Escolha</option><option>Sim</option><option>Não</option></select></label><button>Conferir</button></form><p role="status"></p><button id="retry">Novo exercício</button> <button id="reset">Apagar progresso local</button><p>Última nota desta prática · ' +
+        e(localStorage.getItem(key + "grade") || "—") +
+        "</p>",
+    );
+    root.querySelector("form").actionFn = (x) => {
+      const grade =
+        (number(x.answer) === (2 * r) ** 2 ? 7 : 0) +
+        (x.essential === "Não" ? 3 : 0);
+      localStorage.setItem(key + "grade", String(grade));
+      root.querySelector("[role=status]").textContent =
+        grade +
+        "/10 · " +
+        (grade > 7 ? "Prática concluída. " : "Revise e tente novamente. ") +
+        r +
+        " ÷ 0,5 = " +
+        2 * r +
+        ". Ao quadrado, " +
+        (2 * r) ** 2 +
+        ". Confira também representatividade e coerência econômica.";
+    };
+    root.querySelector("#retry").onclick = () => {
+      localStorage.setItem(key, n + 1);
+      IE.render();
+    };
+    root.querySelector("#reset").onclick = () => {
+      localStorage.removeItem(key);
+      localStorage.removeItem(key + "grade");
+      IE.render();
+    };
+  });
+})();

@@ -35,3 +35,18 @@ Implementados cenários, regressão parcial, sensibilidade por retirada e mapa e
 
 ## V3.3 • 14/12/2026
 Comparação contextual e atalho de influência integrados. Próximas verificações incluem validação temporal e espacial, leitores de tela e dispositivos físicos. Enquadramento definitivo continua sujeito à revisão normativa.
+
+## V4 • posição de 15/12/2026
+
+|Fase|Base e problema|Incremento verificável|Próxima validação|
+|---|---|---|---|
+|1|IndexedDB existente. Auditoria parcial|Leitura da main 4c21cf7, igual a /versao. Projeto de ensaio recuperado após recarga|Restaurar cópias históricas de diferentes versões|
+|2|SIDRA e CUB sem filtro efetivo de competência|Filtro no cache e na leitura. Identificação de rótulos inferidos|Adaptadores históricos, validação multi-UF e regimes|
+|3|Sem Orça integrado localizado|Planilhas normalizadas, propostas, confirmação, versões, exportações|ZIP CAIXA, XLS, mapeamento livre, insumos e BDI analítico|
+|4|Ross-Heidecke aceitava idade negativa|Domínio corrigido, FC descritivo, referência por área equivalente|Vincular componentes, cenários e gráficos de formação|
+|5|QR e diagnósticos existentes|Tolerância e contraprova numérica|Escalas, busca de modelos, validação espacial|
+|6|Sem ficha integrada localizada|Inspeção e foto vinculáveis ao orçamento de recuperação|Quantitativos e relatório fotográfico completo|
+|7|Trilha e aulas existentes|Prática PRESS separada do projeto, correção e nova tentativa|16 módulos e dez casos com rubricas|
+|8|Copiloto avaliava a amostra|Pendências e alertas de dupla dedução na exploratória|Tutor contextual com fontes|
+|9|Menu e comandos existentes|Novas abas, busca e menu móvel|Auditoria de acessibilidade e telas antigas|
+|10|Suíte parcial recuperada|Testes locais e capturas em evidencias|Suíte integral, fontes reais, revisão profissional e publicação autorizada|

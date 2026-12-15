@@ -4,8 +4,8 @@ const groups=[
  ["Visão geral","Início",["projetos","banco"]],
  ["Dados de mercado","Dados",["avaliando","pesquisa","base","geografia","variaveis"]],
  ["Análise estatística","Análise",["exploratoria","matriz","modelo"]],
- ["Avaliação","Avaliação",["modelo","fatores","custos","exportar"]],
- ["Conhecimento e ajustes","Mais",["estudo","residencia","ia","nuvem"]]
+ ["Avaliação","Avaliação",["modelo","fatores","diagnostico","orca","referencias","custos","exportar"]],
+ ["Conhecimento e ajustes","Mais",["estudo","academia","residencia","ia","nuvem"]]
 ];
 const paths=["M3 10 12 3l9 7v11h-6v-7H9v7H3Z","M3 4h18v16H3ZM3 10h18M3 15h18M9 10v10","M4 20V9m8 11V4m8 16v-7","M6 3h12v18H6ZM9 8h6M9 12h6M9 16h3","M3 6h18M3 12h18M3 18h18"];
 const svg=d=>'<svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';

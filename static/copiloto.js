@@ -13,6 +13,18 @@
     return n ? ranked.length+" grupo(s). Maior grupo · "+esc(ranked[0][0])+" ("+ranked[0][1]+" de "+n+"). Sem informação · "+(rows.length-n) : "Sem informação";
   }
   IE.copiloto = function (project) {
+    const work=project.oficina, budget=work?.budget;
+    let advice="";
+    if(budget?.lines?.length){
+      const pending=budget.lines.filter(l=>!l.accepted);
+      const missing=pending.filter(l=>!l.options?.some(o=>o.price));
+      advice+='<p><b>Orça · '+pending.length+' de '+budget.lines.length+' pendentes</b> · '+missing.length+' sem candidato com preço. '+
+        (pending.length?'O subtotal confirmado não cobre o escopo. Corrija as especificações ou consulte outro recorte antes de usar o custo.':'Confira área equivalente, encargos e exclusões antes de transferir.')+
+        ' <a href="#orca">Revisar serviços</a> · '+esc(budget.uf)+' '+esc(budget.month)+' · fonte informada pelo usuário, sem autenticação automática.</p>';
+    }
+    if(work?.reports?.length){
+      advice+='<p><b>Inspeção · '+work.reports.length+' registro(s)</b> · As hipóteses ainda exigem investigação. Confronte cada reparo com a depreciação adotada para evitar dupla dedução. <a href="#diagnostico">Conferir evidências</a></p>';
+    }
     const rows = project.amostras.filter(a=>a.usar);
     const lines = [];
     const av = project.avaliando || {};
@@ -34,7 +46,7 @@
     const invalid = rows.filter(a=>!(num(a.area_privativa)>0 && num(a.valor_total)>0));
     const dup = rows.filter(a=>a._dup!=null);
     const flags = [ [invalid,"Área ou preço ausente ou não positivo"], [dup,"Possível duplicidade na base"], [incomplete,"Ficha incompleta"] ];
-    return '<section class="card audit-ols" id="copiloto"><h3>ObraMatch Copiloto · Cobertura da amostra</h3><p>'+rows.length+' de '+project.amostras.length+' marcados para análise. O modelo ainda pode descartar linhas sem valores válidos.</p>'+
+    return '<section class="card audit-ols" id="copiloto"><h3>ObraMatch Copiloto · Cobertura da amostra</h3>'+advice+'<p>'+rows.length+' de '+project.amostras.length+' marcados para análise. O modelo ainda pode descartar linhas sem valores válidos.</p>'+
       (rows.length?flags.filter(([list])=>list.length).map(([list,title])=>'<p>'+title+' · '+list.length+'. Confira '+list.slice(0,5).map(a=>'#'+esc(String(a.id))).join(', ')+(list.length>5?' e outros':'')+'.</p>').join('')+
       lines.map(s=>'<p>'+s+'</p>').join('')+
       '<details><summary>Concentração e origem</summary>'+

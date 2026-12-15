@@ -417,6 +417,7 @@ def regressao(y: Sequence[float], colunas: dict[str, Sequence[float]], nivel_con
         "normalidade": {"jarque_bera": jb, "p_valor": chi2_sf(jb, 2), "assimetria": assim, "curtose": curt,
                         "pct_dentro_1dp": dentro_1dp, "pct_dentro_1_64dp": dentro_165, "pct_dentro_1_96dp": dentro_196},
         "heterocedasticidade_bp": bp, "heterocedasticidade_white": white, "robusto_hc3": hc3, "vif": vif,
+        "tolerancia": {nome: 1 / valor for nome, valor in vif.items()},
         **({"_direcoes": direcoes, "_influencia": list(_influencia_externa(res, hat, sqres, gl, direcoes))} if influencia else {}),
         "_XtX_inv": XtX_inv,
     }

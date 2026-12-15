@@ -27,3 +27,16 @@ Base 4197abf. Sem migração. O cenário aparece após ajustar um modelo com per
 
 ## 14/12/2026 • V3.3 sobre 405ebb7
 Reproduzir com PYTHONPATH=. e CHROME apontando ao Chromium, executando python tests/e2e/comparacao.py e python tests/e2e/v3.py. Versões antigas continuam disponíveis. Para comparar, salvar dois novos ajustes com dados compatíveis. O perfil é comparado por serialização conservadora e uma mudança de ordem dos campos pode bloquear a diferença. A conferência da resposta não garante que todos os atributos explicativos estejam corretos.
+
+## V4 • incremento de engenharia
+
+Base 4c21cf789c71f0edee2cb223daaae9cfbfeefa93. O acesso foi pelo conector a arquivos selecionados. Sem clone integral. Nenhuma migração de banco. Campos novos em IE.P.oficina. As versões de orçamento armazenam o texto importado e podem ampliar o projeto. Antes de homologar, medir quotas, exportação e sincronização de fotos. A trilha de PRESS usa armazenamento local separado por navegador, sem identificação individual.
+
+Percurso para ensaio em projeto descartável
+
+1. Abra Diagnóstico e registre um achado. Escolha Orçar recuperação. Confirme que esse orçamento não disponibiliza transferência de reprodução.
+2. Para uma reprodução independente, desvincule a ocorrência e forneça os dois recortes no modelo exibido. Selecione a composição após conferência do serviço e da fonte.
+3. Verifique o Excel, a versão após recarga e a referência no seletor da benfeitoria em Evolutivo. A referência é um retrato do custo direto e não se atualiza com versões posteriores.
+4. Em Custos, teste competência ausente e adicione comparáveis para investigar FC. Abra Academia para a prática PRESS.
+
+Prioridade seguinte é confrontar recortes e boletins com originais de PE e AL de dois meses, incluindo revisão, hash e mudança de layout. Reter os arquivos originais fora da aplicação. Nenhum resultado autoriza emissão automática de laudo.
