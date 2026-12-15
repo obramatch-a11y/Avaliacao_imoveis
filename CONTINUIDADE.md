@@ -50,3 +50,6 @@ Executar pytest nos testes recuperados, node --test tests/*.cjs e tests/e2e/v5.p
 ### Segundo checkpoint V5
 
 Primeiro commit V5 no PR 2 · 94c6df89443befda82e750b21d4406e55a0a6b0b. O incremento seguinte confere %AS com o arquivo de novembro, exporta abas de análise no Excel e integra os modos de orientação e a navegação da Academia. Bateria recuperada de 77 testes Python e 64 Node, ensaios Chromium v5.py e sinapi_v5.py. Não há confirmação de carga horária nem de publicação. Arquivos temporários de desenvolvimento e exemplares normativos ficam fora da árvore remota.
+
+## V5.1 · Entrega 1 · 15/12/2026
+Base 5554da6, branch v5.1/e1-custos. Sem migração. Reproduzir: `python -m pytest -q tests/test_sinapi_descoberta.py` (22 testes, sem rede) e, para o teste vivo, baixar 2026-10 e 2026-11 com `ca.download`. Falta: ler a listagem real da CAIXA em um navegador (Chrome do André ou cloud browser) para obter o nome das competências que dão auto-302, ligar a comparação e as duas versões por SHA-256 à tela e ao IndexedDB, e os itens P01.7 e P01.8 (precisam do ZIP real em ambiente de desenvolvimento).

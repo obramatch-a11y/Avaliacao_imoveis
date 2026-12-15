@@ -22,3 +22,17 @@ Em PE, SD, novembro de 2026, código 104658, o custo publicado é 169,53 por m²
 ## Limitações externas
 
 Consultas a outubro, setembro, agosto, julho e janeiro de 2026, dezembro e junho de 2025 retornaram redirecionamento repetido no ambiente. A repetição de novembro também recebeu HTTP 302. Isso não prova ausência de boletim. Não homologados outros layouts, retificações reais, descoberta automática da última competência ou processamento em produção no Render. A parcela %AS foi conferida por célula em CSD, CCD e CSE e exibida na consulta e nas propostas. Em PE, CSD, 4.241 das 8.550 composições com preço registram participação não nula de preços de SP. Verificar a pertinência local antes de adotar o custo.
+
+## V5.1 · medição de 15/12/2026 (commit-base 5554da6) e correção
+
+**Reproduzido.** Sonda de 4 bytes, 6 tentativas em conexão nova por competência: 2026-11 → 206 em 6/6; 2026-10 → 206 em 1/6 (intermitente); 2026-12, 09, 08, 07, 2026-01, 2025-12 e 2025-06 → 302 com `Location` igual à própria URL em 6/6. As páginas oficiais (`/poder-publico/modernizacao-gestao/sinapi/Paginas/default.aspx` e `/site/Paginas/downloads.aspx`) também devolvem auto-302 a clientes não navegador (curl, WebFetch), com `Set-Cookie: security=true`. A listagem real só foi vista por descrição de terceiros: ela é montada por JavaScript na categoria 888.
+
+**Aplicado.** Com a retentativa em conexão nova, o código novo baixou **2 competências reais sem intervenção**: 2026-11 (16.136.822 bytes, 1ª tentativa de sonda) e **2026-10** (16.083.991 bytes; 1 auto-302 na sonda e 3 no download, depois 200). Isso confirma que o 302 de outubro era do nó do edge, não do arquivo.
+
+**Não resolvido.** 2026-09, 08, 07, 2026-01, 2025-12 e 2025-06 seguem em 302 mesmo com o padrão e com `_Retificacao01/02/03` (testado em 09 e 08, 4 tentativas cada). Não há prova de que o portal não os publica nesse caminho, nem o nome real. A descoberta automática depende de ler a listagem real, o que exige navegador. O ambiente da sessão não conseguiu e **não** se usou User-Agent ou cookie de navegador para forçar. Critério de aceite de 3 competências: **atendido 2 de 3**.
+
+**Nomes.** Robôs públicos citam `SINAPI-AAAA-MM-formato-xlsx[_RetificacaoNN].zip` (ver REFERENCIAS_GITHUB.md). `parse_catalogo` foi validado só com HTML e JSON sintéticos.
+
+**Plano B.** O erro 404 traz o link oficial e o upload manual (POST) continua com conferência por SHA-256.
+
+**Medição de memória.** Pico de RSS devolvido nas rotas novas (`pico_rss_mb`). Valores com ZIP real ainda não registrados.

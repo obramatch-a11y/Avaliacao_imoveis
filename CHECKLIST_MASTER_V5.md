@@ -14,3 +14,18 @@
 |P08 Normas|[~]|AUDITORIA_NORMATIVA.md|Conferir correções, regras e lacunas assinaladas|
 |P09 Interface|[~]|VALIDACAO_VISUAL.md|Revisar fluxos restantes, WCAG e teclado móvel físico|
 |P10 Produção|[!]|PR 2 em desenvolvimento|Após revisão e autorização, conferir /versao e exercitar banco e fontes em produção|
+
+## V5.1 · Entrega 1 (15/12/2026, branch v5.1/e1-custos)
+|Item|Situação|Evidência|Pendente|
+|---|---|---|---|
+|P01.2 retentativa e conexão nova|[X]|tests/test_sinapi_descoberta.py, medição real de 2026-10|—|
+|P01.3 404 semântico e diagnóstico|[X]|testes `404_*`, rota /diagnostico|—|
+|P01.4 competência mais recente|[X]|test_rota_ultima_*|Verificar em produção|
+|P01.5 retificações|[~]|parse e preferência testados|Duas versões no IndexedDB (front) e nome real não confirmado|
+|P01.6 comparação entre competências|[~]|test_comparar_*|Tela (front) e pico de RSS com ZIPs reais|
+|P01.1 catálogo da listagem real|[!]|`parse_catalogo` sintético|Listagem é JavaScript; exige navegador|
+|P01.7 estatística de arredondamento|[ ]|—|Não iniciado|
+|P01.8 27 UFs × 3 regimes e memória|[ ]|—|Não iniciado|
+|P01.9 pesquisa GitHub|[~]|REFERENCIAS_GITHUB.md|3 repositórios, falta ampliar|
+|P01.10 plano B|[X]|link oficial no 404|—|
+|P02 a P05|[ ]|—|Não iniciados nesta sessão|

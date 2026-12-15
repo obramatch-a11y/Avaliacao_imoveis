@@ -18,7 +18,7 @@ from app.scrapers.chaves_mcp import ChavesNaMaoMCPScraper
 from app.scrapers.olx import OLXScraper
 
 from app.cub import router as boletins_router
-from app.sinapi_caixa import router as caixa_router
+from app.sinapi_caixa import router as caixa_router, sinapi as sinapi_router
 from app.laboratorio import router as laboratorio_router
 
 FONTES = {"olx": OLXScraper, "chaves": ChavesNaMaoMCPScraper}
@@ -56,6 +56,7 @@ async def coletar_fontes(params, fontes, ao_progredir=None, cancelado=None, chav
 app = FastAPI(title="Inferência Estatística", version="0.2.0")
 app.include_router(boletins_router)
 app.include_router(caixa_router)
+app.include_router(sinapi_router)
 app.include_router(laboratorio_router)
 
 

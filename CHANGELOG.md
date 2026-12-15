@@ -1,3 +1,9 @@
+# 15/12/2026 • V5.1 · Entrega 1 · P01 SINAPI (parcial)
+- Download da CAIXA com retentativa contra o auto-302 do CDN: até 6 tentativas, cada uma em conexão nova, backoff de 0,5 a 8 s com jitter, sonda `Range: bytes=0-3` antes do ZIP. O redirecionamento nunca é seguido.
+- Catálogo de competências lido da página oficial (`parse_catalogo`), retificações `_RetificacaoNN` (maior vence), padrão `SINAPI-AAAA-MM-formato-xlsx.zip` só como último recurso. Rotas novas: `GET /api/sinapi/ultima`, `GET /api/custos/caixa/diagnostico`, `GET /api/custos/caixa/comparar`. Resposta de `/referencias` ganhou `retificacao`, `origem`, `publicado`, `link_oficial`.
+- Competência inexistente responde 404 semântico com o link oficial para o upload manual. Rede e 5xx seguem 503.
+- Sem migração. Para voltar, reverter o commit.
+
 # 13/12/2026 • incremento de confiabilidade
 - Projeto correto na gravação adiada e invalidação de cache ao abrir ou salvar. Ajustes e relatórios verificam revisão. Desfazer restaura uso e justificativa. Retiradas manuais pedem motivo.
 - Intervalos de referência e selecionado separados. Rejeição de resposta constante, não finitos e nível inválido. Inclusão de 99%, métricas preditivas e avisos de triagem.
