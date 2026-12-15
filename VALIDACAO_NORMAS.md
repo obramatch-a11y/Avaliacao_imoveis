@@ -54,3 +54,7 @@ e2e evolutivo_v51.py segue sem falhas.
 ## 15/12/2026 · Tela do custo a partir do CUB
 - Evolutivo ganhou o bloco 'Montar o custo por m² a partir do CUB' (NBR 14653-2, 8.3.1.1.3): calcula, mostra a memória e leva o valor para a benfeitoria escolhida, marcando base CUB, parcelas incluídas (só se alguma parcela foi informada) e anexando a memória à justificativa. Com só o CUB, alerta que os itens do 8.3.5 continuam faltando.
 - e2e tests/e2e/evolutivo_cub_formula.py (320/390/1366 px) sem falhas; evolutivo_12721.py e evolutivo_v51.py seguem sem falhas.
+
+## Atualização rural • 15/12/2026
+
+A tela Imóveis rurais está no módulo de custos. Em app/main.py, api_rural chama vti, vtn, grau_item2_regressao e micronumerosidade do módulo preexistente. tests/test_rural_api.py e tests/e2e/rural.py verificam a inversão, parcelas ausentes e a divergência para n=8, k=3. Apenas contagem global. A tela não certifica conformidade, grau global ou categorias. Não houve revalidação da edição normativa neste incremento.

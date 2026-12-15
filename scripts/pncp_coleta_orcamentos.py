@@ -2,7 +2,7 @@
 
 Fonte: API pública de consulta do PNCP (https://pncp.gov.br/api/consulta). Este script NÃO é chamado pelo app.
 Uso (em máquina com acesso à rede):
-    python scripts/pncp_coleta_orcamentos.py --itens itens.jsonl --saida tests/fixtures/busca_humana.json
+    python scripts/pncp_coleta_orcamentos.py --sinapi refs.json --itens itens.jsonl --saida tests/fixtures/busca_humana.json
 `itens.jsonl` tem uma linha por item já baixado dos orçamentos: {"codigo": "87878", "descricao": "...", "fonte": "url"}.
 A parte de rede (listar contratações e baixar planilhas) fica a cargo de quem rodar; aqui só filtramos e gravamos.
 
@@ -38,20 +38,35 @@ def filtrar(itens, sinapi):
         else:
             vistos.add((cod, norm(txt)))
             aceitos.append(dict(codigo=cod, consulta=txt, fonte=it.get("fonte", ""),
-                                sha256=hashlib.sha256(txt.encode()).hexdigest()))
+                                sha256=hashlib.sha256(txt.encode()).hexdigest(),
+                                sha256_arquivo=it.get("sha256_arquivo"), pagina=it.get("pagina"),
+                                item=it.get("item"), revisao_humana="pendente"))
     return aceitos, desc
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--itens", required=True)
-    ap.add_argument("--sinapi", default="tests/fixtures/busca_ouro.json", help="JSON com as referências {codigo, descricao}")
+    ap.add_argument("--sinapi", required=True, help="JSON com as referências {codigo, descricao}")
     ap.add_argument("--saida", required=True)
     a = ap.parse_args()
     ref = json.loads(Path(a.sinapi).read_text())
     ref = ref.get("referencias", ref) if isinstance(ref, dict) else ref
+    if not isinstance(ref, list) or not ref or any(not isinstance(r, dict) or not r.get("codigo") or
+            not norm(r.get("descricao") or r.get("ref") or "") for r in ref):
+        ap.error("Informe as referências oficiais com código e descrição, não os pares de busca.")
     sinapi = {str(r["codigo"]): r.get("descricao") or r.get("ref", "") for r in ref}
-    itens = [json.loads(l) for l in Path(a.itens).read_text().splitlines() if l.strip()]
+    conteudo = Path(a.itens).read_text()
+    try:
+        doc = json.loads(conteudo)
+    except json.JSONDecodeError:
+        doc = None
+    if isinstance(doc, dict) and "planilha" in doc:
+        fonte = doc["planilha"]
+        sha = next(f["sha256"] for f in doc["fontes"] if f["url"] == fonte)
+        itens = [dict(i, fonte=fonte, sha256_arquivo=sha) for i in doc["itens"]]
+    else:
+        itens = [json.loads(l) for l in conteudo.splitlines() if l.strip()]
     aceitos, desc = filtrar(itens, sinapi)
     Path(a.saida).write_text(json.dumps(dict(itens=aceitos, descartes=desc), ensure_ascii=False, indent=1))
     print(f"{len(aceitos)} aceitos; descartes: {desc}")

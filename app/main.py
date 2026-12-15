@@ -1015,3 +1015,30 @@ async def api_bootstrap(corpo: dict = Body(...)):
         return bootstrap_coeficientes(y, c, corpo.get("b", 1000), corpo.get("nivel", 0.95), corpo.get("semente", 0))
     except (ValueError, TypeError) as e:
         return JSONResponse({"erro": str(e)}, status_code=422)
+
+
+@app.post("/api/custos/rural")
+async def api_rural(corpo: dict = Body(...)):
+    import math
+    from app import nbr14653_3 as rural
+
+    def numero(chave, inteiro=False):
+        v = corpo.get(chave)
+        if (type(v) not in (float, int) or not 0 <= v <= 1e15
+                or not math.isfinite(v) or (inteiro and (type(v) != int or v < 1))):
+            raise ValueError(f"Confira {chave}. Preencha todos os campos e use zero apenas quando justificado.")
+        return v
+
+    try:
+        modo = corpo.get("modo")
+        if modo == "amostra":
+            n, k = numero("n", True), numero("k", True)
+            return {"grau_item": rural.grau_item2_regressao(n, k),
+                    "avisos": rural.micronumerosidade(n, k)}
+        if modo not in ("vti", "vtn"):
+            raise ValueError("Escolha o cálculo rural.")
+        parcelas = [numero(i) for i in ("base", "vbr", "vbnr", "aa", "pa")]
+        valor = (rural.vti if modo == "vti" else rural.vtn)(*parcelas)
+        return {"valor": valor, "avisos": ["Resultado negativo. Revise as parcelas e o escopo."] if valor < 0 else []}
+    except ValueError as exc:
+        return JSONResponse({"erro": str(exc)}, status_code=422)

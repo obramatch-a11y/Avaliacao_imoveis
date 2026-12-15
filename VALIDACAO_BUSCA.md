@@ -26,3 +26,13 @@ Mudança: o pedido cujas especificações numéricas constam todas na referênci
 Teste: reordenar os 5 primeiros por similaridade LSA (TF-IDF + SVD de 100 e 200 dimensões sobre as 10.757 composições de PE), somada ao escore atual com peso 0,1 a 0,35. Resultado sobre os 425 pares: top-1 total entre 89,2% e 90,1% contra 89,6% sem reordenar (o mesmo conjunto reordenado em Python). A variação é de 1 a 2 acertos em 85, ruído. **Não foi incorporada.** O top-5 não muda por reordenar os mesmos cinco.
 
 Diagnóstico das 43 falhas de top-1 nos pedidos curtos: em nenhuma o primeiro colocado difere do esperado apenas em números. São composições de descrição diferente que o pedido curto não distingue. Isso é ambiguidade do pedido, não falta de semântica. O caminho com mais chance é perguntar ao usuário o detalhe que falta (a tela já lista "só na referência" e "só no pedido") e uma base ouro humana. Embeddings neurais não foram testados (exigiriam modelo local no navegador ou API paga de terceiros, fora da regra de custo zero sem BYOK).
+
+## PNCP • 15/12/2026
+
+Consulta pública de 03/11/2026, PE, modalidade 4, primeira página, cinco contratações. Recorte da compra 18/2026 de Santa Maria da Boa Vista, documentos 4 (memória), 7 (composições) e 18 (planilha). URLs e SHA-256 em tests/fixtures/pncp_orla.json. Reprodução com Python e Poppler:
+
+    python scripts/pncp_orla.py > /tmp/orla.json
+    diff -u tests/fixtures/pncp_orla.json /tmp/orla.json
+
+Seis linhas, cinco códigos distintos também presentes nos pares de teste. O documento indica março de 2026 e a base de pares usa novembro. A presença do código em ambos não demonstra equivalência técnica. O processo inclui documento relativo à anulação. Este material serve apenas à pesquisa textual, sem importação de preços.
+Para filtrar cópias use scripts/pncp_coleta_orcamentos.py com --itens tests/fixtures/pncp_orla.json, --sinapi apontando para a lista oficial da competência e --saida em novo arquivo. A lista de pares gerada por regras não contém o catálogo. Revisar autoria, equivalência, especificações e duplicidade antes de medir precisão. Nenhum novo exemplo humano aprovado.

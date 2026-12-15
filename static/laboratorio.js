@@ -303,6 +303,39 @@
           )
           .join("") +
         '</tbody></table></div><p id="lab-record" aria-live="polite"></p></article>';
+      const boot = document.createElement("details");
+      boot.innerHTML = `<summary>Bootstrap dos coeficientes</summary>
+        <p class="note">Reamostragem de pares na escala ajustada. Pressupõe observações independentes. Uso exploratório, sem correção pela seleção de modelos. Semente 0.</p>
+        <label>Réplicas <select><option>100</option><option selected>500</option><option>1000</option></select></label>
+        <button type="button" id="lab-bootstrap">Calcular intervalos</button>
+        <div role="status"></div>`;
+      q(".lab-focus .card").prepend(boot);
+      const button = boot.querySelector("button"), output = boot.querySelector("div"), count = boot.querySelector("select");
+      count.onchange = () => output.replaceChildren();
+      button.onclick = async () => {
+        const { registros, specs, rows, nivel, maximo, revision } = session;
+        const xs = specs[rows.indexOf(row)];
+        button.disabled = count.disabled = true;
+        output.textContent = "Reamostrando…";
+        try {
+          if (!xs || revision !== ie.revision(p)) throw Error("Projeto alterado. Inicie nova busca.");
+          const res = await fetch("/api/laboratorio/candidato/bootstrap", {
+            method:"POST", headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({ registros, variaveis:[dep,...xs], nivel, maximo, b:Number(count.value) })
+          });
+          const r = await res.json();
+          if (!res.ok) throw Error(r.erro || "Revise o modelo.");
+          if (revision !== ie.revision(p)) throw Error("Projeto alterado. Inicie nova busca.");
+          output.textContent = r.validas + " válidas de " + r.b + " · " + r.descartadas +
+            " descartadas · Intervalos de " + fmt(100*r.nivel) + "% · " + r.nota;
+          for (const [name, x] of Object.entries(r.intervalos)) {
+            const line = document.createElement("p");
+            line.textContent = name + " · " + x.inferior.toPrecision(6) + " a " + x.superior.toPrecision(6);
+            output.append(line);
+          }
+        } catch(e) { output.textContent = "Bootstrap indisponível. " + e.message; }
+        finally { button.disabled = count.disabled = false; }
+      };
       root.querySelectorAll("[data-row]").forEach(
         (button) =>
           (button.onclick = () => {

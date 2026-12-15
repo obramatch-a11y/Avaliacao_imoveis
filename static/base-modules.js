@@ -803,6 +803,7 @@
     ligaBens(); $("#bAdd", v).addEventListener("click", function () { salvaTudo(); K.evo.benfeitorias.push({}); IE.salvar(); IE.mod.custos(v); });
     $$("input,select", v).forEach(function (e) { if (e.id !== "rT" && e.id !== "rU" && e.id !== "rM" && e.id !== "rV" && e.id !== "rF") e.addEventListener("change", salvaTudo); });
     function erro(el, x) { el.innerHTML = '<div class="warnbox">' + esc((x.j && x.j.erro) || "Erro ao calcular.") + "</div>"; }
+    window.painelRural(v.firstElementChild, P);
     function compara() {
       var h = "", vals = [], c = IE.ultimoModelo, est = c && c.R && c.R.estimativa, ar = num(P.avaliando && P.avaliando.area_privativa), dep = (c && c.dep) || "";
       if (est) { var e0 = est.escala_original.estimativa; if (/unit|m²|m2/i.test(dep) && ar) vals.push(["Comparativo (R$/m² × área)", e0 * ar]); else if (!/unit|m²|m2/i.test(dep)) vals.push(["Comparativo", e0]); }

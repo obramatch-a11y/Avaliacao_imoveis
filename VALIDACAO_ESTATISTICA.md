@@ -28,3 +28,7 @@ Cada benfeitoria pode declarar `origem_custo`: «novo» (custo de construir novo
 Conferência (`tests/test_laboratorio_v51.py`, 12 testes): mesmas dobras reproduzidas com `numpy.linalg.lstsq` (RMSE e MAE a 1e-9); toda observação testada uma vez por repetição; k = n coincide com o resíduo de exclusão (PRESS) calculado pela alavancagem; bootstrap igual a `numpy.percentile` com o mesmo gerador; intervalos cobrem os coeficientes verdadeiros de um conjunto sintético; validação de entradas. Não substitui os testes da NBR 14653 nem declara grau de fundamentação.
 
 Integração: `POST /api/laboratorio/candidato` agora devolve `cv` (5 dobras × 3 repetições, semente 0) calculado sobre a mesma matriz do modelo, e o detalhe de cada modelo na tela mostra o erro fora da amostra com nota ⓘ. Teste `test_candidato_traz_validacao_cruzada_conferida_com_numpy` reproduz as 15 dobras com `numpy.linalg.lstsq`. A tela passou só em verificação de sintaxe; não foi exercitada em navegador.
+
+## Bootstrap na inspeção de candidatos • 15/12/2026
+
+A rota /api/laboratorio/candidato/bootstrap reutiliza a matriz de candidato com as transformações selecionadas. Intervalos percentílicos na escala dos coeficientes, semente 0. O teste tests/e2e/laboratorio_cv.py pede 100 réplicas e confere retorno e largura a 320, 390, 768 e 1366 px. O ensaio em navegador não valida independência, cobertura ou inferência pós-seleção.

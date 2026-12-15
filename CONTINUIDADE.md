@@ -102,3 +102,9 @@ Branch v5.1/e1-claude-sync (a partir de 02108ee). Reproduzir: `python -m pytest 
 ## 15/12/2026 · Tela do custo a partir do CUB
 - Evolutivo ganhou o bloco 'Montar o custo por m² a partir do CUB' (NBR 14653-2, 8.3.1.1.3): calcula, mostra a memória e leva o valor para a benfeitoria escolhida, marcando base CUB, parcelas incluídas (só se alguma parcela foi informada) e anexando a memória à justificativa. Com só o CUB, alerta que os itens do 8.3.5 continuam faltando.
 - e2e tests/e2e/evolutivo_cub_formula.py (320/390/1366 px) sem falhas; evolutivo_12721.py e evolutivo_v51.py seguem sem falhas.
+
+## PR 4 após 89511e7 • 15/12/2026
+
+O ponto de partida inclui 02108ee e dez commits adicionais, base v4/oficina-engenharia. Mantidos os dois PRs abertos. Sem merge ou deploy.
+Implementados painel rural parcial em Custos, bootstrap por candidato e coleta reproduzível de três documentos PNCP. Ver VALIDACAO_NORMAS.md, VALIDACAO_ESTATISTICA.md e VALIDACAO_BUSCA.md. Cópia parcial local com 294 pytest aprovados, 4 ignorados e 7 avisos. Node 71 aprovados e 1 ignorado. Chromium em servidor local porta 8835 com CHROMIUM definido, tests/e2e/rural.py e tests/e2e/laboratorio_cv.py passaram. Repetir na árvore completa. PNCP reproduzido com cmp, seis linhas sem aprovação humana.
+Próximas ações incluem confrontar descrições com catálogo PE 03/2026, revisar projetos CUB e respectivos regimes, concluir versões e PDF do Orça e comparar revisões SINAPI. SharePoint depende de autorização específica. Persistem revisão rural de categorias, Box-Cox, espacial e demais entregas.

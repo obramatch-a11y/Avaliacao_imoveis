@@ -42,7 +42,7 @@ def _perfil(matriz, variaveis, perfil):
     return (None if pendentes else alvo), sorted(pendentes)
 
 
-def candidato(corpo):
+def candidato(corpo, *, reamostrar=False):
     regs, vs = corpo["registros"], corpo["variaveis"]
     if not isinstance(regs, list) or not 3 <= len(regs) <= 500:
         raise ValueError("Selecione entre 3 e 500 registros para o laboratório.")
@@ -81,6 +81,15 @@ def candidato(corpo):
             vals = [_num(_valor_bruto(r, v)) for r in regs]
             if any(x is None or x < 0 for x in vals):
                 raise ValueError("Quadrado sem inversão unívoca no domínio admitido.")
+    if reamostrar:
+        from .estatistica import bootstrap_coeficientes
+        linhas = mat["linhas"]
+        nomes = [c["nome"] for c in mat["colunas"]]
+        if len(set(nomes)) != len(nomes) or "(Intercepto)" in nomes:
+            raise ValueError("Confira os nomes repetidos dos coeficientes.")
+        return bootstrap_coeficientes(
+            [l["y"] for l in linhas], {n: [l["x"][n] for l in linhas] for n in nomes},
+            b=corpo.get("b", 500), nivel=float(corpo.get("nivel", .80)), semente=0)
     alvo, falta = _perfil(mat, vs, corpo.get("perfil", {}))
     saida = ajustar_modelo(regs, vs, avaliando=alvo, graficos=True,
                            nivel_confianca=float(corpo.get("nivel", .80)))
@@ -127,5 +136,12 @@ def candidato(corpo):
 def avaliar(corpo: dict):
     try:
         return JSONResponse(candidato(corpo))
+    except (ValueError, TypeError, ArithmeticError, KeyError, AttributeError) as ex:
+        return JSONResponse({"erro": str(ex) or "Confira as entradas."}, status_code=422)
+
+@router.post("/api/laboratorio/candidato/bootstrap")
+def reamostrar_candidato(corpo: dict):
+    try:
+        return JSONResponse(candidato(corpo, reamostrar=True))
     except (ValueError, TypeError, ArithmeticError, KeyError, AttributeError) as ex:
         return JSONResponse({"erro": str(ex) or "Confira as entradas."}, status_code=422)
