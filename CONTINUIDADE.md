@@ -61,3 +61,9 @@ Branch v5.1/e1-custos. Reproduzir: `pip install -r requirements-dev.txt && pytho
 
 ## V5.1 · P03 a P05 · 15/12/2026
 Branch v5.1/e1-custos. Reproduzir P03: `PYTHONPATH=. python scripts/base_ouro_busca.py ZIP 2026-11 PE /tmp/pares.json /tmp/refs.json` e `node scripts/avaliar_busca_ouro.cjs /tmp/refs.json /tmp/pares.json`. P04: `python -m pytest -q tests/test_orca_xlsx.py` (usa LibreOffice se existir). P05: `python -m pytest -q tests/test_evolutivo_v51.py`. Falta: tela do Orça para planilha/cronograma/cotações; PDF dedicado; versões; base ouro humana; teste em navegador da tela do evolutivo (precisa de coleta de exemplo no servidor local).
+
+## Entrega 1 após 12834b3 • 15/12/2026
+
+PR 3, branch v5.1/e1-custos. P02 conferido R8 em seis UFs (VALIDACAO_CUB.md). P04 Planejamento e compras no Orça após importação, com distribuição por etapa, BDI explícito da exportação, Excel e cotações por serviço sem substituir o preço. P05 gráfico tornado expansível e limpeza do cálculo anterior ao recalcular. Aqui P05 significa Evolutivo na numeração do PR.
+Teste local em cópia parcial com PDFs originais, 220 pytest passaram, 4 ignorados e 8 avisos. Node 71 passaram e 1 ignorado. Com uvicorn em 8835 executar PYTHONPATH=. python tests/e2e/entrega1.py (Chromium). Fluxo isolado de origem e bloqueio, cenários, distribuição inválida, download XLSX, cotação e largura do Orça a 320/390/768/1366. Repetir a suíte no checkout completo antes de integrar.
+Próximos passos incluem comparar versões SINAPI, verificar regimes e outros boletins CUB, revisar consultas humanas, validar exportação financeira em projeto real, PDF e versões, revisão externa do evolutivo. Sem merge ou publicação.

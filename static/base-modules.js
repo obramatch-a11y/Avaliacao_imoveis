@@ -802,7 +802,7 @@
       h += IE.G.metodos(rows.map(function (r) { return [r[0], r[1], r[2]]; }));
       h += '<p class="note">Diferenças grandes não significam que um método está errado: reveja as premissas de cada um (custos, depreciação, projeto hipotético, preços de venda). Cada método responde a uma pergunta diferente.</p>'; $("#cmp", v).innerHTML = h; }
     if (K.evo_res) $("#eRes", v).innerHTML = evoHtml(K.evo_res); if (K.inv_res) $("#iRes", v).innerHTML = invHtml(K.inv_res); compara();
-    $("#eGo", v).addEventListener("click", function () { salvaTudo(); var el = $("#eRes", v); el.innerHTML = '<p class="note">Calculando…</p>'; api("/api/custos/evolutivo", K.evo).then(function (x) { if (!x.ok) { erro(el, x); return; } K.evo_res = x.j; IE.salvar(); el.innerHTML = evoHtml(x.j); compara(); passos(); }); });
+    $("#eGo", v).addEventListener("click", function () { delete K.evo_res; compara(); salvaTudo(); var el = $("#eRes", v); el.innerHTML = '<p class="note">Calculando…</p>'; api("/api/custos/evolutivo", K.evo).then(function (x) { if (!x.ok) { erro(el, x); return; } K.evo_res = x.j; IE.salvar(); el.innerHTML = evoHtml(x.j); compara(); passos(); }); });
     $("#iGo", v).addEventListener("click", function () { salvaTudo(); var el = $("#iRes", v); el.innerHTML = '<p class="note">Calculando…</p>'; api("/api/custos/involutivo", K.inv).then(function (x) { if (!x.ok) { erro(el, x); return; } K.inv_res = x.j; IE.salvar(); el.innerHTML = invHtml(x.j); compara(); passos(); }); });
   };
   function evoHtml(r) {
@@ -811,11 +811,18 @@
   }
   function sensEvoHtml(s) {
     if (!s) return "";
-    var mx = Math.max.apply(null, s.linhas.map(function (l) { return Math.max(Math.abs(l.delta_pct[0]), Math.abs(l.delta_pct[4])); })) || 1;
-    return "<h4>Quais premissas mais movem o valor?" + ajuda("evo_sens") + "</h4><p class=\"note\">Variamos um parâmetro por vez de −20% a +20%, com os demais fixos. A barra mostra a mudança no valor final; não mede incerteza.</p>" + s.linhas.map(function (l) {
-      var lo = l.delta_pct[0], hi = l.delta_pct[4];
-      return "<div style=\"margin:6px 0\"><span class=\"note\">" + esc(l.rotulo) + " · −20%: " + (lo > 0 ? "+" : "") + nf2.format(lo) + "% · +20%: " + (hi > 0 ? "+" : "") + nf2.format(hi) + "%</span><div style=\"display:flex;height:10px;background:#eef2f7\"><div style=\"width:" + (50 + 50 * Math.min(lo, 0) / mx) + "%\"></div><div style=\"width:" + (50 * Math.abs(Math.min(lo, 0)) / mx) + "%;background:#c2410c\"></div><div style=\"width:" + (50 * Math.max(hi, 0) / mx) + "%;background:#0b7c72\"></div></div></div>";
-    }).join("");
+    const rows = s.linhas.filter(l=>l.delta_pct.every(Number.isFinite));
+    const impact = l=>Math.max(...l.delta_pct.map(Math.abs));
+    const mx = Math.max(...rows.map(impact)) || 1;
+    return '<h4>Quais premissas mais movem o valor?' + ajuda("evo_sens") +
+      '</h4><p class="note">Cenários individuais em torno do valor base de '+RS(s.base)+'. Laranja indica queda e azul indica alta. Abra uma premissa para ver os valores. Não representa intervalo de confiança.</p>' +
+      rows.sort((a,b)=>impact(b)-impact(a)).map(l=>{
+        const lo=Math.min(0,...l.delta_pct), hi=Math.max(0,...l.delta_pct);
+        const w=-lo*150/mx;
+        return '<details class="tornado"><summary>'+esc(l.rotulo)+' · '+nf2.format(lo)+'% a +'+nf2.format(hi)+'%'+
+          '<svg aria-hidden="true" viewBox="0 0 302 14" style="width:100%;height:18px;display:block" preserveAspectRatio="none"><rect width="302" height="14" fill="#eef2f7"/><rect x="'+(151-w)+'" width="'+w+'" height="14" fill="#bf4900"/><rect x="151" width="'+hi*150/mx+'" height="14" fill="#0A3D91"/><path d="M151 0v14" stroke="#172033"/></svg></summary>'+
+          s.variacoes_pct.map((p,i)=>'<p class="note">Premissa '+p+'% → '+RS(l.valores[i])+' ('+nf2.format(l.delta_pct[i])+'%)</p>').join('')+'</details>';
+      }).join("");
   }
   function invHtml(r) {
     var s = r.sensibilidade, h = (r.alerta ? '<div class="warnbox">' + esc(r.alerta) + "</div>" : "") + '<h4>Resultado</h4><table class="t"><tbody><tr><td>Valor geral de vendas (VGV)</td><td class="n">' + RS(r.vgv) + "</td></tr><tr><td>Receita líquida (após despesas de venda)</td><td class=\"n\">" + RS(r.receita_liquida) + "</td></tr><tr><td>Receita a valor presente</td><td class=\"n\">" + RS(r.vp_receita) + "</td></tr><tr><td>Custo da obra (com demais despesas)</td><td class=\"n\">" + RS(r.custo_obra) + "</td></tr><tr><td>Custo a valor presente</td><td class=\"n\">" + RS(r.vp_custo) + "</td></tr><tr><td>Lucro do empreendedor</td><td class=\"n\">" + RS(r.lucro) + '</td></tr><tr><td><b>Valor residual do terreno</b></td><td class="n"><b>' + RS(r.valor_terreno) + "</b></td></tr>" + (r.valor_m2_terreno != null ? '<tr><td>Valor do terreno por m²</td><td class="n">' + RS(r.valor_m2_terreno) + "</td></tr>" : "") + "</tbody></table>";

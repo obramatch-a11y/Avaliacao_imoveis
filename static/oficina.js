@@ -676,6 +676,7 @@
       "</details>";
     root.append(analysis);
     window.analitico?.(root, b, () => IE.salvar(true));
+    window.planejamento(root,b,()=>IE.salvar(true));
     if (b.caixa?.url) window.vincularAnalitico(root, b);
     if (t.direct) {
       const form = document.createElement("form");

@@ -96,3 +96,10 @@ def test_recalculo_independente_no_libreoffice():
     s = wb["Curva S"]
     assert s["B2"].value == pytest.approx(650 * (1 + FATOR)) and s["B3"].value == pytest.approx((650 + 800) * (1 + FATOR))
     assert s["C4"].value == pytest.approx(custo * (1 + FATOR)) and s["D4"].value == pytest.approx(1)
+
+
+def test_nao_somar_mesma_etapa_duas_vezes():
+    c = corpo()
+    etapas = c["cronograma"]["etapas"]
+    etapas.append(etapas[0])
+    assert post(c).status_code == 422

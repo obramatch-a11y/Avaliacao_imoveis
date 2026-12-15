@@ -70,9 +70,15 @@ def validar(c: dict):
             raise Invalido(f"Cronograma: períodos de 1 a {MAX_PERIODOS}.")
         etapas = []
         nomes = {l["etapa"] for l in linhas}
+        vistas = set()
         for e in crono.get("etapas") or []:
+            if not isinstance(e, dict) or not isinstance(e.get("percentuais"), list):
+                raise Invalido("Etapa de cronograma inválida.")
             nome = _txt(e.get("etapa"), 80)
             pct = [_num(v, f"Cronograma {nome}", minimo=0) for v in (e.get("percentuais") or [])]
+            if nome.casefold() in vistas or any(x in nome for x in "*?~") or nome.startswith(("=", "<", ">")):
+                raise Invalido("Etapa duplicada ou ambígua no Excel. Renomeie a etapa.")
+            vistas.add(nome.casefold())
             if nome not in nomes:
                 raise Invalido(f"Cronograma: a etapa «{nome}» não existe nos serviços.")
             if len(pct) != n or abs(sum(pct) - 100) > 1e-6:

@@ -1,0 +1,30 @@
+"""Valores conferidos separadamente com pdftotext -layout nos originais."""
+import hashlib
+import json
+import os
+from pathlib import Path
+
+import pytest
+
+from app.cub_adaptadores import fragmentos_pdf, ler_colunas
+
+
+@pytest.mark.parametrize("uf,esperado", [
+    ("AL", [1768.50, 1976.57, 2519.61]),
+    ("PE", [1934.61, 2182.65, 2680.02]),
+    ("BA", [2017.21, 2258.33, 2681.87]),
+    ("PB", [1515.52, 1727.12, 2116.83]),
+    ("PR", [2334.17, 2745.40, 3332.71]),
+    ("DF", [2179.61, 2416.66, 2906.29]),
+])
+def test_r8(uf, esperado):
+    ref = json.loads((Path(__file__).parent / "fixtures" / "cub" / (uf+".json")).read_text())
+    entradas = [ref["fragmentos"]]
+    if os.getenv("CUB_ORIGINAIS"):
+        pdf = (Path(os.environ["CUB_ORIGINAIS"]) / (uf+".pdf")).read_bytes()
+        assert hashlib.sha256(pdf).hexdigest() == ref["sha256"]
+        entradas.append(fragmentos_pdf(pdf))
+    for frags in entradas:
+        dados = ler_colunas(frags)
+        assert [dados.projetos["R8-"+k] for k in "BNA"] == esperado
+        assert dados.paginas["R8-N"] == (4 if uf == "AL" else 1)

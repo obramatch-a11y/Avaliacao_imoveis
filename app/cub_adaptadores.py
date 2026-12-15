@@ -82,16 +82,38 @@ def _mesma_linha(a, b, tol=2.5):
     return abs(a - b) <= tol
 
 
+def _reunir(fs):
+    # Alguns PDFs repartem identificadores e preços em vários operadores de texto.
+    i = 0
+    while i < len(fs):
+        p, t, x, y = fs[i]
+        i += 1
+        if re.fullmatch(r"R|PP|CAL|CSL|RP|[0-9.]+", t, re.I):
+            anterior = x
+            while i < len(fs):
+                _, parte, px, py = fs[i]
+                if abs(py-y) > 0.6 or not 0 < px-anterior <= 18:
+                    break
+                if not re.fullmatch(r"[-0-9.,Q]+", parte):
+                    break
+                t += parte
+                anterior = px
+                i += 1
+                if _VALOR.fullmatch(t):
+                    break
+        yield p, t, x, y
+
+
 def ler_colunas(frags) -> Leitura:
     """Associa cada valor à coluna de cabeçalho BAIXO/NORMAL/ALTO mais próxima em x. Sem ordenar por preço."""
     L = Leitura()
     for pag in sorted({f[0] for f in frags}):
-        fs = [f for f in frags if f[0] == pag]
+        fs = list(_reunir([f for f in frags if f[0] == pag]))
         cab = [(f[1].upper(), f[2], f[3]) for f in fs
                if re.fullmatch(r"(PADR[ÃA]O\s+)?(BAIXO|NORMAL|ALTO)", f[1].strip(), re.I)]
         faixas, atual = [], []
         for t, x, y in sorted(cab, key=lambda c: -c[2]):
-            if atual and not _mesma_linha(atual[0][2], y, 4):
+            if atual and not _mesma_linha(atual[0][2], y, 5):
                 faixas.append(atual); atual = []
             atual.append((t, x, y))
         if atual:
@@ -119,8 +141,8 @@ def ler_colunas(frags) -> Leitura:
                 if not VALIDOS[lab]:
                     L.projetos.setdefault(lab, numero(_VALOR.match(v[1]).group(1))); L.paginas.setdefault(lab, pag)
                     continue
-                col, dist = min(((c, abs(v[2] - cx)) for c, cx in centros), key=lambda p: p[1])
-                if dist > 0.6 * passo or col not in VALIDOS[lab]:
+                col, dist = min(((c, abs((r[2] + v[2]) / 2 - cx)) for c, cx in centros), key=lambda p: p[1])
+                if v[2] - r[2] > passo or dist > 0.6 * passo or col not in VALIDOS[lab]:
                     L.nao_identificados.append(lab)
                     L.avisos.append(f"{lab}: valor {v[1]} fora de uma coluna reconhecida (página {pag}).")
                     continue

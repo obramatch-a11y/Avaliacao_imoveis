@@ -62,3 +62,20 @@ Contrato em `app/cub_adaptadores.py`: `AdaptadorCUB.buscar(uf, competencia) -> B
 Prioridade seguinte: Nordeste (PB, CE, RN, BA, SE, PI, MA) e depois SP, RJ, MG, DF, com um PDF real sem desoneração de cada UF para a fixture. Não foram encontradas páginas oficiais dos Sinduscons de RN, SE, PI e MA nas buscas, só notícias e agregadores.
 
 Mudança de comportamento: a rota antiga deixou de deduzir o padrão pelo preço. `padroes_inferidos` é sempre vazio e há `nao_identificados` e `avisos`.
+
+## Atualização da Entrega 1 em 15/12/2026
+
+A matriz anterior representa a etapa anterior aos testes reais. Conferência de R8 em R$/m² por pdftotext -layout, independente da extração de coordenadas com pypdf.
+
+| UF | competência | página | baixo | normal | alto |
+|---|---|---|---:|---:|---:|
+| AL | 04/2026 | 4 | 1768,50 | 1976,57 | 2519,61 |
+| PE | 04/2026 | 1 | 1934,61 | 2182,65 | 2680,02 |
+| PB (João Pessoa) | 10/2026 | 1 | 1515,52 | 1727,12 | 2116,83 |
+| DF | 10/2026 | 1 | 2179,61 | 2416,66 | 2906,29 |
+| PR | 10/2026 | 1 | 2334,17 | 2745,40 | 3332,71 |
+| BA | 11/2026 | 1 | 2017,21 | 2258,33 | 2681,87 |
+
+Cada JSON de tests/fixtures/cub contém URL, SHA-256 e trechos posicionados. Baixe os originais como AL.pdf etc. Para repetir em ambos os formatos execute
+`CUB_ORIGINAIS=/caminho python -m pytest tests/test_cub_reais.py`.
+Os 18 preços coincidiram nos recortes e nos originais. Em AL o texto veio fragmentado e a coluna normal deslocada verticalmente. Conferência limitada ao R8. Não certifica regime tributário, demais projetos, atualizador ou outras competências.
