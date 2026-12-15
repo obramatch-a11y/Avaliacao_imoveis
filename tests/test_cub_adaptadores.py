@@ -218,3 +218,77 @@ def test_validacao_cub_lista_as_27_ufs():
     md = (Path(__file__).resolve().parent.parent / "VALIDACAO_CUB.md").read_text(encoding="utf-8")
     for uf in ad.UFS:
         assert f"|{uf}|" in md, uf
+
+
+# ---- estrutura do boletim do Sinduscon-PR (3 blocos) -------------------------------------------------------------------
+# Valores transcritos de uma leitura secundária (WebFetch) do boletim de nov/2026 DESONERADO, só para exercitar o
+# LAYOUT: PP-4 sem Alto, R-16 sem Baixo, PIS sob a coluna Baixo, RP1Q e GI de valor único, comerciais com 2 colunas.
+PR_RES = {("R-1", "BAIXO"): 2603.68, ("R-1", "NORMAL"): 3260.39, ("R-1", "ALTO"): 3998.76,
+          ("PP-4", "BAIXO"): 2400.58, ("PP-4", "NORMAL"): 3055.68,
+          ("R-8", "BAIXO"): 2272.01, ("R-8", "NORMAL"): 2658.52, ("R-8", "ALTO"): 3244.13,
+          ("R-16", "NORMAL"): 2579.47, ("R-16", "ALTO"): 3294.28, ("PIS", "BAIXO"): 1827.43}
+PR_COM = {("CAL-8", "NORMAL"): 3015.24, ("CAL-8", "ALTO"): 3248.79, ("CSL-8", "NORMAL"): 2591.72, ("CSL-8", "ALTO"): 2884.74,
+          ("CSL-16", "NORMAL"): 3467.92, ("CSL-16", "ALTO"): 3857.24}
+
+
+def test_estrutura_do_boletim_pr_tres_blocos():
+    celulas = (tabela(PR_RES, y0=700) + tabela(PR_COM, y0=520, cab={"NORMAL": 260, "ALTO": 420})
+               + [("RP1Q", 70, 380), ("2.812,56", 105, 380), ("0,43%", 160, 380), ("GI", 70, 360), ("1.432,23", 105, 360)])
+    L = ad.interpretar_pdf(pdf(celulas))
+    assert L.projetos == {
+        "R1-B": 2603.68, "R1-N": 3260.39, "R1-A": 3998.76, "PP4-B": 2400.58, "PP4-N": 3055.68,
+        "R8-B": 2272.01, "R8-N": 2658.52, "R8-A": 3244.13, "R16-N": 2579.47, "R16-A": 3294.28, "PIS": 1827.43,
+        "CAL8-N": 3015.24, "CAL8-A": 3248.79, "CSL8-N": 2591.72, "CSL8-A": 2884.74,
+        "CSL16-N": 3467.92, "CSL16-A": 3857.24, "RP1Q": 2812.56, "GI": 1432.23}
+    assert L.nao_identificados == [] and len(L.projetos) == 19
+
+
+def test_r16_sem_baixo_nao_vira_baixo_nem_normal_por_ordem():
+    """R-16 tem dois valores sob um cabeçalho de 3 colunas. Pela ordem dos valores seriam BAIXO e NORMAL (errado)."""
+    L = ad.interpretar_pdf(pdf(tabela({("R-16", "NORMAL"): 2579.47, ("R-16", "ALTO"): 3294.28, ("R-1", "BAIXO"): 2603.68,
+                                       ("R-1", "NORMAL"): 3260.39, ("R-1", "ALTO"): 3998.76})))
+    assert L.projetos["R16-N"] == 2579.47 and L.projetos["R16-A"] == 3294.28 and "R16-B" not in L.projetos
+
+
+# ---- adaptador por página de listagem ----------------------------------------------------------------------------------
+
+BA_HTML = """<a href="https://sinduscon-ba.com.br/wp-content/uploads/2026/12/CUB-Nov-2026.pdf">CUB Novembro 2026</a>
+<a href="https://sinduscon-ba.com.br/wp-content/uploads/2026/12/CUB-Nov-2026_Desonerado.pdf">CUB Desonerado</a>
+<a href="https://sinduscon-ba.com.br/wp-content/uploads/2026/12/Composicao-CUB-Nov-2026.pdf">Composição</a>
+<a href="https://sinduscon-ba.com.br/wp-content/uploads/2026/11/CUB-Out-2026.pdf">CUB Outubro</a>"""
+PR_HTML = """<a href="https://sindusconpr.com.br/wp-content/uploads/2026/11/2026-10-Tabela-CUB.pdf">Out</a>
+<a href="https://sindusconpr.com.br/wp-content/uploads/2026/11/2026-10-Tabela-CUB-desonerado.pdf">Out des</a>
+<a href="https://sindusconpr.com.br/wp-content/uploads/2026/09/2026-8-Tabela-CUB-m2.pdf">Ago</a>
+<a href="http://sindusconpr.com.br/wp-content/uploads/2026/09/2026-9-Tabela-CUB.pdf">inseguro http</a>"""
+
+
+def localizar(uf, html, comp):
+    a = ad.REGISTRO[uf]
+
+    async def go():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(lambda r: httpx.Response(200, text=html))) as c:
+            return await a.localizar(c, comp)
+    return asyncio.run(go())
+
+
+@pytest.mark.parametrize("uf,html,comp,esperado", [
+    ("BA", BA_HTML, "2026-11", "https://sinduscon-ba.com.br/wp-content/uploads/2026/12/CUB-Nov-2026.pdf"),
+    ("BA", BA_HTML, "2026-10", "https://sinduscon-ba.com.br/wp-content/uploads/2026/11/CUB-Out-2026.pdf"),
+    ("PR", PR_HTML, "2026-10", "https://sindusconpr.com.br/wp-content/uploads/2026/11/2026-10-Tabela-CUB.pdf"),
+    ("PR", PR_HTML, "2026-08", "https://sindusconpr.com.br/wp-content/uploads/2026/09/2026-8-Tabela-CUB-m2.pdf"),
+])
+def test_listagem_escolhe_o_arquivo_normal_da_competencia(uf, html, comp, esperado):
+    assert localizar(uf, html, comp) == esperado
+
+
+def test_listagem_sem_a_competencia_ou_via_http_ou_ambigua():
+    with pytest.raises(LookupError):
+        localizar("BA", BA_HTML, "2026-09")
+    with pytest.raises(LookupError):
+        localizar("PR", PR_HTML, "2026-09")                  # o único arquivo de set/2026 está em http: recusado
+    with pytest.raises(ValueError, match="mais de um"):
+        localizar("BA", BA_HTML + BA_HTML.replace("2026/12", "2026/11"), "2026-11")
+
+
+def test_tipos_de_adaptador_no_registro():
+    assert ad.REGISTRO["BA"].tipo == ad.REGISTRO["PR"].tipo == "página" and ad.REGISTRO["CE"].tipo == "CBIC"

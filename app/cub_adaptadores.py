@@ -132,7 +132,15 @@ def ler_colunas(frags) -> Leitura:
                 L.projetos[cod] = valor; L.paginas[cod] = pag
         # rótulo de padrão múltiplo fora de qualquer faixa de cabeçalho: não há como saber o padrão
         for f in fs:
-            if _ROTULO.match(f[1]) and VALIDOS[canon(f[1])] and not any(
+            if not _ROTULO.match(f[1]):
+                continue
+            lab0 = canon(f[1])
+            if not VALIDOS[lab0] and lab0 not in L.projetos:
+                direita = sorted([v for v in fs if _VALOR.match(v[1]) and _mesma_linha(v[3], f[3]) and v[2] > f[2]], key=lambda v: v[2])
+                if direita:
+                    L.projetos[lab0] = numero(_VALOR.match(direita[0][1]).group(1)); L.paginas[lab0] = pag
+                continue
+            if VALIDOS[canon(f[1])] and not any(
                     (faixas[i + 1][0][2] if i + 1 < len(faixas) else -1e9) < f[3] < faixas[i][0][2] for i in range(len(faixas))):
                 L.nao_identificados.append(canon(f[1]))
                 L.avisos.append(f"{canon(f[1])}: sem cabeçalho de coluna BAIXO/NORMAL/ALTO acima (página {pag}).")
@@ -338,9 +346,51 @@ class AdaptadorPorModelo(AdaptadorCUB):
         return self.modelo.format(ano=ano, mes=mes, mes3=mes3, aa=ano[2:])
 
 
+class AdaptadorPorPagina(AdaptadorCUB):
+    """Lê a página de listagem do Sinduscon e escolhe o PDF da competência pelo NOME do arquivo.
+    `casa(nome, ano, mes)` decide se o arquivo é o boletim normal (sem desoneração e sem composição) da competência."""
+    tipo = "página"
+
+    def __init__(self, uf, entidade, pagina, casa, formato="pdf"):
+        self.uf, self.entidade, self.fonte, self.casa, self.formato = uf, entidade, pagina, casa, formato
+
+    async def localizar(self, client, competencia):
+        from urllib.parse import unquote, urljoin, urlparse
+        r = await client.get(self.fonte)
+        if r.status_code != 200:
+            raise LookupError(f"Página do {self.entidade}: HTTP {r.status_code}.")
+        ano, mes = competencia.split("-")
+        achados = []
+        for h in re.findall(r"""href\s*=\s*["']([^"']+\.pdf)(?:\?[^"']*)?["']""", r.text, re.I):
+            u = urljoin(self.fonte, h)
+            nome = unquote(urlparse(u).path.rsplit("/", 1)[-1])
+            if urlparse(u).scheme == "https" and not re.search(r"deson|composi", nome, re.I) and self.casa(nome, ano, int(mes)):
+                achados.append(u)
+        achados = sorted(set(achados))
+        if not achados:
+            raise LookupError(f"{self.entidade}: boletim de {competencia} não está na página de listagem.")
+        if len(achados) > 1:
+            raise ValueError(f"{self.entidade}: mais de um arquivo para {competencia}. Escolha manualmente: {achados}")
+        return achados[0]
+
+
+_MES_PT3 = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"]
+
+
+def casa_ba(nome, ano, mes):
+    """Sinduscon-BA: CUB-Nov-2026.pdf (sem desoneração). Desonerado e Composição terminam diferente e já foram excluídos."""
+    return re.fullmatch(rf"CUB-{_MES_PT3[mes - 1]}-{ano}\.pdf", nome, re.I) is not None
+
+
+def casa_pr(nome, ano, mes):
+    """Sinduscon-PR: 2026-10-Tabela-CUB.pdf ou 2026-8-Tabela-CUB-m2.pdf (mês com ou sem zero)."""
+    return re.fullmatch(rf"{ano}-0?{mes}-Tabela-CUB(?:-m2)?\.pdf", nome, re.I) is not None
+
+
 class AdaptadorCBIC(AdaptadorCUB):
     """Portal nacional da CBIC (cub.org.br): formulário por UF e competência que devolve o PDF do Sinduscon."""
     formato = "pdf"
+    tipo = "CBIC"
     fonte = "https://www.cub.org.br/cub-m2-estadual/"
 
     def __init__(self, uf):
@@ -380,7 +430,7 @@ def registrar(adaptador: AdaptadorCUB):
 FONTES_OFICIAIS = {
     "PE": "https://www.sindusconpe.com.br/cub",
     "AL": "https://sinduscon.fiea.com.br",
-    "PR": "https://sindusconpr.com.br",
+    "PR": "https://sindusconpr.com.br/tabela-completa-370-p",
     "BA": "https://sinduscon-ba.com.br/cub/",
     "CE": "https://sindusconce.com.br/cub/",
     "GO": "https://www.sinduscongoias.com.br/cub-custo-unitario-basico",
@@ -395,7 +445,7 @@ def status_ufs(testadas: set | None = None) -> list[dict]:
     for uf in UFS:
         ad = REGISTRO.get(uf)
         linhas.append(dict(uf=uf, fonte_oficial=FONTES_OFICIAIS.get(uf), formato=ad.formato if ad else None,
-                           adaptador=bool(ad), testado=uf in testadas))
+                           adaptador=bool(ad), tipo=getattr(ad, "tipo", None), testado=uf in testadas))
     return linhas
 
 
@@ -403,6 +453,9 @@ def registrar_padrao():
     from app import cub
     for uf in sorted(cub.CBIC_UFS):
         registrar(AdaptadorCBIC(uf))
+    # fontes próprias com nome de arquivo conhecido (a página lista, o adaptador escolhe pelo nome)
+    registrar(AdaptadorPorPagina("BA", "Sinduscon-BA", FONTES_OFICIAIS["BA"], casa_ba))
+    registrar(AdaptadorPorPagina("PR", "Sinduscon-PR", "https://sindusconpr.com.br/tabela-completa-370-p", casa_pr))
 
 
 registrar_padrao()
