@@ -254,6 +254,9 @@
   window.addEventListener("storage", ev => {
     if (ev.key === "om-conta") trocaConta();
   });
+  window.addEventListener("online", () => {
+    document.querySelectorAll(".omprof [data-refresh]").forEach(btn => btn.dispatchEvent(new Event("reconnect")));
+  });
   window.professor = function (root) {
     const section = document.createElement("section");
     section.className = "omprof";
@@ -268,7 +271,109 @@
     function alert(message) {
       q("[role=alert]").textContent = message;
     }
+    let cloud;
+    function showSync(c, text) {
+      c.message = text;
+      if (cloud !== c || !host.isConnected) return;
+      const out = q("[data-sync]");
+      if (!out) return;
+      out.textContent = text;
+      q("[data-local]").hidden = !c.conflict;
+      q("[data-refresh]").textContent = c.conflict ? "Usar versão da nuvem" : "Sincronizar agora";
+    }
+    async function requestSync(c, body) {
+      const response = await fetch("/auth/professor/caderno", {
+        method:body ? "PUT" : "GET", cache:"no-store",
+        headers:{"X-Caderno":c.user.id, "Content-Type":"application/json"},
+        body:body && JSON.stringify(body), signal:AbortSignal.timeout(18000)
+      });
+      if (!response.ok) throw Object.assign(Error(), {status:response.status});
+      return response.json();
+    }
+    function syncError(c, err) {
+      const message = {
+        401:"Entre novamente com Google.",
+        403:"Conta alterada. Reabra a Academia.",
+        409:"Outro dispositivo salvou antes. Sincronize para comparar as versões.",
+        413:"Caderno grande demais para a nuvem. Exporte uma cópia."
+      }[err.status] || "Quando a conexão voltar, tente sincronizar novamente.";
+      showSync(c, "Salvo apenas neste navegador. " + message);
+    }
+    function markSynced(c, remote) {
+      c.version = remote.versao;
+      c.conflict = false;
+      localStorage.setItem(c.id+".base", JSON.parse(remote.registro).iv);
+      showSync(c, "Sincronizado com sua conta Google.");
+    }
+    function push(c) {
+      if (!c || c.conflict || c.sending || c.version == null) return;
+      c.sending = (async () => {
+        try {
+          while (cloud === c && localStorage.getItem(c.id) === record) {
+            const current = record;
+            showSync(c, "Sincronizando…");
+            const remote = await requestSync(c, {versao:c.version, registro:current});
+            if (cloud !== c) return;
+            markSynced(c, remote);
+            if (record === current) return;
+          }
+        } catch (err) {
+          if (err.status === 409) c.version = null;
+          syncError(c, err);
+        } finally { c.sending = null; }
+      })();
+      return c.sending;
+    }
+    async function sync(c, choice) {
+      if (cloud !== c || !host.isConnected) return;
+      const prev = record;
+      try {
+        if (c.sending) await c.sending;
+        const remote = await requestSync(c);
+        if (cloud !== c || !host.isConnected || prev !== record) return;
+        if (localStorage.getItem(id) !== record) {
+          showSync(c, "Outra aba alterou o caderno. Reabra a Academia.");
+          return;
+        }
+        if (remote.registro === record) return markSynced(c, remote);
+        const base = localStorage.getItem(id+".base");
+        const localIV = JSON.parse(record).iv;
+        const remoteIV = remote.registro && JSON.parse(remote.registro).iv;
+        const empty = state.current === "m01" && !state.history.length && !state.log.length &&
+          !state.duvidas?.length && !Object.keys(state.notes).length &&
+          !Object.keys(state.profile).length && !Object.keys(state.tempos || {}).length;
+        const changedBoth = remote.registro && base !== remoteIV && base !== localIV && !(empty && !base);
+        if (changedBoth && (!choice || remote.versao !== c.seen)) {
+          c.seen = remote.versao;
+          c.conflict = true;
+          showSync(c, "Há duas versões. A nuvem foi atualizada em " +
+            new Date(c.seen).toLocaleString("pt-BR") + ". Exporte o caderno local antes de escolher qual manter.");
+          return;
+        }
+        if (changedBoth && !confirm(choice === "local" ?
+          "Substituir a cópia da nuvem pela deste navegador?" :
+          "Substituir a cópia deste navegador pela da nuvem?")) return;
+        if (remote.registro && (changedBoth ? choice === "remote" : base !== remoteIV)) {
+          const nextSalt = JSON.parse(remote.registro).salt;
+          const nextKey = await keyFor(c.user.chave, id, nextSalt);
+          const next = await unseal(nextKey, remote.registro);
+          if (!Object.hasOwn(lessons,next.current) || !Array.isArray(next.history)) throw Error();
+          if (!host.isConnected || cloud !== c || prev !== localStorage.getItem(id)) return;
+          localStorage.setItem(id, remote.registro);
+          state = next;
+          key = nextKey;
+          salt = nextSalt;
+          record = remote.registro;
+          markSynced(c, remote);
+          return;
+        }
+        c.conflict = false;
+        c.version = remote.versao;
+        await push(c);
+      } catch (err) { syncError(c, err); }
+    }
     function lock() {
+      cloud = null;
       id = key = salt = record = state = null;
       host.innerHTML = `
         <h2>ObraMatch Professor</h2>
@@ -351,6 +456,8 @@
           : await unseal(key, record);
         if (!host.isConnected) return;
         if (record === null) await save();
+        cloud = {user, id, message:"Sincronizando…"};
+        await sync(cloud);
         await draw();
       } catch {
         lock();
@@ -366,6 +473,9 @@
         throw Error("Outra aba alterou este caderno. Feche e abra novamente.");
       localStorage.setItem(id, next);
       record = next;
+      if (cloud && cloud.version == null && !cloud.conflict)
+        showSync(cloud, "Salvo neste navegador. Sincronização pendente.");
+      push(cloud);
     }
     async function draw() {
       const current = state.current;
@@ -474,7 +584,7 @@
           .map((c) => '<button data-command="/' + c + '">/' + c + "</button>")
           .join(" ") +
         "</details>" +
-        '<details><summary>Perguntar ao Professor IA</summary><p>Requer login e IA ativa. Ao enviar, o provedor recebe sua pergunta e o conteúdo desta aula. Não inclua nomes, endereços ou dados do cliente. Seu caderno e suas notas ficam neste navegador.</p>' +
+        '<details><summary>Perguntar ao Professor IA</summary><p>Requer login e IA ativa. Ao enviar, o provedor recebe sua pergunta e o conteúdo desta aula. Não inclua nomes, endereços ou dados do cliente. O caderno Google é sincronizado com a nuvem de forma cifrada. Cadernos por frase ficam neste navegador.</p>' +
         '<form class="tutor"><label class="wide">Qual é sua dúvida?<textarea required maxlength="600" name="duvida" placeholder="Como confiro esse cálculo no Excel?"></textarea></label><button>Enviar pergunta à IA</button><output class="wide" aria-live="polite"></output></form></details>' +
         '<details><summary>Meu caderno e minhas revisões</summary><p class="progress">' +
         e(reply("/meudesempenho", l, state)) +
@@ -520,8 +630,28 @@
         const close = q('[data-action="close"]');
         close.textContent = "Abrir caderno antigo";
         const notice = document.createElement("p");
-        notice.textContent = "Progresso salvo neste navegador com sua conta Google. Em computador compartilhado, saia da conta ao terminar.";
+        notice.innerHTML = '<span role="status" data-sync></span> <button data-refresh>Sincronizar agora</button> <button data-local hidden>Manter este navegador</button>';
+        q('[data-action="delete"]').textContent = "Remover cópia deste navegador";
         close.before(notice);
+        const c = cloud;
+        showSync(c, c.message);
+        async function refresh(choice) {
+          if (host.inert || cloud !== c) return;
+          if (running) return alert("Pare e salve o bloco de estudo antes de sincronizar.");
+          if (q(".notes").dataset.edited) return alert("Salve suas anotações antes de sincronizar.");
+          host.inert = true;
+          try {
+            const before = record;
+            await sync(c, c.conflict ? choice : null);
+            if (before !== record && host.isConnected) await draw();
+          } finally { host.inert = false; }
+        }
+        q("[data-refresh]").onclick = () => refresh("remote");
+        q("[data-refresh]").addEventListener("reconnect", () => {
+          if (!running && !c.conflict && !q(".notes").dataset.edited && !c.sending) refresh(null);
+        });
+        q("[data-local]").onclick = () => refresh("local");
+        q(".notes").oninput = ev => ev.currentTarget.dataset.edited = "1";
       }
       const timer = document.createElement("details");
       timer.innerHTML = '<summary>Tempo de estudo desta aula</summary><p>Inicie um bloco de estudo. Só os períodos com esta página visível e em foco entram na contagem. Salve antes de trocar de aula ou sair. A medição é pessoal e não certifica carga horária.</p><button type="button">Iniciar bloco</button> <output></output>';
@@ -643,7 +773,10 @@
             state.profile = profile;
             state.notes[current] = note;
           },
-          () => (q(".notes output").textContent = "Caderno salvo."),
+          () => {
+            delete q(".notes").dataset.edited;
+            q(".notes output").textContent = "Caderno salvo.";
+          },
         );
       };
       const tutor = q(".tutor");
@@ -653,7 +786,7 @@
         const out = tutor.querySelector("output"), send = tutor.querySelector("button");
         if (!pergunta || send.disabled) return;
         send.disabled = true;
-        // Histórico de dúvidas no caderno cifrado do aluno (fica neste navegador).
+        // Histórico de dúvidas no caderno cifrado do aluno.
         update(() => (state.duvidas = [...(state.duvidas || []), { id: current, pergunta, at: Date.now() }].slice(-100)));
         out.textContent = "Preparando explicação…";
         try {
@@ -702,11 +835,12 @@
         setTimeout(() => URL.revokeObjectURL(a.href), 1500);
       };
       q('[data-action="delete"]').onclick = () => {
-        if (!confirm("Excluir definitivamente apenas este caderno local?"))
+        if (!confirm(cloud ? "Remover a cópia local? Alterações pendentes serão perdidas. A cópia na nuvem permanecerá disponível." : "Excluir definitivamente apenas este caderno local?"))
           return;
         if (record !== localStorage.getItem(id))
           return alert("O caderno mudou em outra aba. Abra-o novamente.");
         localStorage.removeItem(id);
+        if (cloud) localStorage.removeItem(id+".base");
         lock();
       };
     }
