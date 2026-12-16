@@ -16,7 +16,7 @@ def entrada(sha=SHA, mes="2026-11"):
 
 def transporte(lista, corpo=DADOS, destino="https://release-assets.githubusercontent.com/x"):
     def responder(req):
-        if req.url.host == "github.com":
+        if req.url.host == "raw.githubusercontent.com":
             final = destino + ("?m" if req.url.path.endswith("manifesto.json") else "?z")
             return httpx.Response(302, headers={"location": final})
         if req.url.query == b"m":
