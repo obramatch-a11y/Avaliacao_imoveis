@@ -162,3 +162,9 @@ MG e SE retornaram HTTP 403 nesta rede. MA e a página da CBIC para RN retornara
 ## Arquivo histórico de contingência · 15/12/2026 (em branch, não publicado)
 
 `app/cub_arquivo.json`: nov/2026 de BA, CE, GO, PE, PR e SP, 19 projetos cada, lidos nesta data pelos adaptadores nas fontes oficiais (URL, SHA-256 e data em cada item). Usado só quando a fonte falha e não há cache, sempre com `arquivo_historico` e `desatualizado`, e sem trocar competência. AL, AP, DF, ES, PB, RJ, RO e SE não foram relidos (rede da sessão não libera os hosts). MG não entrou: o endereço previsto não entregou o boletim e o PDF anexado antes não está no repositório. Não houve coleta nova nas demais UFs.
+
+## Cobertura do arquivo histórico · 16/12/2026
+
+22 de 27 UFs, 24 boletins, 19 projetos cada. Diretos no Sinduscon: AP, BA, CE, DF, ES, GO, PB, PE, PR, RJ, RO, SP (R8-N de AP, DF, ES, PB, RJ e RO igual às referências da missão). Pelo portal da CBIC (http): AC (mar/2026), AM, DF, MA, MG (out), MT, PA, PB, PI (set), RN (ago), RR, SC. Competências antigas são a última publicada no portal quando consultado.
+
+Sem leitura: AL e SE (403 no site do Sinduscon; CBIC sem relatório), MS, RS e TO (fora do portal da CBIC e sem adaptador). A consulta https ao cub.org.br foi interrompida nesta sessão; por competência, o arquivo serve de reserva.
