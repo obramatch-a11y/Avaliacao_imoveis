@@ -81,7 +81,9 @@ window.IE = window.IE || {};
   IE.indice = function () { return IEDB.idx(); };
   function gravaIndice(l) { IEDB.setIdx(l).catch(function () {}); }
   function lerProj(id) { var t = IEDB.proj(id); if (t == null) return null; try { return JSON.parse(t); } catch (e) { return null; } }
-  function gravaProj(p) { return IEDB.setProj(p.id, JSON.stringify(p)); }
+  function gravaProj(p) {
+    return IEDB.setProj(p.id, JSON.stringify(p)).then(() => IE.sync?.agendar(p.id));
+  }
 
   IE.novoProjeto = function (nome, extra) {
     var p = Object.assign({
@@ -155,6 +157,7 @@ window.IE = window.IE || {};
         idx.unshift(item);
         return IEDB.setIdx(idx).then(function () {
           if (IEDB.proj(P.id) !== snapshot) return;
+          IE.sync?.agendar(P.id);
           IE.banco.atualizar(JSON.parse(snapshot));
           if (current()) { IE.salvoEm = agora(); estSalvar("salvo"); }
         });
@@ -168,7 +171,7 @@ window.IE = window.IE || {};
     p.historico_projeto = (p.historico_projeto || []).concat([{ t: agora(), tipo: "duplicacao", nota: "Duplicado de " + id }]);
     gravaProj(p).catch(function () {}); var idx = IE.indice(); idx.unshift({ id: p.id, nome: p.nome, atualizado: agora(), n: (p.amostras || []).length }); gravaIndice(idx); return p.id;
   };
-  IE.removerProjeto = function (id) { if (pendingSave && pendingSave.project.id === id) { clearTimeout(saveT); pendingSave = null; } IEDB.delProj(id).catch(function () {}); gravaIndice(IE.indice().filter(function (x) { return x.id !== id; })); };
+  IE.removerProjeto = function (id) { IE.sync?.ocultar(id); if (pendingSave && pendingSave.project.id === id) { clearTimeout(saveT); pendingSave = null; } IEDB.delProj(id).catch(function () {}); gravaIndice(IE.indice().filter(function (x) { return x.id !== id; })); };
   IE.arquivar = function (id, v) { flushSave(); var p = lerProj(id); if (!p) return; p.arquivado = v; gravaProj(p).catch(function () {}); gravaIndice(IE.indice().map(function (x) { if (x.id === id) x.arquivado = v; return x; })); };
   /* Backup portátil (formato documentado em docs/formato-backup.md). Difere da exportação da matriz estatística. */
   IE.backup = {
@@ -376,7 +379,7 @@ window.IE = window.IE || {};
     if (!$("#toast").classList.contains("err")) $("#toast").classList.remove("on");
     nav.classList.remove("on"); var v = $("#view"); v.innerHTML = ""; IE.barra();
     if (!IE.P) $("#projNome").value = "";
-    if (!IE.P && id !== "projetos" && id !== "banco" && id !== "recuperar") { IE.mod.projetos(v); return; }
+    if (!IE.P && id !== "academia" && id !== "projetos" && id !== "banco" && id !== "recuperar") { IE.mod.projetos(v); return; }
     IE.mod[id](v);
   };
   IE.barra = function () {
@@ -404,7 +407,17 @@ window.IE = window.IE || {};
   };
 
   /* ------------------------------ inicialização ------------------------------ */
-  IE.iniciar = function () { IEDB.abrir().then(IE.iniciar2, IE.iniciar2); };
+  IE.flush = flushSave;
+  IE.iniciar = async function () {
+    const owner = await IE.sync?.acesso();
+    if (owner) {
+      K_PREF = "ie2-prefs-" + owner;
+      IE.prefs = lerJSON(K_PREF, {tema: IE.prefs.tema});
+    }
+    await IEDB.abrir(owner);
+    IE.iniciar2();
+    IE.sync?.iniciar();
+  };
   IE.iniciar2 = function () {
     fetch("/versao").then(function (r) { return r.json(); }).then(function (j) { IE.versao = /^[0-9a-f]{7,}$/.test(j.commit || "") ? String(j.commit).slice(0, 7) : ""; IE.barra(); }).catch(function () {});
     var tema = IE.prefs.tema; $("#bTema").addEventListener("click", function () { var t = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"; document.documentElement.setAttribute("data-theme", t); IE.prefs.tema = t; IE.savePrefs(); });
@@ -413,7 +426,7 @@ window.IE = window.IE || {};
     $("#mods").addEventListener("click", function (e) { if (e.target.closest("button[data-rail]")) { IE.prefs.railOpen = !IE.prefs.railOpen; IE.savePrefs(); document.body.classList.toggle("rail-o", !!IE.prefs.railOpen); return; } var b = e.target.closest("button[data-m]"); if (b) IE.ir(b.dataset.m); });
     $("#projNome").addEventListener("change", function () { if (!IE.P) return; var v = this.value.trim() || "Projeto sem nome"; IE.P.nome = v; IE.P.historico_projeto.push({ t: agora(), tipo: "renomear", nota: v }); IE.salvar(); });
     window.addEventListener("hashchange", IE.render);
-    var boot = window.IE_BOOT || {}, abrirFinal = function () { if (!location.hash) location.hash = IE.P ? "base" : "projetos"; IE.render(); };
+    var boot = window.IE_BOOT || {}, abrirFinal = function () { if (!location.hash) location.hash = IE.P && !IE.sync?.autenticado() ? "base" : "projetos"; IE.render(); };
     if (boot.coleta_id) {
       var existente = IE.indice().filter(function (x) { return x.coleta_id === boot.coleta_id; })[0];
       if (existente && IE.abrir(existente.id)) { IE.origemMsg = "Aberto a partir da cópia local deste navegador"; location.hash = location.hash || "base"; return abrirFinal(); }

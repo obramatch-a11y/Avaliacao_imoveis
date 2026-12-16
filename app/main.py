@@ -1193,3 +1193,7 @@ async def caderno_professor(request: Request):
     except (httpx.HTTPError, ValueError, KeyError, TypeError, RuntimeError):
         pass
     return reply(503)
+
+
+from app import projetos_sync
+app.include_router(projetos_sync.router)

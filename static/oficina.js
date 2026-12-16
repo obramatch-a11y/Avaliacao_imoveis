@@ -219,7 +219,7 @@
   function page(v, title, html) {
     v.innerHTML =
       '<div class="page oficina"><small>OBRAMATCH &nbsp; / &nbsp; ' +
-      e(IE.P.nome) +
+      e(IE.P?.nome || "Academia") +
       "</small><h1>" +
       title +
       '</h1><div role="alert"></div>' +
