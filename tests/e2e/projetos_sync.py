@@ -82,6 +82,8 @@ with patch.dict(os.environ, SESSION_SECRET="teste-somente-"*3, GOOGLE_CLIENT_ID=
     }""")
     a.wait_for_function("IE.estSalvar==='salvo'")
     pronto(a)
+    assert "Simulação Recife" in a.inner_text(".project-list tbody")
+    assert a.input_value('[data-k="nome"]') == "Simulação Recife"
     assert docs and "Recife" not in str(docs)
     login(b,"101")
     assert b.evaluate("IE.indice()[0].n") == 1

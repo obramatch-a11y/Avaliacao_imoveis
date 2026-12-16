@@ -157,6 +157,7 @@ window.IE = window.IE || {};
         idx.unshift(item);
         return IEDB.setIdx(idx).then(function () {
           if (IEDB.proj(P.id) !== snapshot) return;
+          IE.emit("projetoSalvo", P.id);
           IE.sync?.agendar(P.id);
           IE.banco.atualizar(JSON.parse(snapshot));
           if (current()) { IE.salvoEm = agora(); estSalvar("salvo"); }

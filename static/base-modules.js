@@ -351,6 +351,17 @@
     }
     root.addEventListener("comparavel",e=>select(e.detail));
   }
+  function linhasProjetos() {
+    const P = IE.P, lista = IE.indice().filter(x => IE._arq || !x.arquivado);
+    return (lista.length ? lista.map(function (x) { return "<tr><td><b>" + esc(x.nome) + "</b>" + (P && P.id === x.id ? ' <span class="chip ok">aberto</span>' : "") + (x.arquivado ? ' <span class="chip">arquivado</span>' : "") + "</td><td>" + esc(x.cidade || "") + '</td><td class="n">' + (x.n || 0) + "</td><td>" + u.dataBR(x.atualizado) + '</td><td style="text-align:right"><button class="btn sm" data-a="abrir" data-id="' + esc(x.id) + '">Abrir</button> <button class="btn sm" data-a="dup" data-id="' + esc(x.id) + '">Duplicar</button> <button class="btn sm" data-a="arq" data-id="' + esc(x.id) + '">' + (x.arquivado ? "Restaurar" : "Arquivar") + '</button> <button class="btn sm" data-a="del" data-id="' + esc(x.id) + '">Remover local</button></td></tr>'; }).join("") : '<tr><td colspan="5" class="note"><div class="vm-empty"><img src="/static/obramatch-avalia-project.svg" width="64" height="64" alt="" loading="lazy"><strong>Nenhum projeto nesta lista</strong><span>Crie uma avaliação ou marque “mostrar arquivados” para consultar o histórico.</span></div></td></tr>');
+  }
+  IE.on("projetoSalvo", function (id) {
+    const body = document.querySelector("#view .project-list tbody");
+    if (!body) return;
+    body.innerHTML = linhasProjetos();
+    const nome = document.querySelector('#view input[data-k="nome"]');
+    if (nome && IE.P?.id === id && document.activeElement !== nome) nome.value = IE.P.nome;
+  });
   IE.mod.projetos = function (v) {
     var P = IE.P, idx = IE.indice(), mostrarArq = !!IE._arq;
     var iniciarPesquisa = IE.atual === "pesquisa" && !P;
@@ -370,9 +381,8 @@
       h+='<section class="next-step"><div><small>Próxima ação recomendada</small><strong>'+task+'</strong>'+info+'</div>'+(P?'<a class="btn pri" href="#'+target+'">Continuar avaliação →</a>':'<a class="btn" href="/static/estudo.html#practice">Abrir demonstração</a>')+'</section>';
     }
     h += '<div class="card project-tools" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" id="pNovo">' + (iniciarPesquisa ? "Iniciar pesquisa" : "+ Novo projeto") + '</button><a class="btn" href="#academia">Academia</a><a class="btn" href="/static/estudo.html">Treinamento · NBR 14653</a><a class="btn" href="/static/residencia.html">Residência prática</a><label class="btn" style="cursor:pointer">Importar projeto (.json)<input type="file" id="pImp" accept=".json,application/json" hidden></label><label style="display:flex;gap:5px;align-items:center;margin-left:auto"><input type="checkbox" id="pArq"' + (mostrarArq ? " checked" : "") + '> mostrar arquivados</label></div>';
-    var lista = idx.filter(function (x) { return mostrarArq || !x.arquivado; });
-    h += '<div class="card project-list"><table class="t"><thead><tr><th>Projeto</th><th>Cidade</th><th class="n">Amostras</th><th>Atualizado</th><th></th></tr></thead><tbody>' + (lista.length ? lista.map(function (x) { return "<tr><td><b>" + esc(x.nome) + "</b>" + (P && P.id === x.id ? ' <span class="chip ok">aberto</span>' : "") + (x.arquivado ? ' <span class="chip">arquivado</span>' : "") + "</td><td>" + esc(x.cidade || "") + '</td><td class="n">' + (x.n || 0) + "</td><td>" + u.dataBR(x.atualizado) + '</td><td style="text-align:right"><button class="btn sm" data-a="abrir" data-id="' + x.id + '">Abrir</button> <button class="btn sm" data-a="dup" data-id="' + x.id + '">Duplicar</button> <button class="btn sm" data-a="arq" data-id="' + x.id + '">' + (x.arquivado ? "Restaurar" : "Arquivar") + '</button> <button class="btn sm" data-a="del" data-id="' + x.id + '">Excluir</button></td></tr>'; }).join("") : '<tr><td colspan="5" class="note"><div class="vm-empty"><img src="/static/obramatch-avalia-project.svg" width="64" height="64" alt="" loading="lazy"><strong>Nenhum projeto nesta lista</strong><span>Seus projetos ficam neste navegador. Exporte uma cópia para guardar.</span></div></td></tr>') + "</tbody></table></div>";
-    if (lista.length) h += '<p class="note">Use Exportação para guardar uma cópia independente.</p>';
+    h += '<div class="card project-list"><table class="t"><thead><tr><th>Projeto</th><th>Cidade</th><th class="n">Amostras</th><th>Atualizado</th><th></th></tr></thead><tbody>' + linhasProjetos() + "</tbody></table></div>";
+    h += '<p class="note">Use Exportação para guardar uma cópia independente.</p>';
     if (P) {
       h += '<div class="card"><h3 style="margin-top:0">Identificação do trabalho — ' + esc(P.nome) + '</h3><div class="grid2"><label class="f">Nome do trabalho<input data-k="nome" value="' + esc(P.nome) + '"></label><label class="f">Contratante<input data-k="contratante" value="' + esc(P.contratante) + '"></label><label class="f">Finalidade da avaliação<input data-k="finalidade_trabalho" placeholder="ex.: garantia, partilha, compra e venda" value="' + esc(P.finalidade_trabalho) + '"></label><label class="f">Data de referência dos dados<input type="date" data-k="data_ref" value="' + esc(P.data_ref) + '"></label></div><label class="f" style="margin-top:8px">Observações<textarea rows="2" data-k="observacoes">' + esc(P.observacoes) + "</textarea></label>" +
         '<h3>Parâmetros originais da coleta (imutáveis)</h3>' + (P.params_originais ? '<pre style="margin:0;font:12px var(--mono);background:var(--surface-2);padding:8px;border-radius:8px;overflow:auto">' + esc(JSON.stringify(P.params_originais, null, 1)) + "</pre><p class='note'>Registrados no momento da coleta" + (P.meta ? " (" + esc(P.meta.quando) + ", " + esc(P.meta.fontes) + ")" : "") + ". Filtros de <b>coleta</b> são estes; os filtros da planilha são apenas de <b>visualização</b> e não apagam dados.</p>" : '<p class="note">Projeto sem coleta automatizada vinculada.</p>') +
