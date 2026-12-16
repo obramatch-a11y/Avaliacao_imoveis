@@ -1120,3 +1120,13 @@ async def api_rural(corpo: dict = Body(...)):
         return {"valor": valor, "avisos": ["Resultado negativo. Revise as parcelas e o escopo."] if valor < 0 else []}
     except ValueError as exc:
         return JSONResponse({"erro": str(exc)}, status_code=422)
+
+
+@app.post("/auth/professor")
+async def acesso_professor(request: Request):
+    headers = {"Cache-Control": "private, no-store", "Vary": "Cookie"}
+    usuario = usuario_da(request)
+    if not usuario:
+        return JSONResponse({"erro": "Entre com Google."}, status_code=401, headers=headers)
+    return JSONResponse({**conta.acesso_professor(usuario["sub"]), "nome": usuario["nome"]},
+                        headers=headers)

@@ -247,10 +247,22 @@
     "explicar aprofundar simplificar exemplo excel formula demonstrar simular interpretar diagnosticar norma fonte exercicio corrigir revisar prova casopratico laudo orcamento continuar meudesempenho minhasdificuldades minhasduvidas planodeestudos".split(
       " ",
     );
+  function trocaConta() {
+    document.querySelectorAll(".omprof").forEach(mount);
+  }
+  window.addEventListener("om-conta", trocaConta);
+  window.addEventListener("storage", ev => {
+    if (ev.key === "om-conta") trocaConta();
+  });
   window.professor = function (root) {
-    const host = document.createElement("section");
-    host.className = "omprof";
-    root.append(host);
+    const section = document.createElement("section");
+    section.className = "omprof";
+    root.append(section);
+    mount(section);
+  };
+  function mount(section) {
+    const host = document.createElement("div");
+    section.replaceChildren(host);
     const q = (sel) => host.querySelector(sel);
     let id, key, salt, state, record;
     function alert(message) {
@@ -258,8 +270,17 @@
     }
     function lock() {
       id = key = salt = record = state = null;
-      host.innerHTML =
-        '<h2>ObraMatch Professor</h2><p>Curso livre · 32 aulas interativas em 16 módulos e orientação local por comandos. A prática PRESS tem registro separado neste navegador. O caderno do Professor é cifrado neste navegador. Guarde o identificador e a frase secreta. Eles são independentes do Google e não há recuperação de senha.</p><p role="alert"></p><form><label>Identificador pessoal<input name="student" required maxlength="64" autocomplete="off"></label><label>Frase secreta (mínimo 12 caracteres)<input name="secret" type="password" minlength="12" required autocomplete="off"></label><button>Abrir caderno</button><button value="new">Criar caderno</button></form>';
+      host.innerHTML = `
+        <h2>ObraMatch Professor</h2>
+        <p>Entre com Google no topo para continuar de onde parou neste navegador.</p>
+        <button data-google>Continuar com a conta conectada</button>
+        <p role="alert"></p>
+        <details open><summary>Caderno antigo ou acesso sem Google</summary>
+        <p>Use a frase original para abrir um caderno antigo. Não há recuperação da frase.</p>
+        <form><label>Identificador pessoal<input name="student" required maxlength="64" autocomplete="off"></label>
+        <label>Frase secreta (mínimo 12 caracteres)<input name="secret" type="password" minlength="12" required autocomplete="off"></label>
+        <button>Abrir caderno</button><button value="new">Criar caderno</button></form></details>`;
+      q("[data-google]").onclick = automatic;
       const form = q("form");
       form.onsubmit = async (ev) => {
         ev.preventDefault();
@@ -306,9 +327,42 @@
         }
       };
     }
+    async function automatic() {
+      host.inert = true;
+      host.innerHTML = '<p role="status">Abrindo seu caderno…</p>';
+      try {
+        const response = await fetch("/auth/professor", {
+          method:"POST", cache:"no-store", signal:AbortSignal.timeout(8000)
+        });
+        if (response.status === 401) {
+          lock();
+          q("[data-google]").hidden = true;
+          return;
+        }
+        if (!response.ok) throw Error();
+        const user = await response.json();
+        if (![user.id,user.chave].every(v => /^[a-f0-9]{64}$/.test(v))) throw Error();
+        id = "oma.prof.google.v1." + user.id;
+        record = localStorage.getItem(id);
+        salt = record === null ? binary(crypto.getRandomValues(new Uint8Array(16))) : JSON.parse(record).salt;
+        key = await keyFor(user.chave, id, salt);
+        state = record === null
+          ? {student:user.nome, history:[], notes:{}, profile:{}, log:[], current:"m01"}
+          : await unseal(key, record);
+        if (!host.isConnected) return;
+        if (record === null) await save();
+        await draw();
+      } catch {
+        lock();
+        alert("Não foi possível abrir o caderno Google. Confira a conexão e tente novamente. Os dados anteriores foram preservados.");
+      } finally {
+        host.inert = false;
+      }
+    }
     async function save() {
+      if (!host.isConnected) throw Error("Caderno fechado.");
       const next = await seal(key, salt, state);
-      if (localStorage.getItem(id) !== record)
+      if (!host.isConnected || localStorage.getItem(id) !== record)
         throw Error("Outra aba alterou este caderno. Feche e abra novamente.");
       localStorage.setItem(id, next);
       record = next;
@@ -462,6 +516,13 @@
         "<p>Consultas recentes · " +
         e(state.log.map((x) => x.id + " " + x.cmd).join(", ")) +
         '</p><button data-action="export">Exportar memória sem cifra</button> <button data-action="delete">Excluir caderno</button></details>';
+      if (id.startsWith("oma.prof.google.")) {
+        const close = q('[data-action="close"]');
+        close.textContent = "Abrir caderno antigo";
+        const notice = document.createElement("p");
+        notice.textContent = "Progresso salvo neste navegador com sua conta Google. Em computador compartilhado, saia da conta ao terminar.";
+        close.before(notice);
+      }
       const timer = document.createElement("details");
       timer.innerHTML = '<summary>Tempo de estudo desta aula</summary><p>Inicie um bloco de estudo. Só os períodos com esta página visível e em foco entram na contagem. Salve antes de trocar de aula ou sair. A medição é pessoal e não certifica carga horária.</p><button type="button">Iniciar bloco</button> <output></output>';
       q(".switch").closest("label").after(timer);
@@ -480,7 +541,7 @@
           control.textContent = "Parar e salvar";
           show();
           tick = setInterval(()=>{
-            if (!running || !timer.isConnected || host.hidden) {
+            if (!running || !timer.isConnected || section.hidden) {
               clearInterval(tick);
               if (running && timer.isConnected) control.click();
               return;
@@ -649,6 +710,6 @@
         lock();
       };
     }
-    lock();
+    automatic();
   };
 })();
