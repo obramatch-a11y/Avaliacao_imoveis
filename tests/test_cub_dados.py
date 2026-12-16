@@ -58,3 +58,34 @@ def test_coletor_recusa_fonte_nao_oficial():
     import pytest
     with pytest.raises(ValueError):
         coletar_cub.normalizar("AL", {"mes": "2026-11", "projetos": {"R8-N": 1}, "nao_oficial": True}, "x")
+
+
+def test_servidor_completa_em_segundo_plano_e_entrega_o_mais_novo(monkeypatch):
+    import time
+    from fastapi.testclient import TestClient
+    from app import cub, main
+    dados = {"coletado_em": "x", "ufs": {"SE": {**REC, "uf": "SE", "mes": "2026-10"}}, "falhas": {"SE": {"log": ["403"]}}, "historico": {}}
+
+    async def carregar(cliente=None):
+        cub_dados._cache["dados"] = dados
+        return dados
+    chamadas = []
+
+    async def buscar(uf, log, estado):
+        chamadas.append(uf)
+        return {"uf": uf, "mes": "2026-11", "projetos": {"R8-N": 2105.07}, "fonte": "Sinduscon-SE"}
+    monkeypatch.setattr(cub_dados, "carregar", carregar)
+    monkeypatch.setattr(cub, "buscar", buscar)
+    monkeypatch.setitem(main._COMPLEMENTO, "SE", 0)
+    main._CACHE_CUB.pop("SE", None)
+    cli = TestClient(main.app)
+    primeira = cli.get("/api/custos/cub?uf=SE").json()
+    assert primeira["competencia"] == "2026-10" and chamadas == ["SE"]
+    for _ in range(50):
+        if "SE" in main._CACHE_CUB:
+            break
+        time.sleep(0.02)
+    segunda = cli.get("/api/custos/cub?uf=SE").json()
+    assert segunda["competencia"] == "2026-11" and segunda["via"] == "servidor"
+    assert chamadas == ["SE"]          # não repete a consulta dentro de 6 h
+    main._CACHE_CUB.pop("SE", None)

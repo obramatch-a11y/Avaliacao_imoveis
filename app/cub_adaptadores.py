@@ -826,6 +826,7 @@ DIRETAS = {
     "PB": "Sinduscon-João Pessoa", "DF": "Sinduscon-DF", "RJ": "Sinduscon-Rio",
     "AL": "Sinduscon-AL", "AP": "Sinduscon-AP", "RO": "Sinduscon-RO",
     "ES": "Sinduscon-ES", "SE": "Sinduscon-SE", "RS": "Sinduscon-RS", "MS": "Sinduscon-MS",
+    "TO": "Sinduscon-TO",
 }
 # Como a entidade aparece impressa no boletim, quando não é o nome padrão.
 MARCA_ENTIDADE = {"RS": "sinduscon/rs", "MS": "sindusconms.com.br"}
@@ -837,6 +838,26 @@ def links_estaduais(uf, html):
     base = FONTES_OFICIAIS[uf]
     links = {}
     ano = None
+    if uf == "TO":
+        # Site novo: cada mês é um <li>. Itens "[Demonstrativo]" não são boletins e nunca são lidos.
+        demonstrativos = 0
+        for li in BeautifulSoup(html, "html.parser").select("li"):
+            texto = unicodedata_ascii(li.get_text(" ", strip=True)).lower()
+            m = re.search(r"(" + "|".join(_MES_PT) + r") de (20\d\d)", texto)
+            if not m:
+                continue
+            if "demonstr" in texto:
+                demonstrativos += 1
+                continue
+            a = li.select_one("a[href]")
+            if not a:
+                continue
+            url = urljoin(base, a["href"])
+            if urlsplit(url).scheme == "https" and urlsplit(url).netloc == urlsplit(base).netloc:
+                links.setdefault(f"{m[2]}-{_MES_PT.index(m[1]) + 1:02}", url)
+        if not links and demonstrativos:
+            raise LookupError("O site do Sinduscon-TO ainda só exibe registros demonstrativos.")
+        return links
     for tag in BeautifulSoup(html, "html.parser").select("tr, a[href]"):
         texto = tag.get_text(" ", strip=True)
         if tag.name == "tr":
