@@ -37,6 +37,11 @@
       telhas: "telha",
       fachadas: "fachada",
       demao: "demaos",
+      remover: "remocao", removendo: "remocao", demolir: "demolicao",
+      desmontar: "desmontagem", substituir: "substituicao", limpar: "limpeza",
+      interna: "interno", internas: "interno", internos: "interno",
+      externa: "externo", externas: "externo", externos: "externo",
+      forros: "forro", portas: "porta", janelas: "janela",
       vaso: "bacia",
     }),
   );
@@ -179,6 +184,13 @@
       let score = same ? 1 : Math.min(0.999, d / (qLength * doc.len));
       const badUnit = !unit(r.unit) || unit(r.unit) !== unit(item.unit),
         badSpecs = q.specs !== doc.specs;
+      const opposite = [["interno","externo"],["manual","mecanizada"],["fria","quente"]]
+        .some(([a,b])=>q.words.has(a)!==q.words.has(b) && doc.words.has(a)!==doc.words.has(b) && q.words.has(a)!==doc.words.has(a));
+      const differentAction = ACOES.some(a=>q.words.has(a)!==doc.words.has(a));
+      // Na composição horária de equipamento, manutenção pode ser parcela do custo da máquina.
+      const hourly = unit(r.unit)==="h" && doc.words.has("manutencao") && !q.words.has("manutencao")
+        && /equipamento/i.test(r.group || "") && !ACOES.some(a=>q.words.has(a));
+      if (opposite || (differentAction && !hourly)) score *= 0.45;
       if (badUnit) score *= 0.4;
       // Ação diferente da pedida (limpeza, remoção, demolição...) é outro serviço.
       for (const a of ACOES) if (doc.words.has(a) && !q.words.has(a)) { score *= 0.7; break; }
@@ -203,6 +215,8 @@
             ? "Preço indisponível"
             : duplicate
               ? "Código ausente ou duplicado"
+              : opposite ? "Ambiente ou execução incompatível"
+              : differentAction ? "Conferir ação do serviço solicitado"
               : badSpecs
                 ? "Especificações divergentes ou ausentes · " +
                   (q.specs || "não informadas") +
@@ -237,15 +251,16 @@
           (extra.length ? " · só na referência: " + extra.join(", ") : "") +
           (omitted.length ? " · só no pedido: " + omitted.join(", ") : "");
       }
-      const learned = learnedIx.has(i);
+      const learned = learnedIx.has(i) && (reviewable || ok);
       const hint = learned
         ? "Você já confirmou este código para esta descrição · conferir escopo"
         : ok ? "Descrição coincidente · confirmar escopo" : reason;
       // Uso em licitações (PNCP) só desempata: no máximo alguns por cento.
-      const n = uso ? Number(uso[r.code]) || 0 : 0;
+      const n = Math.min(100, Math.max(0, Number(uso?.[r.code]) || 0));
       const rank = (learned ? 2 : score) * (retired || !validPrice ? 0.75 : 1) * (1 + 0.02 * Math.log1p(n));
       scored.push({
         i,
+        learned,
         rank,
         score,
         ok,
@@ -261,7 +276,7 @@
     return scored
       .sort(
         (a, b) =>
-          Number(learnedIx.has(b.i)) - Number(learnedIx.has(a.i)) ||
+          Number(b.learned) - Number(a.learned) ||
           Number(b.ok) - Number(a.ok) || b.rank - a.rank || a.i - b.i,
       )
       .slice(0, limite)

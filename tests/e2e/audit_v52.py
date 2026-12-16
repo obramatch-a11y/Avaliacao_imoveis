@@ -51,7 +51,8 @@ def run():
             t.goto("http://local/#projetos")
             t.wait_for_timeout(900)
             # cria e abre um projeto para que os módulos mostrem as telas de trabalho (não a lista de projetos)
-            t.evaluate("() => { const p = IE.novoProjeto('Auditoria de telas'); IE.abrir(p.id); }")
+            t.click("#pNovo")
+            t.wait_for_function("IE.P && IE.indice().some(p=>p.id===IE.P.id)")
             t.wait_for_timeout(600)
             mods = t.evaluate("() => Object.keys((window.IE || {}).mod || {})")
             for m in mods:
@@ -60,6 +61,8 @@ def run():
                     t.wait_for_timeout(500)
                     r = t.evaluate(MEDIR)
                     r["hash"] = t.evaluate("() => location.hash")
+                    if not t.evaluate("m=>!!IE.P && IE.atual===m && !!document.querySelector('#view>*')", m):
+                        r["erro"] = "O módulo solicitado não foi renderizado"
                 except Exception as e:  # noqa: BLE001
                     r = {"erro": type(e).__name__ + ": " + str(e)[:120]}
                 resultado.setdefault(m, {})[w] = r

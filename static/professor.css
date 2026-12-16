@@ -46,3 +46,18 @@
     display: none;
   }
 }
+
+.omprof .plano-aluno {
+  border: 1px solid var(--line);
+  border-left: 4px solid #df6200;
+  background: var(--paper);
+  border-radius: 10px;
+  margin: 1rem 0;
+  padding: clamp(.7rem, 2vw, 1.25rem);
+  overflow-wrap: anywhere;
+}
+.omprof .plano-aluno h3 { margin-top:0 }
+.omprof .plano-aluno button, #normas button { max-width:100%; white-space:normal; height:auto; min-height:44px }
+.omprof .plano-aluno summary { cursor:pointer; padding:.75rem 0 }
+#normas :is(input,textarea,select) { max-width:100%; box-sizing:border-box }
+#normas fieldset { overflow-wrap:anywhere; margin:1rem 0 }

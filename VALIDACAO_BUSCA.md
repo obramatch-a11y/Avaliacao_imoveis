@@ -79,3 +79,14 @@ Os editais do PNCP copiam o texto da CAIXA (ver seção anterior), então a base
 - Mudanças: remove rótulos de projeto (JA-06, PM1, PV1) e "conforme projeto de esquadrias" do pedido; penaliza referência com ação diferente da pedida (limpeza, remoção, demolição...); sinônimo vaso → bacia. Testado e descartado: reduzir a penalidade de dimensão para referências genéricas (piorou o top-5 real).
 - Leitura: a base real é muito mais difícil que a sintética (descrições cortadas pela quebra de linha do PDF, nomes comerciais, escolhas de código discutíveis do próprio órgão). O número real é o que vale para expectativa de uso; a confirmação humana continua obrigatória e agora é aprendida.
 - Troca registrada: um pedido curto da base sintética saiu do top-5.
+
+## Reavaliação de escopo · 16/12/2026
+
+Comparação com o commit 94446b8. Catálogo de 10.757 composições da transcrição SINAPI PE, SD, novembro de 2026. Mesmos pedidos e catálogo para ambas as versões. O arquivo PNCP contém 187 pares efetivamente avaliados, apesar da contagem 189 no metadado legado.
+
+|Amostra|Primeiro antes|Primeiro depois|Cinco primeiros antes|Cinco primeiros depois|
+|---|---:|---:|---:|---:|
+|PNCP|71/187|72/187|131/187|136/187|
+|Derivada|380/425|381/425|417/425|417/425|
+
+O ajuste trata flexões de termos, distingue ações e ambientes e reduz a influência de confirmações incompatíveis. Nas composições horárias de equipamentos, a manutenção pode representar parte do custo. A frequência do PNCP tem peso limitado. As bases foram consultadas durante o ajuste, portanto não são uma avaliação cega. A seleção final exige conferência humana. Não houve treinamento de um modelo semântico.

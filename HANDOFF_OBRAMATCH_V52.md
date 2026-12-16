@@ -80,3 +80,11 @@ Projetos novos, cópias, importações, edições e arquivamentos sincronizam o 
 O navegador comprime com gzip e cifra com AES-GCM. A chave depende de SESSION_SECRET e do sub Google. Planejar migração antes de trocar o segredo. O servidor deriva a chave. A cópia local do projeto permanece em IndexedDB sem cifra. O limite de envio é 8 milhões de bytes em base64, cerca de 6 MB comprimidos. Gravação atômica em chaves_usuario/{sub}/avaliacoes/{id} e blocos com precondição de versão do Firestore. Bloquear acesso direto de clientes a essas coleções.
 
 A seção Projetos mostra pendências, atualização manual e conflitos. Manter as duas versões cria uma cópia da edição local antes de carregar a remota. Remover do dispositivo não apaga da nuvem. Para recuperar, usar Recuperar cópias da nuvem. A retomada de alterações pendentes ocorre na abertura ou reconexão. Antes de sair do dispositivo, verificar a confirmação na tela Projetos.
+
+## 16/12/2026 · Conferência urbana, Academia e Orça
+
+- Conferência urbana. O painel separa valor adotado, arredondamento e arbítrio. Calcula intervalos simulados por objetivo em escala original e exporta a ficha TXT. A auditoria integral segue pendente. Ver AUDITORIA_NORMATIVA.md.
+- Academia. Roteiro de entrega para cada um dos 16 módulos, com acesso aos dez casos. O Professor prioriza recuperação e revisões e adapta a ênfase conforme os erros. Carga prevista de 420 h sem validação por turma. Ver CURRICULO_ACADEMIA.md.
+- Orça. A planilha XLSX atualiza o aviso de custo ausente e evita divisão por zero no peso de serviços. O buscador distingue ambiente e ação. Resultados em VALIDACAO_BUSCA.md.
+- Laboratório. I de Moran comparado com matriz NumPy em três vizinhanças. Adicionados controles sobre índices inválidos, coordenadas e permutações.
+- Revisão visual. O teste anterior tentava abrir um projeto antes de salvá-lo. Agora cria um projeto pelo botão e exige o módulo ativo. Em 21 módulos e seis larguras, as verificações de rolagem horizontal, controles com altura inferior a 32 px e luminância do fundo passaram. Isso não substitui teste de acessibilidade ou uso em aparelhos físicos.

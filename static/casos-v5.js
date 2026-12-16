@@ -407,7 +407,11 @@
         "</h3><p>" +
         c.brief +
         "</p><p>" +
-        c.doc + "</p>" + anexo(c) + "<p>" +
+        c.doc + "</p>" + '<details class="defesa"><summary>Roteiro de defesa e revisão por pares</summary>'+
+        '<ol><li>Identifique a evidência usada e a informação que ainda precisa confirmar.</li>'+
+        '<li>Reconstrua o cálculo de '+c.label+' no Excel. Mostre unidade, entradas e fórmula.</li>'+
+        '<li>Altere uma premissa por vez e explique a direção e a magnitude da mudança.</li>'+
+        '<li>Redija uma objeção à sua conclusão e responda indicando o limite dos dados.</li></ol></details>' + anexo(c) + "<p>" +
         '</p><div class="case-scroll" tabindex="0" aria-label="Dados da atividade"><table>' +
         c.rows
           .map(
@@ -505,6 +509,7 @@
                 c.doc,
                 worksheet(c),
                 pane.querySelector(".dossie").textContent,
+                pane.querySelector(".defesa").innerText || pane.querySelector(".defesa").textContent,
                 "Resultado informado · " + input.answer,
                 input.choice,
                 input.memo,
@@ -519,6 +524,21 @@
         }
       };
     }
+    block.addEventListener("abrir-caso", event => {
+      const id=Number(event.detail);
+      if (!Number.isInteger(id) || id<1 || id>10) return;
+      if (id!==Number(menu.value)) {
+        if (pane.querySelector("textarea")?.value.trim() &&
+            !confirm("Trocar de caso descartará o parecer em edição. Continuar?")) return;
+        menu.value=String(id);
+        cycle=0;
+        display();
+      }
+      root.querySelector(".learning-nav button:last-child").click();
+      block.open=true;
+      menu.focus();
+      block.scrollIntoView({block:"start"});
+    });
     menu.onchange = () => {
       cycle = 0;
       display();

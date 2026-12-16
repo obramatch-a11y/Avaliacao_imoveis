@@ -258,7 +258,7 @@
       academia: [
         "Escolha uma atividade",
         "Entre no Professor para estudar teoria e exemplos. Na prática PRESS, calcule o erro de exclusão. No escritório, resolva uma demanda simulada.",
-        "O caderno do Professor é local e cifrado. Práticas avulsas e casos não compõem uma certificação profissional.",
+        "O caderno Google sincroniza em formato cifrado. O acesso por frase é local. Práticas avulsas e casos não compõem uma certificação profissional.",
       ],
     }[IE.atual];
     if (help) {

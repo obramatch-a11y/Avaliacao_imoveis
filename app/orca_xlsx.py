@@ -116,10 +116,10 @@ def montar(c: dict) -> list:
                    F(f'IF(AND(ISNUMBER(E{i}),ISNUMBER(F{i})),E{i}*F{i},"")'),
                    F(f'IF(ISNUMBER(F{i}),F{i}*(1+BDI!$B$10),"")'),
                    F(f'IF(ISNUMBER(G{i}),G{i}*(1+BDI!$B$10),"")'),
-                   F(f'IF(ISNUMBER(G{i}),G{i}/SUM($G$2:$G${ult}),"")'),
-                   "" if l["custo"] is not None else "Sem custo: não entra no total"])
+                   F(f'IF(AND(ISNUMBER(G{i}),SUM($G$2:$G${ult})>0),G{i}/SUM($G$2:$G${ult}),"")'),
+                   F(f'IF(NOT(ISNUMBER(F{i})),"Sem custo: não entra no total",IF(F{i}<0,"Custo negativo: revisar",IF(F{i}=0,"Custo zero: confirmar","")))')])
     ol.append(["TOTAL", "", "", "", "", "", F(f"SUM(G2:G{ult})"), "", F(f"SUM(I2:I{ult})"), F(f"SUM(J2:J{ult})"),
-               F(f'COUNTBLANK(F2:F{ult})&" serviço(s) sem custo"')])
+               F(f'IF(COUNTBLANK(F2:F{ult})>0,"Parcial · "&COUNTBLANK(F2:F{ult})&" serviço(s) sem custo",IF(COUNTIF(F2:F{ult},"<=0")>0,"Revisar custos não positivos","Custos informados"))')])
     abas.append(dict(nome="Orçamento", cabecalho=["Etapa", "Código", "Descrição", "Unidade", "Quantidade", "Custo unitário (R$)",
                                                   "Custo total (R$)", "Preço unitário c/ BDI (R$)", "Preço total c/ BDI (R$)", "Peso", "Observação"], linhas=ol))
     if etapas:

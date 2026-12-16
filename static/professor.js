@@ -238,8 +238,48 @@
       }[cmd] || "Escolha um comando do professor local."
     );
   }
+  // Horas de planejamento, nunca créditos obtidos ou tempo comprovado.
+  const percurso = [
+    [20,1,"Termo de escopo","Separe preço pedido, data da oferta e data de referência. Redija o objetivo em uma frase.","Que mudança de mercado impediria atualizar o preço por um índice geral?"],
+    [20,8,"Matriz de evidências","Conte apenas os registros efetivamente usados. Liste cada variável e a evidência que sustenta sua codificação.","Quais conclusões mudam se uma ficha incompleta sair da amostra?"],
+    [25,1,"Pesquisa de mercado","Monte uma tabela de origem, data, natureza e área. Marque duplicatas e explique como verificaria uma venda.","Por que duas ofertas do mesmo imóvel não são duas vendas independentes?"],
+    [20,2,"Ficha de vistoria","Desenhe o terreno e identifique áreas medidas, declaradas e inacessíveis. Vincule cada ressalva à sua fonte.","O que a visita deixou sem confirmação?"],
+    [25,1,"Análise exploratória","Calcule mediana e média dos preços unitários. Ordene os dados e discuta o efeito de uma oferta extrema.","Qual evidência justificaria retirar o extremo?"],
+    [35,8,"Memória de inferência","Monte um exemplo em Excel com as funções de média e desvio amostral. Separe erro padrão, margem e intervalo.","A faixa estimada para a média serve para prever uma venda individual?"],
+    [40,7,"Especificação da regressão","Para pesquisar o preço de venda das unidades, proponha duas regressoras, indique unidades e sinais esperados e descreva um mecanismo de confundimento.","Em que ponto do mercado você interpretaria a elasticidade?"],
+    [30,8,"Diagnóstico do ajuste","Reconstitua as exclusões. Planeje a validação por grupos e compare o erro de previsão com uma referência simples.","Que vazamento ocorreria ao separar anúncios repetidos entre treino e validação?"],
+    [30,1,"Parecer comparativo","Justifique a fonte e a validade dos fatores. Mostre a sequência dos ajustes e teste retirar um fator por vez.","Como você reconheceria a dupla correção de uma característica?"],
+    [25,3,"Memória do evolutivo","Separe terreno, custo novo, depreciação e comercialização. Refaça o cenário alterando somente o fator de comercialização.","Que pesquisa de mercado sustentaria o fator escolhido?"],
+    [20,6,"Fluxo de renda e viabilidade","Uniformize os períodos e separe vacância de despesa. Compare com a lógica de receita e custo do caso 7.","O que muda se a renda anual cair enquanto a taxa permanece constante?"],
+    [35,4,"Mapa de manifestações","Delimite as manchas, desconte sobreposições e proponha duas hipóteses concorrentes. Descreva como distingui-las.","Que evidência falta para passar de observação a diagnóstico?"],
+    [20,5,"Resposta a quesitos","Defina o objeto da inspeção, a extensão observada e as limitações. Escreva uma resposta verificável com referência à ficha.","O que exigiria uma investigação complementar?"],
+    [30,5,"Orçamento rastreável","Monte uma memória de quantidades por superfície. Vincule unidade, fonte, competência e regime. Separe custos diretos e BDI.","Como a ausência de um preço altera a interpretação do total?"],
+    [20,9,"Revisão do laudo","Concilie área documental e medida. Registre a premissa adotada e liste requisitos pendentes antes da emissão.","Que conclusão ficaria comprometida se a ampliação não fosse regularizável?"],
+    [25,10,"Defesa técnica","Apresente o cálculo, exponha as limitações e reconcilie reparo e depreciação. Defenda sua opção e uma alternativa.","Qual nova evidência faria você revisar o parecer?"]
+  ];
+  function percursoAluno(history, now=Date.now()) {
+    const ids = Object.keys(lessons);
+    const last = new Map();
+    for (const h of history) if (Object.hasOwn(lessons,h.id)) last.set(h.id,h);
+    const all = [...last.values()];
+    const retry = all.filter(x=>!x.pass).sort((a,b)=>a.at-b.at)[0];
+    const due = all.filter(x=>x.pass && x.due<=now).sort((a,b)=>a.due-b.due)[0];
+    const fresh = ids.find(id=>!last.has(id));
+    const id = retry?.id || due?.id || fresh || null;
+    return {id, reason:retry?"Recuperação":due?"Revisão vencida":fresh?"Próxima aula":"Revisões em dia",
+      passed:all.filter(x=>x.pass).length};
+  }
+  function foco(history,id) {
+    const recent=history.filter(x=>x.id===id).slice(-3);
+    if(!recent.length) return "Introduza o conceito e resolva um exemplo antes da prática.";
+    if(recent.at(-1).pass) return "Proponha uma variação e peça uma defesa da decisão técnica.";
+    const a=recent.filter(x=>!x.a).length, b=recent.filter(x=>!x.b).length;
+    return a>b ? "Retome o cálculo passo a passo, conferindo unidades e a fórmula no Excel." :
+      b>a ? "Priorize a interpretação. Contraste duas decisões e peça a justificativa." :
+      "Combine a revisão do cálculo com a explicação do significado do resultado.";
+  }
   if (typeof window === "undefined") {
-    module.exports = { identity, keyFor, seal, unseal, score, reply, decimal };
+    module.exports = { percurso, percursoAluno, foco, identity, keyFor, seal, unseal, score, reply, decimal };
     return;
   }
   const e = window.IE.u.esc;
@@ -584,7 +624,7 @@
           .map((c) => '<button data-command="/' + c + '">/' + c + "</button>")
           .join(" ") +
         "</details>" +
-        '<details><summary>Perguntar ao Professor IA</summary><p>Requer login e IA ativa. Ao enviar, o provedor recebe sua pergunta e o conteúdo desta aula. Não inclua nomes, endereços ou dados do cliente. O caderno Google é sincronizado com a nuvem de forma cifrada. Cadernos por frase ficam neste navegador.</p>' +
+        '<details><summary>Perguntar ao Professor IA</summary><p>Requer login e IA ativa. Ao enviar, o provedor recebe sua pergunta e o conteúdo desta aula. Não inclua nomes, endereços ou dados do cliente. O provedor também recebe uma orientação de estudo calculada localmente, sem suas notas ou tentativas. O caderno Google é sincronizado com a nuvem de forma cifrada. Cadernos por frase ficam neste navegador.</p>' +
         '<form class="tutor"><label class="wide">Qual é sua dúvida?<textarea required maxlength="600" name="duvida" placeholder="Como confiro esse cálculo no Excel?"></textarea></label><button>Enviar pergunta à IA</button><output class="wide" aria-live="polite"></output></form></details>' +
         '<details><summary>Meu caderno e minhas revisões</summary><p class="progress">' +
         e(reply("/meudesempenho", l, state)) +
@@ -653,6 +693,35 @@
         q("[data-local]").onclick = () => refresh("local");
         q(".notes").oninput = ev => ev.currentTarget.dataset.edited = "1";
       }
+      const route=percursoAluno(state.history);
+      const moduleNo=Number(current.slice(1,3));
+      const [hours,caseNo,title,brief,question]=percurso[moduleNo-1];
+      const plan=document.createElement("section");
+      plan.className="plano-aluno";
+      plan.innerHTML='<h3>Seu percurso</h3><p>'+route.passed+' de '+Object.keys(lessons).length+
+        ' aulas com aprovação objetiva · '+e(route.reason)+(route.id?' · '+e(lessons[route.id]):'')+'</p>'+
+        '<p>'+e(foco(state.history,current))+'</p>'+
+        (route.id && route.id!==current ? '<button type="button" data-next>Ir para '+e(lessons[route.id])+'</button>' : '')+
+        '<details><summary>Trabalho do módulo · '+e(title)+'</summary><p>Escritório virtual · caso '+caseNo+
+        '. Use apenas dados simulados. '+e(brief)+'</p><p>'+e(question)+'</p>'+
+        '<p>Entregue a memória de cálculo, a fonte das premissas e a limitação da conclusão. Registre os pontos para discutir com o revisor nas notas do caderno.</p>'+
+        '<button data-case type="button">Abrir caso '+caseNo+'</button>'+
+        '<p>'+hours+' h previstas para o módulo. A duração real depende do piloto. O parecer exige revisão humana.</p></details>'+
+        '<details><summary>Plano dos 16 módulos e tempo registrado</summary><p>420 h planejadas. O cronômetro mede apenas os blocos salvos.</p>'+
+        percurso.map(([h,n,t],i)=>{
+          const code="m"+String(i+1).padStart(2,"0");
+          const ms=(state.tempos?.[code]||0)+(state.tempos?.[code+"b"]||0);
+          return "<p>"+(i+1)+" · "+e(t)+" · caso "+n+" · "+h+" h previstas · "+Math.floor(ms/60000)+" min registrados</p>";
+        }).join("")+"</details>";
+      q(".switch").closest("label").after(plan);
+      const next=plan.querySelector("[data-next]");
+      if(next) next.onclick=()=>update(()=>{state.current=route.id},draw);
+      plan.querySelector("[data-case]").onclick=()=>{
+        const target=section.parentElement.querySelector(".casos-v5");
+        if (!target) return alert("Abra o Escritório virtual na Academia.");
+        if (running) return alert("Pare e salve o bloco de estudo antes de abrir o caso.");
+        target.dispatchEvent(new CustomEvent("abrir-caso",{detail:caseNo}));
+      };
       const timer = document.createElement("details");
       timer.innerHTML = '<summary>Tempo de estudo desta aula</summary><p>Inicie um bloco de estudo. Só os períodos com esta página visível e em foco entram na contagem. Salve antes de trocar de aula ou sair. A medição é pessoal e não certifica carga horária.</p><button type="button">Iniciar bloco</button> <output></output>';
       q(".switch").closest("label").after(timer);
@@ -790,7 +859,7 @@
         update(() => (state.duvidas = [...(state.duvidas || []), { id: current, pergunta, at: Date.now() }].slice(-100)));
         out.textContent = "Preparando explicação…";
         try {
-          const dados = {pergunta, aula: lessons[current], conceito: l.simple, teoria: l.theory,
+          const dados = {pergunta, orientacao:foco(state.history,current), aula: lessons[current], conceito: l.simple, teoria: l.theory,
             exemplo: l.example, excel: l.excel, formula: l.formula, cuidado: l.caveat};
           const res = await fetch("/api/ia/texto", {method:"POST", headers:{"Content-Type":"application/json"},
             body:JSON.stringify({tipo:"professor", dados}), signal:AbortSignal.timeout(95000)});

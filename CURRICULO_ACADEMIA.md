@@ -41,3 +41,11 @@ Sequência proposta de dossiês fictícios e principal conflito a resolver.
 10. Integração de diagnóstico, orçamento e valor sem dupla dedução.
 
 Para cada dossiê, isolar a base profissional, ocultar solução até a tentativa e registrar o nível de ajuda. Conteúdos completos, arquivos de campo, tutor adaptativo e rubricas ainda pendentes.
+
+## Percurso aplicado e avaliação do piloto
+
+O Professor relaciona os 16 módulos às dez demandas simuladas e mostra a carga prevista e os minutos registrados separadamente. Cada trabalho contém uma proposta, uma pergunta de defesa e uma orientação de entrega. Há duas aulas interativas por módulo. O roteiro de revisão acompanha o parecer do caso. As horas planejadas não equivalem à carga demonstrada.
+
+Para o piloto, cada participante deve resolver uma variante sem consultar a correção, registrar a duração de cada atividade e entregar a planilha e o parecer. O revisor deve anotar a variante, as premissas, a consistência das unidades, o cálculo independente, a justificativa da decisão e as limitações reconhecidas. Se houver erro, atribuir outra variante e comparar as decisões. Apurar separadamente a mediana e a dispersão de tempo por módulo, o abandono e o tempo de recuperação. O cronômetro do Professor não mede tempo fora do caderno.
+
+A sugestão do próximo estudo prioriza tentativas sem aprovação, revisões vencidas e depois aulas inéditas. O foco didático usa até três tentativas da aula. O provedor recebe uma orientação de texto, além do material da aula e da pergunta enviada. O histórico de respostas não é anexado.
