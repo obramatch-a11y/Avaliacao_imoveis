@@ -10,7 +10,20 @@
    "retificacao": 0,
    "composicoes_pe_sd": 10757,
    "obtido": "2026-12-16T00:42:50+00:00",
-   "fonte": "CAIXA · SINAPI"
+   "fonte": "CAIXA · SINAPI",
+   "transcricao": {
+    "catalogo": "SINAPI-2026-11-a0cc876c6a20.catalogo.csv.gz",
+    "catalogo_sha256": "826143323137127dd5a86a241f59ca0dc7ceb2a3155f5e3845f3cb7b9c67bf07",
+    "precos": "SINAPI-2026-11-a0cc876c6a20.precos.csv.gz",
+    "precos_sha256": "8bb70322de1e807f9a38095e101f3247b62f0cf2d86a4691145bb7bd4c747551",
+    "itens": 15795,
+    "regimes": [
+     "SD",
+     "CD",
+     "SE"
+    ],
+    "metodo": "app.sinapi_caixa.extract, conferido célula a célula"
+   }
   },
   {
    "competencia": "2026-10",
@@ -21,7 +34,20 @@
    "retificacao": 0,
    "composicoes_pe_sd": 10710,
    "obtido": "2026-12-16T00:42:53+00:00",
-   "fonte": "CAIXA · SINAPI"
+   "fonte": "CAIXA · SINAPI",
+   "transcricao": {
+    "catalogo": "SINAPI-2026-10-2e99cde75943.catalogo.csv.gz",
+    "catalogo_sha256": "717271a0990a9ae49a254a328380f3c316dec74ac479e690b03be61ab31af3e8",
+    "precos": "SINAPI-2026-10-2e99cde75943.precos.csv.gz",
+    "precos_sha256": "7b98a61d49fa34dbd0bd40c964235acdaaccd12181cface26efa2134eb07f4e5",
+    "itens": 15748,
+    "regimes": [
+     "SD",
+     "CD",
+     "SE"
+    ],
+    "metodo": "app.sinapi_caixa.extract, conferido célula a célula"
+   }
   },
   {
    "competencia": "2026-09",
@@ -32,7 +58,21 @@
    "retificacao": 0,
    "composicoes_pe_sd": 10599,
    "obtido": "2026-12-16T00:42:59+00:00",
-   "fonte": "CAIXA · SINAPI"
+   "fonte": "CAIXA · SINAPI",
+   "transcricao": {
+    "catalogo": "SINAPI-2026-09-feef29cd107f.catalogo.csv.gz",
+    "catalogo_sha256": "6ffcf650fd75ca857f8345125d75fce15e5188b6b435a46f5be2b80f183c4e5a",
+    "precos": "SINAPI-2026-09-feef29cd107f.precos.csv.gz",
+    "precos_sha256": "c1ce0ce2965ae83daf090d60378df1c66f1920b32e0b430a296bd4cc2efda3c6",
+    "itens": 15477,
+    "regimes": [
+     "SD",
+     "CD",
+     "SE"
+    ],
+    "metodo": "app.sinapi_caixa.extract, conferido célula a célula"
+   },
+   "zip_na_pasta": false
   }
  ]
 }
