@@ -43,6 +43,42 @@ def ross_heidecke(idade: float, vida_util: float, estado: str) -> float:
     return r + (1.0 - r) * HEIDECKE[estado][1]
 
 
+METODOS_DEPRECIACAO = {"ross_heidecke": "Ross-Heidecke", "linear": "Linear", "componentes": "Por componentes (Ross-Heidecke por componente)"}
+
+
+def depreciacao(b: dict, rot: str) -> tuple[float, dict]:
+    """Coeficiente de depreciação (fração do custo depreciável) pelo método escolhido, com a memória do cálculo."""
+    metodo = b.get("metodo_depreciacao") or "ross_heidecke"
+    if metodo not in METODOS_DEPRECIACAO:
+        raise ValueError(f"{rot}: método de depreciação inválido.")
+    idade, vida = _f(b.get("idade")), _f(b.get("vida_util"))
+    if metodo == "ross_heidecke":
+        d = ross_heidecke(idade, vida, b["estado"])
+        return d, {"metodo": metodo, "formula": "d = R + (1 − R)·c; R = (α² + α)/2; α = idade/vida útil",
+                   "alfa": min(idade / vida, 1.0), "ross": ross(idade, vida), "heidecke": HEIDECKE[b["estado"]][1]}
+    if metodo == "linear":
+        if idade < 0 or vida <= 0:
+            raise ValueError(f"{rot}: idade e vida útil inválidas.")
+        d = min(idade / vida, 1.0)
+        return d, {"metodo": metodo, "formula": "d = idade / vida útil (limitado a 1)", "alfa": d}
+    comps = b.get("componentes") or []
+    if len(comps) < 2:
+        raise ValueError(f"{rot}: informe ao menos dois componentes (nome, peso %, idade, vida útil, estado).")
+    soma_p, d, mem = 0.0, 0.0, []
+    for j, c in enumerate(comps, 1):
+        nome = str(c.get("nome") or f"Componente {j}").strip()
+        pz, ic, vc = _f(c.get("peso_pct")), _f(c.get("idade")), _f(c.get("vida_util"))
+        if pz is None or ic is None or vc is None or pz <= 0 or c.get("estado") not in HEIDECKE:
+            raise ValueError(f"{rot}: componente «{nome}» precisa de peso (%), idade, vida útil e estado (a a i).")
+        dj = ross_heidecke(ic, vc, c["estado"])
+        soma_p += pz
+        d += pz / 100.0 * dj
+        mem.append({"nome": nome, "peso_pct": pz, "idade": ic, "vida_util": vc, "estado": c["estado"], "coef": dj, "contribuicao": pz / 100.0 * dj})
+    if abs(soma_p - 100.0) > 0.5:
+        raise ValueError(f"{rot}: os pesos dos componentes somam {soma_p:.1f}%; devem somar 100%.")
+    return d, {"metodo": metodo, "formula": "d = Σ pesoᵢ · dᵢ (dᵢ por Ross-Heidecke de cada componente)", "componentes": mem}
+
+
 def _exige(d: dict, campos: list[tuple[str, str]], bloco: str):
     falta = [rot for k, rot in campos if _f(d.get(k)) is None]
     if falta:
@@ -157,14 +193,16 @@ def evolutivo(cfg: dict) -> dict:
         area_eq = (area + ac) * (ce if ce is not None else 1.0)  # área relativa de construção (privativa + comum rateada) × equivalência de custo
         cn = area_eq * cu
         cd = cn * (1 - res / 100.0)
-        d = ross_heidecke(idade, vida, b["estado"])
+        d, mem_dep = depreciacao(b, rot)
         dep = d * cd
         ca = cn - dep
         soma_cn += cn
         soma_ca += ca
         linhas.append({"descricao": b.get("descricao") or f"Benfeitoria {i}", "area": area, "area_comum": ac, "coef_equiv": ce, "area_equivalente": area_eq, "custo_unitario": cu, "custo_novo": cn, "custo_depreciavel": cd,
                        "idade": idade, "vida_util": vida, "estado": b["estado"], "estado_nome": HEIDECKE[b["estado"]][0], "coef_ross": ross(idade, vida),
-                       "coef_heidecke": HEIDECKE[b["estado"]][1], "origem_custo": origem or None, "coef_depreciacao": d, "depreciacao": dep, "custo_reedicao": ca})
+                       "coef_heidecke": HEIDECKE[b["estado"]][1], "origem_custo": origem or None, "coef_depreciacao": d, "depreciacao": dep, "custo_reedicao": ca,
+                       "metodo_depreciacao": mem_dep["metodo"], "memoria_depreciacao": mem_dep, "base_custo": base_c or None,
+                       "parcelas_adicionais": bool(b.get("parcelas_adicionais")), "justificativa": b.get("justificativa")})
     fc = cfg.get("comercializacao") or {}
     f = _f(fc.get("valor"))
     if f is None or f <= 0:
@@ -173,10 +211,33 @@ def evolutivo(cfg: dict) -> dict:
     base = vt + soma_ca
     total = base * f
     sens = None if cfg.get("_sem_sensibilidade") else _sensibilidade(cfg)
-    return {"avisos": avisos, "sensibilidade": sens, "terreno": vt, "terreno_inteiro": terreno_inteiro, "fracao_ideal_pct": fi, "area_relativa_terreno": area_rel_terreno, "benfeitorias": linhas, "custo_novo_total": soma_cn, "custo_reedicao_total": soma_ca, "depreciacao_total": soma_cn - soma_ca,
+    etapas = _etapas(t, vt, fi, linhas, f, fc, base, total, sens)
+    return {"avisos": avisos, "sensibilidade": sens, "etapas": etapas, "terreno": vt, "terreno_inteiro": terreno_inteiro, "fracao_ideal_pct": fi, "area_relativa_terreno": area_rel_terreno, "benfeitorias": linhas, "custo_novo_total": soma_cn, "custo_reedicao_total": soma_ca, "depreciacao_total": soma_cn - soma_ca,
             "subtotal": base, "fator_comercializacao": f, "valor": total,
             "participacao": {"terreno": vt / base if base else None, "benfeitorias": soma_ca / base if base else None},
             "obs": "Resultado informativo; grau de fundamentação/precisão não é declarado pelo app. Parâmetros e justificativas são do avaliador (NBR 14653-1, método evolutivo)."}
+
+
+def _etapas(t, vt, fi, linhas, f, fc, base, total, sens) -> list[dict]:
+    """Memória de cálculo nas 10 etapas do método evolutivo: VI = (VT + CB) × FC."""
+    brl = lambda x: f"R$ {x:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    bens = "; ".join(f"{l['descricao']}: {l['area']:g} m²" + (f" + {l['area_comum']:g} m² comum" if l["area_comum"] else "") for l in linhas)
+    proj = "; ".join(f"{l['descricao']}: base {({'cub': 'CUB (projeto-padrão)', 'orcamento': 'orçamento', 'outro': 'outra fonte'}).get(l['base_custo'], 'não informada')}" for l in linhas)
+    return [
+        {"n": 1, "etapa": "Valor do terreno", "resultado": vt, "memoria": f"VT = {brl(vt)}" + (f" (fração ideal {fi:g}%)" if fi else ""), "justificativa": t.get("justificativa")},
+        {"n": 2, "etapa": "Caracterização das benfeitorias", "memoria": bens},
+        {"n": 3, "etapa": "Projeto-padrão / base do custo", "memoria": proj},
+        {"n": 4, "etapa": "Área equivalente", "memoria": "; ".join(f"{l['descricao']}: ({l['area']:g} + {l['area_comum']:g}) × {l['coef_equiv'] or 1:g} = {l['area_equivalente']:g} m²" for l in linhas)},
+        {"n": 5, "etapa": "Custo de reprodução (novo)", "resultado": sum(l["custo_novo"] for l in linhas),
+         "memoria": "; ".join(f"{l['descricao']}: {l['area_equivalente']:g} m² × {brl(l['custo_unitario'])}/m² = {brl(l['custo_novo'])}" for l in linhas)},
+        {"n": 6, "etapa": "Parcelas não contempladas pelo CUB", "memoria": "; ".join(
+            f"{l['descricao']}: " + ("declaradas incluídas no custo unitário" if l["parcelas_adicionais"] else ("não declaradas (ver aviso)" if l["base_custo"] == "cub" else "não se aplica (custo não é CUB)")) for l in linhas)},
+        {"n": 7, "etapa": "Depreciação", "resultado": sum(l["depreciacao"] for l in linhas),
+         "memoria": "; ".join(f"{l['descricao']}: {METODOS_DEPRECIACAO[l['metodo_depreciacao']]}, d = {l['coef_depreciacao']:.4f} × custo depreciável {brl(l['custo_depreciavel'])} = {brl(l['depreciacao'])}" for l in linhas)},
+        {"n": 8, "etapa": "Fator de comercialização", "resultado": f, "memoria": f"FC = {f:g}", "justificativa": fc.get("justificativa")},
+        {"n": 9, "etapa": "Resultado", "resultado": total, "memoria": f"VI = ({brl(vt)} + {brl(base - vt)}) × {f:g} = {brl(total)}"},
+        {"n": 10, "etapa": "Sensibilidade", "memoria": "; ".join(f"{x['rotulo']}: {x['delta_pct'][0]:+.1f}% a {x['delta_pct'][-1]:+.1f}%" for x in sens["linhas"]) if sens else "não calculada"},
+    ]
 
 
 CAMPOS_INV = [("area_vendavel", "a área vendável (m²)"), ("preco_venda_m2", "o preço de venda (R$/m²)"), ("area_construida", "a área construída (m²)"),

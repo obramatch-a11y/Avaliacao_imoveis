@@ -37,6 +37,7 @@
       telhas: "telha",
       fachadas: "fachada",
       demao: "demaos",
+      vaso: "bacia",
     }),
   );
   const stop = new Set(
@@ -129,13 +130,19 @@
       .sort((a, b) => b[1] - a[1])
       .slice(0, 3);
   }
+  const ACOES = ["limpeza", "remocao", "demolicao", "retirada", "recolocacao", "reinstalacao", "manutencao", "reparo",
+    "recuperacao", "desmontagem", "lavagem", "raspagem", "regularizacao", "substituicao"];
   // Aprendizado por confirmação humana: descrição normalizada + unidade -> código que o usuário confirmou.
   const chaveAprendida = (desc, un) => parse(desc).raw + "|" + unit(un);
   function corresponder(item, refs, limite = 5, opcoes = {}) {
     if (!item?.desc?.trim() || !Array.isArray(refs) || !refs.length) return [];
     const aprendido = opcoes.aprendidos?.[chaveAprendida(item.desc, item.unit)];
     const uso = opcoes.uso || null;
-    const q = parse(item.desc),
+    // Rótulos de projeto (JA-06, PM1, PV1) e "conforme projeto de esquadrias" não descrevem o serviço.
+    const pedido = String(item.desc)
+      .replace(/(^|[\s(\-–])[A-Z]{1,3}-?\d{1,2}(?=\s*[-–,;)]|\s*$)/g, " ")
+      .replace(/\bconforme\s+projeto(\s+de\s+\w+)?/gi, " ");
+    const q = parse(pedido),
       ix = index(refs),
       dot = new Map(),
       qLength = ix.length(q.words);
@@ -173,12 +180,15 @@
       const badUnit = !unit(r.unit) || unit(r.unit) !== unit(item.unit),
         badSpecs = q.specs !== doc.specs;
       if (badUnit) score *= 0.4;
+      // Ação diferente da pedida (limpeza, remoção, demolição...) é outro serviço.
+      for (const a of ACOES) if (doc.words.has(a) && !q.words.has(a)) { score *= 0.7; break; }
       if (badSpecs) {
         // Pedido curto traz só parte das especificações: tudo o que ele informa constar na referência pesa menos
         // do que informar algo que a referência não tem. Divergência de número continua pesando forte.
         const qs = q.specs ? q.specs.split(" ") : [],
           ds = new Set(doc.specs ? doc.specs.split(" ") : []);
         const missing = qs.filter((t) => !ds.has(t)).length;
+        // Referência genérica (sem nenhum número) serve a várias medidas: a dimensão da peça pesa pouco.
         score *= qs.length && !missing ? 0.9 : 0.55;
       }
       const validPrice = Number.isFinite(r.price) && r.price > 0;

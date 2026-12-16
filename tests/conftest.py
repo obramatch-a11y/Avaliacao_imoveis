@@ -26,3 +26,17 @@ def sem_pncp_real(monkeypatch):
     async def nada():
         return None
     monkeypatch.setattr(pncp_dados, "carregar", nada)
+
+
+from app import sinapi_transcricao as _transcricao  # noqa: E402
+
+if not hasattr(_transcricao, "_ler_original"):
+    _transcricao._ler_original = _transcricao.ler
+
+
+@pytest.fixture(autouse=True)
+def sem_transcricao_real(monkeypatch):
+    """A rota do SINAPI não lê a transcrição real do GitHub nos testes; tests/test_sinapi_transcricao.py religa."""
+    async def nada(*a, **k):
+        return None
+    monkeypatch.setattr(_transcricao, "ler", nada)
