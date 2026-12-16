@@ -860,6 +860,33 @@ _CACHE_CUB: dict = {}
 _ESTADO_CUB: dict = {}
 
 
+_COMPLEMENTO: dict = {}
+
+
+def _agendar_complemento(uf: str, mes_atual: str) -> None:
+    """Em segundo plano (o usuário não espera): tenta ler da fonte um boletim mais novo que o coletado pelo robô.
+    Serve para UFs cujo site recusa o executor do GitHub, mas atende o servidor do app (ex.: Sinduscon-SE)."""
+    import asyncio
+    import time
+    if time.time() - _COMPLEMENTO.get(uf, 0) < 6 * 3600:
+        return
+    _COMPLEMENTO[uf] = time.time()
+
+    async def completar():
+        from app import cub
+        try:
+            res = await asyncio.wait_for(cub.buscar(uf, lambda d: _log_custos("CUB", uf, False, d), _ESTADO_CUB), 120)
+        except Exception as e:  # noqa: BLE001
+            _log_custos("CUB", uf, False, "complemento: " + type(e).__name__)
+            return
+        mes = res.get("competencia") or res.get("mes") or ""
+        if res.get("nao_oficial") or not res.get("projetos") or mes <= mes_atual:
+            return
+        _CACHE_CUB[uf] = (time.time(), {**res, "mes": mes, "obtido": res.get("obtido") or __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat(timespec="seconds")})
+        _log_custos("CUB", uf, True, f"complemento: {mes} lido pelo servidor")
+    asyncio.create_task(completar())
+
+
 @app.get("/api/custos/cub")
 async def api_custos_cub(uf: str = "", projeto: str = "", competencia: str = ""):
     """CUB/m² de todos os projetos-padrão da UF, lido do boletim oficial do Sinduscon; o R8-N cai para o agregador se o boletim falhar."""
@@ -876,6 +903,14 @@ async def api_custos_cub(uf: str = "", projeto: str = "", competencia: str = "")
     from app import cub_dados
     pronto = await cub_dados.obter(uf, competencia)
     if pronto and pronto.get("coletado_automaticamente"):
+        if not competencia:
+            c = _CACHE_CUB.get(uf)
+            if c and c[1].get("mes", "") > pronto["mes"]:
+                # o servidor já completou sozinho um boletim mais novo que o do robô
+                return selecionar({**cub_dados.montar({**c[1], "verificado_em": c[1].get("obtido", "")}), "via": "servidor"})
+            falhou = uf in ((cub_dados._cache.get("dados") or {}).get("falhas") or {})
+            if pronto["defasagem_meses"] > 0 or falhou:
+                _agendar_complemento(uf, pronto["mes"])
         return selecionar(pronto)
     if competencia:
         from app.cub_adaptadores import DIRETAS
@@ -904,10 +939,11 @@ async def api_custos_cub(uf: str = "", projeto: str = "", competencia: str = "")
         return selecionar(guardado)
     explica = {
         "TO": "O Sinduscon-TO ainda não publica valores oficiais no site (só registros demonstrativos) e a CBIC não traz o Tocantins. Informe o valor do boletim manualmente, com a fonte.",
-        "AL": "O site do Sinduscon-AL está bloqueando a leitura automática. Baixe o boletim no site do sindicato e informe o valor manualmente, com a fonte.",
+        "AL": "O site do Sinduscon-AL exige verificação de navegador e bloqueia leitura automática. Abra o site, baixe o boletim e use 'Tenho o PDF do sindicato' em Boletins CUB: o app confere o PDF.",
     }
     if uf in explica:
-        return JSONResponse({"erro": explica[uf], "motivo": motivo}, status_code=503)
+        from app.cub_adaptadores import FONTES_OFICIAIS
+        return JSONResponse({"erro": explica[uf], "motivo": motivo, "link_oficial": FONTES_OFICIAIS.get(uf)}, status_code=503)
     return JSONResponse({"erro": f"Não consegui o CUB de {uf}: {motivo}. Tente de novo mais tarde.", "motivo": motivo}, status_code=503)
 
 

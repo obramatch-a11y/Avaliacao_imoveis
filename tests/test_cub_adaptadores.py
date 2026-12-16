@@ -208,7 +208,7 @@ def test_adaptador_http_e_uf_e_competencia():
 def test_registro_e_status_das_27_ufs():
     st = ad.status_ufs()
     assert [l["uf"] for l in st] == ad.UFS and len(st) == 27
-    assert {l["uf"] for l in st if l["adaptador"]} == set(ad.REGISTRO) == cub.CBIC_UFS | {"SP", "CE", "AL", "AP", "RS", "MS"}
+    assert {l["uf"] for l in st if l["adaptador"]} == set(ad.REGISTRO) == cub.CBIC_UFS | {"SP", "CE", "AL", "AP", "RS", "MS", "TO"}
     assert all(not l["testado"] for l in st)            # ninguém é "testado" sem fixture real
     with pytest.raises(ValueError):
         ad.registrar(ad.AdaptadorPorModelo("XX", "x", "", ""))
