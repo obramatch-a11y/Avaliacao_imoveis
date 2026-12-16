@@ -1130,3 +1130,66 @@ async def acesso_professor(request: Request):
         return JSONResponse({"erro": "Entre com Google."}, status_code=401, headers=headers)
     return JSONResponse({**conta.acesso_professor(usuario["sub"]), "nome": usuario["nome"]},
                         headers=headers)
+
+
+@app.api_route("/auth/professor/caderno", methods=["GET", "PUT"])
+async def caderno_professor(request: Request):
+    """Documento privado por sessão. A pré-condição do Firestore evita sobrescrita concorrente."""
+    def reply(status, **data):
+        return JSONResponse(data, status_code=status,
+                            headers={"Cache-Control": "private, no-store", "Vary": "Cookie"})
+
+    u = usuario_da(request)
+    if not u:
+        return reply(401)
+    sub = u["sub"]
+    if request.headers.get("x-caderno") != conta.acesso_professor(sub)["id"]:
+        return reply(403)
+    if not conta.cofre_disponivel():
+        return reply(503)
+    gravar = request.method == "PUT"
+    if gravar:
+        raw = bytearray()
+        async for chunk in request.stream():
+            if len(raw) + len(chunk) > 950000:
+                return reply(413)
+            raw.extend(chunk)
+        try:
+            payload = json.loads(raw)
+            versao, registro = payload["versao"], payload["registro"]
+            if not isinstance(versao, str) or len(versao) > 40 or not isinstance(registro, str):
+                return reply(422)
+            envelope = json.loads(registro)
+            if set(envelope) != {"v", "salt", "iv", "cipher"} or envelope["v"] != 1:
+                return reply(422)
+            for field, size in (("salt", 16), ("iv", 12), ("cipher", None)):
+                value = envelope[field]
+                if not isinstance(value, str) or re.search("[^0-9,]", value):
+                    return reply(422)
+                n = value.count(",") + 1
+                if (size and n != size) or (not size and n < 17):
+                    return reply(422)
+                if any(not part or len(part) > 3 or int(part) > 255 for part in value.split(",")):
+                    return reply(422)
+        except (TypeError, ValueError, KeyError, RecursionError):
+            return reply(422)
+        params = {"currentDocument.updateTime": versao} if versao else {"currentDocument.exists": "false"}
+    try:
+        if gravar:
+            r = await conta._chamar("PATCH", sub, {"fields": {"registro": {"stringValue": registro}}},
+                                    params=params, professor=True)
+        else:
+            r = await conta._chamar("GET", sub, professor=True)
+        if r is None:
+            return reply(503)
+        if not gravar and r.status_code == 404:
+            return reply(200, versao="", registro=None)
+        if gravar and (r.status_code in (404, 409, 412) or
+                       (r.status_code == 400 and r.json().get("error", {}).get("status") == "FAILED_PRECONDITION")):
+            return reply(409)
+        if r.status_code == 200:
+            doc = r.json()
+            return reply(200, versao=doc["updateTime"], registro=doc["fields"]["registro"]["stringValue"])
+    except (httpx.HTTPError, ValueError, KeyError, TypeError, RuntimeError):
+        pass
+    return reply(503)

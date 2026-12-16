@@ -167,7 +167,7 @@ def _doc_url(d: dict, sub: str) -> str:
     return f"https://firestore.googleapis.com/v1/projects/{d['project_id']}/databases/(default)/documents/chaves_usuario/{sub}"
 
 
-async def _chamar(metodo: str, sub: str, corpo: dict | None = None, params=None):
+async def _chamar(metodo: str, sub: str, corpo: dict | None = None, params=None, *, professor=False):
     d = _conta_servico()
     if not d or not sub.isdigit():
         return None
@@ -175,7 +175,8 @@ async def _chamar(metodo: str, sub: str, corpo: dict | None = None, params=None)
         tk = await _token_acesso(cli, d)
         if not tk:
             return None
-        return await cli.request(metodo, _doc_url(d, sub), headers={"Authorization": f"Bearer {tk}"}, json=corpo, params=params)
+        url = _doc_url(d, sub) + ("/academia/professor" if professor else "")
+        return await cli.request(metodo, url, headers={"Authorization": f"Bearer {tk}"}, json=corpo, params=params)
 
 
 async def guardar_chave(sub: str, email: str, chave: str) -> bool:

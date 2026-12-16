@@ -62,3 +62,11 @@ Bloqueado por terceiros: AL (Cloudflare em sinduscon.fiea.com.br; depende de aut
 - Professor. Agora são duas aulas por módulo, 32 no total. A segunda inclui simulação, Excel, interpretação, correção e recuperação. Cronômetro voluntário por aula no caderno cifrado. Usar Parar e salvar antes de sair. Não extrapolar tempo individual para a duração do curso. Ainda faltam piloto, revisão técnica e pedagógica e validação autenticada com o provedor.
 - Escritório virtual. Anexos gráficos ligados às quatro variantes de cada um dos dez casos, com roteiro de revisão. Croqui esquemático no terreno. Parecer livre exige avaliação humana.
 - Testes locais. 679 Python aprovados e 5 ignorados. Node 110 aprovados e 1 ignorado. Consultar o SHA publicado em /versao antes de atribuir evidências à produção.
+
+## Professor · continuidade e sincronização
+
+O login Google abre o caderno automaticamente. O provedor respondeu em produção no teste de data-base da versão 324f4de. A frase original continua necessária para cadernos antigos, que permanecem locais.
+
+O caderno Google guarda o envelope AES-GCM em chaves_usuario/{sub}/academia/professor no Firestore, com cópia local e controle de versão por updateTime. A chave depende de SESSION_SECRET. Planejar migração antes de alterar esse segredo. O servidor pode derivar a chave. Bloquear acesso direto pelo cliente ao Firestore. O limite de requisição é de 950.000 bytes. O botão de remoção local preserva a nuvem.
+
+A sincronização ocorre ao abrir a Academia e salvar o caderno. Após falha, usar Sincronizar agora ou reabrir. A retomada da rede tenta sincronizar quando possível. Em conflito, exportar antes de escolher uma das versões. O escopo exclui projetos, prática PRESS separada e Escritório virtual.
