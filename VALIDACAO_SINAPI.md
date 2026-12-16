@@ -97,3 +97,9 @@ Os três enviados passam pelo POST manual (200, hash conferido) e um ZIP de agos
 **Implementação** (`app/sinapi_caixa.py`): `tentar()` repete uma vez com o cookie do desafio (log `cookie_desafio`); `catalogo()` lê o índice com `Accept: application/json;odata=nometadata`, segue `odata.nextLink` por até 10 páginas e só no host da CAIXA; a data `Modified` vira `publicado` quando não há `Last-Modified`. Testes em `tests/test_sinapi_descoberta.py` com respostas simuladas, incluindo cookie malformado ou de outro host e laço de páginas.
 
 **Limites.** Não verificado em produção no Render. O comportamento do edge pode mudar. O upload manual continua como plano B.
+
+## Contingência por assinatura de arquivo · 15/12/2026
+
+Na versão cec7902 o Render recebeu 403 da CAIXA para a página, o catálogo e os quatro candidatos. O aplicativo interpretava indevidamente a restrição como competência não encontrada. A resposta da consulta passa a ser 503 com orientação de importação quando há restrição sem reserva conferida.
+
+O ZIP de 2026-11 foi baixado da URL oficial indicada em evidencias/sinapi-2026-11.json e conferido pelo SHA-256. A imagem Docker tenta obtê-lo durante a construção. Arquivos divergentes são descartados. A contingência também pode ser preenchida por importação manual do mesmo ZIP com hash idêntico. A cópia temporária dura apenas durante o processo. A consulta normal prioriza a fonte remota e informa quando precisou usar a reserva. Nunca usar a reserva de um mês para outro. A assinatura comprova igualdade dos bytes com o exemplar conferido e não garante ausência de retificações posteriores. Revisar o hash após publicação ou retificação.

@@ -71,9 +71,13 @@
       },
     );
     if (res.status === 304 && old)
-      return { ...old, notice: "Mesmo arquivo da consulta anterior." };
+      return { ...old, notice: old.origem === "reserva_verificada" ? old.notice : "Mesmo arquivo da consulta anterior." };
     const result = await res.json();
-    if (!res.ok) throw Error(result.detail || "Falha ao ler a publicação.");
+    if (!res.ok) {
+      const error = Error(result.detail || "Falha ao ler a publicação.");
+      error.restrita = res.headers.get("X-Fonte-Restrita") === "CAIXA";
+      throw error;
+    }
     if (baseKey(result) !== key || !result.registros?.length || !result.hash)
       throw Error("Partição incompleta ou divergente.");
     if (!file && result.url) {
@@ -81,6 +85,8 @@
       if (old && old.hash !== result.hash)
         result.notice =
           "Arquivo alterado desde a última consulta. Confira a revisão.";
+      if (result.origem === "reserva_verificada")
+        result.notice = "Cópia conferida por SHA-256. A CAIXA não respondeu à consulta atual. Confira eventuais retificações.";
       try {
         await cache(key, result);
       } catch {
@@ -113,7 +119,7 @@
         .join("") +
       '</select></label><label>Referência<select id="caixa-tipo"><option value="C">Composições</option><option value="I">Insumos</option></select></label></div>' +
       '<a id="arquivo-caixa" target="_blank" rel="noopener">Abrir ZIP no portal da CAIXA</a><br><button id="caixa-buscar">Consultar CAIXA</button> <button id="caixa-local">Usar cópia local</button><p id="caixa-history"></p>' +
-      '<details><summary>Contingência · importar ZIP ou XLSX</summary><p>Escolha o arquivo mensal original da CAIXA. O servidor processa até 32 MiB em memória. A autenticidade do envio manual não é verificada.</p><input aria-label="Arquivo mensal CAIXA" type="file" accept=".xlsx,.zip"><button id="caixa-import">Processar arquivo</button></details>' +
+      '<details id="caixa-contingencia"><summary>Contingência · importar ZIP ou XLSX</summary><p>Baixe o arquivo mensal no <a target="_blank" rel="noopener" href="https://www.caixa.gov.br/poder-publico/modernizacao-gestao/sinapi/Paginas/default.aspx">portal oficial da CAIXA</a>. Confira a competência e eventuais retificações. O servidor processa até 32 MiB em memória. A autenticidade do envio manual não é verificada.</p><input aria-label="Arquivo mensal CAIXA" type="file" accept=".xlsx,.zip"><button id="caixa-import">Processar arquivo</button></details>' +
       '<p role="status" id="caixa-msg"></p><div id="caixa-out"></div>';
     form.closest("details").before(panel);
     const q = (s) => panel.querySelector(s),
@@ -312,7 +318,8 @@
           };
         await history();
       } catch (err) {
-        msg.textContent =
+        if (err.restrita) q("#caixa-contingencia").open = true;
+        msg.textContent = err.restrita ? err.message :
           err.message +
           " Tente novamente, consulte a cópia local ou importe o arquivo.";
       } finally {

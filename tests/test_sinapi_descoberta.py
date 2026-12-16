@@ -21,6 +21,7 @@ def padrao(m):
 @pytest.fixture
 def rede(monkeypatch):
     """Instala um roteador de respostas por URL. Cada valor é uma lista consumida em ordem (a última se repete)."""
+    monkeypatch.setattr(ca.sinapi_reserva, "BUILD", ca.sinapi_reserva.BUILD / "sem_boletins")
     estado = dict(rotas={}, chamadas=[], esperas=[], clientes=0)
 
     def handler(req: httpx.Request):
@@ -409,3 +410,27 @@ def test_candidatos_usam_nome_real_da_retificacao(rede):
     rede["rotas"][ca.API_DOWNLOADS] = [httpx.Response(200, content=open("tests/fixtures/caixa_indice_2026-12-15.json", "rb").read())]
     c = asyncio.run(ca.candidatos("2026-01", []))
     assert c[0]["origem"] == "catalogo" and c[0]["url"].endswith("2026-01-formato-xlsx_Retificacao01.zip")
+
+
+def test_acesso_restrito_nao_e_mes_inexistente(rede):
+    rede["rotas"][padrao("2026-11")] = [httpx.Response(403)]
+    response = TestClient(app).get("/api/custos/caixa/referencias?competencia=2026-11&uf=PE&regime=SD&tipo=C")
+    assert response.status_code == 503
+    assert response.headers["x-fonte-restrita"] == "CAIXA"
+    assert "restringiu" in response.json()["detail"]
+
+
+def test_reserva_apenas_hash_conhecido(rede, monkeypatch, tmp_path):
+    import hashlib
+    from app import sinapi_reserva as reserva
+    monkeypatch.setattr(reserva, "HASHES", {"2026-11": hashlib.sha256(ZIP).hexdigest()})
+    monkeypatch.setattr(reserva, "BUILD", tmp_path)
+    monkeypatch.setattr(reserva, "_FOLDER", type("Folder", (), {"name":str(tmp_path)}))
+    assert not reserva.guardar("2026-11", b"divergente")
+    assert not reserva.guardar("2026-10", ZIP)
+    assert reserva.guardar("2026-11", ZIP)
+    rede["rotas"][padrao("2026-11")] = [httpx.Response(403)]
+    assert asyncio.run(ca.download("2026-11"))[0] == ZIP
+    assert ca._meta["2026-11"]["origem"] == "reserva_verificada"
+    (tmp_path/"2026-11").write_bytes(b"alterado")
+    assert reserva.ler("2026-11") is None

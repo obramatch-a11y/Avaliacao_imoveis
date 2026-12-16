@@ -21,6 +21,7 @@ import httpx
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response, JSONResponse
 from lxml import etree as ET
+from app import sinapi_reserva
 
 router = APIRouter(prefix="/api/custos/caixa")
 sinapi = APIRouter(prefix="/api/sinapi")
@@ -416,6 +417,10 @@ async def resolver(month, log, tentativas=TENTATIVAS, com_catalogo=True):
 def falha(month, log):
     """404 só quando o portal respondeu sempre "não existe aqui" (auto-302, 404). Rede e 5xx continuam 503."""
     motivos = {e["motivo"] for e in log if e["modo"] != "texto"}
+    if motivos & {"http_401", "http_403"}:
+        return HTTPException(503, "A CAIXA restringiu a consulta deste servidor. A publicação não pôde ser verificada. "
+                             "Abra o portal da CAIXA e importe o arquivo mensal original.",
+                             headers={"X-Tentativas": str(len(log)), "X-Fonte-Restrita": "CAIXA"})
     if motivos & {"erro_rede", "nao_zip"} or any(m.startswith("http_5") or m == "http_429" for m in motivos):
         return HTTPException(503, "Falha de comunicação com a CAIXA. Tente novamente ou use o upload manual.",
                              headers={"X-Tentativas": str(len(log))})
@@ -434,6 +439,13 @@ async def download(month):
     _diag[month] = log
     achado = await resolver(month, log)
     if not achado:
+        if any(e["motivo"] in {"http_401", "http_403", "erro_rede", "http_503"} for e in log):
+            reserva = await asyncio.to_thread(sinapi_reserva.ler, month)
+            if reserva:
+                _meta[month] = dict(url=url(month), origem="reserva_verificada", retificacao=0)
+                _cache.clear()
+                _cache[month] = (now, *reserva)
+                return reserva
         raise falha(month, log)
     try:
         corpo, _ = await com_retentativa(achado["url"], "zip", log)
@@ -485,6 +497,8 @@ async def ultima():
             return dict(competencia=m, url=achado["url"], retificacao=achado["retificacao"],
                         origem=achado["origem"], publicado=achado.get("publicado"), tentativas=len(log),
                         pico_rss_mb=_pico_rss_mb())
+    if any(e["motivo"] in {"http_401", "http_403"} and e["modo"] != "texto" for e in log):
+        raise falha(meses[0], log)
     raise HTTPException(404, f"Nenhuma das competências {meses[-1]} a {meses[0]} foi localizada no portal "
                              f"da CAIXA ({len(log)} tentativas). Use o upload manual: {PAGINA_OFICIAL}",
                         headers={"X-Tentativas": str(len(log))})
@@ -589,6 +603,13 @@ async def api(request: Request, competencia: str, uf: str, regime: str, tipo: st
             info = {} if manual else _meta.get(competencia, {})
             sha = hashlib.sha256(raw).hexdigest()
             etag = f'"{VERSION}-{competencia}-{uf}-{regime}-{tipo}-{sha}"'
+            if manual and sinapi_reserva.corresponde(competencia, raw):
+                try:
+                    await asyncio.to_thread(sinapi_reserva.guardar, competencia, raw)
+                except OSError:
+                    pass  # O envio ainda pode ser lido sem cache no servidor.
+            if info.get("origem") == "reserva_verificada":
+                etag = etag[:-1] + '-reserva"'
             if request.headers.get("if-none-match") == etag:
                 return Response(status_code=304, headers={"ETag":etag})
             def run():
