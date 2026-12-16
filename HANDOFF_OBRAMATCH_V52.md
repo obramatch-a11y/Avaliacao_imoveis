@@ -3,7 +3,7 @@
 ## Estado real
 - `main` publicado automaticamente pelo Render (autoDeploy). Confirmado em produção: `/versao` devolveu o commit do merge; o deploy anterior (`cfb5ca5`) respondeu HTTP 200.
 - Consulta de aceite do SINAPI, em produção: `/api/custos/caixa/referencias?competencia=2026-11&uf=PE&regime=SD&tipo=C` → 10.757 composições, 8.550 com preço, SHA-256 `a0cc876c…4969c5` (igual ao ZIP oficial), `origem=espelho_oficial`. André confirmou o resultado no navegador em 16/12.
-- Testes: 652 Python aprovados (5 pulados); 90 JavaScript aprovados (1 pulado). Testes de navegador em 320/360/390/430/768/1366 px **não executados**.
+- Testes: 657 Python aprovados (5 pulados); 90 JavaScript aprovados (1 pulado). Testes de navegador em 320/360/390/430/768/1366 px **não executados**.
 
 ## Como o SINAPI chega ao servidor (cadeia de contingência)
 1. CAIXA direto (a CDN da CAIXA recusa servidores fora do Brasil; Render e GitHub Actions ficam nos EUA).
@@ -21,22 +21,24 @@ O site ficou fora do ar. A ponte fez a página oficial do SINAPI chegar ao app e
 | SINAPI: ponte SP + espelho + reserva | Implementada e validada em produção |
 | Coleta diária do espelho (GitHub Actions) | Implementada e validada (2026-09, 10, 11); 2026-12 ainda não publicada pela CAIXA |
 | Correção do travamento (regex quadrática) | Implementada e validada em produção |
-| CUB: arquivo histórico com selo de cópia (23 UFs, 25 boletins) | Implementada e validada localmente |
+| CUB: arquivo histórico com selo de cópia (25 UFs, 28 boletins) | Implementada e validada localmente |
+| CUB-RS e CUB-MS diretos, MG direto em nov/2026 | Implementada e validada localmente; em produção após o deploy |
 | CUB-SE: leitura direta (19 projetos, parcelas conferidas contra o total) | Implementada e validada localmente; em produção após este deploy |
 | Shapiro-Wilk e Anderson-Darling | Implementada e validada localmente (scipy/statsmodels) |
 | PNCP, Orça, método evolutivo, Academia, Professor IA, auditoria normativa, redesign | Não iniciados |
 
 ## CUB: cobertura
-- Direto: AP, BA, CE, DF, ES, GO, PB, PE, PR, RJ, RO, SE, SP.
-- Via CBIC: AC, AM, MA, MG, MT, PA, PI, RN, RR, SC (boletins podem ser de meses anteriores).
-- AL: o site do Sinduscon-AL está atrás de desafio de navegador (Cloudflare, "Just a moment"). Não será contornado. Sem leitura enquanto isso.
-- MS, RS, TO: sem fonte reconhecida. Não inventar valores.
+- Direto: AP, BA, CE, DF, ES, GO, MG, MS, PB, PE, PR, RJ, RO, RS, SE, SP (16).
+- Via CBIC: AC (2026-03), AM, MA, MT, PA, PI (2026-09), RN (2026-08), RR, SC. AC, PI e RN não publicam CUB em site próprio.
+- AL: site atrás de verificação de navegador (Cloudflare). Leu em 15/12, hoje 403. Ponte SP para AL aguardando autorização.
+- TO: site oficial só com registro demonstrativo; CBIC não lista TO. Sem valor.
+- Total: 25 de 27 UFs com boletim oficial (arquivo com 28 boletins).
 - Lição do SE: o site recusava o User-Agent genérico da biblioteca (403) e aceita um identificado (`ObraMatchAvalia/5.2 (…)`); o cliente HTTP do CUB agora se identifica assim. Não é imitação de navegador.
 
 ## Pendências
 1. Conferir em produção `/api/cub/boletins?uf=SE` depois do deploy.
 2. Atualizar competências antigas (AC, RN, PI, MG) quando as fontes estiverem acessíveis.
-3. AL, MS, RS, TO: procurar fonte oficial acessível, sem contornar proteção.
+3. AL (ponte SP aguardando autorização) e TO (aguardar publicação real no site oficial).
 4. PNCP (API de consulta respondeu 200), Orça, método evolutivo, Academia e Professor IA, auditoria normativa, redesign e testes nos 6 tamanhos de tela.
 5. Laboratório: termos de interação não localizados no código.
 6. Opcional: apagar a função `sinapi-ponte` no Supabase; religar o coletor quando a CAIXA publicar 2026-12.

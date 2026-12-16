@@ -1,0 +1,65 @@
+                                      CUSTOS UNITÁRIOS BÁSICOS DE CONSTRUÇÃO
+                                                            MÊS: NOVEMBRO  ANO: 2026
+                                                                (NBR 12.721:2006 - CUB 2006)
+
+
+Os  valores abaixo referem-se  aos Custos  UnitáriosBásicos  de Construção   (CUB/m²), calculados  de acordo  com a  Lei Fed.  nº.4.591,  de NOVEMBRO
+DE  2026.
+"Estes  custos unitáriosforam  calculados  conforme  disposto na  ABNT   NBR  12.721:2006,  com  base  em  novos  projetos, novos  memoriais  descritivos e
+novos  critériosde orçamentação   e, portanto,constituem  nova  sériehistóricade  custos unitários,não comparáveis   com  a anterior,com  a designação  de
+CUB/2006".
+"Na  formação  destes  custos  unitários básicos   não foram  considerados   os seguintes  itens, que devem   serlevados  em  conta  na  determinação  dos
+preços  por  metro quadrado   de  construção,   de acordo   com  o estabelecido  no  projeto e especificações   correspondentes   a  cada  caso  particular:
+fundações,  submuramentos,    paredes-diafragma,  tirantes,rebaixamento  de  lençolfreático;elevador(es); equipamentos   e instalações, taiscomo:  fogões,
+aquecedores,   bombas   de recalque, incineração, ar-condicionado,  calefação, ventilação e exaustão,  outros; playground  (quando  não  classificadocomo
+área construída); obras e serviços complementares;    urbanização, recreação  (piscinas,campos   de esporte), ajardinamento,  instalação eregulamentação
+do  condomínio;  e outros serviços (que devem   ser discriminados  no Anexo  A  -quadro  III);impostos, taxas e emolumentos   cartoriais,projetos: projetos
+arquitetônicos, projetoestrutural,projetode  instalação,projetos especiais; remuneração   do construtor;remuneração   do incorporador."
+
+                                                PROJETOS - PADRÃO RESIDENCIAIS
+
+           PADRÃO BAIXO                                         PADRÃO NORMAL                                               PADRÃO ALTO
+  Projeto        R$/m²        var.% mês                    Projeto       R$/m²      var.% mês                     Projeto        R$/m²         var.% mês
+   R-1         1.864,45         0,11%                        R-1       2.187,53       0,14%                        R-1         2.702,50          0,10%
+   PP-4        1.799,75         0,15%                       PP-4       2.125,91       0,12%                        R-8         2.248,29          0,11%
+   R-8         1.724,10         0,15%                        R-8       1.882,98       0,12%                       R-16         2.432,52          0,11%
+    PIS        1.292,11         0,18%                       R-16       1.832,45       0,12%
+
+                                                       CUB/M² - R8-N = R$ 1.882,98
+
+VAR. MENSAL                    0,12%                     CUSTO TOTAL                                           100,00%         1.882,98
+Mão de obra                    0,00%                     Mão de obra (encargos 134,39 %)                          48,33%          910,09
+Material                       0,25%                     Material                                                 48,43%          911,93
+Despesas Administr.            0,00%                     Despesas Administrativas                                   2,59%           48,70
+Equipamentos                   0,00%                     Equipamentos                                               0,65%           12,26
+                                                PROJETOS - PADRÃO COMERCIAIS
+                          CAL (Comercial Andares Livres) e CSL (Comercial Salas e Lojas)
+
+                                     PADRÃO NORMAL                                            PADRÃO ALTO
+                                Projeto       R$/m²       var.% mês                   Projeto       R$/m²       var.% mês
+                               CAL - 8      2.225,14       0,06%                     CAL - 8      2.365,32       0,06%
+                               CSL - 8      1.901,67       0,11%                     CSL - 8      2.067,39       0,11%
+                              CSL - 16      2.553,15       0,10%                    CSL - 16      2.770,82       0,11%
+          PROJETOS - PADRÃO GALPÃO INDUSTRIAL (GI)  E RESIDÊNCIA POPULAR (RP1Q)
+
+                                                           Projeto       R$/m²      var.% mês
+                                                           RP1Q        1.901,84       0,22%
+                                                             GI        1.060,78       0,07%
+
+             SIGLAS                                                                                SIGLAS
+             R-1:            Residência Unifamiliar                                                RPQ1:      Residência Popular
+             PP-4:           Prédio Popular                                                        CAL-8:     Comercial Andares Livres
+             R-8:            Residência Multifamiliar                                              CSL-8:     Comercial Salas e Lojas
+             R-16:           Residência Multifamiliar                                              CSL-16:    Comercial Salas e Lojas
+             PIS:            Projeto de Interesse Social                                             GI:      Galpão Industrial
+
+
+
+
+
+
+
+
+
+                     Rua Spipe Calarge, 1479 - Vila Morumbi - CEP: 79051-560 - Campo Grande-MSTelefone: (67) 3387-8884 - Fax: 3387-0909 - E-mail:
+                                                               sindusconms@sindusconms.com.br

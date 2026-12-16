@@ -31,7 +31,7 @@ Contrato em `app/cub_adaptadores.py`: `AdaptadorCUB.buscar(uf, competencia) -> B
 
 |UF|Fonte oficial conhecida|Formato|Adaptador|Testado|Observação|
 |---|---|---|---|---|---|
-|AC|a pesquisar|pdf|sim (CBIC)|não||
+|AC|sem site próprio localizado|pdf|sim (CBIC)|não|CBIC com 2026-03|
 |AL|https://sinduscon.fiea.com.br|—|não|não|2 competências do R8 transcritas à mão. Fonte própria legada (WordPress) em cub.py, fora do registro novo|
 |AM|a pesquisar|pdf|sim (CBIC)|não||
 |AP|a pesquisar|—|não|não||
@@ -42,22 +42,22 @@ Contrato em `app/cub_adaptadores.py`: `AdaptadorCUB.buscar(uf, competencia) -> B
 |GO|https://www.sinduscongoias.com.br/cub-custo-unitario-basico|pdf|sim (próprio, página)|sim|Fixture real de nov/2026 (GO.json). 11 de 11 competências de 2026 lidas; mar/2026 com letras espaçadas no PDF, corrigido. Ver seção abaixo|
 |MA|a pesquisar|pdf|sim (CBIC)|não||
 |MG|https://sinduscon-mg.org.br/cub/tabela-do-cub/|pdf|sim (próprio, nome previsível)|sim (nov/2026)|Fixture real de nov/2026 (MG.json), PDF anexado pelo André. O download automático dá 403 na origem: o adaptador não foi testado em rede. Ver seção abaixo|
-|MS|a pesquisar|—|não|não||
+|MS|https://sindusconms.com.br/cub/|pdf (1 página)|sim (`totais_ms`, coluna pela posição)|sim (nov/2026)|R8-N conferido com o destaque e com a composição|
 |MT|a pesquisar|pdf|sim (CBIC)|não||
 |PA|a pesquisar|pdf|sim (CBIC)|não||
 |PB|a pesquisar|pdf|sim (CBIC)|não|O CUB da Paraíba é divulgado pelo Sinduscon-JP (João Pessoa). Conferir o nome da entidade no PDF antes de usar o adaptador|
 |PE|https://www.sindusconpe.com.br/cub|pdf|sim (próprio, id sequencial)|sim|Fixtures reais de abr/2026 (PE.json) e nov/2026 (PE-2026-11.json). 11 de 11 competências de 2026 lidas em 15/12/2026. Ver seção abaixo|
-|PI|a pesquisar|pdf|sim (CBIC)|não||
+|PI|https://sindusconpi.com.br (não publica o CUB)|pdf|sim (CBIC)|não|CBIC com 2026-09|
 |PR|https://sindusconpr.com.br/economia/cub-pr/|pdf|sim (página + fragmentos por mês)|sim|11 de 11 competências de 2026 lidas pela rede em 15/12/2026; fixture PR.json é o PDF real de out/2026 (mesmo SHA-256)|
 |RJ|a pesquisar|pdf|sim (CBIC)|não||
-|RN|a pesquisar|pdf|sim (CBIC)|não||
+|RN|https://sindusconrn.com.br/indices (remete à CBIC)|pdf|sim (CBIC)|não|CBIC com 2026-08|
 |RO|a pesquisar|pdf|sim (CBIC)|não||
 |RR|a pesquisar|pdf|sim (CBIC)|não||
-|RS|a pesquisar|—|não|não||
+|RS|https://sinduscon-rs.com.br/produtos/pesquisas-e-indices/cub-rs|pdf (4 páginas)|sim (`totais_rs`)|sim (nov/2026)|19 projetos conferidos com a composição da página 2|
 |SC|a pesquisar|pdf|sim (CBIC)|não||
 |SE|https://sinduscon-se.com.br/cub|pdf (1 página)|sim (adaptador `totais_se`)|sim (layout de 11/2026)||
 |SP|https://sindusconsp.com.br/servicos/cub/|pdf (Boletim Econômico)|sim (próprio, página de download)|sim|Fixture real de nov/2026 (tests/fixtures/cub/SP.json). 11 de 11 competências de 2026 lidas e conferidas com a série oficial. Ver seção abaixo|
-|TO|a pesquisar|—|não|não||
+|TO|https://sinduscon-to.org.br/cub|—|não|não|Página oficial só mostra registro demonstrativo (12/2026). CBIC não lista TO|
 
 Prioridade seguinte: Nordeste (PB, CE, RN, BA, SE, PI, MA) e depois SP, RJ, MG, DF, com um PDF real sem desoneração de cada UF para a fixture. Não foram encontradas páginas oficiais dos Sinduscons de RN, SE, PI e MA nas buscas, só notícias e agregadores.
 
@@ -172,3 +172,11 @@ Sem leitura: AL e SE (403 no site do Sinduscon; CBIC sem relatório), MS, RS e T
 ## 16/12/2026 · SE e AL
 - SE: o site recusava o User-Agent genérico (403) e aceita um identificado. Leitura direta de 2026-11: 19 projetos, soma das parcelas igual ao total em todas as colunas; R8-N 2.105,07. O bloco Baixo não tem título no PDF e é aceito só com PP-4 e PIS.
 - AL: página atrás de desafio de navegador (Cloudflare). Não contornado; sem leitura.
+
+## 16/12/2026 · RS, MS, MG, TO e AL
+- RS: leitura direta de nov/2026, R8-N 2.985,45. Cada projeto da tabela é conferido com a composição da página 2 (materiais + mão de obra + despesas + equipamentos = custo).
+- MS: leitura direta de nov/2026, R8-N 1.882,98. Links publicados em http no mesmo host são lidos em https; o ano vem da pasta de upload (boletim de novembro publicado em dezembro).
+- MG: leitura direta de nov/2026, R8-N 2.575,15 (igual ao valor de referência da missão).
+- TO: o site oficial novo exibe só "registro demonstrativo". Nenhum valor foi usado.
+- AL: o site passou a exigir verificação de navegador (Cloudflare) para página e PDFs. Em 15/12 a leitura funcionou (nov/2026, R8-N 2.043,76, SHA `c9681aa22c69`), mas o PDF não foi guardado. Uma ponte em São Paulo para AL foi bloqueada pela verificação de permissões da sessão e depende de autorização do responsável.
+- Agregadores (Estimei, Buscador SINAPI, MySide etc.) não são usados como fonte.

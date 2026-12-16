@@ -1,0 +1,197 @@
+                                                                                   PREÇOS E CUSTOS DA CONSTRUÇÃO
+
+
+
+
+    CUB/RS do mês de NOVEMBRO/2026- NBR 12.721- Versão 2006
+                                                                     Padrão de                                       Custo                         Variação %
+       PROJETOS                                                     acabamento
+                                                                                                 Código
+                                                                                                                     R$/m2             Mensal        Anual 12 meses
+       RESIDENCIAIS
+                                                                    Baixo                R 1-B                      2.599,87                    0,23    7,51                7,29
+       R - 1 (Residência Unifamiliar)                               Normal               R 1-N                      3.491,98                    0,45    9,32                9,42
+                                                                    Alto                 R 1-A                      4.716,64                    0,58   10,21               10,52
+                                                                    Baixo                PP 4-B                     2.482,36                    0,34    7,99                7,88
+       PP (Prédio Popular)
+                                                                    Normal               PP 4-N                     3.431,82                    0,60    9,91                9,94
+                                                                    Baixo                R 8-B                      2.357,06                    0,37    7,98                7,83
+       R - 8 (Residência Multifamiliar)                             Normal               R 8-N                      2.985,45                    0,55    9,80                9,88
+                                                                    Alto                 R 8-A                      3.840,67                    0,66   10,40               10,71
+                                                                    Normal               R 16-N                     2.930,39                    0,57   10,05               10,19
+       R - 16 (Residência Multifamiliar)
+                                                                    Alto                 R 16-A                     3.919,65                    0,61   10,34               10,43
+       PIS (Projeto de Interesse Social)                                                 PIS                        1.884,56                    0,55    6,90                6,95
+       RPQ1 (Residência Popular)                                                         RP1Q                       2.637,77                   -0,09    5,74                5,68
+       COMERCIAIS
+                                                                    Normal               CAL 8-N                    3.930,46                    0,62 11,90                 12,03
+       CAL- 8 (Comercial Andar Livres)
+                                                                    Alto                 CAL 8-A                    4.589,29                    0,81 13,22                 13,54
+                                                                    Normal               CSL 8-N                    2.960,96                    0,23  9,29                  9,28
+       CSL- 8 (Comercial Salas e Lojas)
+                                                                    Alto                 CSL 8-A                    3.500,96                    0,31  9,50                  9,84
+                                                                    Normal               CSL 16-N                   4.001,66                    0,30  9,62                  9,64
+       CSL- 16 (Comercial Salas e Lojas)
+                                                                    Alto                 CSL 16-A                   4.723,41                    0,38  9,85                 10,21
+       GI (Galpão Industrial)                                                            GI                         1.421,94                   -0,03  6,09                  5,97
+    Fonte: DEE – Sinduscon/RS
+
+    Tendo em vista a publicação da NBR 12.721/2006, os Custos Unitários Básicos por m2 de construção passaram, a
+    partir de fevereiro/2007, a ser calculados de acordo, com os novos projetos-padrão e, em conseqüência, de novos
+    lotes de insumos. Essa atualização invalida, portanto, a comparação direta dos Custos Unitários obtidos a partir da
+    NBR 12.721/2006 com aqueles obtidos com base na NBR vigente até janeiro/2007 (NBR12.721/1999).
+    “Na formação destes custos unitários básicos não foram considerados os seguintes itens, que devem ser levados em conta na determinação dos preços por metro
+    quadrado de construção, de acordo com o estabelecido no projeto e especificações correspondentes a cada caso particular: fundações, submuramentos, paredes-
+    diafragma, tirantes, rebaixamento de lençol freático; elevador(es); equipamentos e instalações, tais como: fogões, aquecedores, bombas de recalque, incineração,
+    ar-condicionado, calefação, ventilação e exaustão, outros; playground (quando não classificado como área construída); obras e serviços complementares;
+    urbanização, recreação (piscinas, campos de esporte), ajardinamento, instalação e regulamentação do condomínio; e outros serviços (que devem ser discriminados
+    no Anexo A - quadro III); impostos, taxas e emolumentos cartoriais, projetos: projetos arquitetônicos, projeto estrutural, projeto de instalação, projetos especiais;
+    remuneração do construtor; remuneração do incorporador."
+
+
+    Indicadores Econômicos
+ Mês                       IGP-M                                     INCC-M                                    IGP-DI (Col. 2)                                INCC (Col. 35)
+             Nº ìndice            Variação %            Nº ìndice           Variação %             Nº ìndice              Variação %              Nº ìndice             Variação %
+                           Mês       Ano        12                   Mês        Ano       12                      Mês         Ano       12                       Mês       Ano        12
+                                               meses                                     meses                                         meses                                         meses
+DEZ/25     1.184,998      -0,01     -1,05      -1,05   1.225,398     0,21      6,10       6,10    1.167,239        0,10      -1,20     -1,20     1.228,161       0,21      5,92       5,92
+JAN//26    1.189,820       0,41      0,41      -0,91   1.233,096     0,63      0,63       6,01    1.169,566        0,20       0,20     -1,11     1.237,036       0,72      0,72       5,81
+FEV/26     1.181.152      -0,73     -0,32      -2,67   1.237,312     0,34      0,97       5,83    1.159,788       -0,84      -0,64     -2,91     1.240,481       0,28      1,00       5,68
+MAR/26     1.187,302       0,52      0,17      -1,83   1.241,721     0,36      1,33       5,81    1.173,042        1,14       0,50     -1,30     1.247,181       0,54      1,55       5,84
+ABR/26     1.219,678       2,73      2,83       0,61   1.254,566     1,04      2,39       6,28    1.201,362        2,41       2,92      0,78     1.259,652       1,00      2,56       6,35
+MAI/26     1.229,904       0,84      3,79       1,95   1.264,363     0,77      3,18       6,82    1.211,831        0,87       3,82      2,53     1.270,695       0,88      3,46       6,66
+JUN/26     1.223,761      -0,50      3,27       3,16   1.275,085     0,85      4,05       6,71    1.202,299       -0,79       3,00      3,59     1.280,641       0,78      4,27       6,76
+JUL/26     1.209,617      -1,16      2,08       2,76   1.283,035     0,62      4,70       6,40    1.292,015       -0,86       2,12      2,77     1.288,431       0,61      4,91       6,44
+AGO/26     1.206,897      -0,22      1,85       2,16   1.293,928     0,85      5,59       6,56    1.192,769        0,06       2,19      2,63     1.296,889       0,66      5,60       6,59
+SET/26     1.225,846       1,57      3,45       3,34   1.297,217     0,25      5,86       6,61    1.210,686        1,50       3,72      3,80     1.299,713       0,22      5,83       6,64
+OUT/26     1.243,905       1,47      4,97       5,24   1.301,724     0,35      6,23       6,75    1.224,608        1,15       4,91      5,03     1.304,539       0,37      6,22       6,72
+NOV/26     1.259,360       1,24      6,28       6,26   1.305,595     0,30      6,54       6,77
+    Fonte: FGV – Fundação Getúlio Vargas
+
+
+    Sindicato da Indústria da Construção Civil no Estado do Rio Grande do Sul                                                          Rev.02                      1 /4
+                                                               PREÇOS E CUSTOS DA CONSTRUÇÃO
+
+
+
+
+Composição CUB/RS do mês de – NOVEMBRO/2026
+                                                        Composição em R$                                   Composição em %
+                            Custo
+     PROJETO
+                            R$/m2                   Mão-de-      Despesas                             Mão-de-   Despesas
+                                        Materiais    obra      Administrativas Equipamentos Materiais  obra   Administrativas Equipamentos
+
+  R 1-B                     2.599,870   1.252,57    1.130,91          199,02         17,37     48,18%   43,50%        7,65%         0,67%
+  R 1-N                     3.491,980   1.722,45    1.581,44          186,87          1,22     49,33%   45,29%        5,35%         0,03%
+  R 1-A                     4.716,640   2.822,33    1.716,15          176,66          1,50     59,84%   36,39%        3,75%         0,03%
+  PP 4-B                    2.482,360   1.460,78      951,87           52,92         16,79     58,85%   38,35%        2,13%         0,68%
+  PP 4-N                    3.431,820   1.809,22    1.398,29          224,08          0,23     52,72%   40,74%        6,53%         0,01%
+  R 8-B                     2.357,060   1.397,21      894,63           47,61         17,61     59,28%   37,96%        2,02%         0,75%
+  R 8-N                     2.985,450   1.600,89    1.257,59          103,38         23,59     53,62%   42,12%        3,46%         0,79%
+  R 8-A                     3.840,670   2.369,18    1.327,32          121,90         22,27     61,69%   34,56%        3,17%         0,58%
+  R 16-N                    2.930,390   1.612,30    1.210,06           85,55         22,48     55,02%   41,29%        2,92%         0,77%
+  R 16-A                    3.919,650   2.288,62    1.491,53          105,74         33,76     58,39%   38,05%        2,70%         0,86%
+  PIS                       1.884,560   1.056,19      770,24           49,35          8,78     56,04%   40,87%        2,62%         0,47%
+  RP1Q                      2.637,770   1.097,37    1.518,28            0,00         22,12     41,60%   57,56%        0,00%         0,84%
+
+  CAL 8-N                   3.930,460   2.347,57    1.404,52          138,51         39,86     59,73%   35,73%        3,52%         1,01%
+  CAL 8-A                   4.589,290   2.993,06    1.417,85          138,52         39,86     65,22%   30,89%        3,02%         0,87%
+  CSL 8-N                   2.960,960   1.561,56    1.264,78          109,35         25,27     52,74%   42,72%        3,69%         0,85%
+  CSL 8-A                   3.500,960   2.067,03    1.299,10          109,35         25,48     59,04%   37,11%        3,12%         0,73%
+  CSL 16-N                  4.001,660   2.156,25    1.683,58          122,66         39,17     53,88%   42,07%        3,07%         0,98%
+  CSL 16-A                  4.723,410   2.831,86    1.730,01          122,65         38,89     59,95%   36,63%        2,60%         0,82%
+  GI                        1.421,940     709,24      703,40            0,00          9,30     49,88%   49,47%        0,00%         0,65%
+Fonte: DEE – Sinduscon/RS
+
+
+
+
+Sindicato da Indústria da Construção Civil no Estado do Rio Grande do Sul                    Rev.02        2 /4
+                                                         PREÇOS E CUSTOS DA CONSTRUÇÃO
+
+
+
+
+Salários médios – NOVEMBRO/2026
+                                                     Salário Médio *                        Variação %
+  CATEGORIAS
+                                                           R$/h                  Mês           Ano     12 meses
+  MESTRE DE OBRAS
+       Até 25 subordinados                                  27,75                   -1,42        -0,89              -0,11
+       Acima de 25 subordinados                             48,71                    0,00        12,94              13,15
+       Média                                                36,03                   -1,88         4,95               4,10
+  PEDREIRO                                                  12,04                   -0,17         7,60               7,40
+  SERVENTE                                                   9,28                    0,00         4,86               4,86
+  CARPINTEIRO                                               11,93                   -0,17         7,57               7,28
+  FERREIRO (ARMADOR)                                        18,49                   -5,13         3,59               3,59
+  PINTOR                                                    11,33                    0,00         5,49               5,49
+  APONTADOR                                                 13,60                    0,00         2,72               5,10
+  ELETRICISTAS
+           Oficial                                          11,49                   -0,09         2,96               2,96
+           Meio Oficial                                      9,67                    0,00         2,76               2,76
+           Ajudante                                          8,97                    0,00         4,91               4,91
+  INSTALADORES HIDRLÁUICOS
+      Oficial                                            12,93                       0,00        13,22              13,22
+       Meio Oficial                                       9,67                       0,00         5,34               5,34
+       Ajudante                                           8,93                       0,00         4,94               4,94
+  ENGENHEIRO                                             69,60                       0,94         9,21               6,93
+  * Não estão incluídos os encargos sociais, bonificações e outras despesas.
+Fonte: DEE – Sinduscon/RS
+
+
+
+Preços médios dos materiais de construção – NOVEMBRO/2026
+                                                                                Preço em              Variação %
+ Insumos Básicos                                                      Unidade
+                                                                                   R$         Mês        Ano    12 Meses
+ Bloco de concreto sem função estrutural 19 x 19 x 39 cm                unid         6,96      6,75        6,26      6,26
+ Aço CA-50 Ø10 mm                                                        Kg          8,46      3,05        5,09      4,70
+ Cimento CP-32 II                                                        Kg          1,03      3,00      24,10      24,10
+ Esquadria de correr tamanho 2,00 x 1 ,40m , em alumínio                m2       4.313,67      2,84      31,05      31,92
+ Vidro liso transparente 4 mm                                           m2         141,28      2,29        2,73      2,73
+ Fio de cobre anti-chama, Isolamento 750V,#2,5 mm2                       m           3,28      2,18      21,03      22,39
+ Janela de correr tamanho 1,20m x1,20m em ferro                         m2         384,86      1,75        5,19      1,53
+ Bacia sanitária branca com caixa acoplada                              unid       553,85      1,60        6,68      7,61
+ Tubo de ferro galvanizado com costura Ø 2 1/2"                          m         102,81      0,77        0,02     -0,03
+ Porta lisa p/pintura                                                   unid       223,49      0,68        2,06      1,37
+ Bancada de pia de mármore branco 2,00 m x 0,60m                        unid     2.353,25      0,00        2,95      6,74
+ Concreto fck=25 Mpe                                                    m3       1.024,40      0,00      22,43      22,43
+ Fechadura para porta Interna, em ferro, acabamento cromado             unid        79,86      0,00        8,30      9,74
+ Locação de Betoneira                                                    dia        62,57      0,00        9,33      9,33
+ Placa de gesso                                                         m2          21,12      0,00        8,25      7,81
+ Tijolo 9 cm x 19 cm x 19 cm                                            unid         1,20      0,00        1,69      1,69
+ Tubo de PVC-R rígido reforçado para esgoto Ø 150 mm                     m          56,37      0,00        7,66      8,26
+ Telha fibrocimento ondulada 6 mm                                       m2          26,47     -0,30       -1,08     -0,26
+ Emulsão asfáltica impermeabilizante                                     Kg         38,78     -0,36        3,50      5,09
+ Placa cerâmica (azulejo) 3Ocm x 4Ocm, PB II                            m2          34,37     -0,58      10,05      10,73
+
+
+Sindicato da Indústria da Construção Civil no Estado do Rio Grande do Sul               Rev.02               3 /4
+                                                         PREÇOS E CUSTOS DA CONSTRUÇÃO
+
+
+
+
+                                                                                 Preço em            Variação %
+ Insumos Básicos                                                      Unidade
+                                                                                    R$       Mês      Ano    12 Meses
+ Chapa compensado plastificado 18mm                                     m2           80,81   -0,64      0,22      0,52
+ Registro de pressão cromado Ø 1/2"                                     unid         95,51   -0,83      9,66     12,35
+ Areia Lavada                                                           m3          138,55   -1,08      2,42      2,42
+ Brita nº 02                                                            m3          142,83   -1,11     -0,81     -0,81
+ Disjuntor tripolar 70 A                                                unid        153,69   -1,35      0,50      0,50
+ Tinta látex PVA                                                          l          43,07   -1,49     -5,47     -4,99
+Variação percentual no mês, em ordem decrescente.
+Fonte: DEE – Sinduscon/RS
+
+
+
+
+                                                                               Porto Alegre, 1 de DEZEMBRO de 2026.
+
+
+
+
+Sindicato da Indústria da Construção Civil no Estado do Rio Grande do Sul                Rev.02            4 /4
+
