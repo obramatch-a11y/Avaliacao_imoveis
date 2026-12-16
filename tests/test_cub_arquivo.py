@@ -9,13 +9,13 @@ def test_identifica_copia_arquivada():
 
 def test_nao_troca_competencia_nem_uf():
     assert cub_arquivo.obter("PE", "2026-10") is None
-    assert cub_arquivo.obter("SE") is None
+    assert cub_arquivo.obter("AL") is None
 
 
 def test_cobertura_e_integridade():
     import json
     itens = json.loads(cub_arquivo.ARQUIVO.read_text(encoding="utf-8"))["boletins"]
-    assert len({b["uf"] for b in itens}) == 22
+    assert len({b["uf"] for b in itens}) == 23
     assert len({(b["uf"], b["mes"]) for b in itens}) == len(itens)
     assert all(len(b["projetos"]) == 19 and len(b["sha256"]) == 64 and b["url"] and b["obtido"] for b in itens)
 

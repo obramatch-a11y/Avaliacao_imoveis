@@ -1,41 +1,45 @@
-# Handoff ObraMatch Avalia V5.2 · 15/12/2026
+# Handoff ObraMatch Avalia V5.2 · atualizado em 16/12/2026
 
-## Estado
-- `main`: PR #5 integrado (d0b254b) e, depois, o PR com este arquivo.
-- Produção: `/versao` ainda mostrava 3b409df cerca de 30 min após o merge do PR #5. Verificar o deploy no painel do Render.
-- CI `Validar estação profissional`: aprovada em d0b254b.
+## Estado real
+- `main` publicado automaticamente pelo Render (autoDeploy). Confirmado em produção: `/versao` devolveu o commit do merge; o deploy anterior (`cfb5ca5`) respondeu HTTP 200.
+- Consulta de aceite do SINAPI, em produção: `/api/custos/caixa/referencias?competencia=2026-11&uf=PE&regime=SD&tipo=C` → 10.757 composições, 8.550 com preço, SHA-256 `a0cc876c…4969c5` (igual ao ZIP oficial), `origem=espelho_oficial`. André confirmou o resultado no navegador em 16/12.
+- Testes: 652 Python aprovados (5 pulados); 90 JavaScript aprovados (1 pulado). Testes de navegador em 320/360/390/430/768/1366 px **não executados**.
+
+## Como o SINAPI chega ao servidor (cadeia de contingência)
+1. CAIXA direto (a CDN da CAIXA recusa servidores fora do Brasil; Render e GitHub Actions ficam nos EUA).
+2. Ponte em São Paulo: Edge Function `sinapi-sondagem` no Supabase (`sa-east-1`, projeto `sbmqwvalqdhqsslioezk`). Só repassa endereços SINAPI de `www.caixa.gov.br` e trata o desafio 302 com cookie. Usada por 1 h depois de um 401/403. Variáveis `SINAPI_PONTE_URL` e `SINAPI_PONTE_CHAVE` (chave pública publicável). A função `sinapi-ponte` é uma cópia sem uso (IP de saída recusado pela CAIXA) e pode ser apagada.
+3. Espelho oficial: ZIPs originais na branch órfã `sinapi-dados` (fora do Docker), com `manifesto.json` e SHA-256 conferido. O workflow `espelhar-sinapi.yml` coleta diariamente (17:41 UTC) e nunca sobrescreve. Origem exibida: `espelho_oficial`.
+4. `sinapi_reserva` (`reserva_verificada`).
+Nunca se apresenta cópia como dado ao vivo; a origem sempre aparece na resposta.
+
+## Incidente de 16/12 (≈10:40 a 11:15, Recife)
+O site ficou fora do ar. A ponte fez a página oficial do SINAPI chegar ao app e a expressão regular quadrática de `parse_catalogo` travou a CPU (0,15) do Render. Corrigido por leitura linear (`_links_zip`, PR/commit `cfb5ca5`) com teste de regressão (`test_catalogo_grande_e_linear`). Lição: o código de fallback só roda quando a fonte responde; testar com páginas grandes. Não confiar em WebFetch para estado de produção (cópia em cache e robots); usar curl.
 
 ## Entregas
 | Entrega | Classificação |
 |---|---|
-| Espelho SINAPI (app/sinapi_espelho.py) | Implementada parcialmente. Release `sinapi-espelho` sem arquivos |
-| Coleta automática pelo GitHub | Bloqueada: CAIXA responde 403 ao executor (run 49686927354) |
-| CUB arquivo histórico (BA, CE, GO, PE, PR, SP, nov/2026) | Implementada e validada localmente |
-| Shapiro-Wilk e Anderson-Darling | Implementada e validada localmente |
+| SINAPI: ponte SP + espelho + reserva | Implementada e validada em produção |
+| Coleta diária do espelho (GitHub Actions) | Implementada e validada (2026-09, 10, 11); 2026-12 ainda não publicada pela CAIXA |
+| Correção do travamento (regex quadrática) | Implementada e validada em produção |
+| CUB: arquivo histórico com selo de cópia (23 UFs, 25 boletins) | Implementada e validada localmente |
+| CUB-SE: leitura direta (19 projetos, parcelas conferidas contra o total) | Implementada e validada localmente; em produção após este deploy |
+| Shapiro-Wilk e Anderson-Darling | Implementada e validada localmente (scipy/statsmodels) |
+| PNCP, Orça, método evolutivo, Academia, Professor IA, auditoria normativa, redesign | Não iniciados |
 
-Testes: 642 Python aprovados e 5 pulados; 90 JavaScript aprovados e 1 pulado. Testes de navegador não executados.
+## CUB: cobertura
+- Direto: AP, BA, CE, DF, ES, GO, PB, PE, PR, RJ, RO, SE, SP.
+- Via CBIC: AC, AM, MA, MG, MT, PA, PI, RN, RR, SC (boletins podem ser de meses anteriores).
+- AL: o site do Sinduscon-AL está atrás de desafio de navegador (Cloudflare, "Just a moment"). Não será contornado. Sem leitura enquanto isso.
+- MS, RS, TO: sem fonte reconhecida. Não inventar valores.
+- Lição do SE: o site recusava o User-Agent genérico da biblioteca (403) e aceita um identificado (`ObraMatchAvalia/5.2 (…)`); o cliente HTTP do CUB agora se identifica assim. Não é imitação de navegador.
 
-## Pendências e bloqueios
-1. Deploy no Render e teste de `/versao` e da consulta SINAPI 2026-11 PE/SD/C.
-2. Anexar à release `sinapi-espelho` os ZIPs 2026-09, 10, 11 e `manifesto.json` (upload binário bloqueado na sessão). Gerar com `python -m scripts.espelhar_sinapi PASTA` numa rede que a CAIXA atenda. Subir os ZIPs antes do manifesto.
-3. CUB: AL, AP, DF, ES, PB, RJ, RO, SE, MG e CBIC exigem liberar os hosts na rede da sessão. AC, AM, MA, MT, MS, PA, PI, RN, RR, RS, SC, TO sem adaptador direto.
-4. Laboratório: termos de interação não localizados no código.
-5. Não iniciados nesta rodada: PNCP (API de consulta respondeu 200), Orça, método evolutivo, Academia, Professor, auditoria normativa, redesign.
+## Pendências
+1. Conferir em produção `/api/cub/boletins?uf=SE` depois do deploy.
+2. Atualizar competências antigas (AC, RN, PI, MG) quando as fontes estiverem acessíveis.
+3. AL, MS, RS, TO: procurar fonte oficial acessível, sem contornar proteção.
+4. PNCP (API de consulta respondeu 200), Orça, método evolutivo, Academia e Professor IA, auditoria normativa, redesign e testes nos 6 tamanhos de tela.
+5. Laboratório: termos de interação não localizados no código.
+6. Opcional: apagar a função `sinapi-ponte` no Supabase; religar o coletor quando a CAIXA publicar 2026-12.
 
-## Fontes
-CAIXA (SINAPI) e Sinduscons de BA, CE, GO, PE, PR e SP.
-
-## Próxima ação
-Confirmar o deploy e anexar os arquivos à release.
-
-## Atualização 16/12/2026
-PR #6 integrado (2d64cd4). Arquivo CUB ampliado para 22 UFs (VALIDACAO_CUB.md); faltam AL, SE, MS, RS, TO. Produção seguia em 3b409df: o Render não está publicando os merges sozinho.
-
-## SINAPI · 16/12/2026
-ZIPs oficiais no branch `sinapi-dados` (releases bloqueadas para a sessão). App aponta para esse branch. Coleta mensal: tarefa agendada externa roda `python -m scripts.espelhar_sinapi PASTA` sobre o branch e faz push (a CAIXA atende esse ambiente e recusa Render e GitHub Actions).
-
-## SINAPI automático · 16/12/2026
-Ponte Supabase em São Paulo ligada ao app (VALIDACAO_SINAPI.md). Ordem: CAIXA direto → ponte SP → cópia `sinapi-dados` → reserva. Coletor diário religado pela ponte. Pendente: validar em produção a consulta 2026-11 PE/SD/C e a primeira execução agendada. Mesma ponte pode atender CUB de AL e SE (403 nos sites) se for ampliada.
-
-## Incidente 16/12/2026 10:40–11:15 (Recife)
-Site fora do ar: com a ponte, a página oficial do SINAPI passou a chegar e a regex de `parse_catalogo` (quadrática) prendeu a CPU do Render (0,15 CPU) por mais de 30 min. Corrigido com leitura linear (`_links_zip`) e teste de regressão.
+## Regras mantidas
+Sem dados inventados, sem preço ausente virando zero, sem evasão de bloqueios, sem serviços pagos, sem expor chaves, BYOK e local-first.

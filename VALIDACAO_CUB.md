@@ -55,7 +55,7 @@ Contrato em `app/cub_adaptadores.py`: `AdaptadorCUB.buscar(uf, competencia) -> B
 |RR|a pesquisar|pdf|sim (CBIC)|não||
 |RS|a pesquisar|—|não|não||
 |SC|a pesquisar|pdf|sim (CBIC)|não||
-|SE|a pesquisar|pdf|sim (CBIC)|não||
+|SE|https://sinduscon-se.com.br/cub|pdf (1 página)|sim (adaptador `totais_se`)|sim (layout de 11/2026)||
 |SP|https://sindusconsp.com.br/servicos/cub/|pdf (Boletim Econômico)|sim (próprio, página de download)|sim|Fixture real de nov/2026 (tests/fixtures/cub/SP.json). 11 de 11 competências de 2026 lidas e conferidas com a série oficial. Ver seção abaixo|
 |TO|a pesquisar|—|não|não||
 
@@ -168,3 +168,7 @@ MG e SE retornaram HTTP 403 nesta rede. MA e a página da CBIC para RN retornara
 22 de 27 UFs, 24 boletins, 19 projetos cada. Diretos no Sinduscon: AP, BA, CE, DF, ES, GO, PB, PE, PR, RJ, RO, SP (R8-N de AP, DF, ES, PB, RJ e RO igual às referências da missão). Pelo portal da CBIC (http): AC (mar/2026), AM, DF, MA, MG (out), MT, PA, PB, PI (set), RN (ago), RR, SC. Competências antigas são a última publicada no portal quando consultado.
 
 Sem leitura: AL e SE (403 no site do Sinduscon; CBIC sem relatório), MS, RS e TO (fora do portal da CBIC e sem adaptador). A consulta https ao cub.org.br foi interrompida nesta sessão; por competência, o arquivo serve de reserva.
+
+## 16/12/2026 · SE e AL
+- SE: o site recusava o User-Agent genérico (403) e aceita um identificado. Leitura direta de 2026-11: 19 projetos, soma das parcelas igual ao total em todas as colunas; R8-N 2.105,07. O bloco Baixo não tem título no PDF e é aceito só com PP-4 e PIS.
+- AL: página atrás de desafio de navegador (Cloudflare). Não contornado; sem leitura.
