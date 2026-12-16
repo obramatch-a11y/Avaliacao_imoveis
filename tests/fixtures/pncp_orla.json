@@ -1,0 +1,59 @@
+{
+  "uf": "PE",
+  "competencia_documento": "2026-03",
+  "regime_documento": "não desonerado",
+  "situacao": "triagem documental sem validação humana ou confirmação de equivalência",
+  "fontes": [
+    {
+      "url": "https://pncp.gov.br/pncp-api/v1/orgaos/10358182000120/compras/2026/18/arquivos/4",
+      "sha256": "18135cafeb17b96c93f20d253a53ce8d004eefe34cb3887af653f929a3466622"
+    },
+    {
+      "url": "https://pncp.gov.br/pncp-api/v1/orgaos/10358182000120/compras/2026/18/arquivos/7",
+      "sha256": "89fd85661f53e7f768b8fcfc6f606960e20cb30484b68cf7f2c13c5d026a8185"
+    },
+    {
+      "url": "https://pncp.gov.br/pncp-api/v1/orgaos/10358182000120/compras/2026/18/arquivos/18",
+      "sha256": "264c226bc005ebae2ff9a786dbc728bb3e252ada2b50ac7be99e35cfb5b5813d"
+    }
+  ],
+  "planilha": "https://pncp.gov.br/pncp-api/v1/orgaos/10358182000120/compras/2026/18/arquivos/18",
+  "itens": [
+    {
+      "pagina": 1,
+      "item": "2.4",
+      "codigo": "94319",
+      "descricao": "ATERRO MANUAL DE VALAS COM SOLO ARGILO- ARENOSO. AF_08/2023"
+    },
+    {
+      "pagina": 2,
+      "item": "4.2",
+      "codigo": "94274",
+      "descricao": "ASSENTAMENTO DE GUIA (MEIO-FIO) EM TRECHO CURVO, CONFECCIONADA EM CONCRETO PRÉ- FABRICADO, DIMENSÕES 100X15X13X30 CM (COMPRIMENTO X BASE INFERIOR X BASE SUPERIOR X ALTURA). AF_01/2024"
+    },
+    {
+      "pagina": 2,
+      "item": "5.3",
+      "codigo": "91928",
+      "descricao": "CABO DE COBRE FLEXÍVEL ISOLADO, 4 MM², ANTI- CHAMA 450/750 V, PARA CIRCUITOS TERMINAIS - FORNECIMENTO E INSTALAÇÃO. AF_03/2023"
+    },
+    {
+      "pagina": 8,
+      "item": "13.5.1",
+      "codigo": "94319",
+      "descricao": "ATERRO MANUAL DE VALAS COM SOLO ARGILO- ARENOSO. AF_08/2023"
+    },
+    {
+      "pagina": 8,
+      "item": "13.6.2",
+      "codigo": "96132",
+      "descricao": "APLICAÇÃO MANUAL DE MASSA ACRÍLICA EM PANOS DE FACHADA SEM PRESENÇA DE VÃOS, DE EDIFÍCIOS DE MÚLTIPLOS PAVIMENTOS, DUAS DEMÃOS. AF_03/2024"
+    },
+    {
+      "pagina": 9,
+      "item": "15.6",
+      "codigo": "101877",
+      "descricao": "QUADRO DE DISTRIBUIÇÃO DE ENERGIA EM PVC, DE EMBUTIR, SEM BARRAMENTO, PARA 3 DISJUNTORES - FORNECIMENTO E INSTALAÇÃO. AF_07/2025"
+    }
+  ]
+}

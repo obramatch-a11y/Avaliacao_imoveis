@@ -54,6 +54,39 @@ def _just(d: dict, rot: str):
         raise ValueError(f"{rot}: informe a justificativa/fonte.")
 
 
+VARIACOES_SENS = (-20, -10, 0, 10, 20)
+
+
+def _sensibilidade(cfg: dict) -> dict:
+    """Efeito, sobre o valor final, de variar um parâmetro por vez (-20% a +20%). Não é análise de risco nem intervalo de confiança."""
+    import copy
+
+    def com(variacao, parametro):
+        c = copy.deepcopy(cfg); c["_sem_sensibilidade"] = True
+        k = 1 + variacao / 100.0
+        if parametro == "terreno":
+            t = c["terreno"]
+            for campo in (("valor",) if _f(t.get("valor")) is not None else ("valor_unitario",)):
+                t[campo] = _f(t[campo]) * k
+        elif parametro == "custo":
+            for b in c["benfeitorias"]:
+                b["custo_unitario"] = _f(b["custo_unitario"]) * k
+        elif parametro == "comercializacao":
+            c["comercializacao"]["valor"] = _f(c["comercializacao"]["valor"]) * k
+        elif parametro == "vida_util":
+            for b in c["benfeitorias"]:
+                b["vida_util"] = _f(b["vida_util"]) * k
+        return evolutivo(c)["valor"]
+    nomes = {"terreno": "Valor do terreno", "custo": "Custo unitário de construção", "comercializacao": "Fator de comercialização", "vida_util": "Vida útil"}
+    base = evolutivo({**cfg, "_sem_sensibilidade": True})["valor"]
+    linhas = []
+    for p, rot in nomes.items():
+        vals = [com(v, p) for v in VARIACOES_SENS]
+        linhas.append({"parametro": p, "rotulo": rot, "valores": vals, "delta_pct": [(x / base - 1) * 100 if base else None for x in vals]})
+    return {"variacoes_pct": list(VARIACOES_SENS), "base": base, "linhas": linhas,
+            "nota": "Um parâmetro por vez, os demais fixos. Mostra quais premissas mais movem o valor; não mede incerteza."}
+
+
 def evolutivo(cfg: dict) -> dict:
     """Valor = (terreno + benfeitorias depreciadas) × fator de comercialização."""
     t = cfg.get("terreno") or {}
@@ -80,7 +113,7 @@ def evolutivo(cfg: dict) -> dict:
     bens = cfg.get("benfeitorias") or []
     if not bens:
         raise ValueError("Informe ao menos uma benfeitoria.")
-    linhas, soma_ca, soma_cn = [], 0.0, 0.0
+    linhas, soma_ca, soma_cn, avisos = [], 0.0, 0.0, []
     for i, b in enumerate(bens, 1):
         rot = f"Benfeitoria {i}"
         _exige(b, [("area", "a área (m²)"), ("custo_unitario", "o custo unitário (R$/m²)"), ("residual_pct", "o valor residual (%)"), ("idade", "a idade (anos)"), ("vida_util", "a vida útil (anos)")], rot)
@@ -88,12 +121,35 @@ def evolutivo(cfg: dict) -> dict:
         if b.get("estado") not in HEIDECKE:
             raise ValueError(f"{rot}: escolha o estado de conservação.")
         area, cu, res, idade, vida = (_f(b[k]) for k in ("area", "custo_unitario", "residual_pct", "idade", "vida_util"))
+        # Trava de dupla depreciação: custo que já desconta o desgaste não pode passar por Ross-Heidecke de novo.
+        origem = b.get("origem_custo")
+        if origem not in (None, "", "novo", "ja_depreciado"):
+            raise ValueError(f"{rot}: origem do custo inválida (use «novo» ou «ja_depreciado»).")
+        if origem == "ja_depreciado" and (idade > 0 or b["estado"] != "a" or res > 0):
+            raise ValueError(f"{rot}: dupla depreciação bloqueada. O custo informado já desconta o desgaste; "
+                             "para não depreciar de novo, use idade 0, estado «a» (novo) e residual 0, ou informe o custo de construir NOVO.")
+        if origem in (None, ""):
+            avisos.append(f"{rot}: a origem do custo unitário não foi declarada. Confirme que é o custo de construir NOVO, sem desconto de desgaste, "
+                          "senão haverá dupla depreciação.")
         if area <= 0 or cu <= 0:
             raise ValueError(f"{rot}: área e custo unitário devem ser positivos.")
         if not 0 <= res <= 100:
             raise ValueError(f"{rot}: o residual deve estar entre 0 e 100%.")
+        base_c = b.get("base_custo")
+        if base_c not in (None, "", "cub", "orcamento", "outro"):
+            raise ValueError(f"{rot}: base do custo inválida (use «cub», «orcamento» ou «outro»).")
+        if base_c == "cub" and not b.get("parcelas_adicionais"):
+            from app.nbr12721 import NAO_INCLUIDOS_NO_CUB
+            avisos.append(f"{rot}: o CUB não inclui, entre outros, {NAO_INCLUIDOS_NO_CUB[0]}; {NAO_INCLUIDOS_NO_CUB[1]}; "
+                          f"{NAO_INCLUIDOS_NO_CUB[7]}; {NAO_INCLUIDOS_NO_CUB[8]} (NBR 12721, 8.3.5). Some essas parcelas ao custo "
+                          "(NBR 14653-2, 8.3.1.1.3) ou declare que já estão incluídas.")
         ac = _f(b.get("area_comum")) or 0.0
         ce = _f(b.get("coef_equiv"))
+        if ce is not None and b.get("dependencia"):
+            from app.nbr12721 import verificar_coeficiente
+            aviso_c = verificar_coeficiente(b["dependencia"], ce)
+            if aviso_c:
+                avisos.append(f"{rot}: {aviso_c}")
         if ac < 0:
             raise ValueError(f"{rot}: a área comum não pode ser negativa.")
         if ce is not None and ce <= 0:
@@ -108,7 +164,7 @@ def evolutivo(cfg: dict) -> dict:
         soma_ca += ca
         linhas.append({"descricao": b.get("descricao") or f"Benfeitoria {i}", "area": area, "area_comum": ac, "coef_equiv": ce, "area_equivalente": area_eq, "custo_unitario": cu, "custo_novo": cn, "custo_depreciavel": cd,
                        "idade": idade, "vida_util": vida, "estado": b["estado"], "estado_nome": HEIDECKE[b["estado"]][0], "coef_ross": ross(idade, vida),
-                       "coef_heidecke": HEIDECKE[b["estado"]][1], "coef_depreciacao": d, "depreciacao": dep, "custo_reedicao": ca})
+                       "coef_heidecke": HEIDECKE[b["estado"]][1], "origem_custo": origem or None, "coef_depreciacao": d, "depreciacao": dep, "custo_reedicao": ca})
     fc = cfg.get("comercializacao") or {}
     f = _f(fc.get("valor"))
     if f is None or f <= 0:
@@ -116,7 +172,8 @@ def evolutivo(cfg: dict) -> dict:
     _just(fc, "Fator de comercialização")
     base = vt + soma_ca
     total = base * f
-    return {"terreno": vt, "terreno_inteiro": terreno_inteiro, "fracao_ideal_pct": fi, "area_relativa_terreno": area_rel_terreno, "benfeitorias": linhas, "custo_novo_total": soma_cn, "custo_reedicao_total": soma_ca, "depreciacao_total": soma_cn - soma_ca,
+    sens = None if cfg.get("_sem_sensibilidade") else _sensibilidade(cfg)
+    return {"avisos": avisos, "sensibilidade": sens, "terreno": vt, "terreno_inteiro": terreno_inteiro, "fracao_ideal_pct": fi, "area_relativa_terreno": area_rel_terreno, "benfeitorias": linhas, "custo_novo_total": soma_cn, "custo_reedicao_total": soma_ca, "depreciacao_total": soma_cn - soma_ca,
             "subtotal": base, "fator_comercializacao": f, "valor": total,
             "participacao": {"terreno": vt / base if base else None, "benfeitorias": soma_ca / base if base else None},
             "obs": "Resultado informativo; grau de fundamentação/precisão não é declarado pelo app. Parâmetros e justificativas são do avaliador (NBR 14653-1, método evolutivo)."}

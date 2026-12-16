@@ -1,0 +1,100 @@
+{
+ "meta": {
+  "fonte": "CAIXA SINAPI, aba CSD (composição sem desoneração)",
+  "competencia": "2026-11",
+  "uf": "PE",
+  "zip_sha256": "a0cc876c6a202f5fa7d8ab9e0ab4aaaa0b3efe54fc74242ce0389eacaf4969c5",
+  "semente": 5101,
+  "rotulagem": "derivada por regras, não humana",
+  "observacao": "Mede robustez a variações de escrita. Não mede desempenho de produção nem substitui conferência de escopo."
+ },
+ "antes": {
+  "curta": {
+   "n": 85,
+   "top1": 42,
+   "top5": 76,
+   "top1_pct": 49.4,
+   "top5_pct": 89.4
+  },
+  "TOTAL": {
+   "n": 425,
+   "top1": 380,
+   "top5": 416,
+   "top1_pct": 89.4,
+   "top5_pct": 97.9
+  },
+  "abreviada": {
+   "n": 85,
+   "top1": 84,
+   "top5": 85,
+   "top1_pct": 98.8,
+   "top5_pct": 100
+  },
+  "digitacao": {
+   "n": 85,
+   "top1": 84,
+   "top5": 85,
+   "top1_pct": 98.8,
+   "top5_pct": 100
+  },
+  "ordem_livre": {
+   "n": 85,
+   "top1": 85,
+   "top5": 85,
+   "top1_pct": 100,
+   "top5_pct": 100
+  },
+  "sem_sufixo": {
+   "n": 85,
+   "top1": 85,
+   "top5": 85,
+   "top1_pct": 100,
+   "top5_pct": 100
+  }
+ },
+ "depois": {
+  "curta": {
+   "n": 85,
+   "top1": 42,
+   "top5": 78,
+   "top1_pct": 49.4,
+   "top5_pct": 91.8
+  },
+  "TOTAL": {
+   "n": 425,
+   "top1": 380,
+   "top5": 418,
+   "top1_pct": 89.4,
+   "top5_pct": 98.4
+  },
+  "abreviada": {
+   "n": 85,
+   "top1": 84,
+   "top5": 85,
+   "top1_pct": 98.8,
+   "top5_pct": 100
+  },
+  "digitacao": {
+   "n": 85,
+   "top1": 84,
+   "top5": 85,
+   "top1_pct": 98.8,
+   "top5_pct": 100
+  },
+  "ordem_livre": {
+   "n": 85,
+   "top1": 85,
+   "top5": 85,
+   "top1_pct": 100,
+   "top5_pct": 100
+  },
+  "sem_sufixo": {
+   "n": 85,
+   "top1": 85,
+   "top5": 85,
+   "top1_pct": 100,
+   "top5_pct": 100
+  }
+ },
+ "mudanca": "static/correspondencia.js: pedido cujas especificações constam todas na referência pesa 0,9 em vez de 0,55"
+}

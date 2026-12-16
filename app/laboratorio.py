@@ -42,7 +42,7 @@ def _perfil(matriz, variaveis, perfil):
     return (None if pendentes else alvo), sorted(pendentes)
 
 
-def candidato(corpo):
+def candidato(corpo, *, reamostrar=False):
     regs, vs = corpo["registros"], corpo["variaveis"]
     if not isinstance(regs, list) or not 3 <= len(regs) <= 500:
         raise ValueError("Selecione entre 3 e 500 registros para o laboratório.")
@@ -81,6 +81,15 @@ def candidato(corpo):
             vals = [_num(_valor_bruto(r, v)) for r in regs]
             if any(x is None or x < 0 for x in vals):
                 raise ValueError("Quadrado sem inversão unívoca no domínio admitido.")
+    if reamostrar:
+        from .estatistica import bootstrap_coeficientes
+        linhas = mat["linhas"]
+        nomes = [c["nome"] for c in mat["colunas"]]
+        if len(set(nomes)) != len(nomes) or "(Intercepto)" in nomes:
+            raise ValueError("Confira os nomes repetidos dos coeficientes.")
+        return bootstrap_coeficientes(
+            [l["y"] for l in linhas], {n: [l["x"][n] for l in linhas] for n in nomes},
+            b=corpo.get("b", 500), nivel=float(corpo.get("nivel", .80)), semente=0)
     alvo, falta = _perfil(mat, vs, corpo.get("perfil", {}))
     saida = ajustar_modelo(regs, vs, avaliando=alvo, graficos=True,
                            nivel_confianca=float(corpo.get("nivel", .80)))
@@ -100,8 +109,43 @@ def candidato(corpo):
                       {"variacao": delta, "sem_linha": pred})
     linhas.sort(key=lambda r: abs(r["variacao"]) if r["variacao"] is not None else -1,
                 reverse=True)
+    cv = None
+    try:
+        from .estatistica import validacao_cruzada
+        L = mat["linhas"]; nomes_x = [c["nome"] for c in mat["colunas"]]
+        r = validacao_cruzada([l["y"] for l in L], {n: [l["x"][n] for l in L] for n in nomes_x}, k=min(5, len(L)), repeticoes=3, semente=0)
+        cv = {k: r[k] for k in ("k", "repeticoes", "semente", "n_predicoes", "rmse", "mae", "r2_fora_da_amostra")} | {"dobras_descartadas": len(r["dobras_descartadas"])}
+    except (ValueError, ArithmeticError):
+        cv = None   # sem validação cruzada quando o ajuste por dobras não é possível; nada é preenchido
+    # Box-Cox da resposta na escala original (diagnóstico; a transformação continua escolhida em Variáveis)
+    bc = None
+    try:
+        from .estatistica import box_cox
+        L = mat["linhas"]; nomes_x = [c["nome"] for c in mat["colunas"]]
+        y_orig = [_num(_valor_bruto(r, dep)) for r in regs]
+        if all(v is not None and v > 0 for v in y_orig) and len(y_orig) == len(L):
+            bc = box_cox(y_orig, {nx: [l["x"][nx] for l in L] for nx in nomes_x})
+            bc["transformacao_atual"] = dep.get("transformacao", "nenhuma")
+    except (ValueError, ArithmeticError):
+        bc = None
+    # I de Moran dos resíduos, só com coordenadas em pelo menos 80% das amostras (nunca completa coordenada)
+    mo = {"disponivel": False, "motivo": "Menos de 80% das amostras têm latitude e longitude."}
+    try:
+        from .estatistica import moran
+        res = {str(o["id"]): o["residuo"] for o in saida["observacoes"] if o.get("residuo") is not None}
+        pares = []
+        for r in regs:
+            la, lo = _num(r.get("latitude")), _num(r.get("longitude"))
+            if la is not None and lo is not None and -90 <= la <= 90 and -180 <= lo <= 180 and str(r["id"]) in res:
+                pares.append((res[str(r["id"])], (la, lo)))
+        if len(pares) >= max(8, 0.8 * len(regs)):
+            mo = {"disponivel": True, **moran([p[0] for p in pares], [p[1] for p in pares], k=min(5, len(pares) - 1),
+                                              permutacoes=499, semente=0), "com_coordenadas": len(pares), "total": len(regs)}
+    except (ValueError, ArithmeticError) as exc:
+        mo = {"disponivel": False, "motivo": str(exc)}
     return {
-        "assinatura": mat["assinatura"], "falta": falta, "estimativa": centro,
+        "box_cox": bc, "moran": mo,
+        "cv": cv, "assinatura": mat["assinatura"], "falta": falta, "estimativa": centro,
         "ic": e.get("escala_original", {}).get("ic"), "precisao80": e.get("grau_precisao_ic80"),
         "fora": [k for k, v in e.get("extrapolacao", {}).items() if not v["dentro"]],
         "alertas": saida["alertas_modelo"], "observacoes": linhas,
@@ -119,5 +163,12 @@ def candidato(corpo):
 def avaliar(corpo: dict):
     try:
         return JSONResponse(candidato(corpo))
+    except (ValueError, TypeError, ArithmeticError, KeyError, AttributeError) as ex:
+        return JSONResponse({"erro": str(ex) or "Confira as entradas."}, status_code=422)
+
+@router.post("/api/laboratorio/candidato/bootstrap")
+def reamostrar_candidato(corpo: dict):
+    try:
+        return JSONResponse(candidato(corpo, reamostrar=True))
     except (ValueError, TypeError, ArithmeticError, KeyError, AttributeError) as ex:
         return JSONResponse({"erro": str(ex) or "Confira as entradas."}, status_code=422)

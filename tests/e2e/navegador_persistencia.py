@@ -24,6 +24,9 @@ def contexto(p, **kw):
 def abre(c, caminho):
     pg = c.pages[0] if c.pages else c.new_page()
     pg.on("pageerror", lambda e: erros.append(str(e)))
+    if not getattr(pg, "_dialogo", False):   # retirar amostra da análise exige justificativa técnica (prompt)
+        pg.on("dialog", lambda d: d.accept("Teste e2e: retirada da análise") if d.type == "prompt" else d.accept())
+        pg._dialogo = True
     pg.goto(URL + caminho)
     pg.wait_for_function("window.IE && IE.P !== undefined && document.querySelector('#view').children.length > 0", timeout=15000)
     return pg

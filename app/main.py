@@ -18,7 +18,9 @@ from app.scrapers.chaves_mcp import ChavesNaMaoMCPScraper
 from app.scrapers.olx import OLXScraper
 
 from app.cub import router as boletins_router
-from app.sinapi_caixa import router as caixa_router
+from app.sinapi_caixa import router as caixa_router, sinapi as sinapi_router
+from app.orca_xlsx import orca as orca_router
+import app.orca_pdf  # noqa: F401  registra /api/orca/pdf e /api/orca/composicao no mesmo roteador
 from app.laboratorio import router as laboratorio_router
 
 FONTES = {"olx": OLXScraper, "chaves": ChavesNaMaoMCPScraper}
@@ -56,6 +58,8 @@ async def coletar_fontes(params, fontes, ao_progredir=None, cancelado=None, chav
 app = FastAPI(title="Inferência Estatística", version="0.2.0")
 app.include_router(boletins_router)
 app.include_router(caixa_router)
+app.include_router(sinapi_router)
+app.include_router(orca_router)
 app.include_router(laboratorio_router)
 
 
@@ -213,7 +217,7 @@ async def api_ia_texto(request: Request, corpo: dict = Body(...)):
     """Explica o modelo ou redige rascunho do laudo, a partir de NÚMEROS agregados (sem dados de cliente)."""
     tipo = corpo.get("tipo")
     dados = corpo.get("dados")
-    if tipo not in ("explicar", "laudo", "parecer", "consultor", "conversa", "ficha", "custos_ajuda", "custos_relatorio") or not isinstance(dados, (dict, list)):
+    if tipo not in ("professor", "explicar", "laudo", "parecer", "consultor", "conversa", "ficha", "custos_ajuda", "custos_relatorio") or not isinstance(dados, (dict, list)):
         return JSONResponse({"erro": "Pedido inválido."}, status_code=422)
     import json as _json
     if len(_json.dumps(dados, ensure_ascii=False)) > ia.MAX_DADOS:
@@ -732,6 +736,23 @@ async def api_fatores(corpo: dict = Body(...)):
         return JSONResponse({"erro": str(e)}, status_code=422)
 
 
+@app.get("/api/nbr12721/projetos")
+async def api_12721_projetos(tipo: str, pavimentos: int | None = None, dormitorios: int | None = None):
+    from app.nbr12721 import sugerir_projeto
+    return {"candidatos": sugerir_projeto(tipo, pavimentos, dormitorios)[:3],
+            "nota": "Sugestão pela Tabela 1 da NBR 12721. O padrão B/N/A se decide pelos acabamentos (8.2.1); o enquadramento é do avaliador."}
+
+
+@app.post("/api/nbr12721/custo-unitario")
+async def api_12721_custo(corpo: dict = Body(...)):
+    from app.nbr12721 import custo_unitario_construcao
+    try:
+        c = custo_unitario_construcao(**{k: float(v) for k, v in corpo.items() if v not in (None, "")})
+    except (TypeError, ValueError) as e:
+        return JSONResponse({"erro": str(e)}, status_code=422)
+    return {"custo_unitario": c, "formula": "C = [CUB + (OE + OI + (OFe − OFd))/S]·(1+A)(1+F)(1+L) — NBR 14653-2:2011, 8.3.1.1.3"}
+
+
 @app.post("/api/custos/evolutivo")
 async def api_evolutivo(corpo: dict = Body(...)):
     from app.custos import evolutivo
@@ -849,6 +870,12 @@ async def api_custos_cub(uf: str = "", projeto: str = "", competencia: str = "")
         return JSONResponse({"erro": "Informe a sigla da UF (ex.: AL)."}, status_code=422)
     def selecionar(d):
         return selecionar_custo(d, competencia, projeto)
+    if competencia:
+        if not re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", competencia):
+            return JSONResponse({"erro": "Informe a competência em AAAA-MM."}, status_code=422)
+        from app.cub_adaptadores import DIRETAS
+        if uf in DIRETAS or uf == "MG":
+            return selecionar(await cub.boletins(uf, competencia))
     c = _CACHE_CUB.get(uf)
     if c and time.time() - c[0] < 6 * 3600:
         return selecionar(c[1])
@@ -959,3 +986,66 @@ async def exportar_csv(
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="{nome_arquivo}"'},
     )
+
+
+def _num_lista(v, rot):
+    if not isinstance(v, list) or any(isinstance(x, bool) or not isinstance(x, (int, float)) or x != x or abs(x) == float("inf") for x in v):
+        raise ValueError(f"{rot}: lista numérica inválida.")
+    return v
+
+
+def _entrada_lab(corpo):
+    y = _num_lista(corpo.get("y"), "y")
+    cols = corpo.get("colunas")
+    if not isinstance(cols, dict) or not cols or len(cols) > 15:
+        raise ValueError("colunas: informe de 1 a 15 variáveis.")
+    if len(y) > 5000:
+        raise ValueError("Limite de 5.000 observações.")
+    return y, {str(k): _num_lista(v, str(k)) for k, v in cols.items()}
+
+
+@app.post("/api/laboratorio/validacao-cruzada")
+async def api_validacao_cruzada(corpo: dict = Body(...)):
+    from app.estatistica import validacao_cruzada
+    try:
+        y, c = _entrada_lab(corpo)
+        return validacao_cruzada(y, c, corpo.get("k", 5), corpo.get("repeticoes", 1), corpo.get("semente", 0))
+    except (ValueError, TypeError) as e:
+        return JSONResponse({"erro": str(e)}, status_code=422)
+
+
+@app.post("/api/laboratorio/bootstrap")
+async def api_bootstrap(corpo: dict = Body(...)):
+    from app.estatistica import bootstrap_coeficientes
+    try:
+        y, c = _entrada_lab(corpo)
+        return bootstrap_coeficientes(y, c, corpo.get("b", 1000), corpo.get("nivel", 0.95), corpo.get("semente", 0))
+    except (ValueError, TypeError) as e:
+        return JSONResponse({"erro": str(e)}, status_code=422)
+
+
+@app.post("/api/custos/rural")
+async def api_rural(corpo: dict = Body(...)):
+    import math
+    from app import nbr14653_3 as rural
+
+    def numero(chave, inteiro=False):
+        v = corpo.get(chave)
+        if (type(v) not in (float, int) or not 0 <= v <= 1e15
+                or not math.isfinite(v) or (inteiro and (type(v) != int or v < 1))):
+            raise ValueError(f"Confira {chave}. Preencha todos os campos e use zero apenas quando justificado.")
+        return v
+
+    try:
+        modo = corpo.get("modo")
+        if modo == "amostra":
+            n, k = numero("n", True), numero("k", True)
+            return {"grau_item": rural.grau_item2_regressao(n, k),
+                    "avisos": rural.micronumerosidade(n, k)}
+        if modo not in ("vti", "vtn"):
+            raise ValueError("Escolha o cálculo rural.")
+        parcelas = [numero(i) for i in ("base", "vbr", "vbnr", "aa", "pa")]
+        valor = (rural.vti if modo == "vti" else rural.vtn)(*parcelas)
+        return {"valor": valor, "avisos": ["Resultado negativo. Revise as parcelas e o escopo."] if valor < 0 else []}
+    except ValueError as exc:
+        return JSONResponse({"erro": str(exc)}, status_code=422)

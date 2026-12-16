@@ -57,3 +57,9 @@ O mapa centraliza os pontos na média das coordenadas válidas e usa projeção 
 Motor de regressão preservado. Diferenças B − A usam valores sem arredondamento intermediário. A investigação seleciona o maior módulo de estimativa sem a linha menos estimativa completa entre retiradas válidas. Verificar a cobertura. A validação por retirada individual pode ser otimista com dependência espacial. Alertas estatísticos de triagem ficam sujeitos à análise profissional e não conferem grau ABNT.
 
 Caso sintético com 48 imóveis e mudança de especificação em tests/e2e/comparacao.py. Conferir bloqueios por metadados ausentes, população, perfil, resposta, unidade, transformação, data e confiança. O teste de interface verifica consistência com o motor e não constitui certificação independente.
+
+## V5.1 · auditoria independente com aritmética racional exata (15/12/2026)
+
+`tests/test_auditoria_independente.py` recalcula com `fractions.Fraction` (sem ponto flutuante e sem usar funções do app) e compara com o app: BDI multiplicativo da rotina JavaScript (60 casos aleatórios, semente 20261215), Ross e Ross-Heidecke (200 casos, incluindo idade acima da vida útil), valor do método evolutivo e o ponto de sensibilidade do terreno +20% (80 casos com 1 a 3 benfeitorias) e a planilha do Orça recalculada no LibreOffice (3 casos: totais, BDI, desembolso por período e acumulado da curva S). Tolerância relativa 1e-12. Passaram 4 testes. Mutação: alterar o BDI da planilha faz 1 falhar; alterar o denominador de Ross faz 2 falharem.
+
+Limites: confere as fórmulas implementadas, não a adequação normativa dos parâmetros. Os coeficientes de Heidecke usados são os do próprio app, cuja fonte (Dantas, Moreira/Fiker) continua a depender de conferência na edição impressa.

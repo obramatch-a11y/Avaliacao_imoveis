@@ -72,7 +72,10 @@ def item4_extrapolacao(vars_info: list[dict], estimar: Callable[[dict[str, float
     amostral superior" = até 2× o máximo; "nem inferiores à metade do limite amostral inferior" = no mínimo 0,5× o mínimo.
     "Valor estimado não ultrapasse 15 % (II) / 20 % (I) do valor calculado no limite da fronteira amostral" =
     |V(avaliando) − V(variável no limite)| / V(variável no limite) ≤ 15 % / 20 %; no Grau I vale para cada variável
-    de per si e para todas simultaneamente. Grau II admite extrapolar apenas UMA variável; Grau III não admite."""
+    de per si e para todas simultaneamente. Grau II admite extrapolar apenas UMA variável; Grau III não admite.
+    Apoio à leitura "2×": a ABNT NBR 14653-3:2019 (mesma comissão CE-002:134.002), Tabela 2, item 4, e Anexo B.1.4.3,
+    escreve explicitamente "não superiores ao dobro do limite amostral superior". Continua sendo interpretação para a
+    Parte 2:2011, por isso o aviso de revisão permanece."""
     fora = [v for v in vars_info if not (v["minimo"] <= v["valor"] <= v["maximo"])]
     r = {"extrapoladas": [v["nome"] for v in fora], "detalhe": [], "grau": None,
          "interpretacao": "limites: 0,5×mínimo a 2×máximo; variação do valor estimado em relação ao valor no limite amostral"}
@@ -85,7 +88,8 @@ def item4_extrapolacao(vars_info: list[dict], estimar: Callable[[dict[str, float
     if any(v["valor"] > v["maximo"] for v in fora):
         r["revisao_superior"] = True
         r["motivo"] = ("Projeção condicional. O cálculo usa até 2 vezes o máximo como hipótese "
-                       "interpretativa. Revisar o limite superior da Tabela 1 antes de pontuar.")
+                       "interpretativa (a NBR 14653-3:2019, Tabela 2, item 4, diz 'dobro' com todas as letras). "
+                       "Revisar o limite superior da Tabela 1 da Parte 2 antes de pontuar.")
     base = {v["nome"]: v["valor"] for v in vars_info}
     v0 = estimar(base)
     limites_ok, variacoes = True, []

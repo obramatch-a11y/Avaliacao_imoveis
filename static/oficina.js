@@ -119,6 +119,37 @@
     }
     return { direct, provisional, pending, missing };
   }
+  // Diferença entre duas versões do orçamento, serviço a serviço (casados por etapa + descrição + unidade).
+  // Só compara o que foi CONFIRMADO: provisório não entra no total.
+  function compararVersoes(antes, depois) {
+    const chave = (l) => [norm(l.stage), norm(l.desc), norm(l.unit)].join("|");
+    const valor = (l) => {
+      const r = l.accepted && !l.rejected && l.options.find((o) => o.code === l.accepted && o.ok);
+      return r ? { code: r.code, price: r.price, qty: l.qty, total: r.price * l.qty } : { code: null, price: null, qty: l.qty, total: 0 };
+    };
+    const A = new Map(antes.lines.map((l) => [chave(l), l])),
+      D = new Map(depois.lines.map((l) => [chave(l), l]));
+    const linhas = [];
+    for (const [k, l] of D) {
+      const d = valor(l);
+      if (!A.has(k)) { linhas.push({ tipo: "incluido", desc: l.desc, depois: d, delta: d.total }); continue; }
+      const a = valor(A.get(k));
+      const mud = [];
+      if (a.code !== d.code) mud.push("código " + (a.code || "—") + " → " + (d.code || "—"));
+      if (a.qty !== d.qty) mud.push("quantidade " + a.qty + " → " + d.qty);
+      if (a.code && a.code === d.code && a.price !== d.price) mud.push("preço unitário");
+      if (mud.length) linhas.push({ tipo: "alterado", desc: l.desc, antes: a, depois: d, mudancas: mud, delta: d.total - a.total });
+    }
+    for (const [k, l] of A) if (!D.has(k)) { const a = valor(l); linhas.push({ tipo: "removido", desc: l.desc, antes: a, delta: -a.total }); }
+    const ta = totals(antes.lines).direct, td = totals(depois.lines).direct;
+    return {
+      linhas,
+      total_antes: ta,
+      total_depois: td,
+      delta: td - ta,
+      base_diferente: antes.uf !== depois.uf || antes.month !== depois.month || antes.regime !== depois.regime,
+    };
+  }
   function factors(rows) {
     const a = rows
       .map((r) => r.market / (r.land + r.build))
@@ -137,7 +168,7 @@
     };
   }
   if (typeof window === "undefined") {
-    module.exports = { number, read, match, totals, factors };
+    module.exports = { number, read, match, totals, factors, compararVersoes };
     return;
   }
   const IE = window.IE,
@@ -467,12 +498,24 @@
                         "</p>",
                     )
                     .join("") || "Sem referência disponível") +
+                  (!l.accepted && !l.options.some((o) => o.ok)
+                    ? '<p class="refino"><button type="button" data-chips="' +
+                      i +
+                      '">Detalhar o serviço</button></p>'
+                    : "") +
+                  (l.refinos?.length
+                    ? "<p>Detalhes informados · " +
+                      e(l.refinos.join(", ")) +
+                      ' <button type="button" data-limpar="' +
+                      i +
+                      '">Desfazer detalhes</button></p>'
+                    : "") +
                   ' <button data-i="' +
                   i +
                   '">Rejeitar</button></article>',
               )
               .join("") +
-            '<button id="export">Exportar CSV</button> <button id="excel">Gerar Excel no servidor</button> <button id="print">Imprimir / PDF</button> ' +
+            '<button id="export">Exportar CSV</button> <button id="excel">Gerar Excel no servidor</button> <button id="print">Imprimir / PDF</button> <button type="button" id="pares-busca" title="Descrições suas com o código SINAPI que você confirmou, para melhorar a busca">Exportar pares confirmados</button> ' +
             (!t.pending && b.report == null && d.report == null
               ? '<form id="transfer">' +
                 fields({
@@ -575,6 +618,47 @@
           save();
         }),
     );
+    // Desambiguação: mostra os termos que separam os candidatos; o usuário diz qual vale e a busca é refeita.
+    const refazer = (l, refs) => {
+      l.options = match({ ...l, desc: [l.desc, ...(l.refinos || [])].join(" ") }, refs);
+      l.accepted = null;
+      l.rejected = false;
+      save();
+    };
+    root.querySelectorAll("[data-chips]").forEach(
+      (btn) =>
+        (btn.onclick = () => {
+          const l = lines[btn.dataset.chips],
+            refs = read(b.refs, true, b),
+            alvo = btn.parentElement,
+            ts = (window.termosQueSeparam || (() => []))(
+              { ...l, desc: [l.desc, ...(l.refinos || [])].join(" ") },
+              refs,
+            );
+          alvo.textContent = ts.length
+            ? "Qual destes vale para o serviço? "
+            : "Nenhum detalhe distingue os candidatos. Confira as composições ou reescreva a descrição.";
+          for (const t of ts) {
+            const c = document.createElement("button");
+            c.type = "button";
+            c.textContent = t.termo;
+            c.title = t.candidatos.length + " candidato(s) com este termo";
+            c.onclick = () => {
+              l.refinos = (l.refinos || []).concat(t.termo);
+              refazer(l, refs);
+            };
+            alvo.append(" ", c);
+          }
+        }),
+    );
+    root.querySelectorAll("[data-limpar]").forEach(
+      (btn) =>
+        (btn.onclick = () => {
+          const l = lines[btn.dataset.limpar];
+          l.refinos = [];
+          refazer(l, read(b.refs, true, b));
+        }),
+    );
     root.querySelectorAll("[data-review]").forEach(
       (btn) =>
         (btn.onclick = () => {
@@ -667,15 +751,22 @@
             money(old.direct) +
             " · " +
             old.pending +
-            ' pendentes <button data-version="' +
+            ' pendentes' +
+            (previous.rotulo ? " · " + e(previous.rotulo) : "") +
+            ' <button data-version="' +
             i +
-            '">Abrir versão</button></p>'
+            '">Abrir versão</button> <button type="button" data-comparar="' +
+            i +
+            '">Comparar com a atual</button></p>'
           );
         })
         .join("") +
+      '<p><label>Nome da versão <input id="rotulo-versao" maxlength="80" placeholder="ex.: proposta revisada após visita"></label> <button type="button" id="guardar-versao">Guardar versão atual</button></p><div id="diff-versao" role="status"></div>' +
       "</details>";
     root.append(analysis);
     window.analitico?.(root, b, () => IE.salvar(true));
+    window.planejamento(root,b,()=>IE.salvar(true));
+    window.composicoesProprias?.(root,b,()=>IE.salvar(true));
     if (b.caixa?.url) window.vincularAnalitico(root, b);
     if (t.direct) {
       const form = document.createElement("form");
@@ -713,6 +804,26 @@
         IE.salvar(true);
       };
     }
+    analysis.querySelector("#guardar-versao").onclick = () => {
+      const rotulo = analysis.querySelector("#rotulo-versao").value.trim();
+      d.versions ??= [];
+      d.versions.push({ ...structuredClone(b), at: new Date().toISOString(), rotulo: rotulo || "Versão guardada" });
+      save();
+    };
+    analysis.querySelectorAll("[data-comparar]").forEach(
+      (btn) =>
+        (btn.onclick = () => {
+          const c = compararVersoes(d.versions[+btn.dataset.comparar], b),
+            out = analysis.querySelector("#diff-versao"),
+            nome = { incluido: "Incluído", removido: "Removido", alterado: "Alterado" };
+          out.innerHTML =
+            "<p><strong>Confirmado: " + money(c.total_antes) + " → " + money(c.total_depois) + " (" + (c.delta >= 0 ? "+" : "") + money(c.delta) + ")</strong>" +
+            (c.base_diferente ? " · Atenção: UF, competência ou regime diferentes entre as versões." : "") + "</p>" +
+            (c.linhas.length
+              ? "<ul>" + c.linhas.map((x) => "<li>" + nome[x.tipo] + " · " + e(x.desc) + (x.mudancas ? " · " + e(x.mudancas.join("; ")) : "") + " · " + (x.delta >= 0 ? "+" : "") + money(x.delta) + "</li>").join("") + "</ul>"
+              : "<p>Nenhum serviço mudou.</p>");
+        }),
+    );
     analysis.querySelectorAll("[data-version]").forEach(
       (btn) =>
         (btn.onclick = () => {
@@ -723,6 +834,34 @@
           save();
         }),
     );
+    // Base humana da busca (P03): cada serviço confirmado pelo responsável vira um par (descrição dele, código).
+    // Só sai o que foi confirmado; preço e quantidades não entram. O arquivo é do usuário: nada é enviado.
+    root.querySelector("#pares-busca").onclick = () => {
+      const pares = lines
+        .filter((l) => l.accepted && !l.rejected)
+        .map((l) => {
+          const r = l.options.find((o) => o.code === l.accepted);
+          return {
+            consulta: l.desc,
+            refinos: l.refinos || [],
+            unidade: l.unit,
+            esperado: l.accepted,
+            descricao_oficial: r?.desc || "",
+            equivalencia_declarada: r?.rationale || null,
+          };
+        });
+      if (!pares.length) return IE.u.toast("Confirme ao menos um serviço antes de exportar.", true);
+      const corpo = JSON.stringify(
+        { tipo: "om-busca-pares", versao: 1, origem: "confirmação humana no Orça", uf: b.uf, competencia: b.month, regime: b.regime, exportado_em: new Date().toISOString(), pares },
+        null,
+        1,
+      );
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([corpo], { type: "application/json" }));
+      a.download = "pares-busca-" + (b.uf || "") + "-" + (b.month || "") + ".json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
     root.querySelector("#export").onclick = () =>
       csv([
         [
@@ -1001,6 +1140,9 @@
                 "/m²</p>",
             )
             .join("") +
+          (j.nao_identificados && j.nao_identificados.length
+            ? "<p>Sem rótulo de padrão no boletim, não usados: " + e(j.nao_identificados.join(", ")) + ".</p>"
+            : "") +
           "Referência parcial. Confira exclusões, região e encargos no boletim.</article>";
       } catch (err) {
         out.textContent = "Consulta indisponível. " + err.message;

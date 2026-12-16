@@ -56,3 +56,21 @@ test("competência incompatível", () =>
       month: "2026-04",
     }),
   ));
+
+test("comparar versões do orçamento", () => {
+  const { compararVersoes } = require("../static/oficina.js");
+  const L = (desc, qty, code, price, extra = {}) => ({ stage: "E", desc, unit: "m2", qty, accepted: code, options: code ? [{ code, price, ok: true }] : [], ...extra });
+  const antes = { uf: "PE", month: "2026-10", regime: "SD", lines: [L("Reboco", 10, "1", 30), L("Pintura", 20, "2", 15), L("Piso", 5, "3", 80)] };
+  const depois = { uf: "PE", month: "2026-11", regime: "SD", lines: [L("Reboco", 12, "1", 30), L("Pintura", 20, "9", 18), L("Forro", 4, "4", 50)] };
+  const c = compararVersoes(antes, depois);
+  a.equal(c.total_antes, 300 + 300 + 400);
+  a.equal(c.total_depois, 360 + 360 + 200);
+  a.equal(c.delta, -80);
+  a.equal(c.base_diferente, true);
+  const por = Object.fromEntries(c.linhas.map((x) => [x.desc, x]));
+  a.deepEqual(por.Reboco.mudancas, ["quantidade 10 → 12"]);
+  a.deepEqual(por.Pintura.mudancas, ["código 2 → 9"]);
+  a.equal(por.Forro.tipo, "incluido");
+  a.equal(por.Piso.tipo, "removido");
+  a.equal(c.linhas.reduce((s, x) => s + x.delta, 0), c.delta);   // as linhas explicam toda a diferença
+});

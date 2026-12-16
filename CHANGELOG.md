@@ -1,3 +1,25 @@
+# 15/12/2026 • V5.1 · Entrega 1 · laboratório e auditoria
+- Novo: `validacao_cruzada` (k-fold repetido) e `bootstrap_coeficientes`, com rotas `POST /api/laboratorio/validacao-cruzada` e `/bootstrap`.
+- Auditoria matemática independente com `fractions.Fraction`: BDI, Ross/Heidecke, evolutivo e planilha do Orça.
+- P03: reordenação semântica LSA testada e **não incorporada** (sem ganho acima do ruído). Sem migração.
+
+# 15/12/2026 • V5.1 · Entrega 1 · P03, P04 e P05 (parcial)
+- P03: base ouro derivada (425 pares sobre CSD PE nov/2026), `scripts/base_ouro_busca.py` e `scripts/avaliar_busca_ouro.cjs`. Medição antes/depois: top-1 89,4% → 89,4%, top-5 97,9% → 98,4%. Ajuste em `static/correspondencia.js`: especificações do pedido contidas na referência pesam 0,9 em vez de 0,55.
+- P04: `POST /api/orca/xlsx` gera Excel com fórmulas vivas (BDI multiplicativo, totais, peso, curva S) a partir de modelos fixos. Custo ausente não vira zero. `static/cotacoes.js` analisa cotações (descarta inválidas, avisa menos de 3, frete misturado e preço muito abaixo da mediana).
+- P05: o evolutivo ganhou `origem_custo` (novo | ja_depreciado) com bloqueio de dupla depreciação (422), aviso quando não declarada, e `sensibilidade` (±10% e ±20% por parâmetro). Tela: seletor com nota ⓘ e barras de sensibilidade. Sem migração. Projetos salvos continuam abrindo; o aviso aparece até declararem a origem.
+
+# 15/12/2026 • V5.1 · Entrega 1 · P02 CUB (parcial)
+- Interface `AdaptadorCUB.buscar(uf, competencia) -> BoletimCUB`, registro por UF e leitores de PDF (por coordenadas), HTML e XLSX.
+- O padrão B/N/A deixa de ser deduzido pela ordem dos preços: vem do rótulo ou da coluna BAIXO/NORMAL/ALTO. Sem rótulo, o projeto fica em `nao_identificados`. `padroes_inferidos` passa a ser sempre vazio. Três testes que afirmavam a inferência foram reescritos de propósito.
+- Tela de CUB avisa os projetos sem rótulo. Sem migração. `requirements-dev.txt` com reportlab e respx (não vai ao Docker).
+
+# 15/12/2026 • V5.1 · Entrega 1 · P01 SINAPI (parcial)
+- Download da CAIXA com retentativa contra o auto-302 do CDN: até 6 tentativas, cada uma em conexão nova, backoff de 0,5 a 8 s com jitter, sonda `Range: bytes=0-3` antes do ZIP. O redirecionamento nunca é seguido.
+- Catálogo de competências lido da página oficial (`parse_catalogo`), retificações `_RetificacaoNN` (maior vence), padrão `SINAPI-AAAA-MM-formato-xlsx.zip` só como último recurso. Rotas novas: `GET /api/sinapi/ultima`, `GET /api/custos/caixa/diagnostico`, `GET /api/custos/caixa/comparar`. Resposta de `/referencias` ganhou `retificacao`, `origem`, `publicado`, `link_oficial`.
+- Competência inexistente responde 404 semântico com o link oficial para o upload manual. Rede e 5xx seguem 503.
+- Estatística de arredondamento (truncar parcela = 100% em PE, SP e BA, nov/2026 SD) e varredura das 27 UFs × 3 regimes com pico de ~210 MiB.
+- Sem migração. Para voltar, reverter o commit.
+
 # 13/12/2026 • incremento de confiabilidade
 - Projeto correto na gravação adiada e invalidação de cache ao abrir ou salvar. Ajustes e relatórios verificam revisão. Desfazer restaura uso e justificativa. Retiradas manuais pedem motivo.
 - Intervalos de referência e selecionado separados. Rejeição de resposta constante, não finitos e nível inválido. Inclusão de 99%, métricas preditivas e avisos de triagem.
@@ -39,3 +61,35 @@ Laboratório de regressão, busca lexical, leitura seletiva SINAPI, boletins CUB
 ### V5 · conferência de custos e acesso ao ensino
 
 Incorporados %AS, origens dos dados e novas abas de Excel, navegação de atividades e modos de orientação. A classificação ABC é configurável. A exportação não autoriza substituir o custo publicado pelo resultado de uma decomposição.
+
+## 15/12/2026 · Soluções para pendências (PR #4)
+- CUB: adaptador MG por modelo (pasta = mês seguinte; março tentado com e sem cedilha) e SP pela página oficial. **Ambos sem fixture real**: padrão visto só por pesquisa; marcados como não testados com PDF real.
+- SINAPI: o catálogo passa a ler o índice SharePoint da CAIXA (`API_DOWNLOADS`) com retentativa. Uma única consulta real autorizada devolveu **302 sem corpo**; não foi repetida. Testado só com respostas simuladas.
+- P03: `scripts/pncp_coleta_orcamentos.py` filtra descrições humanas (descarta cópia literal, código inexistente, curta, duplicada). A coleta em rede ficou para quem rodar.
+- CE, RN, PI, MA, SE: sem fonte oficial em arquivo achada; dependem de PDF enviado pelo Sinduscon.
+
+## 15/12/2026 · CE pela fonte oficial (PR #4)
+- Sinduscon-CE publica cada competência num ZIP na página https://sindusconce.com.br/cub/ (2024 a nov/2026 listados em 15/12/2026, nomes irregulares). Novo `AdaptadorCE`: escolhe o ZIP pelo nome, abre na memória, usa o PDF da tabela normal e confere a competência dentro do PDF. SHA-256 guardado é o do ZIP baixado.
+- Substitui o adaptador CBIC do CE (tabelas da CBIC exigem login).
+- Pendente: baixar um ZIP real (o ambiente bloqueia o host) para virar fixture e confirmar o conteúdo interno. A página tem erros conhecidos (2023 aponta para arquivos de 2022); a conferência interna da competência barra isso.
+- SP: há uma página de arquivos por ano (/downloads/2026-cub/), mas a lista não veio na leitura; o adaptador segue na /servicos/cub/.
+- MG: o PDF de maio/2024 confirma o padrão de pasta e nome e usa o mesmo leiaute do PR. O site de MG bloqueia leitura automática (robots), então 2026 não foi conferido.
+
+## 15/12/2026 · RN, PI, MA e SE
+- Conclusão da busca: esses quatro estados já são cobertos pelo `AdaptadorCBIC` (cub.org.br/cub-m2-estadual/UF/), que devolve o PDF do próprio Sinduscon. O Sinduscon-RN orienta buscar relatórios anteriores em www.cub.org.br; agregadores citam cub.org.br como fonte da tabela completa do MA. A área "Restrito" é o Hub de Dados da CBIC (cbic.org.br), outro site.
+- Sinduscon-RN publica só notícias com o valor do R8-N, sem PDF.
+- SE: página oficial de downloads registrada em `FONTES_OFICIAIS`; não respondeu à leitura.
+- PI: nenhuma página oficial encontrada.
+- Pendente para os quatro: uma consulta real ao cub.org.br (o ambiente não chegou ao site) para gravar fixture com SHA-256.
+
+## 15/12/2026 · Conferência com as normas fornecidas
+- Tratamento por fatores corrigido contra a NBR 14653-2:2011 (Anexo B.3, Tabela 3 itens 2 e 4, B.2.2, Tabela 5). A citação '±30 % (8.2.1.4)' não existia na norma.
+- Novo app/nbr14653_3.py (rural, 14653-3:2019), testado com o exemplo resolvido da própria norma.
+- Detalhes em VALIDACAO_NORMAS.md. Nenhum PDF de norma versionado.
+
+## 15/12/2026 · NBR 12721 no evolutivo
+- Avisos do CUB sem as parcelas do 8.3.5 e do coeficiente fora do 5.7.3; assistente de projeto-padrão; fórmula 8.3.1.1.3 da 14653-2 (API). Ver VALIDACAO_NORMAS.md.
+
+## 15/12/2026 · Tela do custo a partir do CUB
+- Evolutivo ganhou o bloco 'Montar o custo por m² a partir do CUB' (NBR 14653-2, 8.3.1.1.3): calcula, mostra a memória e leva o valor para a benfeitoria escolhida, marcando base CUB, parcelas incluídas (só se alguma parcela foi informada) e anexando a memória à justificativa. Com só o CUB, alerta que os itens do 8.3.5 continuam faltando.
+- e2e tests/e2e/evolutivo_cub_formula.py (320/390/1366 px) sem falhas; evolutivo_12721.py e evolutivo_v51.py seguem sem falhas.

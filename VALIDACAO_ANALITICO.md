@@ -33,3 +33,15 @@ Permanecem pendentes a ligação direta a arquivos analíticos nacionais da CAIX
 ## Conferência do Excel em 15/12/2026
 
 O arquivo baixado em tests/e2e/sinapi_v5.py contém as abas ABC de serviços, ABC de insumos, Abertura, Conferência e Aceites. O Excel também registra fontes e, quando há dados, pendências e cenários de BDI. As abas complementares representam o cálculo no momento da exportação. Apenas a multiplicação do orçamento sintético é uma fórmula dinâmica. Para recalcular a decomposição após alterações, gerar outra planilha no sistema. Não somar a coluna de auxiliares com a de insumos.
+
+## V5.1 · Excel com fórmulas vivas, curva S e cotações (15/12/2026)
+
+**Excel (`POST /api/orca/xlsx`, `app/orca_xlsx.py`).** Recebe parcelas do BDI, serviços (etapa, código, descrição, unidade, quantidade, custo unitário) e, opcionalmente, o cronograma por etapa. Gera as abas BDI, Orçamento, Cronograma e Curva S com **fórmulas** (BDI multiplicativo, custo e preço total, peso, soma por etapa, desembolso por período e acumulado). Alterar uma parcela do BDI, uma quantidade ou um percentual do cronograma recalcula a planilha no próprio Excel.
+
+Regras: todas as fórmulas vêm de modelos fixos do servidor e texto do cliente entra só como texto (teste com `=HYPERLINK(...)`). Custo ausente fica em branco, o serviço é sinalizado e não entra no total. Percentuais do BDI informados explicitamente (zero só se intencional); tributos < 100%. Cada etapa do cronograma precisa de percentuais somando 100 e toda etapa dos serviços precisa estar distribuída. Limites: 500 serviços, 60 períodos.
+
+Evidência: `tests/test_orca_xlsx.py` (16 testes). O arquivo é recalculado de forma independente no LibreOffice e conferido contra o cálculo direto: fator de BDI 0,2254667, custo 3.300,00, preço com BDI 4.044,04, desembolso do período 1 = 796,55 e curva S acumulada fechando em 100%. O ensaio não comprova cobertura SINAPI.
+
+**Cotações (`static/cotacoes.js`, 6 testes Node).** Compara cotações de fornecedores sem buscar preço: descarta preço ausente/zero/texto, cotação sem data, futura, vencida ou sem fornecedor (motivo listado); calcula menor, mediana e média das válidas; avisa quando há menos de 3 válidas, quando se misturam preços com e sem frete e quando o menor preço está mais de 30% abaixo da mediana. É sugestão: a adoção continua sendo decisão do orçamentista, com justificativa.
+
+**Ainda não feito neste incremento:** ligação dessas funções à tela do Orça (botão de baixar a planilha com fórmulas, quadro de cronograma, quadro de cotações), PDF dedicado (segue a impressão do navegador) e histórico de versões do orçamento com comparação.

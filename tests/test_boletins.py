@@ -26,7 +26,12 @@ def test_arquivo():
 
 
 @pytest.mark.parametrize("month,status",[("2026-13",422),("2025-02",404)])
-def test_missing(month,status):
+def test_missing(month,status,monkeypatch):
+    # AL agora tem série pela rede. Simular índice sem a competência pedida.
+    from app.cub_adaptadores import Estadual
+    async def indice(self, client):
+        return {"2026-11": "https://sinduscon.fiea.com.br/nov.pdf"}
+    monkeypatch.setattr(Estadual, "indice", indice)
     assert client.get(path,params=dict(uf="AL",competencia=month)).status_code==status
 
 

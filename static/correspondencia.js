@@ -129,7 +129,7 @@
       .sort((a, b) => b[1] - a[1])
       .slice(0, 3);
   }
-  function corresponder(item, refs) {
+  function corresponder(item, refs, limite = 5) {
     if (!item?.desc?.trim() || !Array.isArray(refs) || !refs.length) return [];
     const q = parse(item.desc),
       ix = index(refs),
@@ -167,7 +167,14 @@
       const badUnit = !unit(r.unit) || unit(r.unit) !== unit(item.unit),
         badSpecs = q.specs !== doc.specs;
       if (badUnit) score *= 0.4;
-      if (badSpecs) score *= 0.55;
+      if (badSpecs) {
+        // Pedido curto traz só parte das especificações: tudo o que ele informa constar na referência pesa menos
+        // do que informar algo que a referência não tem. Divergência de número continua pesando forte.
+        const qs = q.specs ? q.specs.split(" ") : [],
+          ds = new Set(doc.specs ? doc.specs.split(" ") : []);
+        const missing = qs.filter((t) => !ds.has(t)).length;
+        score *= qs.length && !missing ? 0.9 : 0.55;
+      }
       const validPrice = Number.isFinite(r.price) && r.price > 0;
       const retired =
         norm(r.status) && !["ativo", "ativa"].includes(norm(r.status));
@@ -234,7 +241,7 @@
       .sort(
         (a, b) => Number(b.ok) - Number(a.ok) || b.rank - a.rank || a.i - b.i,
       )
-      .slice(0, 5)
+      .slice(0, limite)
       .map(({ i, score, reason, ok, reviewable }) => ({
         ...refs[i],
         score,
@@ -243,8 +250,36 @@
         reviewable,
       }));
   }
+  // Desambiguação (P03): o pedido curto costuma servir a várias composições que diferem por um detalhe que ele não
+  // traz. Em vez de adivinhar, mostra ao usuário os termos que SEPARAM os candidatos (presentes em uns e não em
+  // outros) para ele dizer qual vale para o serviço dele. Escolher um termo refaz a busca com o termo acrescentado.
+  // palavras que não ajudam o usuário a escolher (unidades, conectivos, termos de forma)
+  const GENERICOS = new Set("mm cm m m2 m3 kg un h va tipo sem com inclusive incluso local instalado instalada conforme fornecimento instalacao execucao exceto".split(" "));
+  function termosQueSeparam(item, refs, { candidatos = 10, max = 6 } = {}) {
+    const top = corresponder(item, refs, candidatos);
+    if (top.length < 2) return [];
+    const q = parse(item.desc).words;
+    const conj = top.map((r) => new Set([...parse(r.desc).words].filter((t) => !t.startsWith("@") && !q.has(t))));
+    const conta = new Map();
+    conj.forEach((ws, k) => ws.forEach((t) => conta.set(t, (conta.get(t) || []).concat(k))));
+    const n = top.length;
+    return [...conta]
+      .filter(([t, ks]) => ks.length < n && t.length > 1 && !/^\d/.test(t) && !GENERICOS.has(t))
+      // melhor termo: divide o grupo perto da metade e aparece cedo na lista (candidatos mais prováveis)
+      .map(([t, ks]) => ({ termo: t, candidatos: ks.map((k) => top[k].code), peso: Math.min(ks.length, n - ks.length) + (ks[0] === 0 ? 0.5 : 0) - ks[0] * 0.01 }))
+      .sort((a, b) => b.peso - a.peso || a.termo.localeCompare(b.termo))
+      .slice(0, max)
+      .map(({ termo, candidatos }) => ({ termo, candidatos }));
+  }
+  function refinar(item, refs, termo) {
+    return corresponder({ ...item, desc: item.desc + " " + termo }, refs);
+  }
+  if (typeof window !== "undefined") Object.assign(window, { termosQueSeparam, refinarBusca: refinar });
+
   if (typeof module !== "undefined" && module.exports) {
     module.exports = corresponder;
     module.exports.corresponder = corresponder;
+    module.exports.termosQueSeparam = termosQueSeparam;
+    module.exports.refinar = refinar;
   } else window.corresponder = corresponder;
 })();

@@ -1,0 +1,23 @@
+{
+ "url": "https://sindusconsp.com.br/download/boletim-economico-novembro-2026-sem-desoneracao/",
+ "arquivo": "Boletim_Economico_nov26.pdf",
+ "sha256": "9d638ac526dd3ae1e9ef1db6a78b79f22cfa38752cfe7413a426e0e77615f29c",
+ "obtido": "2026-12-15",
+ "conferido_com": "pdftotext -layout e série histórica oficial Cub-Serie-Historica-Novembro-26.xlsx (R8-N = Global)",
+ "serie_r8n_2026": {
+  "1": 2129.86,
+  "2": 2131.81,
+  "3": 2133.91,
+  "4": 2146.09,
+  "5": 2172.71,
+  "6": 2221.44,
+  "7": 2231.37,
+  "8": 2235.58,
+  "9": 2238.58,
+  "10": 2245.68,
+  "11": 2247.41
+ },
+ "layout": [
+  "   Custo unitário básico no Estado de São Paulo*, novembro de 2026 em R$/m²\n              Padrão Baixo                                             Padrão Normal                                                  Padrão Alto\n                 Custo m²       % mês                                       Custo m²       %mês                                      Custo m²         % mês\n        R-1       2.201,92        0,09                           R-1         2.701,42       0,13                             R-1       3.270,32         0,13\n       PP-4       2.057,78        0,07                          PP-4         2.564,50       0,09                             R-8       2.638,16         0,09\n        R-8       1.958,81        0,04                           R-8         2.247,41       0,08                            R-16       2.855,87         0,03\n        PIS       1.531,21        0,16                          R-16         2.185,16       0,08\n   (*) Conforme Lei  4.591  de 16 de dezembro de 1964 e disposto na NBR 12.721 da ABNT.  Na formação do Custo Unitário Básico não foram incluidos os itens descritos na\n   seção  8.3.5 da NBR 12.721/06\n   Custo da construção comercial, industrial e popular no Estado de São Paulo, novembro de 2026 em R$/m²\n   CAL (comercial andares livres) e CSL(comercial - salas e lojas), GI (galpão industrial) e RP1Q (residência popular)\n\n\n             Padrão Normal                                               Padrão Alto\n                 Custo m²       % mês                                       Custo m²       % mês\n      CAL-8       2.606,15        0,03                         CAL-8         2.758,70       0,04\n      CSL-8       2.244,24       -0,02                         CSL-8         2.416,96       0,00\n     CSL-16       2.995,30        0,01                         CSL-16        3.221,47       0,03\n\n\n                 Custo m²       % mês\n      RP1Q        2.401,89        0,17\n        GI        1.270,84        0,04"
+ ]
+}

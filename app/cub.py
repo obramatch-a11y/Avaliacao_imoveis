@@ -29,34 +29,15 @@ def ler_mes(texto: str) -> str | None:
     return None
 
 
-def ler_tabela(texto: str, *, inferidos=None) -> dict:
-    """{projeto: valor} a partir do texto de um boletim. Sem sufixo explícito, os padrões são atribuídos pela ordem dos valores
-    (baixo < normal < alto), o que vale qualquer que seja a ordem das colunas no PDF."""
-    explicitos: dict = {}
-    soltos: dict = {}
-    for m in _RE.finditer(texto):
-        rot = re.sub(r"[\s-]", "", m.group(1)).upper()
-        suf = m.group(2) or m.group(3)
-        v = _num(m.group(4))
-        if not 300 <= v <= 20000:
-            continue
-        if suf and _PADROES.get(rot) and suf in _PADROES[rot]:
-            explicitos.setdefault(f"{rot}-{suf}", v)
-        else:
-            soltos.setdefault(rot, []).append(v)
-    out = dict(explicitos)
-    for rot, vals in soltos.items():
-        pads = _PADROES[rot]
-        if not pads:
-            out.setdefault(rot, vals[0])
-            continue
-        vals = sorted(vals[: len(pads)])  # primeira tabela do boletim
-        if len(vals) == len(pads):
-            for p, v in zip(pads, vals):
-                if inferidos is not None and f"{rot}-{p}" not in out:
-                    inferidos.append(f"{rot}-{p}")
-                out.setdefault(f"{rot}-{p}", v)
-    return {k: out[k] for k in PROJETOS if k in out}
+def ler_tabela(texto: str, *, inferidos=None, nao_identificados=None) -> dict:
+    """{projeto: valor} só com rótulo explícito (R8-N, PP4-B…) ou projeto de padrão único (PIS, RP1Q, GI).
+    Rótulo sem sufixo B/N/A NÃO é deduzido pela ordem dos preços: vai para `nao_identificados` e fica fora.
+    `inferidos` é mantido por compatibilidade e nunca recebe itens."""
+    from app.cub_adaptadores import ler_texto_rotulado
+    leitura = ler_texto_rotulado(texto)
+    if nao_identificados is not None:
+        nao_identificados.extend(leitura.nao_identificados)
+    return {k: leitura.projetos[k] for k in PROJETOS if k in leitura.projetos}
 
 
 def pdf_texto(dados: bytes) -> str:
@@ -132,7 +113,7 @@ CBIC_UFS = set("AC AM BA CE DF ES GO MA MT MG PR PB PA PE PI RN RJ RO RR SC SE".
 
 
 async def _cbic(cli, uf: str, log, competencia=None) -> dict | None:
-    """Portal oficial da CBIC (cub.org.br). Confira os padrões no original, pois rótulos ausentes podem ser inferidos por preço: pede a 'Tabela do CUB/m²' do Sinduscon da UF, do mês mais recente publicado (PDF)."""
+    """Portal oficial da CBIC (cub.org.br). Padrões vêm do rótulo ou da coluna do boletim, nunca da ordem dos preços: pede a 'Tabela do CUB/m²' do Sinduscon da UF, do mês mais recente publicado (PDF)."""
     import datetime as dt
     if uf not in CBIC_UFS:
         return None
@@ -165,13 +146,14 @@ async def _cbic(cli, uf: str, log, competencia=None) -> dict | None:
             if snome.strip() not in txt:
                 raise ValueError("Entidade divergente no PDF da CBIC.")
             return auditar_pdf(txt, r2.content, uf, competencia, snome, url)
-        inferidos = []
-        tab = ler_tabela(txt, inferidos=inferidos)
+        from app.cub_adaptadores import interpretar_pdf
+        leit = interpretar_pdf(r2.content, txt)
+        tab, inferidos = {k: leit.projetos[k] for k in PROJETOS if k in leit.projetos}, []
         if snome.strip() not in txt or len(tab) < 5:
             log(f"CBIC {uf} {a}-{m:02d}: PDF não confere ({snome} ausente ou {len(tab)} projetos)")
             continue
-        return {"uf": uf, "mes": ler_mes(txt) or f"{a}-{m:02d}", "projetos": tab, "padroes_inferidos": inferidos, "sinduscon": snome,
-                "fonte": f"{snome} via portal oficial do CUB/m² da CBIC (cub.org.br). Confira os padrões no original, pois rótulos ausentes podem ser inferidos por preço", "url": url}
+        return {"uf": uf, "mes": ler_mes(txt) or f"{a}-{m:02d}", "projetos": tab, "padroes_inferidos": inferidos, "nao_identificados": leit.nao_identificados, "avisos": leit.avisos,
+                "sinduscon": snome, "fonte": f"{snome} via portal oficial do CUB/m² da CBIC (cub.org.br). Padrões lidos pelo rótulo ou pela coluna do boletim", "url": url}
     if competencia:
         if "ainda não foi publicado" in r2.text.lower():
             raise LookupError("A CBIC informa que o boletim ainda não foi publicado.")
@@ -182,6 +164,14 @@ async def _cbic(cli, uf: str, log, competencia=None) -> dict | None:
 
 async def buscar(uf: str, log, estado: dict) -> dict:
     import httpx
+    from app.cub_adaptadores import DIRETAS, oficial
+    if uf in DIRETAS:
+        try:
+            return await oficial(uf)
+        except (LookupError, httpx.HTTPError) as exc:
+            log(f"{uf}: índice oficial indisponível ({type(exc).__name__}).")
+            if uf not in CBIC_UFS:
+                raise
     f = FONTES.get(uf)
     async with httpx.AsyncClient(timeout=15.0, follow_redirects=True, headers={"User-Agent": "ObraMatchAvalia/1.0 (consulta mensal do CUB)"}) as cli:
         urls = []
@@ -235,13 +225,14 @@ async def buscar(uf: str, log, estado: dict) -> dict:
                 log(f"{u}: HTTP {r.status_code}")
                 continue
             txt = pdf_texto(r.content)
-            inferidos = []
-            tab = ler_tabela(txt, inferidos=inferidos)
+            from app.cub_adaptadores import interpretar_pdf
+            leit = interpretar_pdf(r.content, txt)
+            tab, inferidos = {k: leit.projetos[k] for k in PROJETOS if k in leit.projetos}, []
             if len(tab) >= 5:
                 m = re.search(r"/download/(\d+)/", u)
                 if m:
                     estado["pe_id"] = int(m.group(1))
-                return {"uf": uf, "mes": ler_mes(txt), "projetos": tab, "padroes_inferidos": inferidos, "fonte": f"{f['nome']}, boletim do CUB/m² (NBR 12.721). Confira os padrões no original, pois rótulos ausentes podem ser inferidos por preço", "url": u}
+                return {"uf": uf, "mes": ler_mes(txt), "projetos": tab, "padroes_inferidos": inferidos, "nao_identificados": leit.nao_identificados, "avisos": leit.avisos, "fonte": f"{f['nome']}, boletim do CUB/m² (NBR 12.721). Padrões lidos pelo rótulo ou pela coluna do boletim", "url": u}
             log(f"{u}: tabela não reconhecida ({len(tab)} projetos)")
     raise LookupError("tabela_nao_reconhecida")
 
@@ -368,7 +359,7 @@ async def _paggo(cli, uf: str, log) -> dict | None:
 
 # Série histórica auditada em 15/12/2026. Somente as células transcritas,
 # sem deduzir acabamento pela ordem de grandeza ou copiar os documentos.
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 
 router = APIRouter()
 _PE_URL = "https://www.sindusconpe.com.br/cub/download/{}/cubSemDeson"
@@ -405,6 +396,15 @@ def auditar_pdf(texto, pdf, uf, mes, entidade, url):
         raise ValueError("Regime divergente ou múltiplos regimes no mesmo PDF.")
     if not re.search(r"sem\s+desonera|n[aã]o\s+desonera|encargos\s+sociais\s+integrais", texto, re.I):
         raise ValueError("Não foi possível confirmar o regime sem desoneração no documento.")
+    if pdf[:4] == b"%PDF":
+        from app.cub_adaptadores import interpretar_pdf
+        leit = interpretar_pdf(pdf, texto)
+        if leit.projetos:
+            return dict(uf=uf, mes=mes, url=url, fonte=entidade, paginas=leit.paginas, projetos=leit.projetos,
+                        nao_identificados=leit.nao_identificados, avisos=leit.avisos,
+                        regime="Sem desoneração", sha256=hashlib.sha256(pdf).hexdigest(),
+                        obtido=datetime.now(timezone.utc).isoformat(),
+                        verificacao="Extração por rótulo ou coluna. Conferência humana pendente")
     paginas = {}
     projetos = {}
     for page, trecho in enumerate(texto.split("\f"), 1):
@@ -435,14 +435,28 @@ def auditar_pdf(texto, pdf, uf, mes, entidade, url):
 @router.get("/api/custos/cub/boletins")
 async def boletins(uf: str = "", competencia: str = ""):
     import httpx
+    from app.cub_adaptadores import REGISTRO, AdaptadorCBIC, oficial
     if not uf and not competencia:
-        return {"boletins": historico(), "consulta": sorted(CBIC_UFS | {"AL"})}
+        return {"boletins": historico(), "consulta": sorted(REGISTRO)}
     uf = uf.upper().strip()
     if not re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", competencia):
         raise HTTPException(422, "Use competência AAAA-MM.")
     for item in historico():
         if (item["uf"], item["mes"]) == (uf, competencia):
             return item
+    if uf in REGISTRO and not isinstance(REGISTRO[uf], AdaptadorCBIC):
+        try:
+            return await oficial(uf, competencia)
+        except LookupError as exc:
+            if uf not in CBIC_UFS:
+                raise HTTPException(404, str(exc)) from exc
+        except httpx.HTTPError as exc:
+            if uf not in CBIC_UFS:
+                raise HTTPException(503, "Fonte indisponível. O histórico foi preservado.") from exc
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        except Exception as exc:
+            raise HTTPException(502, "Não foi possível validar o boletim original.") from exc
     if uf not in CBIC_UFS:
         raise HTTPException(404, "Sem adaptador histórico para esta UF e competência.")
     try:
@@ -461,3 +475,36 @@ async def boletins(uf: str = "", competencia: str = ""):
         raise
     except Exception as exc:
         raise HTTPException(502, "Erro de leitura do boletim. Confira o original.") from exc
+
+@router.post("/api/custos/cub/boletins/pdf")
+async def conferir_anexo(request: Request, uf: str, competencia: str):
+    """Prévia de boletim informado pelo usuário. Não alimenta o cache oficial."""
+    import asyncio
+    from app.cub_adaptadores import FONTES_OFICIAIS, UFS
+    if uf not in UFS or not re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", competencia):
+        raise HTTPException(422, "UF ou competência inválida.")
+    if request.headers.get("content-type") != "application/pdf":
+        raise HTTPException(415, "Envie um PDF.")
+    dados = bytearray()
+    async for parte in request.stream():
+        if len(dados) + len(parte) > 4_000_000:
+            raise HTTPException(413, "Limite de 4 MB.")
+        dados.extend(parte)
+    if not dados.startswith(b"%PDF-"):
+        raise HTTPException(422, "O arquivo não é um PDF.")
+    def conferir():
+        original = bytes(dados)
+        texto = pdf_texto(original)
+        if not re.search(r"\bsinduscon\s*[-–/]?\s*" + uf + r"\b", texto, re.I):
+            raise ValueError("A identificação Sinduscon e UF não confere.")
+        if re.search(r"(?<!não )(?<!nao )\bdesonerad[oa]\b", texto, re.I):
+            raise ValueError("Regime desonerado ou ambíguo.")
+        pagina = FONTES_OFICIAIS.get(uf, "https://cbic.org.br/hubdedados/custo-construcao/")
+        return auditar_pdf(texto, original, uf, competencia,
+                           f"PDF do usuário · Sinduscon-{uf} · autoria não verificada", pagina)
+    try:
+        return await asyncio.to_thread(conferir)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)[:180]) from exc
+    except Exception as exc:
+        raise HTTPException(422, "Não foi possível validar este PDF. Confira o original.") from exc
