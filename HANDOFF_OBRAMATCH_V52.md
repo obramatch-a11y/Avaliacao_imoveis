@@ -36,3 +36,6 @@ ZIPs oficiais no branch `sinapi-dados` (releases bloqueadas para a sessão). App
 
 ## SINAPI automático · 16/12/2026
 Ponte Supabase em São Paulo ligada ao app (VALIDACAO_SINAPI.md). Ordem: CAIXA direto → ponte SP → cópia `sinapi-dados` → reserva. Coletor diário religado pela ponte. Pendente: validar em produção a consulta 2026-11 PE/SD/C e a primeira execução agendada. Mesma ponte pode atender CUB de AL e SE (403 nos sites) se for ampliada.
+
+## Incidente 16/12/2026 10:40–11:15 (Recife)
+Site fora do ar: com a ponte, a página oficial do SINAPI passou a chegar e a regex de `parse_catalogo` (quadrática) prendeu a CPU do Render (0,15 CPU) por mais de 30 min. Corrigido com leitura linear (`_links_zip`) e teste de regressão.
