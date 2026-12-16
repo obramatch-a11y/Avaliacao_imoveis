@@ -54,3 +54,11 @@ Sem dados inventados, sem preço ausente virando zero, sem evasão de bloqueios,
 Validado em produção (commit 8a0809e): SINAPI via transcrição oficial (4,9 s), CUB automático (25/27 UFs, aviso de competência), PNCP (/api/pncp/uso), guia do laboratório (/api/laboratorio/guia), evolutivo com memória de 10 etapas, 16 lições da Academia, Professor IA (/minhasduvidas, /planodeestudos), matriz normativa V01–V20, auditoria visual 21 módulos × 6 larguras (0 problemas). Workflows CUB, PNCP e espelho SINAPI executaram com sucesso no GitHub.
 Parcial: Academia (casos 10 em [~], horas não medidas), Professor IA com provedor real e login não testado.
 Bloqueado por terceiros: AL (Cloudflare em sinduscon.fiea.com.br; depende de autorização para relé em SP, que pode continuar bloqueado — hoje fica importação de PDF); TO (site só publica registros demonstrativos; vigia pronto).
+
+## 16/12/2026 · Continuidade V5.3
+
+- AL. A página oficial respondeu sem relé nesta sessão. O índice também reconhece julho, agosto e setembro sem ano no nome. Onze boletins na reserva, janeiro a novembro de 2026, conferidos pelo R8-N da página 4 via pdftotext. Janeiro CSL16-N e agosto R8-A foram omitidos por grafia ambígua no original. Cobertura do arquivo de contingência de 26 UFs, distinta da coleta recorrente. A rota /api/custos/cub entrega a reserva identificada e tenta atualizar AL em segundo plano.
+- TO. A página apresentou somente demonstrativos. Vigia preservado.
+- Professor. Agora são duas aulas por módulo, 32 no total. A segunda inclui simulação, Excel, interpretação, correção e recuperação. Cronômetro voluntário por aula no caderno cifrado. Usar Parar e salvar antes de sair. Não extrapolar tempo individual para a duração do curso. Ainda faltam piloto, revisão técnica e pedagógica e validação autenticada com o provedor.
+- Escritório virtual. Anexos gráficos ligados às quatro variantes de cada um dos dez casos, com roteiro de revisão. Croqui esquemático no terreno. Parecer livre exige avaliação humana.
+- Testes locais. 679 Python aprovados e 5 ignorados. Node 110 aprovados e 1 ignorado. Consultar o SHA publicado em /versao antes de atribuir evidências à produção.

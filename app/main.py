@@ -915,6 +915,13 @@ async def api_custos_cub(uf: str = "", projeto: str = "", competencia: str = "")
     # 1º: boletim oficial já coletado pelo robô diário (resposta imediata, sem consultar sites agora)
     from app import cub_dados
     pronto = await cub_dados.obter(uf, competencia)
+    if uf == "AL" and pronto and pronto.get("arquivo_historico"):
+        if not competencia:
+            c = _CACHE_CUB.get(uf)
+            if c and c[1].get("mes", "") > pronto["mes"]:
+                return selecionar(c[1])
+            _agendar_complemento(uf, pronto["mes"])
+        return selecionar(pronto)
     if pronto and pronto.get("coletado_automaticamente"):
         if not competencia:
             c = _CACHE_CUB.get(uf)

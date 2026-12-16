@@ -130,7 +130,12 @@ def test_log_custos_registra_falha_cub(monkeypatch):
 
     monkeypatch.setattr(main.httpx, "AsyncClient", C)
     cl = TestClient(main.app)
-    assert cl.get("/api/custos/cub?uf=AL").status_code == 503
+    # AL tem reserva oficial. TO ainda não tem boletim.
+    from app import cub_dados
+    monkeypatch.setitem(cub_dados._cache, "dados", None)
+    assert cl.get("/api/custos/cub?uf=TO").status_code == 503
+    al = cl.get("/api/custos/cub?uf=AL&competencia=2026-11").json()
+    assert al["arquivo_historico"] and al["projetos"]["R8-N"] == 2043.76
     reg = cl.get("/api/custos/log").json()["registros"]
     assert reg[0]["fonte"] == "CUB" and reg[0]["ok"] is False
 

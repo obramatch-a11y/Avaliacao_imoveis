@@ -4,7 +4,7 @@
  "horas_aferidas": 0,
  "horas_revisadas": 0,
  "modulos_completos": 0,
- "escopo": "Incremento V5, sem atribuir horas ao acervo anterior. As estimativas de planejamento não correspondem a duração aferida. 16/12/2026: uma aula completa (10 elementos do método, simulação, prova com nota > 7 e recuperação) em cada um dos 16 módulos. Demais aulas de cada módulo seguem pendentes; carga horária ainda não aferida.",
+ "escopo": "Duas aulas por módulo. Tempo individual voluntário no caderno do Professor. Carga total ainda requer aferição com turma piloto.",
  "modulos": [
   {
    "modulo": "M01",
@@ -17,6 +17,13 @@
      "titulo": "Data-base: atualizar um preço não é avaliar de novo",
      "arquivo": "static/licoes-v5/m01.mjs",
      "teste": "tests/professor.test.cjs"
+    },
+    {
+     "unidade": "01",
+     "aula": "02",
+     "titulo": "Variação entre duas datas",
+     "arquivo": "static/licoes-v5/aplicacoes.mjs",
+     "teste": "tests/aplicacoes.test.cjs"
     }
    ]
   },
@@ -31,6 +38,13 @@
      "titulo": "Quantos dados o grau de fundamentação exige?",
      "arquivo": "static/licoes-v5/m02.mjs",
      "teste": "tests/professor.test.cjs"
+    },
+    {
+     "unidade": "01",
+     "aula": "02",
+     "titulo": "Inventário de evidências",
+     "arquivo": "static/licoes-v5/aplicacoes.mjs",
+     "teste": "tests/aplicacoes.test.cjs"
     }
    ]
   },
@@ -45,6 +59,13 @@
      "titulo": "Preço unitário e o anúncio repetido",
      "arquivo": "static/licoes-v5/m03.mjs",
      "teste": "tests/professor.test.cjs"
+    },
+    {
+     "unidade": "01",
+     "aula": "02",
+     "titulo": "Desconto observado",
+     "arquivo": "static/licoes-v5/aplicacoes.mjs",
+     "teste": "tests/aplicacoes.test.cjs"
     }
    ]
   },
@@ -59,6 +80,13 @@
      "titulo": "Área de um ambiente irregular medido em campo",
      "arquivo": "static/licoes-v5/m04.mjs",
      "teste": "tests/professor.test.cjs"
+    },
+    {
+     "unidade": "01",
+     "aula": "02",
+     "titulo": "Área inacessível",
+     "arquivo": "static/licoes-v5/aplicacoes.mjs",
+     "teste": "tests/aplicacoes.test.cjs"
     }
    ]
   },
@@ -73,6 +101,13 @@
      "titulo": "Quartis e valores extremos",
      "arquivo": "static/licoes-v5/m05.mjs",
      "teste": "tests/professor.test.cjs"
+    },
+    {
+     "unidade": "01",
+     "aula": "02",
+     "titulo": "Dispersão relativa",
+     "arquivo": "static/licoes-v5/aplicacoes.mjs",
+     "teste": "tests/aplicacoes.test.cjs"
     }
    ]
   },
@@ -107,6 +142,13 @@
      "revisao_pedagogica": "pendente",
      "revisao_tecnica": "pendente",
      "publicacao": "aguardando homologação"
+    },
+    {
+     "unidade": "01",
+     "aula": "02",
+     "titulo": "Erro padrão da média",
+     "arquivo": "static/licoes-v5/aplicacoes.mjs",
+     "teste": "tests/aplicacoes.test.cjs"
     }
    ]
   },
@@ -121,6 +163,13 @@
      "titulo": "Elasticidade num modelo log-log",
      "arquivo": "static/licoes-v5/m07.mjs",
      "teste": "tests/professor.test.cjs"
+    },
+    {
+     "unidade": "01",
+     "aula": "02",
+     "titulo": "Efeito marginal",
+     "arquivo": "static/licoes-v5/aplicacoes.mjs",
+     "teste": "tests/aplicacoes.test.cjs"
     }
    ]
   },
@@ -135,6 +184,13 @@
      "titulo": "Distância de Cook de uma amostra",
      "arquivo": "static/licoes-v5/m08.mjs",
      "teste": "tests/professor.test.cjs"
+    },
+    {
+     "unidade": "01",
+     "aula": "02",
+     "titulo": "Erro fora da amostra",
+     "arquivo": "static/licoes-v5/aplicacoes.mjs",
+     "teste": "tests/aplicacoes.test.cjs"
     }
    ]
   },
@@ -149,6 +205,13 @@
      "titulo": "Homogeneização por fatores",
      "arquivo": "static/licoes-v5/m09.mjs",
      "teste": "tests/professor.test.cjs"
+    },
+    {
+     "unidade": "01",
+     "aula": "02",
+     "titulo": "Homogeneização conjunta",
+     "arquivo": "static/licoes-v5/aplicacoes.mjs",
+     "teste": "tests/aplicacoes.test.cjs"
     }
    ]
   },
@@ -183,6 +246,13 @@
      "revisao_pedagogica": "pendente",
      "revisao_tecnica": "pendente",
      "publicacao": "aguardando homologação"
+    },
+    {
+     "unidade": "01",
+     "aula": "02",
+     "titulo": "Sensibilidade ao FC",
+     "arquivo": "static/licoes-v5/aplicacoes.mjs",
+     "teste": "tests/aplicacoes.test.cjs"
     }
    ]
   },
@@ -197,6 +267,13 @@
      "titulo": "Valor pela capitalização da renda líquida",
      "arquivo": "static/licoes-v5/m11.mjs",
      "teste": "tests/professor.test.cjs"
+    },
+    {
+     "unidade": "01",
+     "aula": "02",
+     "titulo": "Vacância",
+     "arquivo": "static/licoes-v5/aplicacoes.mjs",
+     "teste": "tests/aplicacoes.test.cjs"
     }
    ]
   },
@@ -211,6 +288,13 @@
      "titulo": "Priorização de anomalias pela matriz GUT",
      "arquivo": "static/licoes-v5/m12.mjs",
      "teste": "tests/professor.test.cjs"
+    },
+    {
+     "unidade": "01",
+     "aula": "02",
+     "titulo": "Extensão das manchas",
+     "arquivo": "static/licoes-v5/aplicacoes.mjs",
+     "teste": "tests/aplicacoes.test.cjs"
     }
    ]
   },
@@ -225,6 +309,13 @@
      "titulo": "Custo de reparo para responder a um quesito",
      "arquivo": "static/licoes-v5/m13.mjs",
      "teste": "tests/professor.test.cjs"
+    },
+    {
+     "unidade": "01",
+     "aula": "02",
+     "titulo": "Reparo localizado",
+     "arquivo": "static/licoes-v5/aplicacoes.mjs",
+     "teste": "tests/aplicacoes.test.cjs"
     }
    ]
   },
@@ -259,6 +350,13 @@
      "revisao_pedagogica": "pendente",
      "revisao_tecnica": "pendente",
      "publicacao": "aguardando homologação"
+    },
+    {
+     "unidade": "01",
+     "aula": "02",
+     "titulo": "Consumo do insumo",
+     "arquivo": "static/licoes-v5/aplicacoes.mjs",
+     "teste": "tests/aplicacoes.test.cjs"
     }
    ]
   },
@@ -273,6 +371,13 @@
      "titulo": "Grau de precisão pela amplitude do intervalo",
      "arquivo": "static/licoes-v5/m15.mjs",
      "teste": "tests/professor.test.cjs"
+    },
+    {
+     "unidade": "01",
+     "aula": "02",
+     "titulo": "Largura do intervalo",
+     "arquivo": "static/licoes-v5/aplicacoes.mjs",
+     "teste": "tests/aplicacoes.test.cjs"
     }
    ]
   },
@@ -287,6 +392,13 @@
      "titulo": "Do diagnóstico ao valor, sem desconto em dobro",
      "arquivo": "static/licoes-v5/m16.mjs",
      "teste": "tests/professor.test.cjs"
+    },
+    {
+     "unidade": "01",
+     "aula": "02",
+     "titulo": "Conciliação de custos",
+     "arquivo": "static/licoes-v5/aplicacoes.mjs",
+     "teste": "tests/aplicacoes.test.cjs"
     }
    ]
   }
