@@ -21,7 +21,7 @@ import httpx
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response, JSONResponse
 from lxml import etree as ET
-from app import sinapi_reserva
+from app import sinapi_espelho, sinapi_reserva
 
 router = APIRouter(prefix="/api/custos/caixa")
 sinapi = APIRouter(prefix="/api/sinapi")
@@ -440,6 +440,14 @@ async def download(month):
     achado = await resolver(month, log)
     if not achado:
         if any(e["motivo"] in {"http_401", "http_403", "erro_rede", "http_503"} for e in log):
+            espelho = await sinapi_espelho.ler(month, _transport)
+            if espelho:
+                dados, e = espelho
+                _meta[month] = dict(url=e.get("url_oficial") or url(month), origem="espelho_oficial",
+                                    retificacao=e.get("retificacao", 0), publicado=None)
+                _cache.clear()
+                _cache[month] = (now, dados, e.get("obtido"))
+                return _cache[month][1:]
             reserva = await asyncio.to_thread(sinapi_reserva.ler, month)
             if reserva:
                 _meta[month] = dict(url=url(month), origem="reserva_verificada", retificacao=0)
@@ -498,6 +506,12 @@ async def ultima():
                         origem=achado["origem"], publicado=achado.get("publicado"), tentativas=len(log),
                         pico_rss_mb=_pico_rss_mb())
     if any(e["motivo"] in {"http_401", "http_403"} and e["modo"] != "texto" for e in log):
+        recentes = [e for e in await sinapi_espelho.manifesto(_transport) if e["competencia"] in meses]
+        if recentes:
+            e = max(reversed(recentes), key=lambda x: x["competencia"])  # reversed: vale a última versão coletada
+            return dict(competencia=e["competencia"], url=e.get("url_oficial"), retificacao=e.get("retificacao", 0),
+                        origem="espelho_oficial", publicado=None, obtido=e.get("obtido"), tentativas=len(log),
+                        pico_rss_mb=_pico_rss_mb())
         raise falha(meses[0], log)
     raise HTTPException(404, f"Nenhuma das competências {meses[-1]} a {meses[0]} foi localizada no portal "
                              f"da CAIXA ({len(log)} tentativas). Use o upload manual: {PAGINA_OFICIAL}",
@@ -610,6 +624,8 @@ async def api(request: Request, competencia: str, uf: str, regime: str, tipo: st
                     pass  # O envio ainda pode ser lido sem cache no servidor.
             if info.get("origem") == "reserva_verificada":
                 etag = etag[:-1] + '-reserva"'
+            elif info.get("origem") == "espelho_oficial":
+                etag = etag[:-1] + '-espelho"'
             if request.headers.get("if-none-match") == etag:
                 return Response(status_code=304, headers={"ETag":etag})
             def run():

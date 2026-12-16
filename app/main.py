@@ -893,6 +893,10 @@ async def api_custos_cub(uf: str = "", projeto: str = "", competencia: str = "")
         _log_custos("CUB", uf, False, type(e).__name__ + ": " + str(e)[:200])
     if c:
         return selecionar({**c[1], "desatualizado": True})
+    from app import cub_arquivo
+    guardado = cub_arquivo.obter(uf)
+    if guardado:
+        return selecionar(guardado)
     return JSONResponse({"erro": f"Não consegui o CUB de {uf}: {motivo}. Tente de novo mais tarde.", "motivo": motivo}, status_code=503)
 
 

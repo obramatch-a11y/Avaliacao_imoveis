@@ -1,0 +1,45 @@
+name: Espelhar SINAPI oficial
+on:
+  schedule:
+    - cron: '41 17 * * *'
+  workflow_dispatch:
+  push:
+    branches: ['main']
+    paths: ['.github/workflows/espelhar-sinapi.yml', 'scripts/espelhar_sinapi.py']
+concurrency:
+  group: espelhar-sinapi
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  espelho:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - name: Manifesto anterior
+        run: |
+          mkdir espelho
+          if gh release view sinapi-espelho >/dev/null 2>&1; then
+            # Falha aqui interrompe o fluxo: sem o manifesto anterior o histórico seria sobrescrito.
+            gh release download sinapi-espelho -p manifesto.json -D espelho
+          else
+            gh release create sinapi-espelho --latest=false --title "Espelho SINAPI (arquivos oficiais da CAIXA)" \
+              --notes "Cópias sem alteração dos ZIPs mensais publicados pela CAIXA. Fonte: CAIXA · SINAPI. SHA-256, endereço original e data de coleta em manifesto.json. Confira retificações no portal oficial."
+          fi
+      - name: Coletar e validar
+        run: python -m scripts.espelhar_sinapi espelho
+      - name: Publicar (ZIPs antes do manifesto, sem sobrescrever ZIP)
+        run: |
+          atuais=$(gh release view sinapi-espelho --json assets -q '.assets[].name')
+          for z in espelho/*.zip; do
+            [ -e "$z" ] || continue
+            grep -qxF "$(basename "$z")" <<<"$atuais" || gh release upload sinapi-espelho "$z"
+          done
+          gh release upload sinapi-espelho espelho/manifesto.json --clobber

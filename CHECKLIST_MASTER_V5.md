@@ -57,3 +57,9 @@
 ## 15/12/2026 · Tela do custo a partir do CUB
 - Evolutivo ganhou o bloco 'Montar o custo por m² a partir do CUB' (NBR 14653-2, 8.3.1.1.3): calcula, mostra a memória e leva o valor para a benfeitoria escolhida, marcando base CUB, parcelas incluídas (só se alguma parcela foi informada) e anexando a memória à justificativa. Com só o CUB, alerta que os itens do 8.3.5 continuam faltando.
 - e2e tests/e2e/evolutivo_cub_formula.py (320/390/1366 px) sem falhas; evolutivo_12721.py e evolutivo_v51.py seguem sem falhas.
+
+## V5.2 · 15/12/2026 (PR 5, aguardando aprovação)
+|Item|Situação|Evidência|Pendente|
+|---|---|---|---|
+|SINAPI: espelho do ZIP oficial|[T]|tests/test_sinapi_espelho.py, coletor executado localmente (09 a 11/2026)|Publicar, confirmar executor do GitHub e testar em produção|
+|CUB: arquivo histórico|[T]|app/cub_arquivo.json, tests/test_cub_arquivo.py|6 UFs; faltam as demais. Publicar|
