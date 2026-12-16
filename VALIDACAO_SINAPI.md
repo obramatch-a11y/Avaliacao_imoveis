@@ -103,3 +103,15 @@ Os três enviados passam pelo POST manual (200, hash conferido) e um ZIP de agos
 Na versão cec7902 o Render recebeu 403 da CAIXA para a página, o catálogo e os quatro candidatos. O aplicativo interpretava indevidamente a restrição como competência não encontrada. A resposta da consulta passa a ser 503 com orientação de importação quando há restrição sem reserva conferida.
 
 O ZIP de 2026-11 foi baixado da URL oficial indicada em evidencias/sinapi-2026-11.json e conferido pelo SHA-256. A imagem Docker tenta obtê-lo durante a construção. Arquivos divergentes são descartados. A contingência também pode ser preenchida por importação manual do mesmo ZIP com hash idêntico. A cópia temporária dura apenas durante o processo. A consulta normal prioriza a fonte remota e informa quando precisou usar a reserva. Nunca usar a reserva de um mês para outro. A assinatura comprova igualdade dos bytes com o exemplar conferido e não garante ausência de retificações posteriores. Revisar o hash após publicação ou retificação.
+
+## Espelho do arquivo oficial · 15/12/2026 (em branch, não publicado)
+
+**Medido em produção** (commit 3b409df, `/api/custos/caixa/diagnostico?competencia=2026-11`): 403 na página, no índice e nos quatro nomes do ZIP. O Render é recusado. Não há tentativa de contornar o bloqueio.
+
+**Proposta.** `.github/workflows/espelhar-sinapi.yml` roda uma vez por dia, baixa os últimos 6 meses, valida com o leitor do app e anexa o ZIP sem alteração à release `sinapi-espelho`, com SHA-256, URL oficial e data de coleta em `manifesto.json`. ZIP não é sobrescrito; retificação gera novo arquivo e nova entrada. O app consulta o espelho só quando a CAIXA recusa e identifica `origem=espelho_oficial`.
+
+**Ensaio local.** 2026-09, 10 e 11 coletados (PE/SD: 10.599, 10.710 e 10.757 composições). 2026-07 e 08 ficaram no auto-302 intermitente.
+
+**Redistribuição.** O livro SINAPI Metodologias e Conceitos (CAIXA) permite reproduzir dados e informações da publicação citando a fonte. Não foi localizada licença específica para os ZIPs mensais.
+
+**Pendente.** Aprovação para publicar, confirmar que o executor do GitHub é atendido pela CAIXA e conferir a consulta em produção.
