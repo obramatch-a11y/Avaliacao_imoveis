@@ -1,0 +1,38 @@
+{
+ "versao": 1,
+ "arquivos": [
+  {
+   "competencia": "2026-11",
+   "sha256": "a0cc876c6a202f5fa7d8ab9e0ab4aaaa0b3efe54fc74242ce0389eacaf4969c5",
+   "bytes": 16136822,
+   "arquivo": "SINAPI-2026-11-a0cc876c6a20.zip",
+   "url_oficial": "https://www.caixa.gov.br/Downloads/sinapi-relatorios-mensais/SINAPI-2026-11-formato-xlsx.zip",
+   "retificacao": 0,
+   "composicoes_pe_sd": 10757,
+   "obtido": "2026-12-16T00:42:50+00:00",
+   "fonte": "CAIXA · SINAPI"
+  },
+  {
+   "competencia": "2026-10",
+   "sha256": "2e99cde7594353af311963d93c6defcc89bbd62de64d8282c2335c5e9a7c66d4",
+   "bytes": 16083991,
+   "arquivo": "SINAPI-2026-10-2e99cde75943.zip",
+   "url_oficial": "https://www.caixa.gov.br/Downloads/sinapi-relatorios-mensais/SINAPI-2026-10-formato-xlsx.zip",
+   "retificacao": 0,
+   "composicoes_pe_sd": 10710,
+   "obtido": "2026-12-16T00:42:53+00:00",
+   "fonte": "CAIXA · SINAPI"
+  },
+  {
+   "competencia": "2026-09",
+   "sha256": "feef29cd107f4bdde9bc10ba03d71eb4d8b6b2e0e95fe9020c4fe72aabe2a04c",
+   "bytes": 15883244,
+   "arquivo": "SINAPI-2026-09-feef29cd107f.zip",
+   "url_oficial": "https://www.caixa.gov.br/Downloads/sinapi-relatorios-mensais/SINAPI-2026-09-formato-xlsx.zip",
+   "retificacao": 0,
+   "composicoes_pe_sd": 10599,
+   "obtido": "2026-12-16T00:42:59+00:00",
+   "fonte": "CAIXA · SINAPI"
+  }
+ ]
+}
