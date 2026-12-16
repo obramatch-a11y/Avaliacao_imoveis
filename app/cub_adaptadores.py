@@ -723,6 +723,10 @@ FONTES_OFICIAIS.update({
     "MG": "https://sinduscon-mg.org.br/cub/tabela-do-cub/",
     "ES": "https://www.sinduscon-es.com.br/v2/cgi-bin-mobile/cub_pdf.asp?menu2=27",
     "RO": "https://sindusconro.com.br/home/?page_id=378",
+    "RS": "https://sinduscon-rs.com.br/produtos/pesquisas-e-indices/cub-rs",
+    "MS": "https://sindusconms.com.br/cub/",
+    # TO: a página oficial existe, mas em 12/2026 só exibe "registro demonstrativo"; não há adaptador.
+    "TO": "https://sinduscon-to.org.br/cub",
 })
 # Fonte nacional de apoio, que republica as tabelas dos Sinduscons: CBIC (cub.org.br).
 
@@ -821,8 +825,10 @@ class AdaptadorPE(AdaptadorCUB):
 DIRETAS = {
     "PB": "Sinduscon-João Pessoa", "DF": "Sinduscon-DF", "RJ": "Sinduscon-Rio",
     "AL": "Sinduscon-AL", "AP": "Sinduscon-AP", "RO": "Sinduscon-RO",
-    "ES": "Sinduscon-ES", "SE": "Sinduscon-SE",
+    "ES": "Sinduscon-ES", "SE": "Sinduscon-SE", "RS": "Sinduscon-RS", "MS": "Sinduscon-MS",
 }
+# Como a entidade aparece impressa no boletim, quando não é o nome padrão.
+MARCA_ENTIDADE = {"RS": "sinduscon/rs", "MS": "sindusconms.com.br"}
 
 
 def links_estaduais(uf, html):
@@ -839,6 +845,9 @@ def links_estaduais(uf, html):
             continue
         url = urljoin(base, tag["href"])
         parsed = urlsplit(url)
+        if uf == "MS" and parsed.scheme == "http" and parsed.netloc == urlsplit(base).netloc:
+            url = "https" + url[4:]
+            parsed = urlsplit(url)
         if parsed.scheme != "https" or parsed.netloc != urlsplit(base).netloc:
             continue
         nome = unicodedata_ascii(unquote(parsed.path.split("/")[-1])).lower()
@@ -850,6 +859,16 @@ def links_estaduais(uf, html):
                 links.setdefault(f"{ano}-{int(m[1]):02}", url)
             continue
         if not nome.endswith(".pdf"):
+            continue
+        if uf == "MS":
+            # 11-NOV-NBR_12721_2006.pdf em /uploads/AAAA/MM/: o ano vem da pasta (publicação no mês seguinte).
+            m = re.fullmatch(r"(0[1-9]|1[0-2])-[a-z]+-nbr_12721_2006(?:-\d)?\.pdf", nome)
+            pasta = re.search(r"/uploads/(20\d\d)/(0[1-9]|1[0-2])/", parsed.path)
+            if m and pasta:
+                mes, ano = int(m[1]), int(pasta[1])
+                if mes >= int(pasta[2]):
+                    ano -= 1
+                links.setdefault(f"{ano}-{mes:02}", url)
             continue
         if uf == "PB":
             m = re.match(r"(20\d\d)-(0[1-9]|1[0-2])-tabela-cub", nome)
@@ -864,7 +883,7 @@ def links_estaduais(uf, html):
             if "onerado" not in nome:
                 continue
             nome += " " + unicodedata_ascii(texto).lower()
-        if not re.search({"AL": "normal", "ES": "tabela.*cbic", "RJ": "custos-unitarios",
+        if not re.search({"RS": r"^precos?-e-custos", "AL": "normal", "ES": "tabela.*cbic", "RJ": "custos-unitarios",
                           "DF": "cub.*normal", "AP": "onerado", "SE": "normal"}[uf], nome):
             continue
         for i, mes in enumerate(_MES_PT, 1):
@@ -899,6 +918,81 @@ def totais_es(layout):
                     leitura.projetos[cod] = numero(v)
                     leitura.paginas[cod] = 1
             labels, padrao = [], None
+    return leitura
+
+
+_RS_COD = r"(?:(R ?1|PP ?4|R ?8|R ?16|CAL ?8|CSL ?8|CSL ?16)-([BNA])|(PIS|RP1Q|GI))"
+
+
+def totais_rs(texto):
+    """Sinduscon-RS: tabela da página 1 (código com padrão, ex. "R 8-N") conferida com a composição da página 2,
+    em que custo = materiais + mão de obra + despesas administrativas + equipamentos (tolerância de R$ 0,02)."""
+    leitura = Leitura()
+    tabela, composicao = {}, {}
+    for linha in texto.splitlines():
+        linha = " ".join(linha.split())
+        m = re.search(_RS_COD + r" (\d{1,2}\.\d{3},\d{2,3})((?: \d{1,3}(?:\.\d{3})*,\d{2}){4})?", linha)
+        if not m:
+            continue
+        cod = canon(m[1]) + "-" + m[2] if m[1] else m[3]
+        valor = numero(m[4])
+        if m[5]:
+            partes = [numero(x) for x in m[5].split()]
+            if abs(sum(partes) - valor) > 0.02:
+                raise ValueError(f"CUB-RS {cod}: composição ({sum(partes):.2f}) não fecha com o custo ({valor:.2f}).")
+            composicao.setdefault(cod, round(valor, 2))
+        else:
+            tabela.setdefault(cod, valor)
+    for cod, valor in tabela.items():
+        base = cod.split("-")[0]
+        if base not in VALIDOS or ("-" in cod and cod[-1] not in VALIDOS[base]):
+            raise ValueError("Projeto incompatível no CUB-RS.")
+        if cod in composicao and abs(composicao[cod] - valor) > 0.005:
+            raise ValueError(f"CUB-RS {cod}: tabela e composição divergem.")
+        leitura.projetos[cod] = valor
+        leitura.paginas[cod] = 1
+    faltam = [c for c in tabela if c not in composicao]
+    if faltam:
+        leitura.avisos.append("Sem conferência pela composição: " + ", ".join(sorted(faltam)))
+    return leitura
+
+
+def totais_ms(layout):
+    """Sinduscon-MS: colunas lado a lado (PADRÃO BAIXO | NORMAL | ALTO). Cada valor vai para o cabeçalho mais próximo
+    pela posição do texto, nunca pela ordem. Confere R8-N com a linha "CUB/M² - R8-N = R$ ..." e com a soma da composição."""
+    leitura = Leitura()
+    cabecalho = None
+    grupo = re.compile(r"(R-1|PP-4|R-8|R-16|PIS|CAL - 8|CSL - 8|CSL - 16|RP1Q|GI)\s+(\d{1,2}\.\d{3},\d{2})\s+-?\d+,\d+%")
+    for linha in layout.splitlines():
+        if re.search(r"PADR[ÃA]O\s+(BAIXO|NORMAL|ALTO)", linha):
+            cabecalho = [(m.start(), COLUNAS[m[1]]) for m in re.finditer(r"PADR[ÃA]O\s+(BAIXO|NORMAL|ALTO)", linha)]
+            continue
+        if re.search(r"GALP[ÃA]O|SIGLAS", linha):
+            cabecalho = None
+        for m in grupo.finditer(linha):
+            lab = canon(m[1])
+            if VALIDOS.get(lab):
+                if not cabecalho:
+                    raise ValueError(f"CUB-MS {lab}: sem cabeçalho de padrão.")
+                padrao = min(cabecalho, key=lambda h: abs(h[0] - m.start()))[1]
+                if padrao not in VALIDOS[lab]:
+                    raise ValueError(f"CUB-MS {lab}: padrão {padrao} inexistente.")
+                cod = lab + "-" + padrao
+            elif lab in VALIDOS:
+                cod = lab
+            else:
+                continue
+            if cod in leitura.projetos:
+                raise ValueError("Projeto duplicado no CUB-MS.")
+            leitura.projetos[cod] = numero(m[2])
+            leitura.paginas[cod] = 1
+    plano = " ".join(layout.split())
+    destaque = re.search(r"R8-N = R\$ (\d{1,2}\.\d{3},\d{2})", plano)
+    if not destaque or numero(destaque[1]) != leitura.projetos.get("R8-N"):
+        raise ValueError("CUB-MS: R8-N da tabela difere do destaque.")
+    partes = [numero(x) for x in re.findall(r"(?:Mão de obra \(encargos [\d,]+ %\)|Material|Despesas Administrativas|Equipamentos)\s+[\d,]+%\s+(\d{1,3}(?:\.\d{3})*,\d{2})", plano)]
+    if len(partes) != 4 or abs(sum(partes) - leitura.projetos["R8-N"]) > 0.02:
+        raise ValueError("CUB-MS: composição do R8-N não fecha.")
     return leitura
 
 
@@ -985,9 +1079,14 @@ class Estadual(AdaptadorCUB):
             raise ValueError("Competência ou identificação do CUB divergente.")
         if re.search(r"com\s+desonera|\bdesonerad[oa]\b", t, re.I):
             raise ValueError("Regime divergente ou ambíguo.")
-        if self.uf != "ES" and self.entidade.lower() not in t.lower():
+        marca = MARCA_ENTIDADE.get(self.uf, self.entidade).lower()
+        if self.uf != "ES" and marca not in t.lower().replace(" ", ""):
             raise ValueError("Entidade divergente no documento.")
-        if self.uf == "SE":
+        if self.uf == "RS":
+            leitura = totais_rs(t)
+        elif self.uf == "MS":
+            leitura = totais_ms(PdfReader(io.BytesIO(dados)).pages[0].extract_text(extraction_mode="layout"))
+        elif self.uf == "SE":
             layout = PdfReader(io.BytesIO(dados)).pages[0].extract_text(extraction_mode="layout")
             leitura = totais_se(layout)
         elif self.uf in {"ES", "AP", "RO", "AL"}:
