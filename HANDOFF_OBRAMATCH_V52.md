@@ -27,3 +27,6 @@ CAIXA (SINAPI) e Sinduscons de BA, CE, GO, PE, PR e SP.
 
 ## Próxima ação
 Confirmar o deploy e anexar os arquivos à release.
+
+## Atualização 16/12/2026
+PR #6 integrado (2d64cd4). Arquivo CUB ampliado para 22 UFs (VALIDACAO_CUB.md); faltam AL, SE, MS, RS, TO. Produção seguia em 3b409df: o Render não está publicando os merges sozinho.

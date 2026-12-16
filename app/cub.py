@@ -468,13 +468,19 @@ async def boletins(uf: str = "", competencia: str = ""):
         async with httpx.AsyncClient(timeout=15.0, follow_redirects=False) as cli:
             result = await _cbic(cli, uf, lambda _: None, competencia=competencia)
         if not result:
+            if guardado := cub_arquivo.obter(uf, competencia):
+                return guardado
             raise HTTPException(502, "O formulário da CBIC não foi reconhecido.")
         return result
     except LookupError as exc:
+        if guardado := cub_arquivo.obter(uf, competencia):
+            return guardado
         raise HTTPException(404, str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     except httpx.HTTPError as exc:
+        if guardado := cub_arquivo.obter(uf, competencia):
+            return guardado
         raise HTTPException(503, "Falha de conexão com a CBIC. O histórico salvo permanece disponível.") from exc
     except HTTPException:
         raise
