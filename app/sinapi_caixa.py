@@ -232,6 +232,24 @@ def url_permitida(address):
             and p.path.lower().endswith(".zip"))
 
 
+_DELIMITA = set("\"' \t\r\n<>()=")
+
+
+def _links_zip(texto, limite=400):
+    """Trechos que terminam em .zip, lidos de trás para frente a partir de cada '.zip'.
+
+    Tempo linear: a regex anterior ([^...]+?\\.zip) era quadrática e travou a CPU do Render em páginas grandes."""
+    baixo = texto.lower()
+    pos = baixo.find(".zip")
+    while pos != -1:
+        ini = pos
+        while ini > 0 and pos - ini < limite and texto[ini - 1] not in _DELIMITA:
+            ini -= 1
+        if ini < pos and (ini == 0 or texto[ini - 1] in _DELIMITA):
+            yield texto[ini:pos + 4]
+        pos = baixo.find(".zip", pos + 4)
+
+
 def parse_catalogo(texto, base=PAGINA_OFICIAL):
     """Extrai links .zip do SINAPI de HTML ou JSON. Devolve {competencia: [entradas]}, sem acessar a rede.
 
@@ -250,8 +268,8 @@ def parse_catalogo(texto, base=PAGINA_OFICIAL):
                 modificados[urljoin(base, str(it["FileRef"]))] = str(it["Modified"])
     texto = html.unescape(texto).replace("\\/", "/").replace("\\u002f", "/")
     saida, vistos = {}, set()
-    for m in re.finditer(r"""[^"'\s<>()=]+?\.zip""", texto, re.I):
-        address = urljoin(base, m[0])
+    for link in _links_zip(texto):
+        address = urljoin(base, link)
         if address in vistos or not url_permitida(address):
             continue
         nome = PurePosixPath(unquote(urlparse(address).path)).name

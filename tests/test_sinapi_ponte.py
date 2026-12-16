@@ -59,3 +59,13 @@ def test_outros_hosts_nao_passam_pela_ponte(monkeypatch):
     monkeypatch.setattr(sc, "_transport", rede(chamadas=chamadas))
     asyncio.run(sc.tentar("https://exemplo.com/a.zip", "zip"))
     assert chamadas == ["exemplo.com"]
+
+
+def test_catalogo_grande_e_linear():
+    """A regex antiga levava minutos numa página assim e travou o Render (16/12/2026)."""
+    import time
+    texto = "x" * 400_000 + ' href="/Downloads/sinapi-relatorios-mensais/SINAPI-2026-11-formato-xlsx.zip" ' + "a.b" * 300_000
+    inicio = time.monotonic()
+    saida = sc.parse_catalogo(texto)
+    assert time.monotonic() - inicio < 1
+    assert saida["2026-11"][0]["nome"] == "SINAPI-2026-11-formato-xlsx.zip"
