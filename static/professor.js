@@ -2,21 +2,37 @@
   "use strict";
   const lessons = {
     m01: "M01 · Data-base",
+    m01b: "M01 · Variação entre duas datas",
     m02: "M02 · Amostra mínima",
+    m02b: "M02 · Inventário de evidências",
     m03: "M03 · Pesquisa",
+    m03b: "M03 · Desconto observado",
     m04: "M04 · Vistoria",
+    m04b: "M04 · Área inacessível",
     m05: "M05 · Descritiva",
+    m05b: "M05 · Dispersão relativa",
     m06: "M06 · Intervalos",
+    m06b: "M06 · Erro padrão da média",
     m07: "M07 · Elasticidade",
+    m07b: "M07 · Efeito marginal",
     m08: "M08 · Influência",
+    m08b: "M08 · Erro fora da amostra",
     m09: "M09 · Fatores",
+    m09b: "M09 · Homogeneização conjunta",
     m10: "M10 · Reedição",
+    m10b: "M10 · Sensibilidade ao FC",
     m11: "M11 · Renda",
+    m11b: "M11 · Vacância",
     m12: "M12 · Prioridades",
+    m12b: "M12 · Extensão das manchas",
     m13: "M13 · Reparo",
+    m13b: "M13 · Reparo localizado",
     m14: "M14 · Composições",
+    m14b: "M14 · Consumo do insumo",
     m15: "M15 · Precisão",
+    m15b: "M15 · Largura do intervalo",
     m16: "M16 · Integração",
+    m16b: "M16 · Conciliação de custos",
   };
   const enc = new TextEncoder(),
     days = [1, 3, 7, 15, 30],
@@ -243,7 +259,7 @@
     function lock() {
       id = key = salt = record = state = null;
       host.innerHTML =
-        '<h2>ObraMatch Professor</h2><p>Curso livre · três aulas interativas e orientação local por comandos. A prática PRESS tem registro separado neste navegador. O caderno do Professor é cifrado neste navegador. Guarde o identificador e a frase secreta. Eles são independentes do Google e não há recuperação de senha.</p><p role="alert"></p><form><label>Identificador pessoal<input name="student" required maxlength="64" autocomplete="off"></label><label>Frase secreta (mínimo 12 caracteres)<input name="secret" type="password" minlength="12" required autocomplete="off"></label><button>Abrir caderno</button><button value="new">Criar caderno</button></form>';
+        '<h2>ObraMatch Professor</h2><p>Curso livre · 32 aulas interativas em 16 módulos e orientação local por comandos. A prática PRESS tem registro separado neste navegador. O caderno do Professor é cifrado neste navegador. Guarde o identificador e a frase secreta. Eles são independentes do Google e não há recuperação de senha.</p><p role="alert"></p><form><label>Identificador pessoal<input name="student" required maxlength="64" autocomplete="off"></label><label>Frase secreta (mínimo 12 caracteres)<input name="secret" type="password" minlength="12" required autocomplete="off"></label><button>Abrir caderno</button><button value="new">Criar caderno</button></form>';
       const form = q("form");
       form.onsubmit = async (ev) => {
         ev.preventDefault();
@@ -299,7 +315,10 @@
     }
     async function draw() {
       const current = state.current;
-      const { lesson: l } = await import("./licoes-v5/" + current + ".mjs");
+      if (!Object.hasOwn(lessons,current)) throw Error("Aula desconhecida.");
+      const l = current.endsWith("b")
+        ? (await import("./licoes-v5/aplicacoes.mjs")).aplicacao(Number(current.slice(1,3)))
+        : (await import("./licoes-v5/" + current + ".mjs")).lesson;
       const attempts = state.history.filter((x) => x.id === current),
         last = attempts.at(-1);
       const variant = attempts.length,
@@ -443,6 +462,45 @@
         "<p>Consultas recentes · " +
         e(state.log.map((x) => x.id + " " + x.cmd).join(", ")) +
         '</p><button data-action="export">Exportar memória sem cifra</button> <button data-action="delete">Excluir caderno</button></details>';
+      const timer = document.createElement("details");
+      timer.innerHTML = '<summary>Tempo de estudo desta aula</summary><p>Inicie um bloco de estudo. Só os períodos com esta página visível e em foco entram na contagem. Salve antes de trocar de aula ou sair. A medição é pessoal e não certifica carga horária.</p><button type="button">Iniciar bloco</button> <output></output>';
+      q(".switch").closest("label").after(timer);
+      const counter = timer.querySelector("output"), control = timer.querySelector("button");
+      let tick, running = false, pending = 0, previous = performance.now();
+      const elapsed = () => (state.tempos?.[current] || 0);
+      const show = () => {
+        const total = Math.floor((elapsed()+pending)/1000);
+        counter.textContent = Math.floor(total/60)+" min "+total%60+" s · "+(running?"em andamento":"salvo no caderno");
+      };
+      show();
+      control.onclick = async () => {
+        if (!running) {
+          running = true;
+          previous = performance.now();
+          control.textContent = "Parar e salvar";
+          show();
+          tick = setInterval(()=>{
+            if (!running || !timer.isConnected || host.hidden) {
+              clearInterval(tick);
+              if (running && timer.isConnected) control.click();
+              return;
+            }
+            const now = performance.now();
+            if (!document.hidden && document.hasFocus() && now-previous<2000) pending+=now-previous;
+            previous=now;
+            show();
+          },500);
+        } else {
+          clearInterval(tick);
+          running=false;
+          await update(()=>{
+            state.tempos ||= {};
+            state.tempos[current]=Math.floor(elapsed()+pending);
+          },()=>{pending=0;});
+          control.textContent="Iniciar bloco";
+          show();
+        }
+      };
       const lab = q(".lab"),
         ask = q(".ask");
       function calc() {
@@ -473,8 +531,14 @@
         host.inert = true;
         const prev = structuredClone(state);
         try {
+          const delta = running ? pending : 0;
+          if (delta) {
+            state.tempos ||= {};
+            state.tempos[current]=Math.floor(elapsed()+delta);
+          }
           fn();
           await save();
+          pending=Math.max(0,pending-delta);
           if (then) await then();
         } catch (err) {
           state = prev;

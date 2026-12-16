@@ -58,8 +58,8 @@ def montar(rec: dict, coletado_em: str = "", hoje: date | None = None) -> dict:
     atraso = defasagem(mes, hoje)
     aviso = ""
     if atraso:
-        aviso = (f"Boletim mais recente publicado pela fonte: {mes_extenso(mes)}. "
-                 f"O de {mes_extenso(esperado(hoje))} ainda não foi publicado.")
+        aviso = (f"Último boletim disponível nesta consulta: {mes_extenso(mes)}. "
+                 f"Não foi possível confirmar o de {mes_extenso(esperado(hoje))}.")
     return {**rec, "competencia": mes, "mes_extenso": mes_extenso(mes), "defasagem_meses": atraso,
             "aviso_competencia": aviso, "coletado_automaticamente": True,
             "verificado_em": rec.get("verificado_em") or coletado_em}

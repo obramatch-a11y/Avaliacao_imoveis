@@ -313,6 +313,33 @@
         throw Error("Caso inválido");
     }
   }
+  function anexo(c) {
+    const r=c.rows.slice(1);
+    const dados = [
+      ["Conciliação de fichas", "Compare unidade, área e natureza. Que documento confirmaria o preço fechado?", "Identifique repetições e diferencie oferta de transação.", [1,2,3], "m²"],
+      ["Croqui do terreno", "A faixa ocupa toda a frente. Represente a divisa medida e a da matrícula separadamente.", "Quantifique a divergência e solicite levantamento antes de validar os limites.", [0,1,2],"m de profundidade"],
+      ["Quadro de áreas", "O anexo integra a edificação principal na medição. Confira a delimitação de cada parte.", "Distinga custo novo, parcela depreciável e residual.", [1,2],"m²"],
+      ["Levantamento de danos", "Há duas manchas parcialmente coincidentes. A área comum aparece nas duas fichas.", "Separe o que foi observado da hipótese causal e proponha um teste de confirmação.", [0,1,2],"m²"],
+      ["Memorial de fachada", "Identifique os vãos no levantamento e confronte os dois envios de pintura.", "Separe as superfícies de reparo e de acabamento. Registre a revisão do orçamento.", [3,4,5],"R$/m²"],
+      ["Fluxo anual de locação", "O aluguel é mensal. O extrato de despesas cobre um ano inteiro.", "Concilie períodos e identifique os valores efetivamente suportados pelo locador.", [0,2,4],"R$/ano"],
+      ["Estudo de massa", "A planta comercial distingue a circulação da área vendável. Verifique onde incide o custo de construção.", "Registre hipóteses urbanísticas e situe custos e receitas no tempo.", [0,2],"m²"],
+      ["Memória da amostra", "Compare as fichas originais com as linhas presentes na matriz da regressão.", "Justifique as exclusões e discuta validação independente após seleção de modelos.", [0,1],"registros"],
+      ["Confronto de áreas", "A matrícula descreve a unidade original. A vistoria encontrou uma ampliação.", "Indique documentos pendentes e como a diferença pode afetar a garantia.", [3,4],"m²"],
+      ["Conciliação da depreciação", "O reparo proposto corresponde ao desgaste considerado no estado de conservação.", "Explique como controlar a dupla dedução e identifique o cenário de comparação.", [1,7],"m²"]
+    ][c.id-1];
+    const [titulo,pergunta,criterio,indices,unidade]=dados;
+    const serie=indices.map(i=>{
+      const [nome,v,z]=r[i];
+      const valor=c.id===2?z:c.id===4?v*z:c.id===6&&i===0?v*12:v;
+      return [c.id===1?"Ficha "+(i+1)+" · unidade "+nome:nome,valor];
+    });
+    const max=Math.max(...serie.map(x=>x[1]));
+    const chart=serie.map(([label,v])=>'<div>'+label+' · '+fmt(v)+' '+unidade+
+      '<div style="height:8px;margin:4px 0 12px;background:#e6eef8"><div style="height:100%;background:#0a3d91;width:'+100*v/max+'%"></div></div></div>').join("");
+    const croqui=c.id===2?'<svg style="max-width:320px;width:100%" viewBox="0 0 260 174" role="img" aria-label="Croqui sem escala, faixa frontal e diferença nos fundos"><rect x="30" y="10" width="200" height="145" fill="#eff6ff" stroke="#0a3d91"/><path fill="#fed7aa" d="M30 130h200v25H30Z"/><path d="M30 30H230" stroke="#0a3d91" stroke-dasharray="5 3"/><g text-anchor="middle" fill="#102c52" font-size="11"><text x="130" y="24">Diferença nos fundos</text><text x="130" y="83">Lote medido</text><text x="130" y="146">Faixa frontal</text><text x="130" y="169" fill="currentColor">Rua · frente de '+r[0][1]+' m</text></g></svg>':"";
+    return '<details class="dossie"><summary>Anexo · '+titulo+'</summary><p>Simulação sem escala. '+pergunta+'</p>'+croqui+chart+
+      '<p><strong>Antes de entregar</strong> · '+criterio+'</p><label><input type="checkbox"> Conferi unidades e escopo</label><label><input type="checkbox"> Registrei a limitação e a evidência necessária</label></details>';
+  }
   function grade(c, answer, choice) {
     const numeric =
         Number.isFinite(answer) && Math.abs(answer - c.expected) <= 0.005000001,
@@ -349,7 +376,7 @@
       .join("\r\n");
   }
   if (typeof window === "undefined") {
-    module.exports = { exercise, grade, worksheet };
+    module.exports = { anexo, exercise, grade, worksheet };
     return;
   }
   function download(name, text) {
@@ -380,7 +407,7 @@
         "</h3><p>" +
         c.brief +
         "</p><p>" +
-        c.doc +
+        c.doc + "</p>" + anexo(c) + "<p>" +
         '</p><div class="case-scroll" tabindex="0" aria-label="Dados da atividade"><table>' +
         c.rows
           .map(
@@ -477,6 +504,7 @@
                 c.brief,
                 c.doc,
                 worksheet(c),
+                pane.querySelector(".dossie").textContent,
                 "Resultado informado · " + input.answer,
                 input.choice,
                 input.memo,

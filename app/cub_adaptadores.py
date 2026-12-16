@@ -907,6 +907,13 @@ def links_estaduais(uf, html):
         if not re.search({"RS": r"^precos?-e-custos", "AL": "normal", "ES": "tabela.*cbic", "RJ": "custos-unitarios",
                           "DF": "cub.*normal", "AP": "onerado", "SE": "normal"}[uf], nome):
             continue
+        if uf == "AL" and re.fullmatch(r"[a-z]+-relatorio-normal.pdf", nome):
+            # O diretório só indica o ano candidato. interpretar() confere o mês no PDF.
+            pasta = re.search(r"/uploads/sites/3/(20\d{2})/", parsed.path)
+            mes_al = nome.split("-")[0]
+            if pasta and mes_al in _MES_PT:
+                links.setdefault(f"{pasta[1]}-{_MES_PT.index(mes_al)+1:02}", url)
+            continue
         for i, mes in enumerate(_MES_PT, 1):
             match = re.search(r"\b" + mes[:3] + r"[a-z]*[ _./-]+(?:de[ -]+)?(20\d\d|\d\d)\b", nome.replace("_", " "))
             if match:
