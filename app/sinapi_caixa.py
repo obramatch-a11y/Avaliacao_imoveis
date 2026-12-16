@@ -6,6 +6,7 @@ import html
 import io
 import json
 import math
+import os
 import random
 import re
 import resource
@@ -46,6 +47,11 @@ _meta = {}      # competência -> origem do ZIP baixado (url, retificação, dat
 _diag = {}      # competência -> tentativas do último download
 _catalogo = {"quando": 0, "dados": {}}
 _transport = None   # os testes injetam httpx.MockTransport
+# Ponte em São Paulo (Supabase Edge Function, código em supabase/functions/sinapi-ponte). A CAIXA recusa servidores
+# fora do Brasil, como o Render; a ponte só repassa endereços SINAPI do portal oficial, sem alterar o conteúdo.
+PONTE_URL = os.environ.get("SINAPI_PONTE_URL", "https://sbmqwvalqdhqsslioezk.supabase.co/functions/v1/sinapi-sondagem")
+PONTE_CHAVE = os.environ.get("SINAPI_PONTE_CHAVE", "sb_publishable_voAWyzBDau5rRXHLyhSR7Q__MJmtfAL")  # chave pública
+_ponte = {"ate": 0.0}   # após um 403 direto, vai primeiro pela ponte durante 1 h
 _dormir = asyncio.sleep
 
 
@@ -284,6 +290,35 @@ def cookie_desafio(res, address):
 
 
 async def tentar(address, modo):
+    """Direto na CAIXA; se ela recusar este servidor (401/403), pela ponte em São Paulo."""
+    usar_ponte = bool(PONTE_URL) and urlparse(address).hostname == HOST
+    if usar_ponte and time.monotonic() < _ponte["ate"]:
+        return await tentar_ponte(address, modo)
+    resultado = await tentar_direto(address, modo)
+    if usar_ponte and resultado[2] in (401, 403):
+        _ponte["ate"] = time.monotonic() + 3600
+        return await tentar_ponte(address, modo)
+    return resultado
+
+
+async def tentar_ponte(address, modo):
+    cabecalho = {"apikey": PONTE_CHAVE, "Authorization": f"Bearer {PONTE_CHAVE}", "x-region": "sa-east-1"}
+    if modo == "sonda":
+        cabecalho["Range"] = "bytes=0-3"
+    if modo == "texto":
+        cabecalho["Accept"] = "application/json;odata=nometadata, text/html;q=0.8, */*;q=0.5"
+    async with httpx.AsyncClient(timeout=90, follow_redirects=False, transport=_transport) as client:
+        async with client.stream("GET", PONTE_URL, params={"u": address}, headers=cabecalho) as res:
+            st, hdr = res.status_code, dict(res.headers)
+            hdr["x-ponte"] = "1"
+            if st == 503 and hdr.get("x-motivo") == "auto302":
+                return None, "auto302", 302, hdr
+            if st in (301, 302, 303, 307, 308):
+                return None, "redirecionamento_externo", st, hdr
+            return await _ler(res, st, hdr, modo)
+
+
+async def tentar_direto(address, modo):
     """Uma única tentativa. Devolve (corpo, motivo, status, cabeçalhos). Nunca segue redirecionamento.
 
     O edge da CAIXA (Azion) responde 302 para a própria URL com `Set-Cookie: security=true`; repetir a mesma requisição
@@ -339,7 +374,8 @@ async def com_retentativa(address, modo, log, tentativas=TENTATIVAS):
         else:
             log.append(dict(url=address, modo=modo, tentativa=n, status=st, motivo=motivo,
                             ms=int((time.monotonic() - inicio) * 1000),
-                            **({"cookie_desafio": True} if hdr.get("x-cookie-desafio") else {})))
+                            **({"cookie_desafio": True} if hdr.get("x-cookie-desafio") else {}),
+                            **({"ponte": "sa-east-1"} if hdr.get("x-ponte") else {})))
         if motivo == "ok":
             return corpo, hdr
         if motivo not in RETENTAVEIS or n == tentativas:
@@ -465,7 +501,8 @@ async def download(month):
     _meta.clear()
     _cache[month] = (now, corpo, datetime.now(timezone.utc).isoformat())
     _meta[month] = dict(url=achado["url"], retificacao=achado["retificacao"], origem=achado["origem"],
-                        publicado=achado.get("publicado"), tentativas=len(log))
+                        publicado=achado.get("publicado"), tentativas=len(log),
+                        **({"via": "ponte_sao_paulo"} if log and log[-1].get("ponte") else {}))
     return _cache[month][1:]
 
 
@@ -632,7 +669,7 @@ async def api(request: Request, competencia: str, uf: str, regime: str, tipo: st
                 records = extract(raw, competencia, uf, regime, tipo)
                 return JSONResponse(dict(uf=uf, competencia=competencia, regime=regime, tipo=tipo,
                     hash=sha, obtido=stamp, versao=VERSION, url=(info.get("url") or address) if not manual else None,
-                    retificacao=info.get("retificacao", 0), origem=info.get("origem"), publicado=info.get("publicado"),
+                    retificacao=info.get("retificacao", 0), origem=info.get("origem"), via=info.get("via"), publicado=info.get("publicado"),
                     link_oficial=PAGINA_OFICIAL, registros=records),headers={"ETag":etag,"Cache-Control":"no-store"})
             return await asyncio.to_thread(run)
         except (httpx.HTTPError,ImportError) as exc:
