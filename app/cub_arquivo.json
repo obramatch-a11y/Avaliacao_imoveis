@@ -1135,6 +1135,64 @@
    ],
    "formato": "pdf",
    "verificacao": "Extração por rótulo. Conferência humana pendente"
+  },
+  {
+   "uf": "SE",
+   "competencia": "2026-11",
+   "regime": "Sem desoneração",
+   "entidade": "Sinduscon-SE",
+   "url": "https://sinduscon-se.com.br/uploads/cub/cub_6b12ffff692eb.pdf",
+   "sha256": "053f74a7927da77625729ae61dcf5ee9808fb1b1b7b22ef5f8ab23cd3da6fcec",
+   "obtido": "2026-12-16T14:20:33.574020+00:00",
+   "projetos": {
+    "R1-B": 1939.18,
+    "PP4-B": 1908.15,
+    "R8-B": 1807.89,
+    "PIS": 1388.18,
+    "R1-N": 2418.78,
+    "PP4-N": 2325.49,
+    "R8-N": 2105.07,
+    "R16-N": 2056.45,
+    "R1-A": 3091.17,
+    "R8-A": 2585.07,
+    "R16-A": 2727.71,
+    "CAL8-N": 2402.81,
+    "CSL8-N": 2055.26,
+    "CSL16-N": 2821.38,
+    "CAL8-A": 2531.68,
+    "CSL8-A": 2229.17,
+    "CSL16-A": 3053.06,
+    "RP1Q": 2036.49,
+    "GI": 1169.87
+   },
+   "paginas": {
+    "R1-B": 1,
+    "PP4-B": 1,
+    "R8-B": 1,
+    "PIS": 1,
+    "R1-N": 1,
+    "PP4-N": 1,
+    "R8-N": 1,
+    "R16-N": 1,
+    "R1-A": 1,
+    "R8-A": 1,
+    "R16-A": 1,
+    "CAL8-N": 1,
+    "CSL8-N": 1,
+    "CSL16-N": 1,
+    "CAL8-A": 1,
+    "CSL8-A": 1,
+    "CSL16-A": 1,
+    "RP1Q": 1,
+    "GI": 1
+   },
+   "nao_identificados": [],
+   "avisos": [
+    "Bloco residencial BAIXO sem título no PDF: identificado por PP-4 e PIS."
+   ],
+   "formato": "pdf",
+   "verificacao": "Extração por rótulo. Conferência humana pendente",
+   "mes": "2026-11"
   }
  ]
 }

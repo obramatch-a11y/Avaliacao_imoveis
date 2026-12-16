@@ -13,6 +13,8 @@ import zipfile
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 
+# Identificação honesta do leitor: alguns sites (ex.: Sinduscon-SE) recusam o agente genérico da biblioteca.
+CABECALHO = {"User-Agent": "ObraMatchAvalia/5.2 (leitura de boletins CUB publicos)"}
 UFS = "AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split()
 # padrões que cada projeto tem em um boletim NBR 12721 (só como validação do rótulo lido, nunca para atribuir)
 VALIDOS = {"R1": "BNA", "PP4": "BN", "R8": "BNA", "R16": "NA", "CAL8": "NA", "CSL8": "NA", "CSL16": "NA",
@@ -433,7 +435,7 @@ class AdaptadorCUB:
         if not re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", competencia):
             raise ValueError("Use competência AAAA-MM.")
         dono = client is None
-        client = client or httpx.AsyncClient(timeout=25, follow_redirects=False)
+        client = client or httpx.AsyncClient(timeout=25, follow_redirects=False, headers=CABECALHO)
         try:
             url = await self.localizar(client, competencia)
             r = await client.get(url)
@@ -675,7 +677,7 @@ class AdaptadorCBIC(AdaptadorCUB):
         import httpx
         from app import cub
         dono = client is None
-        client = client or httpx.AsyncClient(timeout=25, follow_redirects=False)
+        client = client or httpx.AsyncClient(timeout=25, follow_redirects=False, headers=CABECALHO)
         try:
             r = await cub._cbic(client, uf, lambda _: None, competencia=competencia)
         finally:
@@ -900,6 +902,59 @@ def totais_es(layout):
     return leitura
 
 
+def totais_se(layout):
+    """Sinduscon-SE: uma página, blocos "Item <rótulos>" com Material, Mão-de-Obra, Desp. Admin., Equipamento e total.
+    O bloco residencial BAIXO não traz título no PDF: só é aceito se tiver PP-4 e PIS (que só existem no padrão baixo).
+    Cada coluna é conferida: a soma das quatro parcelas tem de fechar com o total impresso (tolerância de R$ 0,02)."""
+    leitura = Leitura()
+    linhas = [" ".join(l.split()) for l in layout.splitlines()]
+    i = 0
+    while i < len(linhas):
+        if not linhas[i].startswith("Item "):
+            i += 1
+            continue
+        rotulos = [canon(x) for x in re.findall(r"R-?\s?16|R-?\s?1|R-?\s?8|PP-?4|PIS|RPQ1|RP1Q|CAL-?8|CSL-?16|CSL-?8|GI", linhas[i], re.I)]
+        rotulos = ["RP1Q" if r == "RPQ1" else r for r in rotulos]
+        titulo = linhas[i - 1] if i else ""
+        m = re.search(r"(Residenciais|Comerciais)\s*-\s*(Baixo|Normal|Alto)", titulo, re.I)
+        if m:
+            padrao = COLUNAS[m[2].upper()]
+        elif "PP4" in rotulos and "PIS" in rotulos:
+            padrao = "B"
+            leitura.avisos.append("Bloco residencial BAIXO sem título no PDF: identificado por PP-4 e PIS.")
+        elif "GI" in rotulos:
+            padrao = ""
+        else:
+            raise ValueError("Bloco do CUB-SE sem padrão identificável.")
+        parcelas, total = [], None
+        j = i + 1
+        while j < len(linhas) and not linhas[j].startswith("Item "):
+            l = linhas[j]
+            valores = l.split()[-len(rotulos):] if rotulos else []
+            if re.match(r"(Material|Mão-de-Obra|Desp\. Admin\.|Equipamento)\s", l) and all(re.fullmatch(r"\d{1,3}(?:\.\d{3})*,\d{2}", v) for v in valores):
+                parcelas.append([numero(v) for v in valores])
+            elif (re.fullmatch(r"(Total\s+)?[\d. ,]+", l) and len(l.replace("Total", "").split()) == len(rotulos)
+                  and all(_VALOR.fullmatch(v) for v in l.replace("Total", "").split())):
+                total = [numero(v) for v in l.replace("Total", "").split()]
+                break
+            j += 1
+        if len(parcelas) != 4 or total is None:
+            raise ValueError("Bloco do CUB-SE incompleto.")
+        for k, lab in enumerate(rotulos):
+            soma = sum(p[k] for p in parcelas)
+            if abs(soma - total[k]) > 0.02:
+                raise ValueError(f"CUB-SE {lab}: parcelas ({soma:.2f}) não fecham com o total ({total[k]:.2f}).")
+            if lab not in VALIDOS or (VALIDOS[lab] and (not padrao or padrao not in VALIDOS[lab])):
+                raise ValueError("Rótulo incompatível com o padrão no CUB-SE.")
+            cod = lab + "-" + padrao if VALIDOS[lab] else lab
+            if cod in leitura.projetos:
+                raise ValueError("Projeto duplicado no CUB-SE.")
+            leitura.projetos[cod] = total[k]
+            leitura.paginas[cod] = 1
+        i = j + 1
+    return leitura
+
+
 class Estadual(AdaptadorCUB):
     tipo = "página"
 
@@ -924,13 +979,18 @@ class Estadual(AdaptadorCUB):
         if not dados.startswith(b"%PDF-") or urlsplit(url).netloc != urlsplit(self.fonte).netloc:
             raise ValueError("Arquivo ou origem incompatível.")
         t = cub.pdf_texto(dados)
-        if cub.ler_mes(t) != competencia or not re.search(r"12\.?721", t) or "CUB" not in t.upper():
+        # O PDF do Sinduscon-SE não cita a NBR 12.721; ele é identificado pela entidade e pelo título "Composição CUB/m²".
+        lei = bool(re.search(r"12\.?721", t)) or (self.uf == "SE" and "composição cub/m" in t.lower())
+        if cub.ler_mes(t) != competencia or not lei or "CUB" not in t.upper():
             raise ValueError("Competência ou identificação do CUB divergente.")
         if re.search(r"com\s+desonera|\bdesonerad[oa]\b", t, re.I):
             raise ValueError("Regime divergente ou ambíguo.")
         if self.uf != "ES" and self.entidade.lower() not in t.lower():
             raise ValueError("Entidade divergente no documento.")
-        if self.uf in {"ES", "AP", "RO", "AL"}:
+        if self.uf == "SE":
+            layout = PdfReader(io.BytesIO(dados)).pages[0].extract_text(extraction_mode="layout")
+            leitura = totais_se(layout)
+        elif self.uf in {"ES", "AP", "RO", "AL"}:
             pagina = 4 if self.uf == "AL" else 1
             layout = PdfReader(io.BytesIO(dados)).pages[pagina - 1].extract_text(extraction_mode="layout")
             if self.uf == "ES":
@@ -972,7 +1032,7 @@ async def oficial(uf, mes=""):
     if uf == "MG" and mes:
         from bs4 import BeautifulSoup
         from urllib.parse import urljoin, urlsplit, unquote
-        async with httpx.AsyncClient(timeout=20, follow_redirects=False) as cli:
+        async with httpx.AsyncClient(timeout=20, follow_redirects=False, headers=CABECALHO) as cli:
             indice = await cli.get(ad.fonte)
             indice.raise_for_status()
             ano, mm = mes.split("-")
@@ -992,7 +1052,7 @@ async def oficial(uf, mes=""):
             else:
                 raise LookupError("Competência ausente no índice de MG.")
     elif not mes and isinstance(ad, Estadual):
-        async with httpx.AsyncClient(timeout=20, follow_redirects=False) as cli:
+        async with httpx.AsyncClient(timeout=20, follow_redirects=False, headers=CABECALHO) as cli:
             links = await ad.indice(cli)
             if not links:
                 raise LookupError("Nenhuma competência reconhecida no índice oficial.")
