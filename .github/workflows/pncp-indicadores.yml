@@ -1,0 +1,39 @@
+name: Indicadores PNCP (uso de códigos SINAPI)
+on:
+  # Todo dia: lê as contratações de engenharia publicadas nos 2 dias anteriores.
+  # Uma contratação já processada nunca é contada de novo.
+  schedule:
+    - cron: '7 11 * * *'
+  workflow_dispatch:
+  push:
+    branches: ['main']
+    paths: ['.github/workflows/pncp-indicadores.yml', 'scripts/pncp_indicadores.py']
+concurrency:
+  group: pncp-indicadores
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  coleta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - run: pip install -r requirements.txt
+      - name: Dados anteriores
+        run: |
+          git fetch --depth 1 origin pncp-dados
+          git worktree add dados origin/pncp-dados
+      - name: Coletar
+        run: python -m scripts.pncp_indicadores dados --dias 2 --max-compras 80 --limite 700
+      - name: Publicar no branch pncp-dados
+        working-directory: dados
+        run: |
+          git add -A
+          git diff --cached --quiet && { echo "sem mudança"; exit 0; }
+          git -c user.name="github-actions" -c user.email="actions@github.com" commit -m "PNCP: coleta $(date -u +%F)"
+          git push origin HEAD:pncp-dados

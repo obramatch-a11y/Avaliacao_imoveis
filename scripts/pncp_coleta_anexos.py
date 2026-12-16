@@ -282,7 +282,9 @@ def coletar(cli, catalogo, de, ate, modalidades=(4, 5, 8, 6), max_compras=40, ma
                         stats["motivos"][k] = stats["motivos"].get(k, 0) + v
                     for it in achados:
                         itens.append(dict(it, fonte=doc["url"], sha256_arquivo=sha, arquivo=nome,
-                                          compra=c.get("numeroControlePNCP")))
+                                          compra=c.get("numeroControlePNCP"),
+                                          uf=(c.get("unidadeOrgao") or {}).get("ufSigla"),
+                                          data=(c.get("dataPublicacaoPncp") or "")[:10]))
         except RuntimeError:
             break
         except Exception as e:  # um documento ruim não derruba a coleta
