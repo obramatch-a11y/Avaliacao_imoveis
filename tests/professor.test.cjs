@@ -52,6 +52,19 @@ for (const [id, expected] of [
   ["m06", 5213.144954555932],
   ["m10", 449800],
   ["m14", 2240],
+  ["m01", 420000],
+  ["m02", 30],
+  ["m03", 4750],
+  ["m04", 23.5],
+  ["m05", 6012.5],
+  ["m07", 5674.449654019055],
+  ["m08", 0.8928571428571429],
+  ["m09", 5225],
+  ["m11", 477000],
+  ["m12", 75],
+  ["m13", 7875],
+  ["m15", 15.384615384615385],
+  ["m16", 410000],
 ]) {
   test(id + " simulação, tentativas e contexto", async () => {
     const { lesson: l } = await import("../static/licoes-v5/" + id + ".mjs");
@@ -68,3 +81,11 @@ for (const [id, expected] of [
     a.ok(!reply("/prova", l, s).includes(l.task(1).right));
   });
 }
+test("plano de estudos personalizado e histórico de dúvidas", async () => {
+  const { lesson: l } = await import("../static/licoes-v5/m01.mjs");
+  const s = { current: "m01", history: [{ id: "m06", a: true, b: false, grade: 7, pass: false, at: 0, due: 0 }], duvidas: [{ id: "m01", pergunta: "Qual índice uso?", at: 0 }], log: [] };
+  const plano = reply("/planodeestudos", l, s, 1);
+  a.match(plano, /Refaça.*M06/);
+  a.match(plano, /Próxima aula nova/);
+  a.match(reply("/minhasduvidas", l, s, 1), /Qual índice uso/);
+});

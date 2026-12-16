@@ -1,9 +1,22 @@
 (() => {
   "use strict";
   const lessons = {
+    m01: "M01 · Data-base",
+    m02: "M02 · Amostra mínima",
+    m03: "M03 · Pesquisa",
+    m04: "M04 · Vistoria",
+    m05: "M05 · Descritiva",
     m06: "M06 · Intervalos",
+    m07: "M07 · Elasticidade",
+    m08: "M08 · Influência",
+    m09: "M09 · Fatores",
     m10: "M10 · Reedição",
+    m11: "M11 · Renda",
+    m12: "M12 · Prioridades",
+    m13: "M13 · Reparo",
     m14: "M14 · Composições",
+    m15: "M15 · Precisão",
+    m16: "M16 · Integração",
   };
   const enc = new TextEncoder(),
     days = [1, 3, 7, 15, 30],
@@ -175,6 +188,9 @@
           ? feedback(last, l) + " " + (last.pass ? l.report : l.guided)
           : l.aim,
         "/meudesempenho": performance,
+        "/minhasduvidas": (s.duvidas || []).filter((x) => x.id === id).length
+          ? "Suas dúvidas nesta aula: " + (s.duvidas || []).filter((x) => x.id === id).slice(-5).map((x) => "«" + x.pergunta + "» (" + date(x.at) + ")").join("; ") + ". Retome-as com /revisar."
+          : "Nenhuma dúvida registrada nesta aula.",
         "/minhasdificuldades": a.length
           ? "Nesta aula, " +
             a.filter((x) => !x.a).length +
@@ -185,6 +201,15 @@
             " tentativa(s)."
           : feedback(null, l),
         "/planodeestudos":
+          (() => {
+            const pendentes = Object.keys(lessons).filter((k) => {
+              const h = s.history.filter((x) => x.id === k);
+              return h.length && !h.at(-1).pass;
+            });
+            const novas = Object.keys(lessons).filter((k) => !s.history.some((x) => x.id === k));
+            return (pendentes.length ? "Refaça (última nota abaixo do mínimo): " + pendentes.map((k) => lessons[k]).join(", ") + ". " : "") +
+              (novas.length ? "Próxima aula nova: " + lessons[novas[0]] + ". " : "");
+          })() +
           (review.length
             ? "Revisões vencidas · " + review.join(", ")
             : "Nenhuma revisão vencida.") +
@@ -203,7 +228,7 @@
   }
   const e = window.IE.u.esc;
   const commands =
-    "explicar aprofundar simplificar exemplo excel formula demonstrar simular interpretar diagnosticar norma fonte exercicio corrigir revisar prova casopratico laudo orcamento continuar meudesempenho minhasdificuldades planodeestudos".split(
+    "explicar aprofundar simplificar exemplo excel formula demonstrar simular interpretar diagnosticar norma fonte exercicio corrigir revisar prova casopratico laudo orcamento continuar meudesempenho minhasdificuldades minhasduvidas planodeestudos".split(
       " ",
     );
   window.professor = function (root) {
@@ -503,6 +528,8 @@
         const out = tutor.querySelector("output"), send = tutor.querySelector("button");
         if (!pergunta || send.disabled) return;
         send.disabled = true;
+        // Histórico de dúvidas no caderno cifrado do aluno (fica neste navegador).
+        update(() => (state.duvidas = [...(state.duvidas || []), { id: current, pergunta, at: Date.now() }].slice(-100)));
         out.textContent = "Preparando explicação…";
         try {
           const dados = {pergunta, aula: lessons[current], conceito: l.simple, teoria: l.theory,

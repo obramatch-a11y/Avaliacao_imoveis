@@ -1,181 +1,300 @@
 {
-  "formacao": "Curso livre",
-  "horas_planejadas": 420,
-  "horas_aferidas": 0,
-  "horas_revisadas": 0,
-  "modulos_completos": 0,
-  "escopo": "Incremento V5, sem atribuir horas ao acervo anterior. As estimativas de planejamento não correspondem a duração aferida.",
-  "modulos": [
+ "formacao": "Curso livre",
+ "horas_planejadas": 420,
+ "horas_aferidas": 0,
+ "horas_revisadas": 0,
+ "modulos_completos": 0,
+ "escopo": "Incremento V5, sem atribuir horas ao acervo anterior. As estimativas de planejamento não correspondem a duração aferida. 16/12/2026: uma aula completa (10 elementos do método, simulação, prova com nota > 7 e recuperação) em cada um dos 16 módulos. Demais aulas de cada módulo seguem pendentes; carga horária ainda não aferida.",
+ "modulos": [
+  {
+   "modulo": "M01",
+   "horas_planejadas": 20,
+   "estado_incremento": "[~]",
+   "aulas": [
     {
-      "modulo": "M01",
-      "horas_planejadas": 20,
-      "estado_incremento": "[ ]",
-      "aulas": []
-    },
-    {
-      "modulo": "M02",
-      "horas_planejadas": 20,
-      "estado_incremento": "[ ]",
-      "aulas": []
-    },
-    {
-      "modulo": "M03",
-      "horas_planejadas": 25,
-      "estado_incremento": "[ ]",
-      "aulas": []
-    },
-    {
-      "modulo": "M04",
-      "horas_planejadas": 20,
-      "estado_incremento": "[ ]",
-      "aulas": []
-    },
-    {
-      "modulo": "M05",
-      "horas_planejadas": 25,
-      "estado_incremento": "[ ]",
-      "aulas": []
-    },
-    {
-      "modulo": "M06",
-      "horas_planejadas": 35,
-      "estado_incremento": "[~]",
-      "aulas": [
-        {
-          "unidade": "01",
-          "aula": "01",
-          "titulo": "O intervalo da média protege uma venda individual?",
-          "arquivo": "static/licoes-v5/m06.mjs",
-          "conteudo": [
-            "contexto",
-            "fundamentação",
-            "exemplo resolvido",
-            "Excel",
-            "prática e interpretação",
-            "laudo",
-            "revisão adaptativa"
-          ],
-          "duracao_estimada_minutos": 40,
-          "exercicios": ["guiado", "independente com recuperação paramétrica"],
-          "laboratorio": "Limites da média e erro padrão",
-          "referencias": ["NIST · Confidence limits (mean)"],
-          "revisao_pedagogica": "pendente",
-          "revisao_tecnica": "pendente",
-          "publicacao": "aguardando homologação"
-        }
-      ]
-    },
-    {
-      "modulo": "M07",
-      "horas_planejadas": 40,
-      "estado_incremento": "[ ]",
-      "aulas": []
-    },
-    {
-      "modulo": "M08",
-      "horas_planejadas": 30,
-      "estado_incremento": "[ ]",
-      "aulas": []
-    },
-    {
-      "modulo": "M09",
-      "horas_planejadas": 30,
-      "estado_incremento": "[ ]",
-      "aulas": []
-    },
-    {
-      "modulo": "M10",
-      "horas_planejadas": 25,
-      "estado_incremento": "[~]",
-      "aulas": [
-        {
-          "unidade": "01",
-          "aula": "01",
-          "titulo": "Do custo novo ao valor da residência",
-          "arquivo": "static/licoes-v5/m10.mjs",
-          "conteudo": [
-            "contexto",
-            "fundamentação",
-            "exemplo resolvido",
-            "Excel",
-            "prática e interpretação",
-            "laudo",
-            "revisão adaptativa"
-          ],
-          "duracao_estimada_minutos": 40,
-          "exercicios": ["guiado", "independente com recuperação paramétrica"],
-          "laboratorio": "Simulação de reedição e FC",
-          "referencias": ["SPU · Manual de avaliação de imóveis"],
-          "revisao_pedagogica": "pendente",
-          "revisao_tecnica": "pendente",
-          "publicacao": "aguardando homologação"
-        }
-      ]
-    },
-    {
-      "modulo": "M11",
-      "horas_planejadas": 20,
-      "estado_incremento": "[ ]",
-      "aulas": []
-    },
-    {
-      "modulo": "M12",
-      "horas_planejadas": 35,
-      "estado_incremento": "[ ]",
-      "aulas": []
-    },
-    {
-      "modulo": "M13",
-      "horas_planejadas": 20,
-      "estado_incremento": "[ ]",
-      "aulas": []
-    },
-    {
-      "modulo": "M14",
-      "horas_planejadas": 30,
-      "estado_incremento": "[~]",
-      "aulas": [
-        {
-          "unidade": "01",
-          "aula": "01",
-          "titulo": "Quando uma composição auxiliar duplica o orçamento",
-          "arquivo": "static/licoes-v5/m14.mjs",
-          "conteudo": [
-            "contexto",
-            "fundamentação",
-            "exemplo resolvido",
-            "Excel",
-            "prática e interpretação",
-            "laudo",
-            "revisão adaptativa"
-          ],
-          "duracao_estimada_minutos": 40,
-          "exercicios": ["guiado", "independente com recuperação paramétrica"],
-          "laboratorio": "Consumo, custo unitário e total",
-          "referencias": ["CAIXA · SINAPI, Metodologias e conceitos"],
-          "revisao_pedagogica": "pendente",
-          "revisao_tecnica": "pendente",
-          "publicacao": "aguardando homologação"
-        }
-      ]
-    },
-    {
-      "modulo": "M15",
-      "horas_planejadas": 20,
-      "estado_incremento": "[ ]",
-      "aulas": []
-    },
-    {
-      "modulo": "M16",
-      "horas_planejadas": 25,
-      "estado_incremento": "[ ]",
-      "aulas": []
+     "unidade": "01",
+     "aula": "01",
+     "titulo": "Data-base: atualizar um preço não é avaliar de novo",
+     "arquivo": "static/licoes-v5/m01.mjs",
+     "teste": "tests/professor.test.cjs"
     }
-  ],
-  "limites": [
-    "Tutor local por comandos, sem LLM ou sincronização",
-    "Caderno cifrado independente da sessão Google",
-    "Notas da prática PRESS legada permanecem separadas e vinculadas ao navegador",
-    "Justificativas discursivas exigem avaliação humana"
-  ]
+   ]
+  },
+  {
+   "modulo": "M02",
+   "horas_planejadas": 20,
+   "estado_incremento": "[~]",
+   "aulas": [
+    {
+     "unidade": "01",
+     "aula": "01",
+     "titulo": "Quantos dados o grau de fundamentação exige?",
+     "arquivo": "static/licoes-v5/m02.mjs",
+     "teste": "tests/professor.test.cjs"
+    }
+   ]
+  },
+  {
+   "modulo": "M03",
+   "horas_planejadas": 25,
+   "estado_incremento": "[~]",
+   "aulas": [
+    {
+     "unidade": "01",
+     "aula": "01",
+     "titulo": "Preço unitário e o anúncio repetido",
+     "arquivo": "static/licoes-v5/m03.mjs",
+     "teste": "tests/professor.test.cjs"
+    }
+   ]
+  },
+  {
+   "modulo": "M04",
+   "horas_planejadas": 20,
+   "estado_incremento": "[~]",
+   "aulas": [
+    {
+     "unidade": "01",
+     "aula": "01",
+     "titulo": "Área de um ambiente irregular medido em campo",
+     "arquivo": "static/licoes-v5/m04.mjs",
+     "teste": "tests/professor.test.cjs"
+    }
+   ]
+  },
+  {
+   "modulo": "M05",
+   "horas_planejadas": 25,
+   "estado_incremento": "[~]",
+   "aulas": [
+    {
+     "unidade": "01",
+     "aula": "01",
+     "titulo": "Quartis e valores extremos",
+     "arquivo": "static/licoes-v5/m05.mjs",
+     "teste": "tests/professor.test.cjs"
+    }
+   ]
+  },
+  {
+   "modulo": "M06",
+   "horas_planejadas": 35,
+   "estado_incremento": "[~]",
+   "aulas": [
+    {
+     "unidade": "01",
+     "aula": "01",
+     "titulo": "O intervalo da média protege uma venda individual?",
+     "arquivo": "static/licoes-v5/m06.mjs",
+     "conteudo": [
+      "contexto",
+      "fundamentação",
+      "exemplo resolvido",
+      "Excel",
+      "prática e interpretação",
+      "laudo",
+      "revisão adaptativa"
+     ],
+     "duracao_estimada_minutos": 40,
+     "exercicios": [
+      "guiado",
+      "independente com recuperação paramétrica"
+     ],
+     "laboratorio": "Limites da média e erro padrão",
+     "referencias": [
+      "NIST · Confidence limits (mean)"
+     ],
+     "revisao_pedagogica": "pendente",
+     "revisao_tecnica": "pendente",
+     "publicacao": "aguardando homologação"
+    }
+   ]
+  },
+  {
+   "modulo": "M07",
+   "horas_planejadas": 40,
+   "estado_incremento": "[~]",
+   "aulas": [
+    {
+     "unidade": "01",
+     "aula": "01",
+     "titulo": "Elasticidade num modelo log-log",
+     "arquivo": "static/licoes-v5/m07.mjs",
+     "teste": "tests/professor.test.cjs"
+    }
+   ]
+  },
+  {
+   "modulo": "M08",
+   "horas_planejadas": 30,
+   "estado_incremento": "[~]",
+   "aulas": [
+    {
+     "unidade": "01",
+     "aula": "01",
+     "titulo": "Distância de Cook de uma amostra",
+     "arquivo": "static/licoes-v5/m08.mjs",
+     "teste": "tests/professor.test.cjs"
+    }
+   ]
+  },
+  {
+   "modulo": "M09",
+   "horas_planejadas": 30,
+   "estado_incremento": "[~]",
+   "aulas": [
+    {
+     "unidade": "01",
+     "aula": "01",
+     "titulo": "Homogeneização por fatores",
+     "arquivo": "static/licoes-v5/m09.mjs",
+     "teste": "tests/professor.test.cjs"
+    }
+   ]
+  },
+  {
+   "modulo": "M10",
+   "horas_planejadas": 25,
+   "estado_incremento": "[~]",
+   "aulas": [
+    {
+     "unidade": "01",
+     "aula": "01",
+     "titulo": "Do custo novo ao valor da residência",
+     "arquivo": "static/licoes-v5/m10.mjs",
+     "conteudo": [
+      "contexto",
+      "fundamentação",
+      "exemplo resolvido",
+      "Excel",
+      "prática e interpretação",
+      "laudo",
+      "revisão adaptativa"
+     ],
+     "duracao_estimada_minutos": 40,
+     "exercicios": [
+      "guiado",
+      "independente com recuperação paramétrica"
+     ],
+     "laboratorio": "Simulação de reedição e FC",
+     "referencias": [
+      "SPU · Manual de avaliação de imóveis"
+     ],
+     "revisao_pedagogica": "pendente",
+     "revisao_tecnica": "pendente",
+     "publicacao": "aguardando homologação"
+    }
+   ]
+  },
+  {
+   "modulo": "M11",
+   "horas_planejadas": 20,
+   "estado_incremento": "[~]",
+   "aulas": [
+    {
+     "unidade": "01",
+     "aula": "01",
+     "titulo": "Valor pela capitalização da renda líquida",
+     "arquivo": "static/licoes-v5/m11.mjs",
+     "teste": "tests/professor.test.cjs"
+    }
+   ]
+  },
+  {
+   "modulo": "M12",
+   "horas_planejadas": 35,
+   "estado_incremento": "[~]",
+   "aulas": [
+    {
+     "unidade": "01",
+     "aula": "01",
+     "titulo": "Priorização de anomalias pela matriz GUT",
+     "arquivo": "static/licoes-v5/m12.mjs",
+     "teste": "tests/professor.test.cjs"
+    }
+   ]
+  },
+  {
+   "modulo": "M13",
+   "horas_planejadas": 20,
+   "estado_incremento": "[~]",
+   "aulas": [
+    {
+     "unidade": "01",
+     "aula": "01",
+     "titulo": "Custo de reparo para responder a um quesito",
+     "arquivo": "static/licoes-v5/m13.mjs",
+     "teste": "tests/professor.test.cjs"
+    }
+   ]
+  },
+  {
+   "modulo": "M14",
+   "horas_planejadas": 30,
+   "estado_incremento": "[~]",
+   "aulas": [
+    {
+     "unidade": "01",
+     "aula": "01",
+     "titulo": "Quando uma composição auxiliar duplica o orçamento",
+     "arquivo": "static/licoes-v5/m14.mjs",
+     "conteudo": [
+      "contexto",
+      "fundamentação",
+      "exemplo resolvido",
+      "Excel",
+      "prática e interpretação",
+      "laudo",
+      "revisão adaptativa"
+     ],
+     "duracao_estimada_minutos": 40,
+     "exercicios": [
+      "guiado",
+      "independente com recuperação paramétrica"
+     ],
+     "laboratorio": "Consumo, custo unitário e total",
+     "referencias": [
+      "CAIXA · SINAPI, Metodologias e conceitos"
+     ],
+     "revisao_pedagogica": "pendente",
+     "revisao_tecnica": "pendente",
+     "publicacao": "aguardando homologação"
+    }
+   ]
+  },
+  {
+   "modulo": "M15",
+   "horas_planejadas": 20,
+   "estado_incremento": "[~]",
+   "aulas": [
+    {
+     "unidade": "01",
+     "aula": "01",
+     "titulo": "Grau de precisão pela amplitude do intervalo",
+     "arquivo": "static/licoes-v5/m15.mjs",
+     "teste": "tests/professor.test.cjs"
+    }
+   ]
+  },
+  {
+   "modulo": "M16",
+   "horas_planejadas": 25,
+   "estado_incremento": "[~]",
+   "aulas": [
+    {
+     "unidade": "01",
+     "aula": "01",
+     "titulo": "Do diagnóstico ao valor, sem desconto em dobro",
+     "arquivo": "static/licoes-v5/m16.mjs",
+     "teste": "tests/professor.test.cjs"
+    }
+   ]
+  }
+ ],
+ "limites": [
+  "Tutor local por comandos, sem LLM ou sincronização",
+  "Caderno cifrado independente da sessão Google",
+  "Notas da prática PRESS legada permanecem separadas e vinculadas ao navegador",
+  "Justificativas discursivas exigem avaliação humana"
+ ]
 }
