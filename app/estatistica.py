@@ -128,6 +128,75 @@ def norm_cdf(z: float) -> float:
 # ---------------------------------------------------------------------------------------------
 
 
+def shapiro_wilk(valores: Sequence[float]) -> dict | None:
+    """W de Shapiro-Wilk com a aproximação de Royston (AS R94), para 3 <= n <= 5000. Conferido com scipy.stats.shapiro."""
+    from statistics import NormalDist
+    x = sorted(float(v) for v in valores)
+    n = len(x)
+    if n < 3 or n > 5000 or x[-1] - x[0] <= 0:
+        return None
+    N = NormalDist()
+    m = [N.inv_cdf((i - 0.375) / (n + 0.25)) for i in range(1, n + 1)]
+    ssm = sum(v * v for v in m)
+    u = 1 / math.sqrt(n)
+    poli = lambda c: sum(k * u ** i for i, k in enumerate(c))
+    if n == 3:
+        a = [-math.sqrt(0.5), 0.0, math.sqrt(0.5)]
+    else:
+        an = m[-1] / math.sqrt(ssm) + poli([0, 0.221157, -0.147981, -2.071190, 4.434685, -2.706056])
+        if n > 5:
+            an1 = m[-2] / math.sqrt(ssm) + poli([0, 0.042981, -0.293762, -1.752461, 5.682633, -3.582633])
+            phi = (ssm - 2 * m[-1] ** 2 - 2 * m[-2] ** 2) / (1 - 2 * an ** 2 - 2 * an1 ** 2)
+            a = [-an, -an1] + [v / math.sqrt(phi) for v in m[2:-2]] + [an1, an]
+        else:
+            phi = (ssm - 2 * m[-1] ** 2) / (1 - 2 * an ** 2)
+            a = [-an] + [v / math.sqrt(phi) for v in m[1:-1]] + [an]
+    media = sum(x) / n
+    w = min(1.0, sum(ai * xi for ai, xi in zip(a, x)) ** 2 / sum((v - media) ** 2 for v in x))
+    if n == 3:
+        p = max(0.0, min(1.0, 6 / math.pi * (math.asin(math.sqrt(w)) - math.asin(math.sqrt(0.75)))))
+    elif w >= 1:
+        p = 1.0
+    elif n <= 11:
+        gama = -2.273 + 0.459 * n
+        mu = 0.5440 - 0.39978 * n + 0.025054 * n ** 2 - 0.0006714 * n ** 3
+        sigma = math.exp(1.3822 - 0.77857 * n + 0.062767 * n ** 2 - 0.0020322 * n ** 3)
+        resto = gama - math.log(1 - w)
+        p = 0.0 if resto <= 0 else 1 - N.cdf((-math.log(resto) - mu) / sigma)
+    else:
+        ln = math.log(n)
+        mu = -1.5861 - 0.31082 * ln - 0.083751 * ln ** 2 + 0.0038915 * ln ** 3
+        sigma = math.exp(-0.4803 - 0.082676 * ln + 0.0030302 * ln ** 2)
+        p = 1 - N.cdf((math.log(1 - w) - mu) / sigma)
+    return {"estatistica": w, "p_valor": p}
+
+
+def anderson_darling(valores: Sequence[float]) -> dict | None:
+    """A² para normalidade com média e desvio estimados (Stephens). Conferido com statsmodels.normal_ad."""
+    x = sorted(float(v) for v in valores)
+    n = len(x)
+    if n < 8:
+        return None
+    media = sum(x) / n
+    dp = math.sqrt(sum((v - media) ** 2 for v in x) / (n - 1))
+    if dp <= 0:
+        return None
+    # log Phi(z) e log(1 - Phi(z)) por erfc, sem perder a cauda
+    logcdf = lambda z: math.log(max(0.5 * math.erfc(-z / math.sqrt(2)), 1e-300))
+    z = [(v - media) / dp for v in x]
+    a2 = -n - sum((2 * i + 1) * (logcdf(z[i]) + logcdf(-z[n - 1 - i])) for i in range(n)) / n
+    s = a2 * (1 + 0.75 / n + 2.25 / n ** 2)
+    if s >= 0.6:
+        p = math.exp(1.2937 - 5.709 * s + 0.0186 * s ** 2) if s < 13 else 0.0
+    elif s >= 0.34:
+        p = math.exp(0.9177 - 4.279 * s - 1.38 * s ** 2)
+    elif s >= 0.2:
+        p = 1 - math.exp(-8.318 + 42.796 * s - 59.938 * s ** 2)
+    else:
+        p = 1 - math.exp(-13.436 + 101.14 * s - 223.73 * s ** 2)
+    return {"estatistica": a2, "p_valor": p}
+
+
 def percentil(valores: Sequence[float], q: float) -> float:
     """Percentil por interpolação linear (igual ao numpy.percentile padrão). q em [0, 100]."""
     v = sorted(valores)
@@ -414,7 +483,7 @@ def regressao(y: Sequence[float], colunas: dict[str, Sequence[float]], nivel_con
         "sq_regressao": sqreg, "sq_residuos": sqres, "sq_total": sqt,
         "ajustados": fit, "residuos": res, "residuos_padronizados": stud, "alavancagem": hat, "distancia_cook": cook,
         "durbin_watson": dw, "numero_condicao": cond,
-        "normalidade": {"jarque_bera": jb, "p_valor": chi2_sf(jb, 2), "assimetria": assim, "curtose": curt,
+        "normalidade": {"shapiro_wilk": shapiro_wilk(res), "anderson_darling": anderson_darling(res), "jarque_bera": jb, "p_valor": chi2_sf(jb, 2), "assimetria": assim, "curtose": curt,
                         "pct_dentro_1dp": dentro_1dp, "pct_dentro_1_64dp": dentro_165, "pct_dentro_1_96dp": dentro_196},
         "heterocedasticidade_bp": bp, "heterocedasticidade_white": white, "robusto_hc3": hc3, "vif": vif,
         "tolerancia": {nome: 1 / valor for nome, valor in vif.items()},
