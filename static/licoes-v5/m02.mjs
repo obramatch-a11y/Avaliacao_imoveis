@@ -1,0 +1,28 @@
+export const lesson = {
+  title: "Quantos dados o grau de fundamentação exige?",
+  context: "Você tem 22 dados de mercado e um modelo com quatro variáveis independentes. O cliente quer saber se o laudo pode ser Grau III.",
+  aim: "Aplicar o item 2 da Tabela 1 da NBR 14653-2 e entender que ele é só um dos itens da fundamentação.",
+  simple: "Quanto mais variáveis o modelo usa, mais dados ele precisa para que cada uma seja estimada com segurança.",
+  theory: [
+    "A NBR 14653-2:2011, Tabela 1, item 2, fixa a quantidade mínima de dados efetivamente utilizados: 6(k+1) para Grau III, 4(k+1) para Grau II e 3(k+1) para Grau I, sendo k o número de variáveis independentes.",
+    "Dados 'efetivamente utilizados' são os que ficaram no modelo, depois das exclusões justificadas.",
+    "O grau final de fundamentação depende de todos os itens da tabela (caracterização, extrapolação, significância dos regressores e do modelo), além das exigências gerais. Atingir o número mínimo não garante o grau.",
+  ],
+  formula: "n mínimo = 6(k+1) (Grau III), 4(k+1) (Grau II), 3(k+1) (Grau I).",
+  example: "Com k = 4: Grau III exige 30, Grau II 20 e Grau I 15. Com 22 dados, o item 2 permite no máximo Grau II.",
+  excel: "Com k em A2: =6*(A2+1), =4*(A2+1) e =3*(A2+1). Compare com =CONT.NÚM() da coluna de dados usados.",
+  app: "No Laboratório, a triagem mostra o enquadramento do item 2 para cada modelo candidato.",
+  guided: "Retirar uma variável (k = 3) baixa o mínimo do Grau III para 24. Só faça isso se a variável não for necessária para explicar o mercado.",
+  remedy: "Some 1 ao número de variáveis antes de multiplicar: com k = 2, são 3 × 6 = 18 para Grau III.",
+  pitfall: "Retirar variáveis importantes só para atingir o número mínimo, piorando o modelo.",
+  report: "Informe n, k e o enquadramento de cada item da Tabela 1, sem declarar o grau final só pelo item 2.",
+  summary: "O item 2 limita o grau pelo tamanho da amostra; o grau final depende de todos os itens.",
+  source: "ABNT NBR 14653-2:2011, Tabela 1, item 2",
+  url: "https://www.abntcatalogo.com.br/",
+  parameters: [
+    ["Variáveis independentes (k)", 4],
+  ],
+  calculate: ([k]) => { if (!Number.isInteger(k) || k < 1) throw Error("Use k inteiro ≥ 1."); return { "Grau I": 3 * (k + 1), "Grau II": 4 * (k + 1), "Grau III": 6 * (k + 1) }; },
+  caveat: "Conte só os dados que ficaram no modelo.",
+  task: (i) => { const k = 2 + i; return { prompt: "Um modelo tem " + k + " variáveis independentes. Quantos dados efetivamente utilizados o item 2 exige para Grau III?", result: 6 * (k + 1), steps: "Calcule 6 × (" + k + " + 1).", critical: "Atingir esse número garante Grau III?", right: "Não; os demais itens da Tabela 1 também precisam ser atendidos.", wrong: ["Sim, o item 2 define o grau sozinho.", "Sim, desde que o R² seja alto."] }; },
+};
