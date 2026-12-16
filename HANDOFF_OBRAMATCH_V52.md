@@ -30,3 +30,6 @@ Confirmar o deploy e anexar os arquivos à release.
 
 ## Atualização 16/12/2026
 PR #6 integrado (2d64cd4). Arquivo CUB ampliado para 22 UFs (VALIDACAO_CUB.md); faltam AL, SE, MS, RS, TO. Produção seguia em 3b409df: o Render não está publicando os merges sozinho.
+
+## Produção confirmada · 16/12/2026 01:10 (Recife)
+`/versao` = 6e0d1533 (captura de tela do André). O Render publica os merges. A nota anterior de que não publicava estava errada: a leitura vinha de cópia guardada. A release `sinapi-espelho` seguia sem arquivos. Falta testar em produção a consulta SINAPI e o CUB arquivado.
