@@ -49,3 +49,8 @@ O site ficou fora do ar. A ponte fez a página oficial do SINAPI chegar ao app e
 
 ## Regras mantidas
 Sem dados inventados, sem preço ausente virando zero, sem evasão de bloqueios, sem serviços pagos, sem expor chaves, BYOK e local-first.
+
+## Fechamento (2026-12-16)
+Validado em produção (commit 8a0809e): SINAPI via transcrição oficial (4,9 s), CUB automático (25/27 UFs, aviso de competência), PNCP (/api/pncp/uso), guia do laboratório (/api/laboratorio/guia), evolutivo com memória de 10 etapas, 16 lições da Academia, Professor IA (/minhasduvidas, /planodeestudos), matriz normativa V01–V20, auditoria visual 21 módulos × 6 larguras (0 problemas). Workflows CUB, PNCP e espelho SINAPI executaram com sucesso no GitHub.
+Parcial: Academia (casos 10 em [~], horas não medidas), Professor IA com provedor real e login não testado.
+Bloqueado por terceiros: AL (Cloudflare em sinduscon.fiea.com.br; depende de autorização para relé em SP, que pode continuar bloqueado — hoje fica importação de PDF); TO (site só publica registros demonstrativos; vigia pronto).
