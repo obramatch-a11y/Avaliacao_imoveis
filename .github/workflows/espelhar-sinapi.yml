@@ -24,21 +24,14 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Manifesto anterior
         run: |
-          mkdir espelho
-          if gh release view sinapi-espelho >/dev/null 2>&1; then
-            # Falha aqui interrompe o fluxo: sem o manifesto anterior o histórico seria sobrescrito.
-            gh release download sinapi-espelho -p manifesto.json -D espelho
-          else
-            gh release create sinapi-espelho --latest=false --title "Espelho SINAPI (arquivos oficiais da CAIXA)" \
-              --notes "Cópias sem alteração dos ZIPs mensais publicados pela CAIXA. Fonte: CAIXA · SINAPI. SHA-256, endereço original e data de coleta em manifesto.json. Confira retificações no portal oficial."
-          fi
+          git fetch --depth 1 origin sinapi-dados
+          git worktree add espelho origin/sinapi-dados
       - name: Coletar e validar
         run: python -m scripts.espelhar_sinapi espelho
-      - name: Publicar (ZIPs antes do manifesto, sem sobrescrever ZIP)
+      - name: Publicar no branch sinapi-dados (ZIP nunca é sobrescrito)
+        working-directory: espelho
         run: |
-          atuais=$(gh release view sinapi-espelho --json assets -q '.assets[].name')
-          for z in espelho/*.zip; do
-            [ -e "$z" ] || continue
-            grep -qxF "$(basename "$z")" <<<"$atuais" || gh release upload sinapi-espelho "$z"
-          done
-          gh release upload sinapi-espelho espelho/manifesto.json --clobber
+          git add -A
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions" -c user.email="actions@github.com" commit -m "SINAPI: coleta $(date -u +%F)"
+          git push origin HEAD:sinapi-dados

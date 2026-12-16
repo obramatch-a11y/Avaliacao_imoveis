@@ -1,4 +1,4 @@
-"""Espelho do ZIP oficial da CAIXA em release deste repositório (ver scripts/espelhar_sinapi.py).
+"""Espelho do ZIP oficial da CAIXA no branch sinapi-dados deste repositório (ver scripts/espelhar_sinapi.py).
 
 Só é consultado quando a CAIXA recusa o servidor. O arquivo é o original, sem alteração, conferido por SHA-256
 contra o manifesto. Nunca troca uma competência por outra."""
@@ -9,7 +9,7 @@ from urllib.parse import urljoin, urlparse
 
 import httpx
 
-BASE = "https://github.com/obramatch-a11y/Avaliacao_imoveis/releases/download/sinapi-espelho/"
+BASE = "https://raw.githubusercontent.com/obramatch-a11y/Avaliacao_imoveis/sinapi-dados/"
 MANIFESTO = BASE + "manifesto.json"
 MAX_BYTES = 32 * 1024**2
 

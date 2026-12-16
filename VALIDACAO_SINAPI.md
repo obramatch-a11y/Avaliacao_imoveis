@@ -115,3 +115,6 @@ O ZIP de 2026-11 foi baixado da URL oficial indicada em evidencias/sinapi-2026-1
 **Redistribuição.** O livro SINAPI Metodologias e Conceitos (CAIXA) permite reproduzir dados e informações da publicação citando a fonte. Não foi localizada licença específica para os ZIPs mensais.
 
 **Pendente.** Aprovação para publicar, confirmar que o executor do GitHub é atendido pela CAIXA e conferir a consulta em produção.
+
+## Cópia oficial no branch `sinapi-dados` · 16/12/2026
+A sessão não pode gravar releases. Os ZIPs oficiais 2026-09, 10 e 11 foram gravados sem alteração no branch `sinapi-dados` (fora da `main` e da imagem Docker). O app lê `raw.githubusercontent.com/.../sinapi-dados/` e confere o SHA-256 do manifesto. Leitura de 2026-11 por esse caminho: PE/SD 10.757 composições, 8.550 com preço (igual à referência). O workflow passa a gravar no mesmo branch; segue sem agendamento porque a CAIXA responde 403 ao executor do GitHub.
