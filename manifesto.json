@@ -73,6 +73,31 @@
     "metodo": "app.sinapi_caixa.extract, conferido célula a célula"
    },
    "zip_na_pasta": false
+  },
+  {
+   "competencia": "2026-07",
+   "sha256": "58c131f997560332cf2d7f7f90644790d5c6e2a909a2963b18f136779312b14f",
+   "bytes": 15804483,
+   "arquivo": "SINAPI-2026-07-58c131f99756.zip",
+   "url_oficial": "https://www.caixa.gov.br/Downloads/sinapi-relatorios-mensais/SINAPI-2026-07-formato-xlsx.zip",
+   "retificacao": 0,
+   "composicoes_pe_sd": 10544,
+   "obtido": "2026-12-16T15:36:26+00:00",
+   "fonte": "CAIXA · SINAPI",
+   "transcricao": {
+    "catalogo": "SINAPI-2026-07-58c131f99756.catalogo.csv.gz",
+    "catalogo_sha256": "6e1dd3e599234b0c1d64c859e26d72c9b432eb66e4d40748ebe4e54bfe9b1b68",
+    "precos": "SINAPI-2026-07-58c131f99756.precos.csv.gz",
+    "precos_sha256": "e2622fe796a562ef869ff5602743d703ca9e8190f5fa7789909eb0c0a1cf63a2",
+    "itens": 15420,
+    "regimes": [
+     "SD",
+     "CD",
+     "SE"
+    ],
+    "metodo": "app.sinapi_caixa.extract, conferido célula a célula"
+   },
+   "zip_na_pasta": false
   }
  ]
 }
