@@ -120,3 +120,11 @@ body{font-variant-numeric:tabular-nums}
  .compare-grid>div span:last-child{border-left:1px solid var(--line)}
  .compare-panel ul{padding-left:18px}
 }
+
+/* Em telas maiores, os seletores de variáveis também precisam de espaço para interação. */
+@media (min-width: 768px) {
+  #tabs .t2 button, #view select { min-height: 36px }
+}
+@media (pointer: coarse) and (min-width: 768px) {
+  #tabs .t2 button, #view select { min-height: 44px }
+}

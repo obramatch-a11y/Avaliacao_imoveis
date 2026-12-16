@@ -312,7 +312,9 @@ def ajustar_modelo(registros: list[dict], variaveis: list[dict], ids_usados: lis
                 if k in ("estimativa", "ic", "ip")}
         ic_o, est_o = conv.get("ic"), conv.get("estimativa")
         ampl_o = ((ic_o[1] - ic_o[0]) / est_o) if (ic_o and None not in ic_o and est_o is not None and est_o > 0) else None
-        ic80 = _inverte_intervalo(E.predizer(mod, x0, 0.80)["ic"], t)
+        pred80 = E.predizer(mod, x0, 0.80)
+        ic80 = _inverte_intervalo(pred80["ic"], t)
+        ip80 = _inverte_intervalo(pred80["ip"], t)
         ampl80 = ((ic80[1] - ic80[0]) / est_o if None not in ic80
                   and est_o is not None and est_o > 0 else None)
         # item 4: extrapolação em medidas originais (antes das transformações)
@@ -347,7 +349,7 @@ def ajustar_modelo(registros: list[dict], variaveis: list[dict], ids_usados: lis
         saida["estimativa"] = {"escala_modelo": pr, "escala_original": conv, "transformacao_dependente": t,
                                "extrapolacao": E.extrapolacao(cols, x0),
                                "amplitude_ic_relativa_escala_original": ampl_o,
-                               "ic80_original": ic80, "amplitude_ic80_original": ampl80,
+                               "ic80_original": ic80, "ip80_original": ip80, "amplitude_ic80_original": ampl80,
                                "validacao_normativa": "Triagem urbana pela edição 2011. Aplicabilidade e vigência exigem conferência.",
                                "grau_precisao_ic80": N.grau_precisao(ampl80),
                                "campo_arbitrio_15": [0.85 * est_o, 1.15 * est_o] if est_o is not None and est_o > 0 else None,

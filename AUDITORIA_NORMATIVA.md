@@ -75,3 +75,17 @@ Situação: [X] testado no escopo indicado · [~] parcial · [ ] não implementa
 
 ### Não validado (fora do escopo desta auditoria)
 NBR 13752 (perícias), 16747 (inspeção predial), 15575 (desempenho), 5674 (manutenção) e 16280 (reformas): o app traz conteúdo didático e matriz GUT (prática de mercado, IBAPE), sem verificação normativa automatizada. Revisão independente por responsável habilitado segue recomendada antes de uso em laudo.
+
+## Conferência dirigida de 16/12/2026
+
+Foram reabertas as cópias de trabalho das Partes 1, 2 e 3. A [lista pública da ANTT](https://www.gov.br/antt/pt-br/assuntos/rodovias/normativos-de-rodovias/organismos-de-inspecao-acreditados-oias-normas/organismos-de-inspecao-acreditados-oias-normas) identifica a versão corrigida de 2019 da Parte 1 e a segunda correção de 2022 da Parte 3. As cópias consultadas não permitiram confirmar todas as correções. A revisão é parcial e não concede aprovação automática.
+
+|Controle|Implementação e ensaio|Limite remanescente|
+|---|---|---|
+|G01 · Parte 1, 6.8.1|A função adoption em static/revisao-urbana.js confere o arredondamento do resultado em relação à estimativa sem arredondar. Teste nos dois limites de 1% e imediatamente além.|Os limites publicados de intervalos devem ser conferidos separadamente.|
+|G03 · documentação|A conferência atual é exportável em TXT com assinatura da matriz, data de referência, pendências, evidências, critérios e valores. Uma revisão anterior deixa de ser reaproveitada se mudar a data ou a unidade da estimativa.|O TXT é uma ficha de trabalho. Atestar fontes, vistoria, conteúdo e assinatura continua sendo tarefa do responsável.|
+|U05 · Parte 2, 9.2.1.1 e tabela 2|A soma não compensa item obrigatório abaixo do mínimo. A seleção de arbítrio sinaliza a incompatibilidade com o grau III. O painel indica documentos incompletos.|Não enquadra modelo nulo nem emite grau final.|
+|U10 · Parte 2, 8.2.1.5 e A.10.1|A decisão é registrada separadamente do arredondamento. Se solicitado, o app intersecta o campo de arbítrio com o intervalo de confiança de 80% para valor de mercado ou de predição de 80% para preço. Para valor arbitrado, conserva a largura absoluta do intervalo na escala original e o recentra no valor escolhido antes da interseção.|A suficiência da justificativa e a aplicabilidade de uma faixa simétrica após transformações exigem revisão técnica.|
+|U07 e R01 · anexos A.2|Teste com 31 observações e três exemplares da categoria. A triagem urbana e a rural preservam critérios próprios. O alerta rural sobre divergência entre tabela e anexo permanece separado.|Conferir a versão corrigida e as categorias efetivamente consideradas no caso concreto.|
+
+Evidências reproduzíveis em tests/continuidade.test.cjs, tests/auditoria/test_continuidade.py e tests/e2e/revisao_percurso.py. Os ensaios de navegador usam somente projetos sintéticos. O código de extrapolação superior urbana conserva o aviso de interpretação pendente.

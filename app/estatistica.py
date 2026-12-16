@@ -775,18 +775,27 @@ def moran(valores: Sequence[float], coords: Sequence[tuple[float, float]] | None
     padronizados por linha. Inferência por permutação (pseudo p bilateral) e aproximação normal sob aleatorização.
     I > E[I] com p pequeno indica resíduos parecidos entre vizinhos: falta variável de localização no modelo."""
     import random
+    from numbers import Integral
     z0 = [float(v) for v in valores]
     n = len(z0)
     if n < 8 or (vizinhos is None and (coords is None or n != len(coords))):
         raise ValueError("Moran exige ao menos 8 observações com coordenadas.")
+    if any(not math.isfinite(x) for x in z0) or type(permutacoes) is not int or permutacoes < 0:
+        raise ValueError("Valores ou permutações inválidos.")
+    if vizinhos is not None and not vizinhos:
+        raise ValueError("Vizinhança inválida.")
     if vizinhos is not None:   # vizinhança dada (testes contra bibliotecas de referência)
         viz = [list(v) for v in vizinhos]
         k = len(viz[0])
-        if len(viz) != n or any(len(v) != k or i in v for i, v in enumerate(viz)):
+        if (not 1 <= k < n or len(viz) != n or any(
+                len(v) != k or i in v or any(not isinstance(j, Integral) or isinstance(j, bool) or not 0 <= j < n for j in v)
+                or len(set(v)) != k for i, v in enumerate(viz))):
             raise ValueError("Vizinhança inválida.")
     else:
         if any(c is None or len(c) != 2 or not all(isinstance(x, (int, float)) and math.isfinite(x) for x in c) for c in coords):
             raise ValueError("Coordenadas ausentes ou inválidas.")
+        if any(abs(lat)>90 or abs(lon)>180 for lat,lon in coords):
+            raise ValueError("Latitude ou longitude fora dos limites.")
         k = max(1, min(k, n - 1))
         viz = []
         for i in range(n):
@@ -811,7 +820,10 @@ def moran(valores: Sequence[float], coords: Sequence[tuple[float, float]] | None
             W[(i, j)] = W.get((i, j), 0.0) + 1.0 / k
     S0 = float(n)
     S1 = 0.5 * math.fsum((W.get((i, j), 0.0) + W.get((j, i), 0.0)) ** 2 for (i, j) in set(W) | {(j, i) for (i, j) in W})
-    S2 = math.fsum((1.0 + math.fsum(W.get((j, i), 0.0) for j in range(n))) ** 2 for i in range(n))
+    entradas = [0] * n
+    for _, j in W:
+        entradas[j] += 1
+    S2 = math.fsum((1.0 + count/k) ** 2 for count in entradas)
     b2 = n * math.fsum(v ** 4 for v in z) / s2 ** 2
     var = ((n * ((n * n - 3 * n + 3) * S1 - n * S2 + 3 * S0 * S0) - b2 * ((n * n - n) * S1 - 2 * n * S2 + 6 * S0 * S0))
            / ((n - 1) * (n - 2) * (n - 3) * S0 * S0) - ei * ei)
