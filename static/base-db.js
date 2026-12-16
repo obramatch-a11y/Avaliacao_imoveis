@@ -65,7 +65,8 @@
     MEM.idx.forEach(function (x) { var s = ls("ie2-proj-" + x.id); if (s != null) { MEM.proj[x.id] = s; ULT[x.id] = s; } });
   }
 
-  IEDB.abrir = function () {
+  IEDB.abrir = function (owner) {
+    if (owner) NOME = "ie2-conta-" + owner;
     return abreIDB().then(function (d) {
       db = d; db.onversionchange = function () { db.close(); };
       return Promise.all([todos("proj"), todos("kv"), todos("foto")]);
@@ -74,13 +75,34 @@
       var kv = {}; r[1].forEach(function (x) { kv[x.k] = x.v; });
       MEM.idx = kv.idx || []; MEM.banco = kv.banco || {}; r[2].forEach(function (x) { FOTO[x.u] = x; });
       IEDB.modo = "idb"; IEDB.meta = kv.meta || null;
-      if (kv.meta && kv.meta.migrado) return;
+      if (owner || (kv.meta && kv.meta.migrado)) return;
       return migrar(kv.meta).catch(function (e) {                 // migração falhou: nada é apagado; segue em localStorage
         IEDB.migracao = { ok: false, erro: String(e && e.message || e) }; MEM = { proj: {}, idx: [], banco: {} }; ULT = {}; modoLS();
       });
-    }).catch(function (e) { IEDB.erroAbrir = String(e && e.message || e); if (IEDB.modo === "nenhum") { modoLS(); try { w.localStorage.setItem("ie2-t", "1"); w.localStorage.removeItem("ie2-t"); } catch (x) { IEDB.modo = "nenhum"; } } });
+    }).catch(function (e) { IEDB.erroAbrir = String(e && e.message || e); if (!owner && IEDB.modo === "nenhum") { modoLS(); try { w.localStorage.setItem("ie2-t", "1"); w.localStorage.removeItem("ie2-t"); } catch (x) { IEDB.modo = "nenhum"; } } });
   };
 
+  IEDB.concluir = () => cadeia;
+  IEDB.receber = function (p, snapshot, anterior) {
+    const item = {id:p.id, nome:p.nome, atualizado:p.atualizado, arquivado:p.arquivado,
+      n:p.amostras.length, coleta_id:p.coleta_id, cidade:p.params_originais?.cidade || ""};
+    return fila(async function () {
+      if (IEDB.proj(p.id) !== anterior) throw Error("Edição local em andamento");
+      const lista = [item, ...MEM.idx.filter(x => x.id !== p.id)];
+      await tx(["proj","kv"], "readwrite", function (t) {
+        const loja = t.objectStore("proj");
+        const consulta = loja.get(p.id);
+        consulta.onsuccess = () => {
+          if ((consulta.result?.j ?? null) !== anterior || IEDB.proj(p.id) !== anterior) return t.abort();
+          loja.put({id:p.id,j:snapshot,t:Date.now()});
+          t.objectStore("kv").put({k:"idx",v:lista});
+        };
+      });
+      if (IEDB.proj(p.id) !== anterior) throw Error("Nova edição local");
+      MEM.proj[p.id] = ULT[p.id] = snapshot;
+      MEM.idx = [item,...MEM.idx.filter(x => x.id !== p.id)];
+    });
+  };
   /* ---- leitura (síncrona, a partir da memória) ---- */
   IEDB.proj = function (id) { return MEM.proj[id] == null ? null : MEM.proj[id]; };
   IEDB.idx = function () { return JSON.parse(JSON.stringify(MEM.idx)); };

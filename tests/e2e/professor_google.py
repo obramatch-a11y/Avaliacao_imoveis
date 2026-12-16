@@ -16,7 +16,7 @@ with sync_playwright() as pw:
         page.context.add_cookies([dict(name=conta.COOKIE, value=token, url=url)])
         page.goto(url)
         page.wait_for_selector("#pNovo")
-        page.evaluate("IE.P=IE.novoProjeto('Teste');IE.ir('academia')")
+        page.get_by_role("link", name="Academia", exact=True).click()
         page.get_by_role("button", name="Professor", exact=True).click()
         page.wait_for_selector(".omprof .switch")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -27,7 +27,9 @@ with sync_playwright() as pw:
     page.wait_for_selector(".omprof .lab output:has-text('8.000')")
     assert abrir("B") == "m01"
     assert abrir("A") == "m06b"
-    page.click("#bSair")
+    with page.expect_navigation():
+        page.click("#bSair")
+    page.get_by_role("button", name="Professor", exact=True).click()
     page.wait_for_selector(".omprof [name=student]")
     assert not page.locator(".omprof .switch").count()
     assert not errors, errors

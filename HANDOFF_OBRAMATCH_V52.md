@@ -70,3 +70,13 @@ O login Google abre o caderno automaticamente. O provedor respondeu em produçã
 O caderno Google guarda o envelope AES-GCM em chaves_usuario/{sub}/academia/professor no Firestore, com cópia local e controle de versão por updateTime. A chave depende de SESSION_SECRET. Planejar migração antes de alterar esse segredo. O servidor pode derivar a chave. Bloquear acesso direto pelo cliente ao Firestore. O limite de requisição é de 950.000 bytes. O botão de remoção local preserva a nuvem.
 
 A sincronização ocorre ao abrir a Academia e salvar o caderno. Após falha, usar Sincronizar agora ou reabrir. A retomada da rede tenta sincronizar quando possível. Em conflito, exportar antes de escolher uma das versões. O escopo exclui projetos, prática PRESS separada e Escritório virtual.
+
+## Projetos e bases amostrais · sincronização
+
+Após o login, o app usa um IndexedDB por conta. Os bancos de teste anteriores ficam na área local anônima, sem migração. Ao trocar de conta a página recarrega. A Academia também abre sem projeto.
+
+Projetos novos, cópias, importações, edições e arquivamentos sincronizam o JSON completo da avaliação, inclusive amostras. O banco de referências no dispositivo é alimentado pelos projetos recebidos. O cache de fotos, o histórico independente do CUB e as coleções avulsas do banco local não fazem parte desse JSON. Manter os backups exportados.
+
+O navegador comprime com gzip e cifra com AES-GCM. A chave depende de SESSION_SECRET e do sub Google. Planejar migração antes de trocar o segredo. O servidor deriva a chave. A cópia local do projeto permanece em IndexedDB sem cifra. O limite de envio é 8 milhões de bytes em base64, cerca de 6 MB comprimidos. Gravação atômica em chaves_usuario/{sub}/avaliacoes/{id} e blocos com precondição de versão do Firestore. Bloquear acesso direto de clientes a essas coleções.
+
+A seção Projetos mostra pendências, atualização manual e conflitos. Manter as duas versões cria uma cópia da edição local antes de carregar a remota. Remover do dispositivo não apaga da nuvem. Para recuperar, usar Recuperar cópias da nuvem. A retomada de alterações pendentes ocorre na abertura ou reconexão. Antes de sair do dispositivo, verificar a confirmação na tela Projetos.
