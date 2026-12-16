@@ -7,3 +7,13 @@ def _sem_ponte_sinapi(monkeypatch):
     from app import sinapi_caixa
     monkeypatch.setattr(sinapi_caixa, "PONTE_URL", "")
     sinapi_caixa._ponte["ate"] = 0.0
+
+
+@pytest.fixture(autouse=True)
+def sem_cub_coletado(monkeypatch):
+    """Nenhum teste lê o cub.json real do GitHub; quem precisa simula `carregar`."""
+    from app import cub_dados
+
+    async def nada(cliente=None):
+        return None
+    monkeypatch.setattr(cub_dados, "carregar", nada)

@@ -1,0 +1,38 @@
+name: Coletar CUB (27 UFs)
+on:
+  # Todo dia: cada Sinduscon publica num dia diferente (em geral entre os dias 1 e 10).
+  # Só grava quando algo muda; nunca troca um boletim por outro mais antigo.
+  schedule:
+    - cron: '23 10 * * *'
+  workflow_dispatch:
+  push:
+    branches: ['main']
+    paths: ['.github/workflows/coletar-cub.yml', 'scripts/coletar_cub.py']
+concurrency:
+  group: coletar-cub
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  coleta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - name: Dados anteriores
+        run: |
+          git fetch --depth 1 origin cub-dados
+          git worktree add dados origin/cub-dados
+      - name: Coletar
+        run: python -m scripts.coletar_cub dados
+      - name: Publicar no branch cub-dados
+        working-directory: dados
+        run: |
+          git add -A
+          git diff --cached --quiet && { echo "sem mudança"; exit 0; }
+          git -c user.name="github-actions" -c user.email="actions@github.com" commit -m "CUB: coleta $(date -u +%F)"
+          git push origin HEAD:cub-dados
