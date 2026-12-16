@@ -158,3 +158,7 @@ A consulta por competência usa o registro de adaptadores antes de consultar a C
 Em RO o R8-B supera o R8-N. Preservar o cabeçalho de cada coluna. No ES a origem é a página institucional e o PDF tem totais horizontais. Uma nova consulta ao ES devolveu HTTP 503. Em PB o link nomeado setembro aponta para o boletim de outubro. Em AL os rótulos comerciais aparecem em linhas deslocadas.
 
 MG e SE retornaram HTTP 403 nesta rede. MA e a página da CBIC para RN retornaram HTTP 503. Não declarar coleta automática validada nesses casos. A alternativa de envio de PDF exige texto, competência, identificação institucional e regime explícitos. A prévia identifica autoria não autenticada e não altera o cache oficial.
+
+## Arquivo histórico de contingência · 15/12/2026 (em branch, não publicado)
+
+`app/cub_arquivo.json`: nov/2026 de BA, CE, GO, PE, PR e SP, 19 projetos cada, lidos nesta data pelos adaptadores nas fontes oficiais (URL, SHA-256 e data em cada item). Usado só quando a fonte falha e não há cache, sempre com `arquivo_historico` e `desatualizado`, e sem trocar competência. AL, AP, DF, ES, PB, RJ, RO e SE não foram relidos (rede da sessão não libera os hosts). MG não entrou: o endereço previsto não entregou o boletim e o PDF anexado antes não está no repositório. Não houve coleta nova nas demais UFs.

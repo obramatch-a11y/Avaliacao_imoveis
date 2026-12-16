@@ -435,6 +435,7 @@ def auditar_pdf(texto, pdf, uf, mes, entidade, url):
 @router.get("/api/custos/cub/boletins")
 async def boletins(uf: str = "", competencia: str = ""):
     import httpx
+    from app import cub_arquivo
     from app.cub_adaptadores import REGISTRO, AdaptadorCBIC, oficial
     if not uf and not competencia:
         return {"boletins": historico(), "consulta": sorted(REGISTRO)}
@@ -449,9 +450,13 @@ async def boletins(uf: str = "", competencia: str = ""):
             return await oficial(uf, competencia)
         except LookupError as exc:
             if uf not in CBIC_UFS:
+                if guardado := cub_arquivo.obter(uf, competencia):
+                    return guardado
                 raise HTTPException(404, str(exc)) from exc
         except httpx.HTTPError as exc:
             if uf not in CBIC_UFS:
+                if guardado := cub_arquivo.obter(uf, competencia):
+                    return guardado
                 raise HTTPException(503, "Fonte indisponível. O histórico foi preservado.") from exc
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
