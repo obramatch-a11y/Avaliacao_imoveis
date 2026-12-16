@@ -61,3 +61,8 @@ Limite: simulação sobre a base derivada por regras; o usuário real pode escol
 ## 15/12/2026 · Base humana: caminho definitivo
 Os editais do PNCP copiam o texto da CAIXA (ver seção anterior), então a base humana passa a vir de quem usa o app. No Orça, **Exportar pares confirmados** gera `om-busca-pares` com a descrição escrita pelo responsável, os detalhes escolhidos em "Detalhar o serviço", a unidade e o código que ele confirmou (sem preço nem quantidade; nada é enviado a servidor). `scripts/base_humana_busca.py` junta esses arquivos em `tests/fixtures/busca_humana.json`, descartando texto oficial (inteiro, cortado ou com as 5 primeiras palavras iguais), consulta curta, duplicata e o mesmo texto confirmado com códigos diferentes (listado como conflito). Testes: `tests/test_base_humana_busca.py` e `tests/e2e/desambiguacao.py`. **A base ainda está vazia**: depende de orçamentos reais confirmados no app.
 
+
+## 16/12/2026 · Aprendizado por confirmação e uso no PNCP
+- Ao confirmar um código no Orça, a descrição (normalizada) + unidade fica guardada no aparelho (local-first, até 2.000). Na próxima busca da mesma descrição, o código confirmado vem em primeiro, com o aviso "Você já confirmou este código para esta descrição · conferir escopo". Unidade diferente não reaproveita.
+- O uso do código em licitações do PNCP entra só como desempate (no máximo alguns por cento no ranking; a similaridade exibida não muda).
+- Testes: tests/busca_aprendizado.test.cjs.

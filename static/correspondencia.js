@@ -129,8 +129,12 @@
       .sort((a, b) => b[1] - a[1])
       .slice(0, 3);
   }
-  function corresponder(item, refs, limite = 5) {
+  // Aprendizado por confirmação humana: descrição normalizada + unidade -> código que o usuário confirmou.
+  const chaveAprendida = (desc, un) => parse(desc).raw + "|" + unit(un);
+  function corresponder(item, refs, limite = 5, opcoes = {}) {
     if (!item?.desc?.trim() || !Array.isArray(refs) || !refs.length) return [];
+    const aprendido = opcoes.aprendidos?.[chaveAprendida(item.desc, item.unit)];
+    const uso = opcoes.uso || null;
     const q = parse(item.desc),
       ix = index(refs),
       dot = new Map(),
@@ -139,6 +143,8 @@
     if (codes && !codes.length) return [];
     const codeSet = codes && new Set(codes);
     for (const i of codes || ix.exact.get(q.raw) || []) dot.set(i, 0);
+    const learnedIx = new Set(aprendido && !codes ? ix.byCode.get(String(aprendido)) || [] : []);
+    for (const i of learnedIx) if (!dot.has(i)) dot.set(i, 0);
     for (const word of q.words) {
       const candidates = ix.byWord.has(word)
         ? [[word, 1]]
@@ -221,8 +227,13 @@
           (extra.length ? " · só na referência: " + extra.join(", ") : "") +
           (omitted.length ? " · só no pedido: " + omitted.join(", ") : "");
       }
-      const hint = ok ? "Descrição coincidente · confirmar escopo" : reason;
-      const rank = score * (retired || !validPrice ? 0.75 : 1);
+      const learned = learnedIx.has(i);
+      const hint = learned
+        ? "Você já confirmou este código para esta descrição · conferir escopo"
+        : ok ? "Descrição coincidente · confirmar escopo" : reason;
+      // Uso em licitações (PNCP) só desempata: no máximo alguns por cento.
+      const n = uso ? Number(uso[r.code]) || 0 : 0;
+      const rank = (learned ? 2 : score) * (retired || !validPrice ? 0.75 : 1) * (1 + 0.02 * Math.log1p(n));
       scored.push({
         i,
         rank,
@@ -239,7 +250,9 @@
     }
     return scored
       .sort(
-        (a, b) => Number(b.ok) - Number(a.ok) || b.rank - a.rank || a.i - b.i,
+        (a, b) =>
+          Number(learnedIx.has(b.i)) - Number(learnedIx.has(a.i)) ||
+          Number(b.ok) - Number(a.ok) || b.rank - a.rank || a.i - b.i,
       )
       .slice(0, limite)
       .map(({ i, score, reason, ok, reviewable }) => ({
@@ -281,5 +294,9 @@
     module.exports.corresponder = corresponder;
     module.exports.termosQueSeparam = termosQueSeparam;
     module.exports.refinar = refinar;
-  } else window.corresponder = corresponder;
+    module.exports.chaveAprendida = chaveAprendida;
+  } else {
+    window.corresponder = corresponder;
+    window.corresponderChave = chaveAprendida;
+  }
 })();
