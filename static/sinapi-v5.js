@@ -205,6 +205,20 @@
             : "");
         const input = out.querySelector("input"),
           list = out.querySelector(".caixa-list");
+        let uso = null;
+        fetch("/api/pncp/uso?uf=" + encodeURIComponent(p.uf))
+          .then((r) => (r.ok ? r.json() : null))
+          .then((j) => {
+            uso = j;
+            filter();
+          })
+          .catch(() => {});
+        const usoTexto = (code) => {
+          const u = uso && uso.codigos && uso.codigos[code];
+          return u
+            ? " · usado em " + u[0] + " licitação(ões) no PNCP" + (u[1] ? " (" + u[1] + " em " + p.uf + ")" : "")
+            : "";
+        };
         function filter() {
           const terms = norm(input.value).trim().split(/\s+/);
           const matches = refs.filter((r) =>
@@ -212,10 +226,16 @@
               norm([r.code, r.desc, r.group, r.unit].join(" ")).includes(t),
             ),
           );
+          if (uso && uso.codigos)
+            matches.sort((a, b) => ((uso.codigos[b.code] || [0])[0] - (uso.codigos[a.code] || [0])[0]));
           list.innerHTML =
             "<p>" +
             matches.length +
-            " resultados · até 12 por consulta</p>" +
+            " resultados · até 12 por consulta" +
+            (uso && uso.contratacoes
+              ? " · mais usados em licitações primeiro (amostra de " + uso.contratacoes + " contratações do PNCP)"
+              : "") +
+            "</p>" +
             matches
               .slice(0, 12)
               .map(
@@ -235,6 +255,7 @@
                   esc(r.desc) +
                   "<br>" +
                   esc(r.group) +
+                  esc(usoTexto(r.code)) +
                   (p.tipo === "C" && r.price && r.share != null
                     ? " · Parcela com preços atribuídos de SP (%AS) " +
                       r.share.toLocaleString("pt-BR", {

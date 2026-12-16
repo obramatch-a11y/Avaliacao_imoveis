@@ -887,6 +887,19 @@ def _agendar_complemento(uf: str, mes_atual: str) -> None:
     asyncio.create_task(completar())
 
 
+@app.get("/api/pncp/uso")
+async def api_pncp_uso(uf: str = "", codigo: str = ""):
+    """Em quantas contratações do PNCP cada código SINAPI aparece (total e na UF). Dado pré-coletado."""
+    from app import pncp_dados
+    uf, codigo = uf.strip().upper(), codigo.strip()
+    if (uf and uf not in _UF_IBGE) or (codigo and not re.fullmatch(r"\d{3,7}", codigo)):
+        return JSONResponse({"erro": "UF ou código inválido."}, status_code=422)
+    dados = await pncp_dados.carregar()
+    if not dados:
+        return JSONResponse({"erro": "Indicadores do PNCP indisponíveis no momento."}, status_code=503)
+    return pncp_dados.resumo(dados, uf, codigo)
+
+
 @app.get("/api/custos/cub")
 async def api_custos_cub(uf: str = "", projeto: str = "", competencia: str = ""):
     """CUB/m² de todos os projetos-padrão da UF, lido do boletim oficial do Sinduscon; o R8-N cai para o agregador se o boletim falhar."""
