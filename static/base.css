@@ -190,3 +190,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 
 [data-theme=dark]{--ok-bg:#1c3a2f;--info-bg:#1b3442}
 .ch .lb{font-size:9px;fill:#c2410c;font-weight:600}
+
+/* V5.2: alvo de toque mínimo para botões de ícone (tema e similares) */
+.ic{min-width:36px;min-height:36px;justify-content:center}
+#bC,#bF,select[id^="bF"]{min-height:36px}
