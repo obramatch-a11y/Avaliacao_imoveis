@@ -33,3 +33,6 @@ PR #6 integrado (2d64cd4). Arquivo CUB ampliado para 22 UFs (VALIDACAO_CUB.md); 
 
 ## SINAPI · 16/12/2026
 ZIPs oficiais no branch `sinapi-dados` (releases bloqueadas para a sessão). App aponta para esse branch. Coleta mensal: tarefa agendada externa roda `python -m scripts.espelhar_sinapi PASTA` sobre o branch e faz push (a CAIXA atende esse ambiente e recusa Render e GitHub Actions).
+
+## SINAPI automático · 16/12/2026
+Ponte Supabase em São Paulo ligada ao app (VALIDACAO_SINAPI.md). Ordem: CAIXA direto → ponte SP → cópia `sinapi-dados` → reserva. Coletor diário religado pela ponte. Pendente: validar em produção a consulta 2026-11 PE/SD/C e a primeira execução agendada. Mesma ponte pode atender CUB de AL e SE (403 nos sites) se for ampliada.

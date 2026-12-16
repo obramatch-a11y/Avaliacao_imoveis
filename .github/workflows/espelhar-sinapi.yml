@@ -1,6 +1,8 @@
 name: Espelhar SINAPI oficial
 on:
-  # Sem agendamento: em 15/12/2026 a CAIXA respondeu 403 ao executor do GitHub. Disparo manual para testar de novo.
+  # A CAIXA recusa o executor do GitHub (403); o coletor passa pela ponte em São Paulo (app/sinapi_caixa.py).
+  schedule:
+    - cron: '41 17 * * *'
   workflow_dispatch:
   push:
     branches: ['main']

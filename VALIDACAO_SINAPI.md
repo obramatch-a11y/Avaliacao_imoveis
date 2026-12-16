@@ -118,3 +118,10 @@ O ZIP de 2026-11 foi baixado da URL oficial indicada em evidencias/sinapi-2026-1
 
 ## Cópia oficial no branch `sinapi-dados` · 16/12/2026
 A sessão não pode gravar releases. Os ZIPs oficiais 2026-09, 10 e 11 foram gravados sem alteração no branch `sinapi-dados` (fora da `main` e da imagem Docker). O app lê `raw.githubusercontent.com/.../sinapi-dados/` e confere o SHA-256 do manifesto. Leitura de 2026-11 por esse caminho: PE/SD 10.757 composições, 8.550 com preço (igual à referência). O workflow passa a gravar no mesmo branch; segue sem agendamento porque a CAIXA responde 403 ao executor do GitHub.
+
+## Ponte em São Paulo · 16/12/2026
+Causa do 403: a CAIXA recusa servidores fora do Brasil (Render e GitHub Actions nos EUA). Medido: Supabase Edge Function em `sa-east-1` recebe 206 com cabeçalho ZIP; a mesma função em `us-east-1` recebe 403.
+Solução: `supabase/functions/sinapi-ponte` publicada no projeto Supabase do André (slug `sinapi-sondagem`, região forçada por `x-region: sa-east-1`). Só aceita endereços SINAPI de www.caixa.gov.br (ZIPs em /Downloads, página oficial e índice SharePoint); não altera o conteúdo. O app vai direto; após 401/403 usa a ponte por 1 h. Resposta da API traz `via=ponte_sao_paulo`.
+Ensaio com o código do app: índice oficial lido, 2026-11 baixado (SHA-256 a0cc876c…, igual ao oficial), PE/SD 10.757 composições e 8.550 com preço. 2026-09 também idêntico. 2026-10, 08 e 07: a CAIXA respondeu 302 para a própria URL sem cookie (auto-302) a partir de São Paulo; o app repete e, se persistir, usa a cópia do branch `sinapi-dados`.
+Uma segunda função (`sinapi-ponte`) recebeu 403 mesmo em sa-east-1: o IP de saída varia por função. Se a ponte passar a receber 403, republicar com outro slug e ajustar `SINAPI_PONTE_URL`.
+Coletor diário religado: GitHub Actions → ponte → validação → branch `sinapi-dados`.
