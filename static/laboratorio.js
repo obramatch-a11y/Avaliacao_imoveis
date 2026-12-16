@@ -121,7 +121,37 @@
       '<label>Máximo de regressoras após codificação <input type="number" min="1" max="12" value="6" id="lab-max"></label></fieldset></details>' +
       '<div class="lab-actions"><button class="btn pri" id="lab-run">Pesquisar modelos</button><button class="btn" disabled id="lab-pause">Pausar</button><button class="btn" disabled id="lab-audit">Baixar auditoria JSON</button></div><p role="status"></p>' +
       '<p class="note">Fronteira de Pareto · minimize conjuntamente o RMSE por exclusão individual, o número de regressoras e o maior Cook. Cook é um indicador de influência, não uma prova de estabilidade. Os erros são medidos na escala da resposta transformada. Após busca, confirme em dados independentes antes de interpretar significâncias.</p>' +
-      '<div class="lab-out"></div><div class="lab-focus"></div><details><summary>Rodadas neste projeto</summary><div class="lab-history"></div></details></section>';
+      '<details class="lab-guia"><summary>Guia dos indicadores · o que significa, risco e como fazer no Excel</summary><div class="lab-guia-corpo"><p class="note">Carregando…</p></div></details><div class="lab-out"></div><div class="lab-focus"></div><details><summary>Rodadas neste projeto</summary><div class="lab-history"></div></details></section>';
+    const guiaEl = v.querySelector(".lab-guia");
+    if (guiaEl)
+      guiaEl.addEventListener(
+        "toggle",
+        () => {
+          const corpo = guiaEl.querySelector(".lab-guia-corpo");
+          if (corpo.dataset.ok) return;
+          fetch("/api/laboratorio/guia")
+            .then((r) => r.json())
+            .then((g) => {
+              const e = window.IE?.u?.esc || ((x) => String(x));
+              corpo.dataset.ok = "1";
+              corpo.innerHTML =
+                '<p class="note">' + e(g.aviso) + "</p>" +
+                Object.values(g.indicadores)
+                  .map(
+                    (i) =>
+                      "<details><summary><b>" + e(i.nome) + "</b></summary><dl>" +
+                      [["O que significa", i.significado], ["Como interpretar", i.interpretar], ["Risco técnico", i.risco],
+                       ["Impacto na avaliação", i.impacto], ["O que investigar", i.investigar], ["No Excel", i.excel]]
+                        .map(([t, d]) => "<dt>" + t + "</dt><dd>" + e(d) + "</dd>")
+                        .join("") +
+                      "</dl></details>",
+                  )
+                  .join("");
+            })
+            .catch(() => (corpo.innerHTML = '<p class="note">Guia indisponível sem conexão.</p>'));
+        },
+        { once: false },
+      );
     const q = (s) => v.querySelector(s),
       root = q(".lab-v5"),
       status = q("[role=status]"),

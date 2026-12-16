@@ -30,6 +30,7 @@ def test_ler_confere_sha_e_rota_usa_transcricao(monkeypatch):
     from fastapi.testclient import TestClient
     from app import main, sinapi_caixa, sinapi_espelho
     from app.sinapi_caixa import UFS
+    monkeypatch.setattr(t, "ler", t._ler_original)
     pre = precos(t.colunas(UFS))
     sha_zip = "a" * 64
     entrada = {"competencia": "2026-11", "sha256": sha_zip, "arquivo": f"SINAPI-2026-11-{sha_zip[:12]}.zip", "obtido": "2026-12-16T00:00:00+00:00",
@@ -44,7 +45,9 @@ def test_ler_confere_sha_e_rota_usa_transcricao(monkeypatch):
         return httpx.Response(200, content=arquivos[nome]) if nome in arquivos else httpx.Response(404)
     monkeypatch.setattr(sinapi_caixa, "_transport", httpx.MockTransport(responder))
     t._cache.clear()
-    j = TestClient(main.app).get("/api/custos/caixa/referencias?competencia=2026-11&uf=PE&regime=SD&tipo=C").json()
+    resp = TestClient(main.app).get("/api/custos/caixa/referencias?competencia=2026-11&uf=PE&regime=SD&tipo=C")
+    j = resp.json()
+    assert "origem" in j, j
     assert j["origem"] == "transcricao_oficial" and j["hash"] == sha_zip and len(j["registros"]) == 2
     t._cache.clear()
     arquivos["SINAPI-2026-11-x.precos.csv.gz"] = pre + b"x"          # adulterado: SHA-256 não confere

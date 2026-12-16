@@ -148,7 +148,7 @@ def candidato(corpo, *, reamostrar=False):
         "cv": cv, "assinatura": mat["assinatura"], "falta": falta, "estimativa": centro,
         "ic": e.get("escala_original", {}).get("ic"), "precisao80": e.get("grau_precisao_ic80"),
         "fora": [k for k, v in e.get("extrapolacao", {}).items() if not v["dentro"]],
-        "alertas": saida["alertas_modelo"], "observacoes": linhas,
+        "alertas": saida["alertas_modelo"] + alertas_interacao(vs), "observacoes": linhas,
         "triagem": {k: saida["nbr14653_2"][k] for k in ("item2", "item5", "item6")},
         "loo": {k: m["validacao_loo"][k] for k in ("rmse", "mae", "press")},
         "max_cook": max(m["distancia_cook"]),
@@ -157,6 +157,26 @@ def candidato(corpo, *, reamostrar=False):
                             "vif", "aic", "aicc", "bic", "sq_regressao", "sq_residuos",
                             "sq_total", "gl_residuos", "robusto_hc3")},
     }
+
+
+@router.get("/api/laboratorio/guia")
+def guia_indicadores():
+    from .lab_explicacoes import guia
+    return guia()
+
+
+def alertas_interacao(vs: list[dict]) -> list[str]:
+    """Princípio hierárquico: interação (a × b) sem as duas variáveis principais no modelo."""
+    presentes = {_campo(v) for v in vs if v.get("papel") != "dependente" and v.get("tipo") != "derivada"}
+    saida = []
+    for v in vs:
+        d = v.get("derivada") or {}
+        if v.get("tipo") == "derivada" and d.get("op") == "*" and v.get("papel") != "dependente":
+            faltam = [x for x in (d.get("a"), d.get("b")) if x not in presentes]
+            if faltam:
+                saida.append(f"Interação {v.get('nome')} sem a(s) variável(is) principal(is) {', '.join(map(str, faltam))} no modelo. "
+                             "Inclua-as ou justifique (princípio hierárquico).")
+    return saida
 
 
 @router.post("/api/laboratorio/candidato")

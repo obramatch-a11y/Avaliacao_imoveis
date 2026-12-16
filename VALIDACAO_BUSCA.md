@@ -66,3 +66,16 @@ Os editais do PNCP copiam o texto da CAIXA (ver seção anterior), então a base
 - Ao confirmar um código no Orça, a descrição (normalizada) + unidade fica guardada no aparelho (local-first, até 2.000). Na próxima busca da mesma descrição, o código confirmado vem em primeiro, com o aviso "Você já confirmou este código para esta descrição · conferir escopo". Unidade diferente não reaproveita.
 - O uso do código em licitações do PNCP entra só como desempate (no máximo alguns por cento no ranking; a similaridade exibida não muda).
 - Testes: tests/busca_aprendizado.test.cjs.
+
+## 16/12/2026 · Base independente com descrições reais (PNCP)
+- Origem: planilhas orçamentárias de 70 contratações publicadas no PNCP entre 01 e 15/12/2026 (scripts/pncp_coleta_anexos.py). Só entram linhas que dizem SINAPI, com código existente, unidade igual à do catálogo, quantidade e preço; descrições que copiam o texto oficial da CAIXA foram descartadas (3.882). Ficaram 187 pares de composições: `tests/fixtures/busca_pncp_real.json`.
+- Medição contra as composições de PE/SD 2026-11 (`node scripts/avaliar_busca_ouro.cjs refs_C.json tests/fixtures/busca_pncp_real.json`):
+
+|Versão|Top-1 real|Top-5 real|Top-1 sintética|Top-5 sintética|
+|---|---|---|---|---|
+|Antes (15/12)|36,9%|63,6%|89,4%|98,4%|
+|Depois (16/12)|38,0%|70,1%|89,4%|98,1%|
+
+- Mudanças: remove rótulos de projeto (JA-06, PM1, PV1) e "conforme projeto de esquadrias" do pedido; penaliza referência com ação diferente da pedida (limpeza, remoção, demolição...); sinônimo vaso → bacia. Testado e descartado: reduzir a penalidade de dimensão para referências genéricas (piorou o top-5 real).
+- Leitura: a base real é muito mais difícil que a sintética (descrições cortadas pela quebra de linha do PDF, nomes comerciais, escolhas de código discutíveis do próprio órgão). O número real é o que vale para expectativa de uso; a confirmação humana continua obrigatória e agora é aprendida.
+- Troca registrada: um pedido curto da base sintética saiu do top-5.
