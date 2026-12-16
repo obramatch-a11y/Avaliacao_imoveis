@@ -22,7 +22,7 @@ import httpx
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import Response, JSONResponse
 from lxml import etree as ET
-from app import sinapi_espelho, sinapi_reserva
+from app import sinapi_espelho, sinapi_reserva, sinapi_transcricao
 
 router = APIRouter(prefix="/api/custos/caixa")
 sinapi = APIRouter(prefix="/api/sinapi")
@@ -655,6 +655,25 @@ async def api(request: Request, competencia: str, uf: str, regime: str, tipo: st
     if uf not in UFS or regime not in REGIMES or tipo not in ("C","I","A"):
         raise HTTPException(422, "UF, regime ou tipo inválido.")
     manual = request.method == "POST"
+    if not manual and tipo in sinapi_transcricao.TIPOS:
+        # 1º: transcrição oficial pré-coletada (rápida, sem ir à CAIXA na hora). Conferida por SHA-256.
+        try:
+            url(competencia)
+            achado = await sinapi_transcricao.ler(competencia, uf, regime, tipo, _transport)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        except Exception:  # noqa: BLE001 — sem transcrição, segue o caminho de sempre
+            achado = None
+        if achado:
+            records, e = achado
+            etag = f'"{VERSION}-{competencia}-{uf}-{regime}-{tipo}-{e["sha256"]}-t"'
+            if request.headers.get("if-none-match") == etag:
+                return Response(status_code=304, headers={"ETag": etag})
+            return JSONResponse(dict(uf=uf, competencia=competencia, regime=regime, tipo=tipo, hash=e["sha256"],
+                                     obtido=e.get("obtido"), versao=VERSION, url=e.get("url_oficial") or url(competencia),
+                                     retificacao=e.get("retificacao", 0), origem="transcricao_oficial", via=None, publicado=None,
+                                     link_oficial=PAGINA_OFICIAL, registros=records),
+                                headers={"ETag": etag, "Cache-Control": "no-store"})
     if gate.locked():
         raise HTTPException(429, "Há uma importação em curso. Tente novamente em instantes.")
     async with gate:

@@ -125,3 +125,9 @@ Solução: `supabase/functions/sinapi-ponte` publicada no projeto Supabase do An
 Ensaio com o código do app: índice oficial lido, 2026-11 baixado (SHA-256 a0cc876c…, igual ao oficial), PE/SD 10.757 composições e 8.550 com preço. 2026-09 também idêntico. 2026-10, 08 e 07: a CAIXA respondeu 302 para a própria URL sem cookie (auto-302) a partir de São Paulo; o app repete e, se persistir, usa a cópia do branch `sinapi-dados`.
 Uma segunda função (`sinapi-ponte`) recebeu 403 mesmo em sa-east-1: o IP de saída varia por função. Se a ponte passar a receber 403, republicar com outro slug e ajustar `SINAPI_PONTE_URL`.
 Coletor diário religado: GitHub Actions → ponte → validação → branch `sinapi-dados`.
+
+## 16/12/2026 · Transcrição leve (sugestão do André)
+- Cada versão do ZIP oficial vira `catalogo.csv.gz` (~230 KB) e `precos.csv.gz` (~2,7 MB) no branch `sinapi-dados`, com 27 UFs × 3 regimes × composições e insumos. ZIP oficial: ~16 MB.
+- Conferência: em 2026-11, as 162 combinações (27 UFs × SD/CD/SE × C/I) devolvem exatamente o mesmo que `extract()` sobre o ZIP. Preço ausente fica vazio (nunca zero); item ausente numa UF fica marcado com "-".
+- A rota `/referencias` usa primeiro a transcrição (origem `transcricao_oficial`, hash do ZIP original, URL oficial). Leitura PE/SD/C: 2 s, antes 49 s.
+- O ZIP fica na pasta só para os 2 meses mais recentes; o manifesto mantém SHA-256 e endereço oficial de todos.

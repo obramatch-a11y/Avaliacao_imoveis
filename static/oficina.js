@@ -92,10 +92,31 @@
       return { code, desc, unit, qty, stage: at("etapa") };
     });
   }
+  // Confirmações do usuário ficam neste aparelho (local-first) e passam a pesar na próxima busca da mesma descrição.
+  const APRENDIDOS = "om-busca-aprendidos-v1";
+  const lerAprendidos = () => {
+    try {
+      return typeof localStorage === "undefined" ? {} : JSON.parse(localStorage.getItem(APRENDIDOS) || "{}");
+    } catch {
+      return {};
+    }
+  };
+  const aprender = (l, code) => {
+    if (typeof window === "undefined" || !window.corresponderChave || !code) return;
+    try {
+      const a = lerAprendidos();
+      a[window.corresponderChave(l.desc, l.unit)] = code;
+      const chaves = Object.keys(a);
+      for (const k of chaves.slice(0, Math.max(0, chaves.length - 2000))) delete a[k];
+      localStorage.setItem(APRENDIDOS, JSON.stringify(a));
+    } catch {
+      /* sem armazenamento: segue sem aprender */
+    }
+  };
   const match =
     typeof window === "undefined"
       ? require("./correspondencia.js")
-      : window.corresponder;
+      : (item, refs) => window.corresponder(item, refs, 5, { aprendidos: lerAprendidos() });
   function totals(lines) {
     let direct = 0,
       provisional = 0,
@@ -615,6 +636,7 @@
             r = l.options[btn.dataset.j];
           l.rejected = !r;
           l.accepted = r && l.accepted !== r.code ? r.code : null;
+          if (l.accepted) aprender(l, l.accepted);
           save();
         }),
     );

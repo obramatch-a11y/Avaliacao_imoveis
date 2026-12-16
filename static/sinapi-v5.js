@@ -71,7 +71,7 @@
       },
     );
     if (res.status === 304 && old)
-      return { ...old, notice: ["reserva_verificada", "espelho_oficial"].includes(old.origem) ? old.notice : "Mesmo arquivo da consulta anterior." };
+      return { ...old, notice: ["reserva_verificada", "espelho_oficial", "transcricao_oficial"].includes(old.origem) ? old.notice : "Mesmo arquivo da consulta anterior." };
     const result = await res.json();
     if (!res.ok) {
       const error = Error(result.detail || "Falha ao ler a publicação.");
@@ -87,6 +87,8 @@
           "Arquivo alterado desde a última consulta. Confira a revisão.";
       if (result.origem === "reserva_verificada")
         result.notice = "Cópia conferida por SHA-256. A CAIXA não respondeu à consulta atual. Confira eventuais retificações.";
+      if (result.origem === "transcricao_oficial")
+        result.notice = "Transcrição do arquivo oficial da CAIXA (SHA-256 do ZIP " + String(result.hash || "").slice(0, 12) + "), coletado automaticamente em " + String(result.obtido || "").slice(0, 10).split("-").reverse().join("/") + ". O original pode ser conferido no portal da CAIXA.";
       if (result.origem === "espelho_oficial")
         result.notice = "Arquivo oficial da CAIXA coletado em " + String(result.obtido || "").slice(0, 10).split("-").reverse().join("/") + " e conferido por SHA-256. A CAIXA não respondeu à consulta atual. Confira eventuais retificações.";
       try {
