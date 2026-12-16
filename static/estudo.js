@@ -17,7 +17,7 @@ async function fit(avaliando,omit){
   return response.json();
 }
 let serial=0;
-const form=document.querySelector("form");
+const form=document.querySelector("#practice form");
 form.oninput=()=>{serial++;el("memory").hidden=true;el("laboratorio").hidden=true;el("print").disabled=true;el("result").textContent="Cenário alterado. Recalcule para atualizar."};
 form.onsubmit=async event=>{
   event.preventDefault();

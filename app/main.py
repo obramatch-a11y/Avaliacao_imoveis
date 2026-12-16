@@ -217,7 +217,7 @@ async def api_ia_texto(request: Request, corpo: dict = Body(...)):
     """Explica o modelo ou redige rascunho do laudo, a partir de NÚMEROS agregados (sem dados de cliente)."""
     tipo = corpo.get("tipo")
     dados = corpo.get("dados")
-    if tipo not in ("explicar", "laudo", "parecer", "consultor", "conversa", "ficha", "custos_ajuda", "custos_relatorio") or not isinstance(dados, (dict, list)):
+    if tipo not in ("professor", "explicar", "laudo", "parecer", "consultor", "conversa", "ficha", "custos_ajuda", "custos_relatorio") or not isinstance(dados, (dict, list)):
         return JSONResponse({"erro": "Pedido inválido."}, status_code=422)
     import json as _json
     if len(_json.dumps(dados, ensure_ascii=False)) > ia.MAX_DADOS:
@@ -870,6 +870,12 @@ async def api_custos_cub(uf: str = "", projeto: str = "", competencia: str = "")
         return JSONResponse({"erro": "Informe a sigla da UF (ex.: AL)."}, status_code=422)
     def selecionar(d):
         return selecionar_custo(d, competencia, projeto)
+    if competencia:
+        if not re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", competencia):
+            return JSONResponse({"erro": "Informe a competência em AAAA-MM."}, status_code=422)
+        from app.cub_adaptadores import DIRETAS
+        if uf in DIRETAS or uf == "MG":
+            return selecionar(await cub.boletins(uf, competencia))
     c = _CACHE_CUB.get(uf)
     if c and time.time() - c[0] < 6 * 3600:
         return selecionar(c[1])

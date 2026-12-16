@@ -36,6 +36,8 @@ with sync_playwright() as p:
         assert pg.evaluate("document.documentElement.scrollWidth <= innerWidth + 2")
         pg.screenshot(path=str(OUT / f"base-{w}.png"))
         if w == 1440:
+            if not pg.locator("#gInsp").is_visible():
+                pg.locator("#gMore").click()
             pg.locator("#gInsp").click()
             pg.locator(".insp.on").wait_for()
             pg.screenshot(path=str(OUT / "inspecao.png"))

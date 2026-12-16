@@ -57,3 +57,10 @@ main{padding:12px}.layout{display:block}aside{position:static;padding:11px 14px;
 .alternativas [aria-pressed=true]{color:white;background:#0a3d91}
 #reading output{display:block;font-variant-numeric:tabular-nums}
 @media print{.study-nav,.study-panel{display:none}}
+#oficinaCub form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:1rem;align-items:end}
+#oficinaCub label{display:grid;gap:.4rem;min-width:0}
+#oficinaCub input,#oficinaCub button{min-height:44px;width:100%;box-sizing:border-box}
+#oficinaCub output{grid-column:1/-1;overflow-wrap:anywhere}
+#oficinaCub output:not(:empty){padding:1rem;background:#eef5ff;color:#13375f;border-left:4px solid #0a3d91}
+.study-nav{flex-wrap:wrap}
+@media(max-width:480px){.study-panel :is(input,select,textarea){font-size:16px;min-width:0}.study-panel{overflow-wrap:anywhere}}

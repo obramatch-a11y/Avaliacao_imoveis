@@ -58,3 +58,7 @@ e2e evolutivo_v51.py segue sem falhas.
 ## Atualização rural • 15/12/2026
 
 A tela Imóveis rurais está no módulo de custos. Em app/main.py, api_rural chama vti, vtn, grau_item2_regressao e micronumerosidade do módulo preexistente. tests/test_rural_api.py e tests/e2e/rural.py verificam a inversão, parcelas ausentes e a divergência para n=8, k=3. Apenas contagem global. A tela não certifica conformidade, grau global ou categorias. Não houve revalidação da edição normativa neste incremento.
+
+## Regressão dos limites urbanos
+
+Em tests/test_fontes_estaduais.py há verificações independentes dos limites já registrados nesta matriz para três regressores, p-valores, F e amplitude relativa do intervalo de 80%. Trata-se de conferência de implementação. Mantêm-se pendentes a revisão integral das edições e erratas, a avaliação dos itens qualitativos e a revisão técnica do laudo. Na oficina CUB, o subtotal didático exclui a conclusão de valor do imóvel.

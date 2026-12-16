@@ -1,9 +1,9 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Curso prático de avaliação urbana · ObraMatch Avalia</title>
-<link rel="stylesheet" href="/static/decisao.css?v=3"><script src="/static/decisao.js?v=5"></script><link rel="stylesheet" href="/static/trilha.css?v=3">
+<link rel="stylesheet" href="/static/decisao.css?v=3"><script src="/static/decisao.js?v=5"></script><link rel="stylesheet" href="/static/trilha.css?v=4">
 <header><a href="/#projetos">‹ ObraMatch Avalia</a><span>Estudo fictício</span></header>
 <main><section class="banner"><div class="tag">Academia ObraMatch</div><h1>Avaliação de imóveis urbanos</h1><p>Jaboatão dos Guararapes · 82 m² · 1 vaga · 8 anos</p><a href="/static/residencia.html" class="jump" style="margin-top:14px">Residência prática · 4 casos →</a></section>
-<nav class="study-nav" aria-label="Trilhas"><a href="#guide">Caso guiado</a><a href="#statsLab">Estatística</a><a href="#reading">Ler gráficos</a><a href="#practice">Simulador</a></nav>
+<nav class="study-nav" aria-label="Trilhas"><a href="#guide">Caso guiado</a><a href="#statsLab">Estatística</a><a href="#oficinaCub">CUB</a><a href="#reading">Ler gráficos</a><a href="#practice">Simulador</a></nav>
 <div class="layout">
 <aside><div class="navrow"><b>Sua trilha</b><span id="count"></span></div><progress aria-label="Questões resolvidas" id="progress"></progress>
 <nav id="modules" aria-label="Aulas"></nav><select id="choose" aria-label="Escolher aula"></select></aside>
@@ -20,6 +20,18 @@
 <p>Dez aulas complementares com cálculos fictícios. Os critérios de diagnóstico são didáticos.</p>
 <select aria-label="Aula de estatística"></select><section></section><small></small>
 <a href="https://www.itl.nist.gov/div898/handbook/pmd/pmd.htm">Leitura complementar · NIST, modelagem estatística</a>
+</section>
+<section id="oficinaCub" class="study-panel">
+<h2>Oficina • Do CUB ao custo parcial</h2>
+<p>Você recebeu o estudo de um prédio residencial fictício em Minas Gerais. O memorial já foi comparado ao projeto R8-N. O <a href="https://sinduscon-mg.org.br/cub/tabela-do-cub/">Sinduscon-MG</a> publicou R$ 2.575,15/m² em novembro de 2026, sem desoneração.</p>
+<p>A área equivalente pondera ambientes com custos diferentes. Neste exercício, 100 m² principais e 40 m² de garagem com fator didático de 0,50 equivalem a 120 m². O fator depende do projeto e precisa de justificativa em um caso real.</p>
+<div class="case">Exemplo resolvido • Com 100 m² equivalentes e R$ 15.000 de fundações fora do CUB, o subtotal é R$ 257.515 + R$ 15.000 = R$ 272.515.</div>
+<h3>Sua vez</h3><p>Calcule a parcela da edificação multiplicando o CUB pela área equivalente e somando apenas os extras ainda não incluídos. Depois altere a garagem para investigar a sensibilidade.</p>
+<form><label>Área equivalente (m²)<input name="areaEq" type="number" min="0.01" step=".01" value="120" required></label>
+<label>Extras (R$)<input name="extras" type="number" min="0" step=".01" value="18000" required></label>
+<label>Seu subtotal (R$)<input name="resposta" type="number" min="0" step=".01" required></label>
+<button class="primary">Conferir cálculo</button><output aria-live="polite"></output></form>
+<p>O subtotal ainda exige revisão dos itens excluídos, custos indiretos e remunerações aplicáveis. Para chegar ao valor pelo método evolutivo, estude a depreciação, o terreno e o fator de comercialização.</p>
 </section>
 <section id="reading" class="study-panel">
 <div class="tag">Laboratório visual · exemplo fictício</div>
@@ -40,4 +52,4 @@
 <article id="result" aria-live="polite">Calculando…</article>
 <article id="memory" hidden></article><section hidden id="laboratorio"></section>
 <article><h2>4 · Revisão e conclusão</h2><p>Sem vistoria, documentos, identificação profissional ou valor adotado. Fundamentação e precisão pendentes de validação normativa. A simulação não se destina ao mercado real.</p><button id="print" disabled>Imprimir estudo fictício / PDF</button></article><a class="jump" id="back" href="#lesson">↑ Voltar à aula</a></section></main>
-<script src="/static/aulas.js?v=1"></script><script src="/static/trilha.js?v=3"></script><script src="/static/estudo.js?v=4"></script><script src="/static/academia.js?v=3"></script></html>
+<script src="/static/aulas.js?v=1"></script><script src="/static/trilha.js?v=3"></script><script src="/static/estudo.js?v=5"></script><script src="/static/academia.js?v=3"></script><script src="/static/oficina-cub.js?v=1"></script></html>

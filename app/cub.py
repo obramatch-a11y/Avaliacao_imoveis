@@ -164,6 +164,14 @@ async def _cbic(cli, uf: str, log, competencia=None) -> dict | None:
 
 async def buscar(uf: str, log, estado: dict) -> dict:
     import httpx
+    from app.cub_adaptadores import DIRETAS, oficial
+    if uf in DIRETAS:
+        try:
+            return await oficial(uf)
+        except (LookupError, httpx.HTTPError) as exc:
+            log(f"{uf}: índice oficial indisponível ({type(exc).__name__}).")
+            if uf not in CBIC_UFS:
+                raise
     f = FONTES.get(uf)
     async with httpx.AsyncClient(timeout=15.0, follow_redirects=True, headers={"User-Agent": "ObraMatchAvalia/1.0 (consulta mensal do CUB)"}) as cli:
         urls = []
@@ -351,7 +359,7 @@ async def _paggo(cli, uf: str, log) -> dict | None:
 
 # Série histórica auditada em 15/12/2026. Somente as células transcritas,
 # sem deduzir acabamento pela ordem de grandeza ou copiar os documentos.
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 
 router = APIRouter()
 _PE_URL = "https://www.sindusconpe.com.br/cub/download/{}/cubSemDeson"
@@ -427,14 +435,28 @@ def auditar_pdf(texto, pdf, uf, mes, entidade, url):
 @router.get("/api/custos/cub/boletins")
 async def boletins(uf: str = "", competencia: str = ""):
     import httpx
+    from app.cub_adaptadores import REGISTRO, AdaptadorCBIC, oficial
     if not uf and not competencia:
-        return {"boletins": historico(), "consulta": sorted(CBIC_UFS | {"AL"})}
+        return {"boletins": historico(), "consulta": sorted(REGISTRO)}
     uf = uf.upper().strip()
     if not re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", competencia):
         raise HTTPException(422, "Use competência AAAA-MM.")
     for item in historico():
         if (item["uf"], item["mes"]) == (uf, competencia):
             return item
+    if uf in REGISTRO and not isinstance(REGISTRO[uf], AdaptadorCBIC):
+        try:
+            return await oficial(uf, competencia)
+        except LookupError as exc:
+            if uf not in CBIC_UFS:
+                raise HTTPException(404, str(exc)) from exc
+        except httpx.HTTPError as exc:
+            if uf not in CBIC_UFS:
+                raise HTTPException(503, "Fonte indisponível. O histórico foi preservado.") from exc
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        except Exception as exc:
+            raise HTTPException(502, "Não foi possível validar o boletim original.") from exc
     if uf not in CBIC_UFS:
         raise HTTPException(404, "Sem adaptador histórico para esta UF e competência.")
     try:
@@ -453,3 +475,36 @@ async def boletins(uf: str = "", competencia: str = ""):
         raise
     except Exception as exc:
         raise HTTPException(502, "Erro de leitura do boletim. Confira o original.") from exc
+
+@router.post("/api/custos/cub/boletins/pdf")
+async def conferir_anexo(request: Request, uf: str, competencia: str):
+    """Prévia de boletim informado pelo usuário. Não alimenta o cache oficial."""
+    import asyncio
+    from app.cub_adaptadores import FONTES_OFICIAIS, UFS
+    if uf not in UFS or not re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", competencia):
+        raise HTTPException(422, "UF ou competência inválida.")
+    if request.headers.get("content-type") != "application/pdf":
+        raise HTTPException(415, "Envie um PDF.")
+    dados = bytearray()
+    async for parte in request.stream():
+        if len(dados) + len(parte) > 4_000_000:
+            raise HTTPException(413, "Limite de 4 MB.")
+        dados.extend(parte)
+    if not dados.startswith(b"%PDF-"):
+        raise HTTPException(422, "O arquivo não é um PDF.")
+    def conferir():
+        original = bytes(dados)
+        texto = pdf_texto(original)
+        if not re.search(r"\bsinduscon\s*[-–/]?\s*" + uf + r"\b", texto, re.I):
+            raise ValueError("A identificação Sinduscon e UF não confere.")
+        if re.search(r"(?<!não )(?<!nao )\bdesonerad[oa]\b", texto, re.I):
+            raise ValueError("Regime desonerado ou ambíguo.")
+        pagina = FONTES_OFICIAIS.get(uf, "https://cbic.org.br/hubdedados/custo-construcao/")
+        return auditar_pdf(texto, original, uf, competencia,
+                           f"PDF do usuário · Sinduscon-{uf} · autoria não verificada", pagina)
+    try:
+        return await asyncio.to_thread(conferir)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)[:180]) from exc
+    except Exception as exc:
+        raise HTTPException(422, "Não foi possível validar este PDF. Confira o original.") from exc

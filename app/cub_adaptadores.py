@@ -520,7 +520,7 @@ class AdaptadorMG(AdaptadorCUB):
     tabela_cub_<mês por extenso>_AAAA.pdf (padrão visto em 2024 e 2025 por pesquisa; sem fixture real ainda).
     Março é tentado com e sem cedilha, pois o nome real não foi confirmado."""
     uf, entidade, formato = "MG", "Sinduscon-MG", "pdf"
-    fonte = "https://sinduscon-mg.org.br/"
+    fonte = "https://sinduscon-mg.org.br/cub/tabela-do-cub/"
     tipo = "modelo"
     BASE = "https://sinduscon-mg.org.br/wp-content/uploads/{pa}/{pm:02d}/tabela_cub_{nome}_{ano}.pdf"
 
@@ -704,16 +704,24 @@ def registrar(adaptador: AdaptadorCUB):
 # onde o nome do arquivo não segue modelo conhecido não há adaptador e a UF aparece como "não coberta".
 FONTES_OFICIAIS = {
     "PE": "https://www.sindusconpe.com.br/cub",
-    "AL": "https://sinduscon.fiea.com.br",
     "PR": "https://sindusconpr.com.br/tabela-completa-370-p",
     "BA": "https://sinduscon-ba.com.br/cub/",
     "CE": "https://sindusconce.com.br/cub/",
     "GO": "https://www.sinduscongoias.com.br/cub-custo-unitario-basico",
     "SP": "https://sindusconsp.com.br/servicos/cub/",
-    "MG": "https://sinduscon-mg.org.br/",
-    # SE: endereço citado pela Anoreg-SE (orientação técnica 01/2021); não respondeu em 15/12/2026, sem adaptador próprio.
-    "SE": "http://www.sinduscon-se.com.br/sinduscon/interna.wsp?tmp_page=downloadpadrao_ano&tmp_secao=12",
 }
+FONTES_OFICIAIS.update({
+    "PB": "https://sindusconjp.com.br/pesquisas-e-indices/",
+    "DF": "https://sinduscondf.org.br/indicadores-cub/",
+    "RJ": "https://www.sinduscon-rio.com.br/wp/servicos/custo-unitario-basico/",
+    "SE": "https://sinduscon-se.com.br/cub",
+    "MA": "https://www.sinduscon-ma.com.br/custo-unitario-basico/",
+    "AL": "https://sinduscon.fiea.com.br/servicos/cub-m%C2%B2-2/",
+    "AP": "https://sindusconap.sitedosindicato.com.br/cubm/",
+    "MG": "https://sinduscon-mg.org.br/cub/tabela-do-cub/",
+    "ES": "https://www.sinduscon-es.com.br/v2/cgi-bin-mobile/cub_pdf.asp?menu2=27",
+    "RO": "https://sindusconro.com.br/home/?page_id=378",
+})
 # Fonte nacional de apoio, que republica as tabelas dos Sinduscons: CBIC (cub.org.br).
 
 
@@ -807,10 +815,204 @@ class AdaptadorPE(AdaptadorCUB):
         return self.BASE.format(id=self.id_do_mes(competencia))
 
 
+# Índices oficiais. A competência impressa é conferida novamente após o download.
+DIRETAS = {
+    "PB": "Sinduscon-João Pessoa", "DF": "Sinduscon-DF", "RJ": "Sinduscon-Rio",
+    "AL": "Sinduscon-AL", "AP": "Sinduscon-AP", "RO": "Sinduscon-RO",
+    "ES": "Sinduscon-ES", "SE": "Sinduscon-SE",
+}
+
+
+def links_estaduais(uf, html):
+    from bs4 import BeautifulSoup
+    from urllib.parse import urljoin, urlsplit, unquote
+    base = FONTES_OFICIAIS[uf]
+    links = {}
+    ano = None
+    for tag in BeautifulSoup(html, "html.parser").select("tr, a[href]"):
+        texto = tag.get_text(" ", strip=True)
+        if tag.name == "tr":
+            if re.fullmatch(r"20\d\d", texto):
+                ano = texto
+            continue
+        url = urljoin(base, tag["href"])
+        parsed = urlsplit(url)
+        if parsed.scheme != "https" or parsed.netloc != urlsplit(base).netloc:
+            continue
+        nome = unicodedata_ascii(unquote(parsed.path.split("/")[-1])).lower()
+        if "deson" in nome or "deson" in texto.lower():
+            continue
+        if uf == "RO":
+            m = re.match(r"(0?[1-9]|1[0-2])[- ]", texto)
+            if ano and m and re.fullmatch(r"wpfb_dl=\d+", parsed.query):
+                links.setdefault(f"{ano}-{int(m[1]):02}", url)
+            continue
+        if not nome.endswith(".pdf"):
+            continue
+        if uf == "PB":
+            m = re.match(r"(20\d\d)-(0[1-9]|1[0-2])-tabela-cub", nome)
+            if m:
+                links.setdefault(m[0][:7], url)
+            continue
+        if uf == "SE":
+            if not re.fullmatch(r"cub_[a-z0-9]+\.pdf", nome):
+                continue
+            nome = unicodedata_ascii(texto).lower()
+        if uf == "AP":
+            if "onerado" not in nome:
+                continue
+            nome += " " + unicodedata_ascii(texto).lower()
+        if not re.search({"AL": "normal", "ES": "tabela.*cbic", "RJ": "custos-unitarios",
+                          "DF": "cub.*normal", "AP": "onerado", "SE": "normal"}[uf], nome):
+            continue
+        for i, mes in enumerate(_MES_PT, 1):
+            match = re.search(r"\b" + mes[:3] + r"[a-z]*[ _./-]+(?:de[ -]+)?(20\d\d|\d\d)\b", nome.replace("_", " "))
+            if match:
+                links.setdefault(f"20{match[1][-2:]}-{i:02}", url)
+                break
+    return links
+
+
+def totais_es(layout):
+    # Os totais são horizontais. Não confundir o resumo médio com um projeto.
+    leitura = Leitura()
+    padrao = None
+    labels = []
+    for linha in layout.upper().splitlines():
+        linha = " ".join(linha.split())
+        if linha.endswith((" BAIXO", " NORMAL", " ALTO")):
+            padrao = COLUNAS[linha.split()[-1]]
+            labels = []
+        elif re.fullmatch(r"(?:R-1 |CAL-8 |RP1Q ).+", linha):
+            labels = [canon(s) for s in linha.split()]
+        elif linha.startswith("TOTAL "):
+            valores = linha.split()[1:]
+            if labels and len(valores) == len(labels) and all(_VALOR.fullmatch(v) for v in valores):
+                for lab, v in zip(labels, valores):
+                    if lab not in VALIDOS or (VALIDOS[lab] and (not padrao or padrao not in VALIDOS[lab])):
+                        raise ValueError("Cabeçalho do CUB-ES incompatível.")
+                    cod = lab + "-" + padrao if VALIDOS[lab] else lab
+                    if cod in leitura.projetos:
+                        raise ValueError("Projeto duplicado no CUB-ES.")
+                    leitura.projetos[cod] = numero(v)
+                    leitura.paginas[cod] = 1
+            labels, padrao = [], None
+    return leitura
+
+
+class Estadual(AdaptadorCUB):
+    tipo = "página"
+
+    def __init__(self, uf):
+        self.uf, self.entidade, self.fonte = uf, DIRETAS[uf], FONTES_OFICIAIS[uf]
+
+    async def indice(self, client):
+        r = await client.get(self.fonte)
+        r.raise_for_status()
+        return links_estaduais(self.uf, r.text)
+
+    async def localizar(self, client, competencia):
+        url = (await self.indice(client)).get(competencia)
+        if not url:
+            raise LookupError(f"{self.entidade} sem link identificado para {competencia}.")
+        return url
+
+    def interpretar(self, dados, competencia, url=""):
+        from app import cub
+        from pypdf import PdfReader
+        from urllib.parse import urlsplit
+        if not dados.startswith(b"%PDF-") or urlsplit(url).netloc != urlsplit(self.fonte).netloc:
+            raise ValueError("Arquivo ou origem incompatível.")
+        t = cub.pdf_texto(dados)
+        if cub.ler_mes(t) != competencia or not re.search(r"12\.?721", t) or "CUB" not in t.upper():
+            raise ValueError("Competência ou identificação do CUB divergente.")
+        if re.search(r"com\s+desonera|\bdesonerad[oa]\b", t, re.I):
+            raise ValueError("Regime divergente ou ambíguo.")
+        if self.uf != "ES" and self.entidade.lower() not in t.lower():
+            raise ValueError("Entidade divergente no documento.")
+        if self.uf in {"ES", "AP", "RO", "AL"}:
+            pagina = 4 if self.uf == "AL" else 1
+            layout = PdfReader(io.BytesIO(dados)).pages[pagina - 1].extract_text(extraction_mode="layout")
+            if self.uf == "ES":
+                leitura = totais_es(layout)
+            else:
+                layout = layout.replace("–", "-").replace(":", " ").replace("R$", "  ")
+                if self.uf == "AL":
+                    # Alguns rótulos comerciais ficam na linha anterior aos valores.
+                    linhas = layout.splitlines()
+                    for i in range(len(linhas)-1):
+                        if not re.fullmatch(r"\s*(?:C[AS]L\s*-\s*(?:8|16)\s*){1,2}", linhas[i]):
+                            continue
+                        x, y = linhas[i], linhas[i+1]
+                        n = max(len(x), len(y))
+                        if len(re.findall(r"\d\.\d{3},\d{2}", y)) == 2 and all(
+                                a == " " or b == " " for a, b in zip(x, y)):
+                            linhas[i+1] = "".join(a if a != " " else b for a, b in zip(x.ljust(n), y.ljust(n)))
+                            linhas[i] = ""
+                    layout = "\n".join(linhas)
+                leitura = ler_layout_texto([""] * (pagina - 1) + [layout])
+        else:
+            leitura = interpretar_pdf(dados, t)
+        if "R8-N" not in leitura.projetos:
+            raise ValueError("R8-N não identificado com segurança.")
+        ausentes = sorted(set(cub.PROJETOS) - leitura.projetos.keys())
+        if ausentes:
+            leitura.avisos.append("Leitura parcial. Conferir no original: " + ", ".join(ausentes))
+        if self.uf == "ES":
+            leitura.avisos.append("Emissor identificado pela página oficial do Sinduscon-ES.")
+        return BoletimCUB(self.uf, competencia, self.regime, self.entidade, url,
+                          hashlib.sha256(dados).hexdigest(), datetime.now(timezone.utc).isoformat(),
+                          leitura.projetos, leitura.paginas, ausentes, leitura.avisos)
+
+
+async def oficial(uf, mes=""):
+    import httpx
+    import asyncio
+    ad = REGISTRO[uf]
+    if uf == "MG" and mes:
+        from bs4 import BeautifulSoup
+        from urllib.parse import urljoin, urlsplit, unquote
+        async with httpx.AsyncClient(timeout=20, follow_redirects=False) as cli:
+            indice = await cli.get(ad.fonte)
+            indice.raise_for_status()
+            ano, mm = mes.split("-")
+            for a in BeautifulSoup(indice.text, "html.parser").select("a[href]"):
+                url = urljoin(ad.fonte, a["href"])
+                loc = urlsplit(url)
+                nome = unicodedata_ascii(unquote(loc.path.split("/")[-1])).lower()
+                if loc.scheme != "https" or loc.netloc != urlsplit(ad.fonte).netloc:
+                    continue
+                if nome == f"tabela_cub_{_MES_PT[int(mm)-1]}_{ano}.pdf":
+                    r = await cli.get(url, headers={"Referer": ad.fonte})
+                    r.raise_for_status()
+                    if not r.content.startswith(b"%PDF-") or len(r.content) > 8 * 1024**2:
+                        raise ValueError("Arquivo MG inválido.")
+                    boletim = await asyncio.to_thread(ad.interpretar, r.content, mes, url)
+                    break
+            else:
+                raise LookupError("Competência ausente no índice de MG.")
+    elif not mes and isinstance(ad, Estadual):
+        async with httpx.AsyncClient(timeout=20, follow_redirects=False) as cli:
+            links = await ad.indice(cli)
+            if not links:
+                raise LookupError("Nenhuma competência reconhecida no índice oficial.")
+            mes = max(links)
+            r = await cli.get(links[mes])
+            r.raise_for_status()
+            if len(r.content) > 8 * 1024**2:
+                raise ValueError("Boletim acima de 8 MiB.")
+            boletim = await asyncio.to_thread(ad.interpretar, r.content, mes, links[mes])
+    else:
+        boletim = await ad.buscar(uf, mes)
+    return {**boletim.dict(), "fonte": boletim.entidade, "sinduscon": boletim.entidade}
+
+
 def registrar_padrao():
     from app import cub
     for uf in sorted(cub.CBIC_UFS - {"PE"}):
         registrar(AdaptadorCBIC(uf))
+    for uf in DIRETAS:
+        registrar(Estadual(uf))
     registrar(AdaptadorPE())
     registrar(AdaptadorGO())
     # fontes próprias com nome de arquivo conhecido (a página lista, o adaptador escolhe pelo nome)

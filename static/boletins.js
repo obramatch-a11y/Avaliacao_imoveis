@@ -66,8 +66,8 @@ window.boletins = function (root) {
       return null;
     }
   };
-  async function request(url) {
-    const res = await fetch(url);
+  async function request(url, options) {
+    const res = await fetch(url, options);
     const data = await res.json();
     if (!res.ok)
       throw Error(data.detail || "Não foi possível consultar a fonte.");
@@ -88,7 +88,7 @@ window.boletins = function (root) {
         )
         .join("") +
       "</select></label>" +
-      '<label>Adicionar competência<input type="month" required name="periodo"></label><button>Consultar boletim</button></form>' +
+      '<label>Adicionar competência<input type="month" required name="periodo"></label><button>Consultar boletim</button><details style="min-width:0;grid-column:1/-1"><summary>Tenho o PDF do sindicato</summary><p>Escolha UF e mês acima. Envie apenas o boletim público sem desoneração. O servidor lê até quatro páginas e devolve uma prévia para conferência. A autoria não é autenticada.</p><label>PDF até 4 MB<input style="max-width:100%;min-width:0" type="file" name="pdf" accept="application/pdf"></label><button value="pdf">Conferir PDF</button></details></form>' +
       '<label>Projeto e regime<select name="padrao"></select></label><div class="resultados"></div>';
     const form = series.querySelector("form"),
       state = form.elements.estado,
@@ -140,12 +140,15 @@ window.boletins = function (root) {
           '<button type="button" disabled>Salvar referência no evolutivo</button> ' +
           '<button type="button" class="hist">Guardar no histórico deste navegador</button> <small class="hist-msg" role="status"></small>';
         const link = article.querySelector("a");
-        if (
-          /^https?:\/\/(?:www\.sindusconpe\.com\.br|sinduscon\.fiea\.com\.br|www\.cub\.org\.br)\//.test(
-            row.url,
-          )
-        )
-          link.href = row.url + "#page=" + page;
+        const allowed = new Set(['sindusconjp.com.br', 'sinduscondf.org.br', 'www.sinduscon-rio.com.br', 'sinduscon-se.com.br', 'www.sinduscon-ma.com.br', 'sinduscon.fiea.com.br', 'sindusconap.sitedosindicato.com.br', 'sinduscon-mg.org.br', 'www.sinduscon-es.com.br', 'sindusconro.com.br', 'www.cub.org.br', 'www.sindusconpe.com.br', 'sindusconpe.com.br', 'sindusconpr.com.br', 'sinduscon-ba.com.br', 'sindusconsp.com.br', 'sindusconce.com.br', 'www.sinduscongoias.com.br', 'cbic.org.br']);
+        try {
+          const sourceUrl = new URL(row.url);
+          if (sourceUrl.protocol === "https:" && allowed.has(sourceUrl.host)) {
+            if (row.fonte.startsWith("PDF do usuário")) link.textContent = "Página institucional";
+            else sourceUrl.hash = "page=" + page;
+            link.href = sourceUrl.href;
+          } else link.hidden = true;
+        } catch { link.hidden = true; }
         const button = article.querySelector("button:not(.hist)");
         article.querySelector(".hist").onclick = async (ev) => {
           const msg = article.querySelector(".hist-msg");
@@ -222,13 +225,17 @@ window.boletins = function (root) {
       ev.preventDefault();
       const uf = state.value,
         competencia = form.elements.periodo.value;
-      const go = form.querySelector("button");
+      const go = ev.submitter || form.querySelector("button");
       go.disabled = true;
       status.textContent = "Consultando a competência solicitada…";
       try {
-        const row = await request(
-          api + "?" + new URLSearchParams({ uf, competencia }),
-        );
+        const query = "?" + new URLSearchParams({ uf, competencia });
+        const file = form.elements.pdf.files[0];
+        if (go.value === "pdf" && (!file || file.size > 4000000))
+          throw Error("Selecione um PDF de até 4 MB.");
+        const row = go.value === "pdf"
+          ? await request(api + "/pdf" + query, {method:"POST", headers:{"Content-Type":"application/pdf"}, body:file})
+          : await request(api + query);
         if (row.mes !== competencia || row.uf !== uf)
           throw Error("Competência ou UF divergente.");
         const pos = rows.findIndex(
@@ -242,7 +249,11 @@ window.boletins = function (root) {
         else rows[pos] = row;
         status.textContent =
           uf + " · " + competencia + " disponível para conferência.";
+        state.value = uf;
         regroup();
+        const selected = groups.findIndex(g => g.list.includes(row) && g.code === "R8-N");
+        if (selected >= 0) { pattern.selectedIndex = selected; display(); }
+        if (row.avisos?.length) status.textContent += " " + row.avisos.join(" ");
       } catch (err) {
         status.textContent = err.message;
       } finally {

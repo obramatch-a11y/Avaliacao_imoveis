@@ -376,6 +376,8 @@
           .map((c) => '<button data-command="/' + c + '">/' + c + "</button>")
           .join(" ") +
         "</details>" +
+        '<details><summary>Perguntar ao Professor IA</summary><p>Requer login e IA ativa. Ao enviar, o provedor recebe sua pergunta e o conteúdo desta aula. Não inclua nomes, endereços ou dados do cliente. Seu caderno e suas notas ficam neste navegador.</p>' +
+        '<form class="tutor"><label class="wide">Qual é sua dúvida?<textarea required maxlength="600" name="duvida" placeholder="Como confiro esse cálculo no Excel?"></textarea></label><button>Enviar pergunta à IA</button><output class="wide" aria-live="polite"></output></form></details>' +
         '<details><summary>Meu caderno e minhas revisões</summary><p class="progress">' +
         e(reply("/meudesempenho", l, state)) +
         '</p><form class="notes">' +
@@ -493,6 +495,26 @@
           },
           () => (q(".notes output").textContent = "Caderno salvo."),
         );
+      };
+      const tutor = q(".tutor");
+      tutor.onsubmit = async (ev) => {
+        ev.preventDefault();
+        const pergunta = tutor.elements.duvida.value.trim();
+        const out = tutor.querySelector("output"), send = tutor.querySelector("button");
+        if (!pergunta || send.disabled) return;
+        send.disabled = true;
+        out.textContent = "Preparando explicação…";
+        try {
+          const dados = {pergunta, aula: lessons[current], conceito: l.simple, teoria: l.theory,
+            exemplo: l.example, excel: l.excel, formula: l.formula, cuidado: l.caveat};
+          const res = await fetch("/api/ia/texto", {method:"POST", headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({tipo:"professor", dados}), signal:AbortSignal.timeout(95000)});
+          const data = await res.json();
+          if (!res.ok || !data.texto) throw Error(data.erro || "IA indisponível.");
+          out.textContent = (data.numeros_fora?.length ? "Confira os números sem correspondência na aula. " : "Resposta de IA para conferência. ") + data.texto;
+        } catch (err) {
+          out.textContent = err.message + " Orientação local · " + l.simple + " " + l.example;
+        } finally { send.disabled = false; }
       };
       ask.onsubmit = (ev) => {
         ev.preventDefault();

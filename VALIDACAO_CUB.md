@@ -140,3 +140,21 @@ O servidor do Sinduscon-MG devolve 403 ao ambiente da sessão, então o André b
 O layout do PDF de mar/2026 do Sinduscon-GO sai como "PADRÃO A  L TO" e "CA  L - 8". O leitor por layout junta só as palavras conhecidas (BAIXO, NORMAL, ALTO, PADRÃO, CAL, CSL, PIS, RP1Q) preservando o comprimento da linha, e o rótulo aceita até 4 espaços antes do hífen. Mar/2026 passou de 13 para 19 projetos, iguais ao `pdftotext -layout` (CAL-8 N 2.435,84 / A 2.614,02).
 
 Regressão em rede depois da mudança: **CE, SP, PE, GO, BA e PR, jan a nov/2026: 66 de 66 boletins com 19 projetos**, R-8 com baixo < normal < alto em todos e nenhum projeto não identificado.
+
+## Índices estaduais e consulta em 15/12/2026
+
+A consulta por competência usa o registro de adaptadores antes de consultar a CBIC. A consulta mais recente de PB, DF, RJ, ES, AP, AL, RO e SE procura o índice local. A data impressa deve coincidir com a consulta. Conferência feita em sete PDFs baixados das páginas oficiais, uma competência por UF. Os 19 rótulos foram recuperados em cada exemplo. A conferência independente de preço nesta rodada se concentrou no R8-N. Não há homologação de toda a série.
+
+|UF|Competência|R8-N, R$/m²|Página|Início do SHA-256|
+|---|---|---:|---:|---|
+|AL|2026-11|2.043,76|4|c9681aa22c69|
+|AP|2026-10|2.857,54|1|6dabd44c1091|
+|DF|2026-10|2.416,66|1|af58851e97d2|
+|ES|2026-11|2.856,83|1|cfd2175acc91|
+|PB|2026-10|1.727,12|1|74eaec3043c5|
+|RJ|2026-11|2.484,44|1|74c4750efb62|
+|RO|2026-11|2.443,94|1|fad893c4c40f|
+
+Em RO o R8-B supera o R8-N. Preservar o cabeçalho de cada coluna. No ES a origem é a página institucional e o PDF tem totais horizontais. Uma nova consulta ao ES devolveu HTTP 503. Em PB o link nomeado setembro aponta para o boletim de outubro. Em AL os rótulos comerciais aparecem em linhas deslocadas.
+
+MG e SE retornaram HTTP 403 nesta rede. MA e a página da CBIC para RN retornaram HTTP 503. Não declarar coleta automática validada nesses casos. A alternativa de envio de PDF exige texto, competência, identificação institucional e regime explícitos. A prévia identifica autoria não autenticada e não altera o cache oficial.
