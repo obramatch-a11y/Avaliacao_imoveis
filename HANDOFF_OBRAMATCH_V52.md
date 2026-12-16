@@ -27,6 +27,10 @@ O site ficou fora do ar. A ponte fez a página oficial do SINAPI chegar ao app e
 | Shapiro-Wilk e Anderson-Darling | Implementada e validada localmente (scipy/statsmodels) |
 | PNCP, Orça, método evolutivo, Academia, Professor IA, auditoria normativa, redesign | Não iniciados |
 
+## CUB automático
+- Robô diário `coletar-cub.yml` (10:23 UTC) roda `scripts/coletar_cub.py`: consulta as 27 UFs no site do Sinduscon e na CBIC, fica com o boletim mais novo, nunca troca por um mais antigo nem apaga em caso de falha, e grava `cub.json` (com histórico de 24 meses) na branch `cub-dados`.
+- `/api/custos/cub` entrega primeiro esse dado pronto (resposta imediata). Se a fonte ainda não publicou o mês esperado, a resposta traz `aviso_competencia` (ex.: "Boletim mais recente publicado pela fonte: março/2026") e a tela mostra o aviso. Sem GitHub, usa a reserva `app/cub_arquivo.json`; só então tenta a fonte ao vivo.
+
 ## CUB: cobertura
 - Direto: AP, BA, CE, DF, ES, GO, MG, MS, PB, PE, PR, RJ, RO, RS, SE, SP (16).
 - Via CBIC: AC (2026-03), AM, MA, MT, PA, PI (2026-09), RN (2026-08), RR, SC. AC, PI e RN não publicam CUB em site próprio.

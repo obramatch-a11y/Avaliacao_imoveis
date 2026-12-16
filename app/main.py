@@ -870,9 +870,14 @@ async def api_custos_cub(uf: str = "", projeto: str = "", competencia: str = "")
         return JSONResponse({"erro": "Informe a sigla da UF (ex.: AL)."}, status_code=422)
     def selecionar(d):
         return selecionar_custo(d, competencia, projeto)
+    if competencia and not re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", competencia):
+        return JSONResponse({"erro": "Informe a competência em AAAA-MM."}, status_code=422)
+    # 1º: boletim oficial já coletado pelo robô diário (resposta imediata, sem consultar sites agora)
+    from app import cub_dados
+    pronto = await cub_dados.obter(uf, competencia)
+    if pronto and pronto.get("coletado_automaticamente"):
+        return selecionar(pronto)
     if competencia:
-        if not re.fullmatch(r"20\d\d-(0[1-9]|1[0-2])", competencia):
-            return JSONResponse({"erro": "Informe a competência em AAAA-MM."}, status_code=422)
         from app.cub_adaptadores import DIRETAS
         if uf in DIRETAS or uf == "MG":
             return selecionar(await cub.boletins(uf, competencia))
@@ -897,6 +902,12 @@ async def api_custos_cub(uf: str = "", projeto: str = "", competencia: str = "")
     guardado = cub_arquivo.obter(uf)
     if guardado:
         return selecionar(guardado)
+    explica = {
+        "TO": "O Sinduscon-TO ainda não publica valores oficiais no site (só registros demonstrativos) e a CBIC não traz o Tocantins. Informe o valor do boletim manualmente, com a fonte.",
+        "AL": "O site do Sinduscon-AL está bloqueando a leitura automática. Baixe o boletim no site do sindicato e informe o valor manualmente, com a fonte.",
+    }
+    if uf in explica:
+        return JSONResponse({"erro": explica[uf], "motivo": motivo}, status_code=503)
     return JSONResponse({"erro": f"Não consegui o CUB de {uf}: {motivo}. Tente de novo mais tarde.", "motivo": motivo}, status_code=503)
 
 
