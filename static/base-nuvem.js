@@ -179,13 +179,17 @@
 
   /* ---- login Google: cada pessoa usa o PRÓPRIO Drive e a PRÓPRIA chave de IA ---- */
   var C = IE.conta = { usuario: null, cofre: false };
+  function avisarConta() {
+    window.dispatchEvent(new Event("om-conta"));
+    try { localStorage.setItem("om-conta", String(Date.now())); } catch {}
+  }
   function pintaLogin() {
     var el = $("#bLogin"); if (!el) return;
-    if (C.usuario) { el.innerHTML = '<span class="note" style="color:#cfe">' + esc(C.usuario.nome.split(" ")[0]) + '</span><button class="btn sm" id="bSair">Sair</button>'; $("#bSair").addEventListener("click", function () { fetch("/auth/sair", { method: "POST" }).then(function () { C.usuario = null; D.token = null; IE.prefs.drive_auto = false; IE.savePrefs(); A.cfg.chave = ""; A.salvarCfg(); pintaLogin(); if (IE.atual === "nuvem" || IE.atual === "ia") IE.render(); }); }); return; }
+    if (C.usuario) { el.innerHTML = '<span class="note" style="color:#cfe">' + esc(C.usuario.nome.split(" ")[0]) + '</span><button class="btn sm" id="bSair">Sair</button>'; $("#bSair").addEventListener("click", function () { fetch("/auth/sair", { method: "POST" }).then(function () { C.usuario = null; avisarConta(); D.token = null; IE.prefs.drive_auto = false; IE.savePrefs(); A.cfg.chave = ""; A.salvarCfg(); pintaLogin(); if (IE.atual === "nuvem" || IE.atual === "ia") IE.render(); }); }); return; }
     if (!C.clientId) { el.innerHTML = ""; return; }
     el.innerHTML = '<span id="gBtnBase"></span>';
     D.carregaGIS().then(function () { return new Promise(function (ok) { if (google.accounts.id) return ok(); var s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.onload = ok; document.head.appendChild(s); }); }).then(function () {
-      google.accounts.id.initialize({ client_id: C.clientId, callback: function (r) { var fd = new FormData(); fd.append("credential", r.credential); fetch("/auth/google", { method: "POST", body: fd }).then(function (x) { return x.json(); }).then(function (j) { if (j.ok) { C.usuario = j.usuario; pintaLogin(); aposLogin(true); u.toast("Conectado como " + j.usuario.email + ". Agora conecte o seu Drive no módulo Google Drive."); } else u.toast(j.erro || "Login não confirmado.", true); }).catch(function () { u.toast("Falha de rede no login.", true); }); }, ux_mode: "popup" });
+      google.accounts.id.initialize({ client_id: C.clientId, callback: function (r) { var fd = new FormData(); fd.append("credential", r.credential); fetch("/auth/google", { method: "POST", body: fd }).then(function (x) { return x.json(); }).then(function (j) { if (j.ok) { C.usuario = j.usuario; avisarConta(); pintaLogin(); aposLogin(true); u.toast("Conectado como " + j.usuario.email + ". Agora conecte o seu Drive no módulo Google Drive."); } else u.toast(j.erro || "Login não confirmado.", true); }).catch(function () { u.toast("Falha de rede no login.", true); }); }, ux_mode: "popup" });
       google.accounts.id.renderButton($("#gBtnBase"), { theme: "outline", size: "medium", text: "signin", locale: "pt-BR" }); }).catch(function () { el.innerHTML = ""; });
   }
   function aposLogin(novo) {

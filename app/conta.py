@@ -288,3 +288,15 @@ def motivo_sem_cofre() -> str:
     except Exception:
         return "chave_privada_invalida"
     return "ok"
+
+
+def acesso_professor(sub: str) -> dict:
+    """Material exclusivo do caderno local. Manter o segredo estável nos deploys."""
+    segredo = _segredo()
+    if not segredo:
+        raise ValueError("Sessão indisponível")
+    identidade = b"obramatch/professor/v1/" + sub.encode()
+    return {
+        "id": hashlib.sha256(identidade).hexdigest(),
+        "chave": hmac.new(segredo, identidade, hashlib.sha256).hexdigest(),
+    }
