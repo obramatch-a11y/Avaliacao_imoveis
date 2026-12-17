@@ -15,12 +15,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts.pncp_coleta_anexos import Cliente, coletar  # noqa: E402
+from scripts.pncp_coleta_anexos import Cliente, coletar, itens_da_compra  # noqa: E402
 
 ARQUIVO = "pncp.json"
 
@@ -76,12 +77,52 @@ def agregar(base: dict, itens: list[dict], catalogo: dict, janela: list[str], st
     return base
 
 
+CID = re.compile(r"^(\d{14})-\d+-(\d+)/(\d{4})$")
+
+
+def vincular_antigas(base: dict, cli, catalogo: dict, maximo: int = 10, log=print) -> dict:
+    """Recupera a lista de serviços SINAPI das contratações antigas, que só têm a contagem de códigos.
+
+    Não mexe nas contagens agregadas (elas já incluem essas contratações). A lista só é gravada se reproduz a
+    contagem guardada; se o PNCP devolver outra coisa, registra a divergência em `auditoria_vinculos` e não grava.
+    Contratação já auditada (vinculada ou divergente) não é relida."""
+    compras, aud = base.get("compras", {}), base.setdefault("auditoria_vinculos", {})
+    pendentes = [c for c, v in sorted(compras.items()) if v.get("servicos") is None and c not in aud][:maximo]
+    res = dict(tentadas=0, vinculadas=0, divergentes=0, interrompida=False)
+    stats = dict(compras_vistas=0, compras_triadas=0, anexos_listados=0, arquivos_lidos=0, bancos_de_custos=0, motivos={}, erros=0)
+    agora = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    for cid in pendentes:
+        m = CID.match(cid)
+        info = compras[cid]
+        if not m:
+            aud[cid] = {"situacao": "identificador fora do padrão", "em": agora}
+            continue
+        c = {"orgaoEntidade": {"cnpj": m[1]}, "anoCompra": int(m[3]), "sequencialCompra": int(m[2]), "numeroControlePNCP": cid,
+             "unidadeOrgao": {"ufSigla": info["uf"]}, "dataPublicacaoPncp": info["mes"] + "-01"}
+        try:
+            itens = itens_da_compra(cli, catalogo, c, stats, set(), log=log)
+        except RuntimeError:
+            res["interrompida"] = True
+            break
+        res["tentadas"] += 1
+        achados = {it["codigo"] for it in itens if it.get("compra") == cid}
+        if len(achados) == info.get("codigos") and achados <= set(base.get("codigos", {})):
+            info["servicos"] = sorted(achados)
+            aud[cid] = {"situacao": "vinculada", "em": agora}
+            res["vinculadas"] += 1
+        else:
+            aud[cid] = {"situacao": "divergente", "esperado": info.get("codigos"), "achado": len(achados), "em": agora}
+            res["divergentes"] += 1
+    return res
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("pasta")
     ap.add_argument("--dias", type=int, default=2)
     ap.add_argument("--max-compras", type=int, default=60)
     ap.add_argument("--limite", type=int, default=600)
+    ap.add_argument("--vincular-antigas", type=int, default=0, help="relê até N contratações antigas sem lista de serviços")
     a = ap.parse_args()
     pasta = Path(a.pasta)
     pasta.mkdir(parents=True, exist_ok=True)
@@ -91,8 +132,11 @@ def main():
     ate = date.today() - timedelta(days=1)
     de = ate - timedelta(days=a.dias - 1)
     janela = [de.strftime("%Y%m%d"), ate.strftime("%Y%m%d")]
-    itens, stats = coletar(Cliente(a.limite), catalogo, *janela, max_compras=a.max_compras)
+    cli = Cliente(a.limite)
+    itens, stats = coletar(cli, catalogo, *janela, max_compras=a.max_compras)
     agregar(base, itens, catalogo, janela, stats, origem)
+    if a.vincular_antigas:
+        base["coletas"][-1]["vinculos"] = vincular_antigas(base, cli, catalogo, a.vincular_antigas)
     caminho.write_text(json.dumps(base, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
     print(json.dumps(base["coletas"][-1], ensure_ascii=False))
 

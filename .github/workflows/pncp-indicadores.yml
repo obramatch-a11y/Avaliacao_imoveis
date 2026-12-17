@@ -29,7 +29,9 @@ jobs:
           git fetch --depth 1 origin pncp-dados
           git worktree add dados origin/pncp-dados
       - name: Coletar
-        run: python -m scripts.pncp_indicadores dados --dias 2 --max-compras 80 --limite 700
+        run: python -m scripts.pncp_indicadores dados --dias 2 --max-compras 80 --limite 700 --vincular-antigas 40
+      - name: Auditar coerência (não publica se falhar)
+        run: python -m scripts.auditar_pncp dados/pncp.json
       - name: Publicar no branch pncp-dados
         working-directory: dados
         run: |

@@ -60,6 +60,14 @@ Armazenamento: `obramatch.casos.integrais.v1`.
 ## Reproduzir
 `PYTHONPATH=. python -m pytest -q`, `node --test tests/*.cjs`, `python tests/casos_integrais_browser.py`, `python tests/academia_v6_browser.py`, `python tests/videos_browser.py`.
 
+## Auditoria SINAPI/PNCP das contratações antigas (V6.6)
+Situação encontrada em 17/12/2026 (`pncp.json`, branch `pncp-dados`): 42 contratações, 14 com lista de serviços e 28 só com a contagem de códigos (1.605 de 2.373 pares contratação×código); 1.208 códigos distintos.
+`scripts/auditar_pncp.py`: confere lista × contagem, soma por UF e por mês contra o agregado e a viabilidade do que falta. Resultado nos dados reais: coerente, sem inconsistência.
+`scripts/pncp_indicadores.py --vincular-antigas N` (agora na coleta diária, N=40): relê no PNCP os anexos da contratação antiga e só grava a lista se reproduz a contagem guardada; senão registra `divergente` em `auditoria_vinculos` e não grava. Não altera as contagens agregadas. Contratação já auditada não é relida.
+Ensaio real numa cópia: 28 de 28 vinculadas, 0 divergentes, 77 requisições, dados coerentes depois. A coleta diária publica o resultado no branch `pncp-dados`; o passo de auditoria do workflow impede a publicação se algo não fechar.
+Limites: a lista recuperada vem dos anexos hoje disponíveis no PNCP (se o edital mudou, aparece como divergente); amostra continua parcial; planilhas escaneadas não são lidas; nada aqui valida preço, só uso de código.
+`itens_da_compra` foi extraída de `coletar` sem mudar o comportamento (testes antigos passam).
+
 ## AV02 · Normas, legislação e ética (V6.5, Testado)
 `static/normas-etica.js/.css`: seis mini-aulas (tipos de afirmação, conteúdo do laudo, arredondamento × arbítrio, responsabilidade técnica e ART, independência frente à pressão sobre o valor, limites da plataforma) com um exercício cada. Ficam em Aulas › "Normas e ética" e contam para AV02 via `Curriculo` (ids n0–n5; chave `obramatch.academia.normas.v1`).
 Fontes: NBR 14653-1:2019 (6.8.1, seção 9) e 14653-2:2011 (8.2.1.5, 10.1), conforme `VALIDACAO_NORMAS.md`/`AUDITORIA_NORMATIVA.md`; Lei 5.194/1966, Lei 6.496/1977 (art. 1º e 3º) e Resolução Confea 1.002/2002, conferidas em fonte pública em 17/12/2026. Nenhum artigo do Código de Ética foi numerado: não conferido. Teste impede citar lei ou resolução fora desse conjunto.
@@ -77,6 +85,6 @@ Rollback da V6.4: reverter o merge; os dados dos alunos não mudam (mesma chave 
 Antes da publicação não há o que reverter. Depois do merge, reverter o commit de merge; as chaves do navegador são novas e podem permanecer.
 
 ## Próxima ação
-2. Auditar o fluxo SINAPI das contratações antigas.
+2. Conferir no branch `pncp-dados` o resultado da primeira coleta com `--vincular-antigas`.
 3. Aprofundar os casos (três níveis, arquivos Excel, motor do Avalia), laboratório estatístico e videoaulas.
 4. Se for exigida certificação: conta autenticada e histórico de notas no servidor.
