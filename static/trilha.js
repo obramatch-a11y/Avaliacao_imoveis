@@ -74,6 +74,7 @@ function go(i,scroll=true){
     const choice=state.drafts[i];
     state.answers[i]=choice;
     delete state.drafts[i];
+    window.OMVideos?.outcome("u"+i,solved(i));
     state.attempts.push({i,choice,at:Date.now(),grade:solved(i)?10:0});
     feedback();save();$("feedback").scrollIntoView({block:"nearest"});
   };
@@ -91,6 +92,7 @@ function go(i,scroll=true){
     document.querySelector("#practice form").requestSubmit();
     $("inputs").scrollIntoView();
   };
+  window.OMVideos?.mount($("lesson"),"u"+i);
   feedback();save();
   if(scroll){$("lesson").focus({preventScroll:true});$("guide").scrollIntoView()}
 }
