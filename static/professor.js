@@ -403,7 +403,7 @@
         const localIV = JSON.parse(record).iv;
         const remoteIV = remote.registro && JSON.parse(remote.registro).iv;
         const empty = state.current === "m01" && !state.history.length && !state.log.length &&
-          !state.duvidas?.length && !Object.keys(state.notes).length &&
+          !state.duvidas?.length && !state.oficinaV7 && !Object.values(state.pratica||{}).some(Boolean) && !Object.keys(state.notes).length &&
           !Object.keys(state.profile).length && !Object.keys(state.tempos || {}).length;
         const changedBoth = remote.registro && base !== remoteIV && base !== localIV && !(empty && !base);
         if (changedBoth && (!choice || remote.versao !== c.seen)) {
@@ -949,6 +949,7 @@
           await save();
           pending=Math.max(0,pending-delta);
           if (then) await then();
+          return true;
         } catch (err) {
           state = prev;
           alert(err.message);
@@ -957,6 +958,10 @@
           host.inert = false;
         }
       }
+      window.ProfessorV7?.(q("article"),l,current,state.oficinaV7?.[current]||{},patch=>update(()=>{
+        state.oficinaV7 ||= {};
+        state.oficinaV7[current]={...state.oficinaV7[current],...patch};
+      }));
       q(".switch").onchange = (ev) =>
         update(() => (state.current = ev.target.value), draw);
       const checklist=document.createElement("p");

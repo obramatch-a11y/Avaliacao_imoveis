@@ -1,0 +1,13 @@
+.om7{font:1rem/1.55 system-ui;color:#142d4d;background:#fff;overflow-wrap:anywhere;max-width:100%;margin-block:1rem;border-top:3px solid #ff6f00}
+.om7 *{box-sizing:border-box;min-width:0;max-width:100%}
+.om7 details{margin:0;padding:6px 2px;border-bottom:1px solid #ccd7e5}
+.om7 summary,.om7 a{cursor:pointer;font-weight:650;color:#0a3d91;padding:10px 0}
+.om7 :is(button,select,input,textarea){font:inherit;white-space:normal;min-height:44px;margin:5px 0;padding:7px;border-radius:6px;border:1px solid #607999;color:#142d4d;background:white}
+.om7 :is(.next,.test,.check,.record){background:#0a3d91;color:white}
+.om7 :is(input,textarea,select,iframe,svg){display:block;width:100%}
+.om7 iframe{height:65vh;border:1px solid #bcc9dc}
+.om7 svg{font:11px system-ui;max-height:390px}
+.om7 table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.88rem}
+.om7 :is(th,td){white-space:normal;text-align:left;border-bottom:1px solid #cad5e0;padding:5px 1px}
+.om7 :focus-visible{outline:3px solid #0a3d91;outline-offset:2px}
+.om7 button:disabled{color:#576477;background:#eee}
