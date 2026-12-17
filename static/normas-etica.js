@@ -67,7 +67,7 @@ const root=document.querySelector("#normasEtica");
 if(!root)return;
 const key="obramatch.academia.normas.v1";
 let state={i:0,answers:{},result:{}},locked=false;
-try{const s=JSON.parse(localStorage.getItem(key));if(s&&s.result&&lessons[s.i])state={i:s.i,answers:s.answers||{},result:s.result}}catch{locked=true}
+try{const s=JSON.parse(localStorage.getItem(key));if(s&&s.result&&lessons[s.i])state={i:s.i,answers:s.answers||{},result:s.result,pratica:s.pratica||{}}}catch{locked=true}
 const save=()=>{try{if(locked)throw 0;localStorage.setItem(key,JSON.stringify(state));return true}catch{return false}};
 const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
 function render(){
@@ -80,6 +80,14 @@ function render(){
   root.append(el("p",done+" de "+lessons.length+" exercícios corretos"),sel,el("h3",l.title));
   l.text.forEach(t=>root.append(el("p",t)));
   root.append(el("small","Conferência: "+l.conferido));
+  const AP=window.AvaliacaoPratica;
+  if(AP&&AP.bancos&&AP.bancos.normas){
+    const nav=el("div",null,"resultado");nav.setAttribute("role","status");
+    const proxima=()=>{nav.replaceChildren();if(state.result[i]&&i<lessons.length-1){const n=el("button","Próxima aula");n.type="button";n.onclick=()=>{state.i=i+1;save();render();root.scrollIntoView()};nav.append(n)}};
+    const box=AP.montar(root,i,state,save,()=>{state.result[i]=true;state.answers[i]=l.right;const ok=save();sel.options[i].textContent="✓ "+(i+1)+" · "+l.title;
+      proxima();if(!ok)nav.append(el("p","Não foi possível salvar neste navegador."));document.dispatchEvent(new Event("academia:progresso"))},"normas");
+    root.append(box,nav);proxima();
+  }else{
   const f=el("form"),fs=el("fieldset");fs.append(el("legend",l.q));
   /* ordem exibida varia por aula, para a posição não entregar a resposta */
   l.options.map((_,n)=>(n+i)%3).forEach(j=>{const lab=el("label",null,"opcao"),r=el("input");r.type="radio";r.name="q";r.value=j;r.checked=state.answers[i]===j;
@@ -97,6 +105,7 @@ function render(){
     document.dispatchEvent(new Event("academia:progresso"));
   };
   f.append(fs,go,out);root.append(f);
+  }
   root.append(el("small","Revisão por especialista habilitado: pendente. Leis e resolução conferidas em fonte pública em 17/12/2026."));
 }
 render();
