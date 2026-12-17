@@ -89,3 +89,7 @@ Foram reabertas as cópias de trabalho das Partes 1, 2 e 3. A [lista pública da
 |U07 e R01 · anexos A.2|Teste com 31 observações e três exemplares da categoria. A triagem urbana e a rural preservam critérios próprios. O alerta rural sobre divergência entre tabela e anexo permanece separado.|Conferir a versão corrigida e as categorias efetivamente consideradas no caso concreto.|
 
 Evidências reproduzíveis em tests/continuidade.test.cjs, tests/auditoria/test_continuidade.py e tests/e2e/revisao_percurso.py. Os ensaios de navegador usam somente projetos sintéticos. O código de extrapolação superior urbana conserva o aviso de interpretação pendente.
+
+### Complemento G01 · publicação dos limites
+
+O painel aceita os dois limites a publicar e verifica separadamente a variação de cada um em relação ao extremo correspondente da faixa simulada antes do arredondamento. Quando apenas um extremo é preenchido, falta o outro. Inversão, excesso de tolerância e indisponibilidade da faixa solicitada geram pendências. Os valores informados e as ressalvas acompanham a ficha TXT. A conferência é opcional, exige bases positivas e não valida por si só a escolha do intervalo. Continuam abertas as ressalvas de escopo e versão acima.

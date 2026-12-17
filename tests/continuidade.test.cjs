@@ -50,3 +50,29 @@ test("intervalos admissíveis, interseção e domínio",()=>{
   a.equal(admissible(adoption(100,"central"),[null,null]),null);
   a.equal(admissible(adoption(100,"arbitrio",120,"teste"),[95,105]),null);
 });
+test("limites publicados são conferidos separadamente",()=>{
+  const {published}=require("../static/revisao-urbana.js");
+  a.equal(published([100,200],"",""),null);
+  a.deepEqual(published([100,200],"99","202").issues,[]);
+  a.equal(published([100,200],"98,99","202,01").issues.length,2);
+  a.ok(published([100,101],"101","100").issues.includes("Limites invertidos."));
+  a.ok(published([100,200],"100","").issues.length);
+});
+test("piloto distingue tentativas, tempo e carga planejada sem texto livre",()=>{
+  const {pilot}=require("../static/professor.js");
+  const r=pilot({tempos:{m01:65000},history:[{id:"m01",...score(false,true),reason:"privado"},{id:"m01",...score(true,true)}]});
+  a.equal(r.reduce((s,m)=>s+m.horasPlanejadas,0),420);
+  a.equal(new Set(r.map(m=>m.casoProposto)).size,10);
+  a.equal(r[0].aulas[0].primeiraAprovacao,2);
+  a.equal(r[0].aulas[0].errosCalculo,1);
+  a.equal(r[0].aulas[0].tempoSalvoMs,65000);
+  a.equal(r[0].aulas[1].ultimaAprovada,null);
+  a.ok(!JSON.stringify(r).includes("privado"));
+});
+test("zeros decimais não alteram medidas nem autorizam aceite automático",()=>{
+  const refs=["1,2","12","1,02"].map((v,i)=>({code:String(i+1),desc:"Tubo de aço "+v+" mm",unit:"m",price:2}));
+  const top=find({desc:"Tubo de aço 1,200 mm",unit:"m"},refs);
+  a.equal(top[0].code,"1");
+  a.match(top[0].reason,/Conferir escopo/);
+  a.match(top[1].reason,/Especificações/);
+});

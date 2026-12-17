@@ -90,3 +90,7 @@ Comparação com o commit 94446b8. Catálogo de 10.757 composições da transcri
 |Derivada|380/425|381/425|417/425|417/425|
 
 O ajuste trata flexões de termos, distingue ações e ambientes e reduz a influência de confirmações incompatíveis. Nas composições horárias de equipamentos, a manutenção pode representar parte do custo. A frequência do PNCP tem peso limitado. As bases foram consultadas durante o ajuste, portanto não são uma avaliação cega. A seleção final exige conferência humana. Não houve treinamento de um modelo semântico.
+
+### Medidas decimais e divergências numéricas
+
+A busca remove zeros fracionários finais sem converter a medida em ponto flutuante. A penalidade é maior quando falta um número solicitado do que quando diverge apenas um marcador. Permanecem os avisos para revisar especificações. Na mesma amostra de desenvolvimento PNCP, a primeira posição passou de 72 para 75 em 187 e as cinco primeiras de 136 para 138. Nos 425 pares derivados permaneceram 381 e 417. O ajuste foi escolhido usando essas amostras. Não é validação cega nem estimativa de precisão em obras novas.
