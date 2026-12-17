@@ -10,7 +10,7 @@ export const lesson = {
   ],
   formula: "Posição = (n − 1) × p, interpolando. AIQ = Q3 − Q1. Limite superior = Q3 + 1,5 × AIQ.",
   example: "Valores: 4.200, 4.500, 4.600, 4.800, 5.000, 5.100, 5.300 e 7.900. Q1 = 4.575, Q3 = 5.150, AIQ = 575 e limite superior = 6.012,50. O 7.900 está acima.",
-  excel: "Dados em A2:A9: =QUARTIL.INC(A2:A9;1), =QUARTIL.INC(A2:A9;3) e =Q3+1,5*(Q3-Q1).",
+  excel: "Dados em A2:A9. Em C2 use =QUARTIL.INC(A2:A9;1) e em C3 =QUARTIL.INC(A2:A9;3). Em C4 calcule a amplitude =C3-C2 e em C5 o limite superior =C3+1,5*C4.",
   app: "Na Análise exploratória, o boxplot mostra os mesmos limites. Abra o dado marcado e confira a fonte.",
   guided: "Se o maior valor fosse 5.900, ficaria dentro do limite e não seria marcado.",
   remedy: "Ordene os dados antes de procurar as posições. Com n = 8, Q1 fica na posição 1,75 a partir de zero.",

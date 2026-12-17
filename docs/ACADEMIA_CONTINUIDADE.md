@@ -174,3 +174,8 @@ Antes da publicação não há o que reverter. Depois do merge, reverter o commi
 - Testes: `tests/avaliacao_normas.cjs`, `tests/test_avaliacao_normas.py` (240 provas recalculadas do enunciado), `tests/normas_etica_browser.py` atualizado (320 a 1920 px).
 - Pendente: o mesmo formato nas 32 lições do Professor e revisão do texto de Excel delas; prova final integradora por módulo.
 - Rollback: reverter o merge da V6.16.
+
+## V6.17 (em andamento, branch `v6.17-professor-prova-final`, NÃO mergeada)
+
+Feito e testado localmente: Excel passo a passo nas 32 lições do Professor (`static/excel-professor.js` para m01–m16; as 16 aplicações geram `excelPassos` em `licoes-v5/aplicacoes.mjs`; função `INV.T.2C` corrigida para `INV.T.BC` em m06; m05 com células explícitas); avaliação prática de 6 questões por lição (`static/avaliacao-professor.js`, bancos `prof:<id>`, encaixada em `professor.js` antes de "Ajuda e comandos"; scripts adicionados em `templates/base.html`); prova final integradora por módulo (`static/prova-final.js`, 12 questões 4+4+4, aprova com 9/12, estado `obramatch.academia.provasfinais.v1`, seção `#provasFinais` após `#jornada` em `estudo.html`); CSS do Excel movido para `excel-passos.css`; `AvaliacaoPratica.montar` aceita número variável de questões.
+Testes novos: `tests/avaliacao_professor.cjs`, `tests/prova_final.cjs`, `tests/test_excel_professor.py` (LibreOffice), `tests/professor_pratica_browser.py`, `tests/prova_final_browser.py`. Passaram: pytest 1693, node 157, os dois browsers novos (320–1366 px). Faltava concluir a bateria de browsers antigos, PR, merge, deploy e validação em produção.

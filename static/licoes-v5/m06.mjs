@@ -16,7 +16,7 @@ export const lesson = {
   example:
     "Com 16 vendas, média de R$ 5.000/m² e desvio de R$ 400/m², √16 = 4 e EP = 100. Para 95% e 15 graus de liberdade, t ≈ 2,13145. A margem é R$ 213,14/m² usando o quantil sem arredondamento. Os limites são R$ 4.786,86 e R$ 5.213,14 por m². Um preço fora dessa faixa não prova erro em uma venda.",
   excel:
-    "Preencha A2 com a média, B2 com s e C2 com n. Em D2 use =B2/RAIZ(C2). Em E2 use =INV.T.2C(0,05;C2-1)*D2. Calcule =A2-E2 e =A2+E2. Preserve as casas internas e formate apenas a exibição.",
+    "Preencha A2 com a média, B2 com s e C2 com n. Em D2 use =B2/RAIZ(C2). Em E2 use =INV.T.BC(0,05;C2-1)*D2 (no Excel em inglês: =T.INV.2T(0.05;C2-1)*D2). Calcule =A2-E2 e =A2+E2. Preserve as casas internas e formate apenas a exibição.",
   app: "Em Análise exploratória, confira distribuição e duplicatas. Na Modelagem, identifique a variável dependente e a escala antes de comparar o intervalo calculado pelo modelo com qualquer referência descritiva.",
   guided:
     "Se o desvio dobrar e o tamanho permanecer fixo, o que acontece? O erro padrão e a margem dobram. Para manter o mesmo erro padrão, seriam necessárias quatro vezes mais observações independentes. O quantil t também muda quando n muda.",

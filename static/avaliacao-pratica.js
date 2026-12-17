@@ -218,10 +218,11 @@ const api={AULAS,T80,prova,corrigir,parse,confere,rng,br,mostra,bancos,H:{C,M,V,
 if(typeof module!=="undefined"){module.exports=api;return}
 /* ---------- tela ---------- */
 const h=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
-function montar(alvo,i,est,salvar,aoAprovar,banco){
+function montar(alvo,i,est,salvar,aoAprovar,banco,opc){opc=opc||{};
   est.pratica||={};if(!est.pratica[i]){est.pratica[i]={seed:1,resp:{}};salvar()}const P=est.pratica[i];
   const qs=prova(i,P.seed,banco),box=h("section","ap-box");
-  box.append(h("h3",null,"Avaliação prática · 6 questões"),h("p","ap-intro","Situações do dia a dia do avaliador. 2 cálculos (os números mudam a cada tentativa), 2 de múltipla escolha e 2 de verdadeiro ou falso. Aprovação: 5 de 6 (nota acima de 7). A correção explica cada resposta."));
+  const NQ=qs.length,nc=qs.filter(q=>q.tipo==="calc").length,nm=qs.filter(q=>q.tipo==="mc").length,nv=NQ-nc-nm,min=Math.floor(NQ*0.7)+1;
+  box.append(h("h3",null,opc.titulo||"Avaliação prática · "+NQ+" questões"),h("p","ap-intro",opc.intro||"Situações do dia a dia do avaliador. "+nc+" cálculos (os números mudam a cada tentativa), "+nm+" de múltipla escolha e "+nv+" de verdadeiro ou falso. Aprovação: "+min+" de "+NQ+" (nota acima de 7). A correção explica cada resposta."));
   const termo=id=>{const t=window.Glossario?.porId?.[id];if(!t)return null;const a=h("button","ap-termo","Revisar no dicionário: "+t.termo);a.type="button";a.onclick=()=>{const c=window.Glossario.cartao(t,true);a.replaceWith(c)};return a};
   const fb=[];
   qs.forEach((q,k)=>{const f=h("fieldset","ap-q");f.append(h("legend",null,(k+1)+" · "+(q.tipo==="calc"?"Cálculo":q.tipo==="mc"?"Múltipla escolha":"Verdadeiro ou falso")));
@@ -241,7 +242,7 @@ function montar(alvo,i,est,salvar,aoAprovar,banco){
       else if(q.tipo==="mc"){q.opcoes.forEach((op,j)=>{const p=h("p","ap-exp"+(op[1]?" certa":"")+(P.resp[k]===j?" marcada":""));p.append(h("b",null,(op[1]?"✔ ":"✘ ")+(P.resp[k]===j?"(sua escolha) ":"")),op[0]+" — "+op[2]);o.append(p)})}
       else o.append(h("p",null,"A afirmação é "+(q.certo?"VERDADEIRA":"FALSA")+". "+q.porque));
       const t=termo(q.termo);if(t&&!ok)o.append(t)});
-    out.textContent="Nota "+br(c.nota,1).replace(",0","")+"/10 · "+c.acertos+" de 6. "+(c.aprovado?"Aprovado nesta aula.":"Revise as explicações e refaça com outros números.");
+    out.textContent="Nota "+br(c.nota,1).replace(",0","")+"/10 · "+c.acertos+" de "+NQ+". "+(c.aprovado?"Aprovado nesta aula.":"Revise as explicações e refaça com outros números.");
     nova.hidden=false;nova.textContent=c.aprovado?"Treinar de novo com outros números":"Refazer com outros números"};
   go.onclick=()=>{const falta=qs.findIndex((_,k)=>P.resp[k]==null||P.resp[k]==="");if(falta>=0){out.textContent="Responda a questão "+(falta+1)+" antes de corrigir.";fb[falta].parentElement.scrollIntoView({block:"center"});return}
     const c=corrigir(qs,P.resp);P.nota=c.nota;P.aprovado=c.aprovado||P.aprovado;P.corrigido=true;(P.hist||=[]).push({nota:c.nota,at:Date.now(),seed:P.seed});salvar();mostrar(c);if(c.aprovado)aoAprovar?.(c)};
