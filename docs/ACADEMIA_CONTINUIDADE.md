@@ -10,6 +10,12 @@ Validação pública (Chromium, 320/390/768/1366 px): sem erros de JS nem 404 em
 Não validado: login Google real, reprodução de vídeos do YouTube (a biblioteca carrega), aparelhos físicos.
 Ensaios e2e que já falhavam em `348dd15`: residencia, avanco_orca, professor_google, professor_sync.
 
+## Navegação V6.3 (17/12/2026)
+Pedido do André: plataforma pouco fluida e vídeo difícil de achar.
+`static/navegacao.js/.css`: barra fixa com 5 áreas (Aulas, Vídeos, Praticar, Casos, Progresso), cartão "Continue de onde parou" e ferramentas abertas uma por vez com botão de voltar. Âncoras antigas (#practice, #statsLab, #norma…) continuam funcionando. Altura da área Aulas no celular caiu de 14.306 px para cerca de 3.550 px.
+`static/videos-destaque.js/.css`: vídeo como cartão visível dentro da aula (antes do exercício), nas oficinas, no Professor e na área Vídeos. Capa local; nada é carregado do YouTube antes do clique.
+`window.Academia.ir(rota)` e `Academia.segmento('guiado'|'estat')` são usados pelos testes.
+
 ## Rollback
 `git revert -m 1 8a52393 && git revert -m 1 3abe317` na `main` e push (o Render reimplanta sozinho), ou reimplantar o deploy de `348dd15` no painel do Render. Os dados dos alunos ficam no navegador e não são afetados.
 
