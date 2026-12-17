@@ -4,6 +4,8 @@ export const lesson = {
   aim: "Calcular a amplitude relativa do intervalo e enquadrar pela Tabela 5 da NBR 14653-2.",
   simple: "Quanto mais estreito o intervalo em relação ao valor, maior a precisão.",
   theory: [
+    "Primeiro identifique a saída. A Tabela 5 da edição 2011 trata de regressão linear ou fatores. O intervalo de predição de uma venda individual e o campo de arbítrio não substituem o IC de 80% da tendência central. Veja também 8.2.1.5.4.",
+    "Caso limite simulado · IC de R$ 360 mil a R$ 680 mil em torno de R$ 520 mil. A largura de 320 mil dividida por 520 mil dá 61,54%. Acima de 50%, registre a ausência de classificação de precisão e apresente justificativa fundamentada no diagnóstico de mercado. Não estreite o intervalo omitindo vendas para alcançar um grau.",
     "A NBR 14653-2:2011, Tabela 5, usa a amplitude do intervalo de confiança de 80% em torno da estimativa de tendência central: até 30% Grau III, até 40% Grau II, até 50% Grau I.",
     "Amplitude relativa = (limite superior − limite inferior) ÷ estimativa central.",
     "Precisão e fundamentação são classificações diferentes. Um laudo pode ter precisão III e fundamentação II.",

@@ -27,10 +27,10 @@ export function aplicacao(i) {
       (i===2&&!Number.isInteger(x)))throw Error("Confira a ordem, a quantidade e os limites dos dados.");
    return calc(x,y);
  };
- const steps=(x,y)=>na+" = "+fmt(x)+" e "+nb+" = "+fmt(y)+". "+excel.slice(1).replace("A2","("+fmt(x)+")").replace("B2","("+fmt(y)+")")+" → "+fmt(run(x,y))+".";
+ const steps=(x,y)=>na+" = "+fmt(x)+" e "+nb+" = "+fmt(y)+". "+excel.slice(1).replaceAll("A2","("+fmt(x)+")").replace("B2","("+fmt(y)+")")+" → "+fmt(run(x,y))+".";
  return {title,context,aim:"Calcule e interprete a medida de "+title.toLowerCase()+".",simple:theory,
    theory:[right,"Verificação de escopo · discuta o risco de "+w1[0].toLowerCase()+w1.slice(1)],
-   formula:label+" "+excel.replace("A2",na).replace("B2",nb),example:steps(a,b),
+   formula:label+" "+excel.replaceAll("A2",na).replace("B2",nb),example:steps(a,b),
    excel:"Excel · em A1 escreva “"+na+"” e em B1 “"+nb+"”; em A2 digite "+String(a).replace(".",",")+" e em B2 digite "+String(b).replace(".",",")+" (sem ponto de milhar). Na célula C2, digite "+excel+" e aperte Enter. Deve aparecer "+fmt(calc(a,b))+". Troque A2 e B2 por outros valores e confira.",
    excelPassos:{plan:{cab:[na,nb],lin:[[a,b]]},passos:[{onde:"C2",f:excel,en:excel.replace(/RAIZ/g,"SQRT"),res:fmt(calc(a,b)),v:calc(a,b),nota:label+" para os valores iniciais. Depois troque A2 e B2 e veja o resultado mudar."}]},
    app:"No laboratório abaixo, altere somente o primeiro campo e explique como o resultado mudou.",
