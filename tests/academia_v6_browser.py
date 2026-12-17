@@ -6,6 +6,9 @@ from scipy.stats import linregress
 import numpy as np
 import json
 from shutil import which
+import subprocess
+# Ordem canônica das 32 lições (static/curriculo.js), igual à usada pelo Professor.
+ORDER=json.loads(subprocess.check_output(['node','-e','const C=require("./static/curriculo.js");const k=[];for(let i=1;i<=16;i++)k.push("m"+String(i).padStart(2,"0"),"m"+String(i).padStart(2,"0")+"b");const ix=id=>C.modulos.findIndex(m=>m.id===C.atividades[id]);process.stdout.write(JSON.stringify(k.map((x,n)=>[x,n]).sort((a,b)=>ix(a[0])-ix(b[0])||a[1]-b[1]).map(x=>x[0])))']))
 
 def run():
  with sync_playwright() as api:
@@ -115,6 +118,7 @@ def run():
     p.route('**/isolated-professor',lambda r:r.fulfill(content_type='text/html',body='<body></body>'))
     p.goto('http://localhost/isolated-professor')
     p.evaluate("""()=>{document.body.replaceChildren();window.IE={u:{esc:v=>{const d=document.createElement('div');d.textContent=v;return d.innerHTML}}}}""")
+    p.add_script_tag(url='/static/curriculo.js')
     p.add_script_tag(url='/static/professor.js')
     p.evaluate('professor(document.body)')
     def login(new):
@@ -132,7 +136,7 @@ def run():
     assert p.input_value('.exam [name=reason]')=='rascunho simulado'
     for j in range(32):
      print('aula',j,flush=True)
-     code='m%02d'%(1+j//2)+('b' if j%2 else '')
+     code=ORDER[j]
      p.wait_for_function("c=>document.querySelector('.switch')?.value===c",arg=code)
      for v in ([0,1] if j==0 else [0]):
       result=p.evaluate("""async ([c,v])=>{

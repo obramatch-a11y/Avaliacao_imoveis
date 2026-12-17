@@ -1,6 +1,8 @@
 (() => {
   "use strict";
-  const lessons = {
+  // Rótulos pela matriz canônica (static/curriculo.js). As chaves m01…m16b são estáveis e não mudam.
+  const Curriculo = (typeof window !== "undefined" && window.Curriculo) || require("./curriculo.js");
+  const titulos = {
     m01: "M01 · Data-base",
     m01b: "M01 · Variação entre duas datas",
     m02: "M02 · Amostra mínima",
@@ -34,6 +36,12 @@
     m16: "M16 · Integração",
     m16b: "M16 · Conciliação de custos",
   };
+  const lessons = Object.fromEntries(
+    Object.keys(titulos)
+      .map((k, n) => [k, n, Curriculo.modulos.findIndex((m) => m.id === Curriculo.atividades[k])])
+      .sort((a, b) => a[2] - b[2] || a[1] - b[1])
+      .map(([k]) => [k, Curriculo.atividades[k] + " · " + titulos[k].replace(/^M\d\d · /, "")]),
+  );
   const enc = new TextEncoder(),
     days = [1, 3, 7, 15, 30],
     day = 86400000;
@@ -714,16 +722,15 @@
       const plan=document.createElement("section");
       plan.className="plano-aluno";
       plan.innerHTML=
-        '<details><summary>Trabalho do módulo · '+e(title)+'</summary><p>Escritório virtual · caso '+caseNo+
+        '<details><summary>Trabalho desta lição · '+e(title)+'</summary><p>Escritório virtual · caso '+caseNo+
         '. Use apenas dados simulados. '+e(brief)+'</p><p>'+e(question)+'</p>'+
         '<p>Entregue a memória de cálculo, a fonte das premissas e a limitação da conclusão. Registre os pontos para discutir com o revisor nas notas do caderno.</p>'+
         '<button data-case type="button">Abrir caso '+caseNo+'</button>'+
-        '<p>'+hours+' h previstas para o módulo. A duração real depende do piloto. O parecer exige revisão humana.</p></details>'+
-        '<details><summary>Plano dos 16 módulos e tempo registrado</summary><p>420 h planejadas. O cronômetro mede apenas os blocos salvos.</p>'+
-        percurso.map(([h,n,t],i)=>{
-          const code="m"+String(i+1).padStart(2,"0");
-          const ms=(state.tempos?.[code]||0)+(state.tempos?.[code+"b"]||0);
-          return "<p>"+(i+1)+" · "+e(t)+" · caso "+n+" · "+h+" h previstas · "+Math.floor(ms/60000)+" min registrados</p>";
+        '<p>Módulo '+Curriculo.atividades[current]+'. A duração real depende do piloto. O parecer exige revisão humana.</p></details>'+
+        '<details><summary>Plano dos 14 módulos e tempo registrado</summary><p>'+Curriculo.horas+' h planejadas. O cronômetro mede apenas os blocos salvos.</p>'+
+        Curriculo.modulos.map(m=>{
+          const ms=Object.keys(lessons).filter(k=>Curriculo.atividades[k]===m.id).reduce((s,k)=>s+(state.tempos?.[k]||0),0);
+          return "<p>"+m.id+" · "+e(m.nome)+" · "+m.horas+" h previstas · "+Math.floor(ms/60000)+" min registrados</p>";
         }).join("")+'<p>O relatório inclui as tentativas, os erros por tipo e o tempo salvo em cada aula. O caso proposto ainda precisa de avaliação humana. Revise o arquivo antes de compartilhar.</p><button type="button" data-pilot>Baixar relatório do piloto</button></details>';
       q(".exam").after(plan);
       plan.querySelector("[data-pilot]").onclick=()=>{
@@ -741,8 +748,8 @@
         target.dispatchEvent(new CustomEvent("abrir-caso",{detail:caseNo}));
       };
       const ids=Object.keys(lessons),latest=new Map(state.history.map(h=>[h.id,h]));
-      const groups=["Fundamentos e vistoria","Estatística e modelos","Métodos de avaliação","Diagnóstico e laudo"];
-      const boundaries=[0,8,16,22,32];
+      const groups=Curriculo.modulos.map(m=>m.id+" · "+m.nome);
+      const boundaries=Curriculo.modulos.reduce((b,m)=>[...b,b.at(-1)+ids.filter(k=>Curriculo.atividades[k]===m.id).length],[0]);
       const pct=Math.round(100*route.passed/ids.length);
       const target=route.id||current;
       const phase=groups.findIndex((_,i)=>ids.indexOf(target)<boundaries[i+1]);
@@ -751,11 +758,11 @@
       journey.innerHTML=`<div class="study-banner">
         <div class="meter"><b>${pct}%</b><span>${route.passed} de 32 aulas aprovadas</span></div>
         <progress max="32" value="${route.passed}" aria-label="Aulas aprovadas"></progress>
-        <div class="study-stage">Etapa ${phase+1} de 4 · ${groups[phase]}</div>
+        <div class="study-stage">Módulo ${phase+1} de 14 · ${groups[phase]}</div>
         <p>${state.history.length?route.reason:"Comece aqui"} · Aula ${ids.indexOf(target)+1} de 32</p>
         <strong>${e(lessons[target])}</strong>
         <button type="button" data-go="${target}">${!state.history.length?"Começar a primeira aula":route.reason==="Recuperação"?"Rever a aula":route.reason==="Revisão vencida"?"Fazer revisão":route.id?"Continuar estudos":"Revisar aula atual"} →</button>
-      </div><details class="study-map"><summary>Ver trilha completa · 16 módulos</summary>
+      </div><details class="study-map"><summary>Ver trilha completa · 14 módulos</summary>
         <p>A aprovação depende da última tentativa de cada aula. As revisões vencidas continuam aprovadas até nova tentativa.</p>
         ${groups.map((name,i)=>{
           const group=ids.slice(boundaries[i],boundaries[i+1]);

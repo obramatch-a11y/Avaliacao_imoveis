@@ -85,7 +85,7 @@ test("plano de estudos personalizado e histórico de dúvidas", async () => {
   const { lesson: l } = await import("../static/licoes-v5/m01.mjs");
   const s = { current: "m01", history: [{ id: "m06", a: true, b: false, grade: 7, pass: false, at: 0, due: 0 }], duvidas: [{ id: "m01", pergunta: "Qual índice uso?", at: 0 }], log: [] };
   const plano = reply("/planodeestudos", l, s, 1);
-  a.match(plano, /Refaça.*M06/);
+  a.match(plano, /Refaça.*AV06 · Intervalos/);
   a.match(plano, /Próxima aula nova/);
   a.match(reply("/minhasduvidas", l, s, 1), /Qual índice uso/);
 });

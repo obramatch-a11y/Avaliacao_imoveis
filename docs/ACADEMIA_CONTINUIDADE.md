@@ -3,6 +3,12 @@
 Atualizado em 17/12/2026. Estados: Não iniciado, Em implementação, Implementado, Testado, Validado, Publicado, Bloqueado.
 "Testado" é teste automatizado local. Nada deste documento foi homologado por revisor normativo ou testado com alunos.
 
+## Último checkpoint
+Branch `academia/v6-pratica`, PR #32 (rascunho). Produção ainda em `348dd15`.
+Merge e publicação foram autorizados pelo André em 17/12/2026, mas bloqueados pelo controle automático da sessão: aguardam confirmação explícita na conversa.
+Testes antes do envio: pytest 700/5 ignorados, Node 134/0, Chromium casos, V6 (32 lições na nova ordem) e vídeos em 7 larguras.
+Ensaios e2e que já falhavam em `348dd15` e continuam falhando (não são regressão): residencia, avanco_orca, professor_google, professor_sync.
+
 ## Situação encontrada
 - Produção (`/versao`): `348dd15`, igual a `main` (PR #31).
 - PR #32 (`academia/v6-pratica`): rascunho, sem merge, não publicado.
@@ -28,8 +34,12 @@ Atualizado em 17/12/2026. Estados: Não iniciado, Em implementação, Implementa
 | Auditoria normativa | Bloqueado | Requer revisor qualificado e texto vigente. Referências dos casos são indicativas |
 | Publicação | Não iniciado | Depende de autorização para integrar em `main` |
 
-## Conflito a resolver
-O Professor organiza 16 módulos (32 aulas, 420 h). A Biblioteca V6 e o briefing falam em 14 módulos (420 h). São dois planos diferentes; é preciso escolher um e mapear o outro sem apagar o histórico dos cadernos.
+## Matriz única (V6.2, resolvido)
+`static/curriculo.js` define AV01–AV14 (420 h) e a qual módulo pertence cada atividade: 32 lições do Professor, 10 do caso guiado, 10 de estatística, 9 oficinas e 10 casos.
+Os IDs gravados (m01…m16b, u, s, lab, c) não mudaram; não houve reescrita de dados dos alunos.
+Conteúdo dos antigos M12–M16 preservado: M12 (manifestações) → AV03, M13 (reparo) e M14 (SINAPI) → AV11, M15 (precisão) → AV13, M16 (integração) → AV14.
+O Professor passou a ordenar as lições pela matriz e mostra 14 módulos. `percurso` (trabalhos por lição) foi mantido.
+Lacuna real: AV02 (normas e ética) só tem decisões críticas dos casos 1, 4 e 6; falta aula própria.
 
 ## Critérios dos casos
 2 respostas numéricas e 3 decisões, 2 pontos cada. Aprovação com mais de 7 e nenhum erro crítico. Gabarito recalculado em `tests/casos_integrais.cjs`. O gabarito está no JavaScript do navegador: serve a treino, não a prova certificadora.
@@ -42,7 +52,7 @@ Armazenamento: `obramatch.casos.integrais.v1`.
 Antes da publicação não há o que reverter. Depois do merge, reverter o commit de merge; as chaves do navegador são novas e podem permanecer.
 
 ## Próxima ação
-1. Decidir a integração do PR #32 e validar em produção (incluindo reprodução dos vídeos).
-2. Unificar 14 × 16 módulos.
+1. Com a confirmação: tirar o PR #32 de rascunho, fazer merge em `main`, conferir `/versao` no Render e validar a jornada pública.
+2. Aula própria para AV02.
 3. Auditar o fluxo SINAPI das contratações antigas.
 4. Completar videoaulas e laboratório estatístico.

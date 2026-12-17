@@ -49,22 +49,7 @@
     '<textarea rows="3" maxlength="5000" data-save="' +
     id +
     '"></textarea></label>';
-  const modules = [
-    ["Fundamentos", 20, "Delimitar o objeto e a data da proposta", 1],
-    ["Normas e ética", 25, "Registrar conflitos e condições de aceitação", 9],
-    ["Vistoria", 25, "Confrontar matrícula, planta e medidas", 3],
-    ["Mercado", 30, "Separar segmentos e fontes", 2],
-    ["Estatística", 35, "Comparar média e mediana após deduplicação", 7],
-    ["Inferência", 45, "Estimar coeficientes e incerteza", 1],
-    ["Auditoria amostral", 30, "Entregar base bruta e tratada", 7],
-    ["Modelagem", 40, "Comparar especificações e domínio", 8],
-    ["Diagnóstico gráfico", 40, "Interpretar influência e sensibilidade", 8],
-    ["Comparativo e fatores", 25, "Justificar ajustes de mercado", 4],
-    ["Evolutivo e custos", 35, "Conciliar terreno, reedição e FC", 6],
-    ["Involutivo e renda", 20, "Testar fluxos e taxas", 5],
-    ["Laudos", 20, "Vincular conclusão e evidências", 9],
-    ["Residência e defesa", 30, "Defender avaliação independente", 10],
-  ];
+  const modules = Curriculo.modulos.map((m, i) => [m.nome, m.horas, m.produto, [1,9,3,2,7,1,7,8,8,4,6,5,9,10][i]]);
   const tabs = [
     "Minha formação",
     "Norma na prática",
@@ -128,8 +113,8 @@
         modules
           .map(
             ([t, h, d, c], i) =>
-              "<p><b>M" +
-              String(i + 1).padStart(2, "0") +
+              "<p><b>" +
+              Curriculo.modulos[i].id +
               " · " +
               t +
               " · " +
