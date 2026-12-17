@@ -49,6 +49,7 @@ with TemporaryDirectory() as folder, sync_playwright() as p:
  t.wait_for_function("IE.atual==='custos'")
  assert t.evaluate("IE.P.custos.ref.at(-1).valor") == 10
  t.evaluate("IE.ir('academia')")
+ t.get_by_role("button",name="Prática PRESS",exact=True).click()
  t.fill('[name=answer]','16')
  t.select_option('[name=essential]','Sim')
  t.click('.oficina form button')

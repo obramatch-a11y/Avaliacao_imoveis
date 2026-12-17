@@ -40,17 +40,20 @@ with sync_playwright() as pw:
         return page
 
     a = abrir(1366)
+    a.locator(".study-tools").evaluate("el=>el.open=true")
     a.select_option(".switch","m06b")
     a.wait_for_selector(".lab output:has-text('8.000')")
     a.wait_for_selector("[data-sync]:has-text('Sincronizado')")
     b = abrir(320)
     assert b.input_value(".switch") == "m06b"
     offline = True
+    b.locator(".study-tools").evaluate("el=>el.open=true")
     b.select_option(".switch","m02")
     b.wait_for_selector("[data-sync]:has-text('apenas neste navegador')")
     offline = False
     b.evaluate("window.dispatchEvent(new Event('online'))")
     b.wait_for_selector("[data-sync]:has-text('Sincronizado')")
+    a.locator(".study-tools").evaluate("el=>el.open=true")
     a.select_option(".switch","m03")
     a.wait_for_selector("[data-sync]:has-text('Outro dispositivo')")
     a.click("[data-refresh]")

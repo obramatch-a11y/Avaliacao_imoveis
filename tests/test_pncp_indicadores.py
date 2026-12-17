@@ -38,3 +38,15 @@ def test_rota_sem_dados_informa():
     from fastapi.testclient import TestClient
     from app import main
     assert TestClient(main.app).get("/api/pncp/uso?uf=PE").status_code == 503
+
+
+def test_painel_publico(monkeypatch):
+    from app import main, pncp_dados
+    from fastapi.testclient import TestClient
+    async def carregar():
+        return {"compras":{"01234567000123-1-000003/2026":{"uf":"PE","mes":"2026-11","codigos":1}},
+                "codigos":{"87878":{"descricao":"Exemplo","unidade":"M2","compras":1,"ufs":{"PE":1}}}}
+    monkeypatch.setattr(pncp_dados, "carregar", carregar)
+    d=TestClient(main.app).get("/api/pncp/painel").json()
+    assert d["compras"][0]["cnpj"]=="01234567000123"
+    assert d["servicos"][0]["ufs"]=={"PE":1}

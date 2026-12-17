@@ -18,11 +18,13 @@ with sync_playwright() as pw:
         page.wait_for_selector("#pNovo")
         page.get_by_role("link", name="Academia", exact=True).click()
         page.get_by_role("button", name="Professor", exact=True).click()
+        page.locator(".study-tools").evaluate("el=>el.open=true")
         page.wait_for_selector(".omprof .switch")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         return page.input_value(".omprof .switch")
 
     assert abrir("A") == "m01"
+    page.locator(".study-tools").evaluate("el=>el.open=true")
     page.select_option(".switch", "m06b")
     page.wait_for_selector(".omprof .lab output:has-text('8.000')")
     assert abrir("B") == "m01"

@@ -201,6 +201,7 @@
     ["orca", "Orçamentos"],
     ["referencias", "Custos"],
     ["academia", "Academia"],
+    ["licitacoes", "Licitações"],
   ];
   IE.TABS.splice(-1, 0, ...modes);
   const fields = (names, data = {}) =>
@@ -256,7 +257,7 @@
         "Confira a versão pelo hash do arquivo. Compare custo publicado, abertura dos auxiliares e preços indisponíveis antes de simular o BDI.",
       ],
       academia: [
-        "Escolha uma atividade",
+        "Comece pelo Professor",
         "Entre no Professor para estudar teoria e exemplos. Na prática PRESS, calcule o erro de exclusão. No escritório, resolva uma demanda simulada.",
         "O caderno Google sincroniza em formato cifrado. O acesso por frase é local. Práticas avulsas e casos não compõem uma certificação profissional.",
       ],
@@ -1240,14 +1241,31 @@
     ["Prática PRESS", "Professor", "Escritório virtual"].forEach((label, i) => {
       const btn = document.createElement("button");
       btn.textContent = label;
-      btn.onclick = () => {
-        sections.forEach((section, j) => {
-          section.hidden = i !== j;
-          nav.children[j].setAttribute("aria-pressed", String(i === j));
-        });
-      };
       nav.append(btn);
     });
-    nav.firstChild.click();
+    root.classList.add("academy");
+    root.querySelector("small").textContent="OBRAMATCH  /  FORMAÇÃO";
+    root.querySelector("h1").textContent="Minha trilha";
+    const help=document.createElement("details");
+    help.className="study-help";
+    help.innerHTML=`<summary>Como estudar · guia rápido e materiais</summary>
+      <ol><li>Abra o caderno no Professor. Comece por Data-base e siga a indicação de próxima aula.</li>
+      <li>Leia o exemplo, pratique o cálculo e responda à avaliação. Acerte o cálculo e a decisão para avançar. Se errar, consulte a correção e tente de novo.</li>
+      <li>Depois das duas aulas, abra o trabalho do módulo e resolva o caso indicado no Escritório virtual. Baixe o parecer antes de sair.</li>
+      <li>Use a Prática PRESS ao estudar o erro fora da amostra no módulo 8. Exercícios extras e casos têm registros separados das 32 aulas.</li></ol>
+      <a href="/static/estudo.html">Biblioteca e treinamento NBR 14653</a> · <a href="/static/residencia.html">Residência prática</a>`;
+    root.querySelector("h1").after(help);
+    const bar=root.querySelector(".office-mode");
+    help.append(bar,root.querySelector(".mode-guide"));
+    nav.prepend(nav.children[1]);
+    const buttons=[nav.children[1],nav.children[0],nav.children[2]];
+    buttons.forEach((button,i)=>button.onclick=()=>{
+      sections.forEach((section,j)=>{
+        section.hidden=i!==j;
+        buttons[j].setAttribute("aria-pressed",String(i===j));
+      });
+      if(i===2) sections[2].open=true;
+    });
+    buttons[1].click();
   });
 })();

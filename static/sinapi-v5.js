@@ -114,7 +114,7 @@
       panel = document.createElement("details");
     panel.id = "caixa-v5";
     panel.innerHTML =
-      "<summary>SINAPI CAIXA · pesquisar por UF e competência</summary><p>Consulte composições para os serviços da planilha ou pesquise um código. As referências disponíveis dependem da publicação mensal. O indicador IBGE não entra nesta busca.</p>" +
+      "<summary>SINAPI CAIXA · pesquisar por UF e competência</summary><p>Consulte composições para os serviços da planilha ou pesquise um código. As referências disponíveis dependem da publicação mensal. O indicador IBGE não entra nesta busca.</p><p><a href='#licitacoes' target='_blank' rel='noopener'>Consultar licitações e CNPJ no PNCP ↗</a></p>" +
       '<div class="caixa-grid"><label>UF<select id="caixa-uf">' +
       ufs.map((u) => "<option>" + u + "</option>").join("") +
       '</select></label><label>Competência<input id="caixa-mes" type="month" required></label><label>Regime<select id="caixa-reg">' +
