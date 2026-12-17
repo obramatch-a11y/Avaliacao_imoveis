@@ -23,7 +23,7 @@ with sync_playwright() as api:
         root.get_by_role("button", name="Voltar ao exemplo").click()
         expect(root.locator(".ll-resumo")).to_have_text(antes, timeout=10000)
         root.locator("#llInd").select_option("vif"); expect(root).to_contain_text("VIF")
-        assert root.locator("summary").count() == 8
+        assert root.locator(".ll-passos > details:not(.gl-termo) > summary").count() == 8 and root.locator(".gl-termo").count() == 1
         with p.expect_download() as dl: root.get_by_role("button", name="Baixar planilha").click()
         assert dl.value.suggested_filename.endswith(".xlsx")
         root.get_by_role("button", name="Remover linha 1", exact=True).click()

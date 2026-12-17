@@ -46,6 +46,8 @@ const valor={
 const nomesInd={r2:"R² e R² ajustado",anova:"ANOVA e teste F",t:"Testes t dos coeficientes",vif:"Multicolinearidade (VIF)",dw:"Durbin-Watson",cook:"Distância de Cook",normalidade:"Normalidade dos resíduos"};
 function passos(){
   const box=el("div",null,"ll-passos"),g=guia?.indicadores?.[ind];
+  const termo=window.Glossario?.porId?.[{r2:"r2",anova:"anova",t:"tCoef",vif:"epCoef",dw:"residuo",cook:"residuo",normalidade:"residuo"}[ind]];
+  if(termo){const c=window.Glossario.cartao(termo);c.querySelector("summary").textContent="Entenda do zero, com exemplo resolvido: "+termo.termo;box.append(c)}
   const P=[["1 · O que é",g?.significado],["2 · Seu número agora",null],["3 · Como interpretar",g?.interpretar],["4 · Risco",g?.risco],
     ["5 · Impacto no laudo",g?.impacto],["6 · O que investigar",g?.investigar],["7 · Mexa num dado",null],["8 · Confira no Excel",g?.excel]];
   for(const [t,txt] of P){
