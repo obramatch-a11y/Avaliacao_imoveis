@@ -1,0 +1,15 @@
+#jornada,#casosIntegrais{background:white;border:1px solid #d8e2ef;border-top:5px solid #ff6f00;border-radius:16px;padding:clamp(14px,3vw,28px);margin-bottom:18px;overflow-wrap:anywhere;min-width:0}
+:is(#jornada,#casosIntegrais) :is(h2,h3,summary){color:#0a3d91}
+#jornada progress{width:100%;accent-color:#0a3d91}
+#jornada ul{list-style:none;padding:0}#jornada li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:8px 0;border-top:1px solid #dce6f4}
+#jornada li[data-status="0"] b{color:#465874}#jornada li[data-status="3"] b{color:#106b3a}#jornada li[data-status="4"] b{color:#a84300}
+#casosIntegrais :is(button,select,input,textarea){font:inherit;min-height:44px;max-width:100%}
+#casosIntegrais :is(select,textarea,input:not([type=radio])){display:block;width:100%}
+#casosIntegrais textarea{min-height:96px}
+#casosIntegrais input[type=radio]{width:20px;height:20px;min-height:0;vertical-align:middle;margin:0 6px 0 0}
+#casosIntegrais label{display:block;margin:12px 0}#casosIntegrais .opcao{margin:4px 0;padding:8px 0;min-height:44px}
+#casosIntegrais fieldset{border:1px solid #dce6f4;border-radius:10px;margin:12px 0;min-width:0}
+#casosIntegrais dt{font-weight:750;margin-top:8px}#casosIntegrais dd{margin:0}
+#casosIntegrais svg{width:100%;max-width:420px;display:block;margin:12px 0 4px}
+#casosIntegrais .rolar{overflow-x:auto;margin:12px 0}#casosIntegrais table{border-collapse:collapse;font-size:14px}#casosIntegrais :is(th,td){border:1px solid #dce6f4;padding:6px 10px;text-align:left}
+#casosIntegrais .aviso,#casosIntegrais .resultado:not(:empty){background:#eff5ff;border-radius:10px;padding:12px}

@@ -1382,6 +1382,7 @@
         "obramatch.academia.estatistica.v1",
         "obramatch.residencia.v1",
       "obramatch.area.v6",
+        "obramatch.casos.integrais.v1",
       ]) {
         try {
           data[k] = JSON.parse(localStorage.getItem(k));

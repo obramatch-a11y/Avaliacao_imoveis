@@ -1,0 +1,60 @@
+/* Painel de competências. Lê o que as atividades gravaram. Não grava nada. */
+(()=>{
+"use strict";
+/* [competência, aulas do caso guiado, aulas de estatística, casos integrais, oficinas] */
+const skills=[
+ ["Planejar uma avaliação",[0],[],[0],[]],
+ ["Pesquisar o mercado",[1],[],[2,3],[1]],
+ ["Construir a base amostral",[1,3],[0],[6],[0]],
+ ["Selecionar metodologias",[2],[],[4,5,8],[2,3,4]],
+ ["Desenvolver modelos",[4],[2,3],[7],[7]],
+ ["Interpretar gráficos e indicadores",[5,7],[1,4,5,9],[7],[5]],
+ ["Identificar modelos inadequados",[6],[6,7,8],[7],[8]],
+ ["Fundamentar decisões",[8],[],[1,9],[5]],
+ ["Estimar valores",[],[2],[0,1,5,8],[1,3,4]],
+ ["Elaborar laudos",[9],[],[9],[6]],
+ ["Defender conclusões",[9],[],[9],[6]]
+];
+const names=["Não estudado","Estudado","Compreendido","Demonstrado em prática","Precisa revisar"];
+function evaluate(data,now=Date.now()){
+  const {guided={},stats={},v6={},integral={},right=[]}=data;
+  return skills.map(([name,g,s,c,l])=>{
+    const quiz=[...g.map(i=>guided.answers?.[i]==null?null:guided.answers[i]===right[i]),
+      ...s.map(i=>stats.answers?.[i]==null?null:stats.answers[i]===1-i%2)];
+    const last=c.map(i=>integral.cases?.[i]?.history?.at(-1)).filter(Boolean);
+    const labs=l.map(i=>(v6.history||[]).filter(h=>h.lab===i).at(-1)).filter(Boolean);
+    const due=l.some(i=>v6.reviews?.[i]?.due<=now);
+    let status=0;
+    if(quiz.some(q=>q!=null)||labs.length||c.some(i=>integral.cases?.[i]))status=1;
+    if(quiz.length?quiz.every(q=>q===true):labs.some(h=>h.correct))status=2;
+    if(c.length&&c.every(i=>integral.cases?.[i]?.history?.at(-1)?.pass))status=3;
+    if(quiz.includes(false)||last.some(h=>!h.pass)||labs.some(h=>h.correct===false)||due)status=4;
+    return {name,status,label:names[status],cases:c,guided:g,stats:s};
+  });
+}
+/* Próximo passo: primeiro o que precisa de revisão, depois o que falta demonstrar. */
+function next(list){
+  const s=list.find(x=>x.status===4)||list.find(x=>x.status<2)||list.find(x=>x.status<3);
+  if(!s)return null;
+  if(s.status<2&&s.guided.length)return {skill:s.name,hash:"lesson",text:"Estude a aula "+(s.guided[0]+1)+" do caso guiado"};
+  if(s.status<2&&s.stats.length)return {skill:s.name,hash:"statsLab",text:"Faça a aula de estatística "+(s.stats[0]+1)};
+  return {skill:s.name,hash:"casosIntegrais",caso:s.cases[0],text:(s.status===4?"Revise e refaça o caso ":"Resolva o caso ")+(s.cases[0]+1)};
+}
+if(typeof module!=="undefined"){module.exports={evaluate,next,skills};return}
+const root=document.querySelector("#jornada");
+if(!root)return;
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch{return {}}};
+function draw(){
+  const list=evaluate({guided:read("obramatch.estudo.urbano.v1"),stats:read("obramatch.academia.estatistica.v1"),
+    v6:read("obramatch.academia.v6"),integral:read("obramatch.casos.integrais.v1"),right:(window.aulas||[]).map(a=>a.certa)});
+  const done=list.filter(x=>x.status===3).length,step=next(list);
+  const open=root.querySelector("details")?.open;
+  root.innerHTML='<h2>Minhas competências</h2><p>'+done+' de '+list.length+' demonstradas em casos práticos. Ler uma aula não conta como domínio.</p><progress max="'+list.length+'" value="'+done+'" aria-label="Competências demonstradas"></progress>'+
+    (step?'<p><b>Próxima atividade:</b> '+step.text+' · '+step.skill+'</p><a class="jump" href="#'+step.hash+'"'+(step.caso==null?"":' data-caso="'+step.caso+'"')+'>Continuar</a>':'<p>Todas demonstradas nos exercícios. Submeta seu portfólio a um revisor.</p>')+
+    '<details'+(open?' open':'')+'><summary>Ver as '+list.length+' competências</summary><ul>'+list.map(x=>'<li data-status="'+x.status+'"><span>'+x.name+'</span><b>'+x.label+'</b></li>').join("")+'</ul></details>';
+}
+root.addEventListener("click",e=>{const c=e.target.dataset.caso;if(c!=null)document.dispatchEvent(new CustomEvent("academia:abrir-caso",{detail:+c}))});
+document.addEventListener("academia:progresso",draw);
+document.addEventListener("click",()=>setTimeout(draw,0));
+draw();
+})();
