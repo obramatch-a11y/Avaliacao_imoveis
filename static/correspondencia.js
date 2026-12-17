@@ -60,7 +60,9 @@
         .match(/\d+(?:\.\d+)?|[a-z]+/g) || []
     )
       .filter((t) => !stop.has(t))
-      .map((x) => aliases.get(x) || x);
+      .map((x) => /^\d+\.\d+$/.test(x)
+        ? x.replace(/0+$/, "").replace(/\.$/, "")
+        : aliases.get(x) || x);
     const words = new Set(tokens);
     if (
       words.has("reboco") ||
@@ -201,7 +203,8 @@
           ds = new Set(doc.specs ? doc.specs.split(" ") : []);
         const missing = qs.filter((t) => !ds.has(t)).length;
         // Referência genérica (sem nenhum número) serve a várias medidas: a dimensão da peça pesa pouco.
-        score *= qs.length && !missing ? 0.9 : 0.55;
+        const missingNumber = qs.some(t => /^\d/.test(t) && !ds.has(t));
+        score *= qs.length && !missing ? 0.9 : missingNumber ? 0.55 : 0.85;
       }
       const validPrice = Number.isFinite(r.price) && r.price > 0;
       const retired =

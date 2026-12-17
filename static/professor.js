@@ -278,8 +278,23 @@
       b>a ? "Priorize a interpretação. Contraste duas decisões e peça a justificativa." :
       "Combine a revisão do cálculo com a explicação do significado do resultado.";
   }
+  // Sem identidade, notas livres, perguntas ou respostas do participante.
+  function pilot(state) {
+    return percurso.map(([hours,caseNo,title],i)=>{
+      const code="m"+String(i+1).padStart(2,"0");
+      const lessons=[code,code+"b"].map(id=>{
+        const attempts=state.history.filter(x=>x.id===id);
+        const first=attempts.findIndex(x=>x.pass);
+        return {aula:id,tempoSalvoMs:state.tempos?.[id]||0,tentativas:attempts.length,
+          primeiraAprovacao:first<0?null:first+1,ultimaAprovada:attempts.at(-1)?.pass??null,
+          errosCalculo:attempts.filter(x=>x.a===false).length,
+          errosInterpretacao:attempts.filter(x=>x.b===false).length};
+      });
+      return {modulo:code,titulo:title,casoProposto:caseNo,horasPlanejadas:hours,aulas:lessons};
+    });
+  }
   if (typeof window === "undefined") {
-    module.exports = { percurso, percursoAluno, foco, identity, keyFor, seal, unseal, score, reply, decimal };
+    module.exports = { pilot, percurso, percursoAluno, foco, identity, keyFor, seal, unseal, score, reply, decimal };
     return;
   }
   const e = window.IE.u.esc;
@@ -712,8 +727,15 @@
           const code="m"+String(i+1).padStart(2,"0");
           const ms=(state.tempos?.[code]||0)+(state.tempos?.[code+"b"]||0);
           return "<p>"+(i+1)+" · "+e(t)+" · caso "+n+" · "+h+" h previstas · "+Math.floor(ms/60000)+" min registrados</p>";
-        }).join("")+"</details>";
+        }).join("")+'<p>O relatório inclui as tentativas, os erros por tipo e o tempo salvo em cada aula. O caso proposto ainda precisa de avaliação humana. Revise o arquivo antes de compartilhar.</p><button type="button" data-pilot>Baixar relatório do piloto</button></details>';
       q(".switch").closest("label").after(plan);
+      plan.querySelector("[data-pilot]").onclick=()=>{
+        const a=document.createElement("a");
+        a.href=URL.createObjectURL(new Blob([JSON.stringify(pilot(state),null,2)],{type:"application/json"}));
+        a.download="piloto-academia.json";
+        a.click();
+        setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+      };
       const next=plan.querySelector("[data-next]");
       if(next) next.onclick=()=>update(()=>{state.current=route.id},draw);
       plan.querySelector("[data-case]").onclick=()=>{

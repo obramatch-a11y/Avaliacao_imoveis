@@ -47,6 +47,14 @@
     if (mode === "arbitrio" && !why.trim()) issues.push("Justifique a influência omitida e o ajuste.");
     return {center,mode,value,delta,why:why.trim(),issues};
   }
+  function published(range,low,high) {
+    const input=[low,high].map(v=>String(v??"").trim());
+    if (!input.some(Boolean)) return null;
+    const checks=input.map((v,i)=>adoption(range?.[i],"arredondamento",v));
+    const issues=checks.flatMap((c,i)=>c.issues.map(t=>(i?"Superior":"Inferior")+" · "+t));
+    if(checks[0].value>checks[1].value) issues.push("Limites invertidos.");
+    return {input,issues};
+  }
   function admissible(decision, interval) {
     if (decision.issues.length || !Array.isArray(interval) || interval.length!==2 ||
         !interval.every(Number.isFinite) || interval[0]>decision.center || interval[1]<decision.center) return null;
@@ -56,7 +64,7 @@
     return [Math.max(low,center*0.85), Math.min(high,center*1.15)];
   }
   if (typeof module !== "undefined") {
-    module.exports = {adoption, assess, admissible};
+    module.exports = {adoption, assess, admissible, published};
     return;
   }
   IE.revisaoUrbana = function(root,R,P) {
@@ -79,7 +87,7 @@
       '<label class="f">Critério<select id="modoValor"><option value="">Pendente</option><option value="central">Estimativa central</option><option value="arredondamento">Arredondamento da estimativa</option><option value="arbitrio">Campo de arbítrio</option></select></label>'+
       '<label class="f">Valor adotado sem separador de milhar<input id="adotado" inputmode="decimal"></label>'+
       '<label class="f">Influência omitida, insuficiência dos dados e justificativa do ajuste<textarea id="juste"></textarea></label>'+
-      '<p id="retornoValor" role="status"></p><label class="f">Avaliação intervalar solicitada<select id="intervalar"><option value="">Não solicitada</option><option value="ic">Valor de mercado · confiança de 80%</option><option value="ip">Preço · predição de 80%</option></select></label><p id="faixa"></p></fieldset>'+
+      '<p id="retornoValor" role="status"></p><label class="f">Avaliação intervalar solicitada<select id="intervalar"><option value="">Não solicitada</option><option value="ic">Valor de mercado · confiança de 80%</option><option value="ip">Preço · predição de 80%</option></select></label><p id="faixa"></p><div id="publicar" hidden><p>Confira o arredondamento dos dois limites em relação à faixa simulada. Opcional, sem separador de milhar.</p><label class="f">Inferior para publicação<input id="pubInf" inputmode="decimal"></label><label class="f">Superior para publicação<input id="pubSup" inputmode="decimal"></label><p id="checkPub" role="status"></p></div></fieldset>'+
       '<label class="f">Evidências e ressalvas<textarea id="evid" rows="3" placeholder="Páginas, fichas, fotos, fontes e justificativas"></textarea></label>'+
       '<div id="score" aria-live="polite"></div><button type="button" class="btn" id="record">Registrar revisão no projeto</button><p class="note" id="reviewStatus"></p>';
     const get=id=>root.querySelector("#"+id);
@@ -111,6 +119,12 @@
         ". Parte 2, A.10.1. "+(mode==="arbitrio"?"Amplitude estatística recentrada no valor arbitrado. ":"Limites estatísticos originais. ")+
         "Interseção com o campo de arbítrio da estimativa central, antes de arredondamentos.":
         "Intervalo indisponível. Confira o valor adotado e o domínio da transformação.";
+      get("publicar").hidden=!decision.range;
+      decision.publication=decision.range?published(decision.range,get("pubInf").value,get("pubSup").value):null;
+      const pub=decision.publication;
+      get("checkPub").textContent=pub?(pub.issues.join(" ")||"Os dois limites estão dentro da tolerância de 1%."):"";
+      if(decision.interval && (!decision.range || pub?.issues.length))
+        state.gaps.forEach(g=>g.push("rever intervalo solicitado"));
       if(mode==="arbitrio") state.gaps[2].push("o grau III exige adoção da tendência central");
       if(decision.issues.length) state.gaps.forEach(g=>g.push("rever valor adotado"));
       if(!docs.every(Boolean)) state.gaps[2].push("revisão documental incompleta");
@@ -126,6 +140,7 @@
       ["u1","u3"].forEach((id,i)=>get(id).value=last.items[i*2]??"");
       ["iii","doc"].forEach((name,j)=>root.querySelectorAll("[name="+name+"]").forEach((e,i)=>e.checked=(j?last.docs:last.flags)[i]));
       get("evid").value=last.evidence;
+      [get("pubInf").value,get("pubSup").value]=last.decision?.publication?.input||["",""];
       get("intervalar").value=last.decision?.interval || "";
       get("modoValor").value=last.decision?.mode || "";
       get("adotado").value=last.decision?.mode==="central" ? "" : last.decision?.value ?? "";
@@ -144,6 +159,7 @@
         d.interval ? "Intervalo de referência "+d.interval.toUpperCase()+" 80% · "+(d.bounds?.join(" a ")||"pendente") : "Sem avaliação intervalar",
         d.interval ? "Faixa admissível simulada · "+(d.range?.join(" a ")||"pendente") : "",
         "Itens 1 a 6 · "+r.items.map(x=>x??"pendente").join(" / "),
+        ...(d.publication?["Limites informados · "+d.publication.input.join(" a "),...d.publication.issues]:[]),
         ...r.gaps.map((g,i)=>levels[i]+" · "+(g.join(", ")||"conferir tecnicamente")),
         ...documents.map((x,i)=>(r.docs[i]?"[x] ":"[ ] ")+x),
         ...requirements.map((x,i)=>(r.flags[i]?"[x] ":"[ ] ")+x),r.evidence||"Sem evidências registradas"];

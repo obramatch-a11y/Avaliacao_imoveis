@@ -49,3 +49,7 @@ O Professor relaciona os 16 módulos às dez demandas simuladas e mostra a carga
 Para o piloto, cada participante deve resolver uma variante sem consultar a correção, registrar a duração de cada atividade e entregar a planilha e o parecer. O revisor deve anotar a variante, as premissas, a consistência das unidades, o cálculo independente, a justificativa da decisão e as limitações reconhecidas. Se houver erro, atribuir outra variante e comparar as decisões. Apurar separadamente a mediana e a dispersão de tempo por módulo, o abandono e o tempo de recuperação. O cronômetro do Professor não mede tempo fora do caderno.
 
 A sugestão do próximo estudo prioriza tentativas sem aprovação, revisões vencidas e depois aulas inéditas. O foco didático usa até três tentativas da aula. O provedor recebe uma orientação de texto, além do material da aula e da pergunta enviada. O histórico de respostas não é anexado.
+
+### Coleta do piloto
+
+No Professor, abra “Plano dos 16 módulos e tempo registrado” e use “Baixar relatório do piloto”. Salve o bloco de estudo antes de baixar. O JSON local contém contagens de erros de cálculo e interpretação, número da primeira aprovação, resultado da tentativa mais recente e milissegundos salvos por aula. O campo nulo de última aprovação indica ausência de tentativa. Não há texto livre nem identificador de conta. Não some exportações sucessivas de um mesmo participante, pois cada arquivo acumula o histórico disponível. O caso indicado é uma proposta e não comprova a entrega do parecer.
