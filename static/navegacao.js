@@ -35,10 +35,10 @@ const topo=el("div","topo-continuar");
 main.prepend(topo);
 for(const k in paineis)main.append(paineis[k]);
 /* Aulas: caso guiado e estatística com seletor */
-const seg=el("div","segmento",'<button type="button" data-seg="guiado">Caso guiado · 10 aulas</button><button type="button" data-seg="estat">Estatística · 10 aulas</button>');
-paineis.aulas.append(seg,$(".layout"),$("#statsLab"));
+const seg=el("div","segmento",'<button type="button" data-seg="guiado">Caso guiado · 10 aulas</button><button type="button" data-seg="estat">Estatística · 10 aulas</button><button type="button" data-seg="norma">Normas e ética · 6 aulas</button>');
+paineis.aulas.append(seg,$(".layout"),$("#statsLab"),$("#normasEtica"));
 function segmento(s){
-  $(".layout").hidden=s!=="guiado";$("#statsLab").hidden=s!=="estat";
+  $(".layout").hidden=s!=="guiado";$("#statsLab").hidden=s!=="estat";$("#normasEtica").hidden=s!=="norma";
   seg.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.seg===s));
 }
 seg.onclick=e=>{if(e.target.dataset.seg){segmento(e.target.dataset.seg);scrollTo(0,0)}};
@@ -108,7 +108,8 @@ function ir(rota,rolar=true){
   if(ferramentas[rota]){abrirFerramenta(rota);if(rolar)scrollTo(0,0);return true}
   const alvo=rota&&document.getElementById(rota);
   if(!alvo)return false;
-  if(alvo.closest("#statsLab")){mostrar("aulas");segmento("estat")}
+  if(alvo.closest("#normasEtica")){mostrar("aulas");segmento("norma")}
+  else if(alvo.closest("#statsLab")){mostrar("aulas");segmento("estat")}
   else if(alvo.closest(".layout")){mostrar("aulas");segmento("guiado")}
   else if(alvo.closest("#practice"))abrirFerramenta("simulador");
   else if(alvo.closest("#oficinaCub"))abrirFerramenta("cub");

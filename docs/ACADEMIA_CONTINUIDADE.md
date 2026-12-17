@@ -51,7 +51,7 @@ Pedido do André: plataforma pouco fluida e vídeo difícil de achar.
 Os IDs gravados (m01…m16b, u, s, lab, c) não mudaram; não houve reescrita de dados dos alunos.
 Conteúdo dos antigos M12–M16 preservado: M12 (manifestações) → AV03, M13 (reparo) e M14 (SINAPI) → AV11, M15 (precisão) → AV13, M16 (integração) → AV14.
 O Professor passou a ordenar as lições pela matriz e mostra 14 módulos. `percurso` (trabalhos por lição) foi mantido.
-Lacuna real: AV02 (normas e ética) só tem decisões críticas dos casos 1, 4 e 6; falta aula própria.
+AV02 (normas e ética): resolvido na V6.5 com seis aulas próprias, além das decisões críticas dos casos 1, 4 e 6.
 
 ## Critérios dos casos
 2 respostas numéricas e 3 decisões, 2 pontos cada. Aprovação com mais de 7 e nenhum erro crítico. Gabarito recalculado à mão em `tests/test_academia_correcao.py`.
@@ -59,6 +59,11 @@ Armazenamento: `obramatch.casos.integrais.v1`.
 
 ## Reproduzir
 `PYTHONPATH=. python -m pytest -q`, `node --test tests/*.cjs`, `python tests/casos_integrais_browser.py`, `python tests/academia_v6_browser.py`, `python tests/videos_browser.py`.
+
+## AV02 · Normas, legislação e ética (V6.5, Testado)
+`static/normas-etica.js/.css`: seis mini-aulas (tipos de afirmação, conteúdo do laudo, arredondamento × arbítrio, responsabilidade técnica e ART, independência frente à pressão sobre o valor, limites da plataforma) com um exercício cada. Ficam em Aulas › "Normas e ética" e contam para AV02 via `Curriculo` (ids n0–n5; chave `obramatch.academia.normas.v1`).
+Fontes: NBR 14653-1:2019 (6.8.1, seção 9) e 14653-2:2011 (8.2.1.5, 10.1), conforme `VALIDACAO_NORMAS.md`/`AUDITORIA_NORMATIVA.md`; Lei 5.194/1966, Lei 6.496/1977 (art. 1º e 3º) e Resolução Confea 1.002/2002, conferidas em fonte pública em 17/12/2026. Nenhum artigo do Código de Ética foi numerado: não conferido. Teste impede citar lei ou resolução fora desse conjunto.
+Pendente: revisão por especialista habilitado; regime de outras profissões (CAU, corretores) não coberto; texto vigente da ART no Crea (procedimento atual) deve ser conferido pelo aluno. Exercícios são treino (gabarito no navegador).
 
 ## Correção no servidor (V6.4, Testado)
 Fonte única dos dez casos: `app/casos_integrais.json` (com gabarito, consequências, alternativa correta e marca de erro crítico; fora de `static/`). `scripts/gerar_casos_publicos.py` gera `static/casos-integrais-dados.js` só com o enunciado público; teste falha se o arquivo gerado estiver desatualizado.
@@ -72,7 +77,6 @@ Rollback da V6.4: reverter o merge; os dados dos alunos não mudam (mesma chave 
 Antes da publicação não há o que reverter. Depois do merge, reverter o commit de merge; as chaves do navegador são novas e podem permanecer.
 
 ## Próxima ação
-1. Aula própria para AV02 (normas e ética).
 2. Auditar o fluxo SINAPI das contratações antigas.
 3. Aprofundar os casos (três níveis, arquivos Excel, motor do Avalia), laboratório estatístico e videoaulas.
 4. Se for exigida certificação: conta autenticada e histórico de notas no servidor.

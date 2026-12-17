@@ -36,6 +36,8 @@ const atividades={
  s0:"AV05",s1:"AV05",s2:"AV06",s3:"AV08",s4:"AV06",s5:"AV06",s6:"AV09",s7:"AV09",s8:"AV08",s9:"AV06",
  // Oficinas V6
  lab0:"AV03",lab1:"AV10",lab2:"AV12",lab3:"AV12",lab4:"AV11",lab5:"AV13",lab6:"AV13",lab7:"AV09",lab8:"AV10",
+ // Normas, legislação e ética (aulas próprias do AV02)
+ n0:"AV02",n1:"AV02",n2:"AV02",n3:"AV02",n4:"AV02",n5:"AV02",
  // Casos integrais (decisões éticas também contam para AV02)
  c0:"AV10",c1:"AV10",c2:"AV04",c3:"AV04",c4:"AV11",c5:"AV11",c6:"AV07",c7:"AV09",c8:"AV12",c9:"AV14"
 };
@@ -49,6 +51,7 @@ function progresso(d={},right=[]){
   for(const [i,a] of Object.entries(d.guiado?.answers||{}))mark("u"+i,a===right[i]);
   for(const [i,a] of Object.entries(d.estatistica?.answers||{}))mark("s"+i,a===1-i%2);
   for(const h of d.v6?.history||[])if(h.lab!=null)mark("lab"+h.lab,h.correct);
+  for(const [i,ok2] of Object.entries(d.normas?.result||{}))mark("n"+i,ok2===true);
   for(const [i,c] of Object.entries(d.casos?.cases||{}))if(c.history?.length)mark("c"+i,c.history.at(-1).pass);
   const last=new Map();for(const h of d.professor||[])last.set(h.id,h);
   for(const [id,h] of last)mark(id,h.pass);
