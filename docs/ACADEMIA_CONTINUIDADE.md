@@ -4,10 +4,14 @@ Atualizado em 17/12/2026. Estados: Não iniciado, Em implementação, Implementa
 "Testado" é teste automatizado local. Nada deste documento foi homologado por revisor normativo ou testado com alunos.
 
 ## Último checkpoint
-Branch `academia/v6-pratica`, PR #32 (rascunho). Produção ainda em `348dd15`.
-Merge e publicação foram autorizados pelo André em 17/12/2026, mas bloqueados pelo controle automático da sessão: aguardam confirmação explícita na conversa.
-Testes antes do envio: pytest 700/5 ignorados, Node 134/0, Chromium casos, V6 (32 lições na nova ordem) e vídeos em 7 larguras.
-Ensaios e2e que já falhavam em `348dd15` e continuam falhando (não são regressão): residencia, avanco_orca, professor_google, professor_sync.
+Publicado em 17/12/2026: `main` em `8a52393` (merges `3abe317` e `8a52393`), `/versao` do Render confirma `8a5239301f82`. PR #32 consta como merged.
+O GitHub devolveu 503 ao tirar o PR de rascunho; o merge foi feito por git com `--no-ff`, autorizado pelo André.
+Validação pública (Chromium, 320/390/768/1366 px): sem erros de JS nem 404 em /static; curriculo com 14 módulos; caso 1 corrigido com 10/10 e mantido após recarregar; caso guiado com 0/10, 10/10, avanço à aula 2 e retomada após recarregar; clínica com 48 pontos; /base e residencia.html respondem 200.
+Não validado: login Google real, reprodução de vídeos do YouTube (a biblioteca carrega), aparelhos físicos.
+Ensaios e2e que já falhavam em `348dd15`: residencia, avanco_orca, professor_google, professor_sync.
+
+## Rollback
+`git revert -m 1 8a52393 && git revert -m 1 3abe317` na `main` e push (o Render reimplanta sozinho), ou reimplantar o deploy de `348dd15` no painel do Render. Os dados dos alunos ficam no navegador e não são afetados.
 
 ## Situação encontrada
 - Produção (`/versao`): `348dd15`, igual a `main` (PR #31).
@@ -52,7 +56,7 @@ Armazenamento: `obramatch.casos.integrais.v1`.
 Antes da publicação não há o que reverter. Depois do merge, reverter o commit de merge; as chaves do navegador são novas e podem permanecer.
 
 ## Próxima ação
-1. Com a confirmação: tirar o PR #32 de rascunho, fazer merge em `main`, conferir `/versao` no Render e validar a jornada pública.
+1. Correção no servidor para a avaliação independente (tirar gabaritos do navegador), mantendo o modo de treino offline.
 2. Aula própria para AV02.
 3. Auditar o fluxo SINAPI das contratações antigas.
 4. Completar videoaulas e laboratório estatístico.
