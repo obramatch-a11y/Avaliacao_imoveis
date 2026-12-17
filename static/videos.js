@@ -214,6 +214,34 @@ const OMVideos = (() => {
     }
     window.open(target, "_blank", "noopener");
   }
+  let pendingAPI;
+  function playerAPI() {
+    if (window.YT?.Player) return Promise.resolve(window.YT);
+    if (pendingAPI) return pendingAPI;
+    pendingAPI = new Promise((resolve, reject) => {
+      const previous = window.onYouTubeIframeAPIReady;
+      const script = document.createElement("script");
+      const timer = setTimeout(
+        () => reject(new Error("API indisponível")),
+        12000,
+      );
+      window.onYouTubeIframeAPIReady = () => {
+        clearTimeout(timer);
+        resolve(window.YT);
+        if (typeof previous === "function") previous();
+      };
+      script.src = "https://www.youtube.com/iframe_api";
+      script.onerror = () => {
+        clearTimeout(timer);
+        reject(new Error("API indisponível"));
+      };
+      document.head.append(script);
+    }).catch((err) => {
+      pendingAPI = null;
+      throw err;
+    });
+    return pendingAPI;
+  }
   function card(parent, v, code, other) {
     const r = (data.records[v.id] ??= { notes: [], trials: [] });
     const panel = el(parent, "div", null, "omv-card");
@@ -288,7 +316,9 @@ const OMVideos = (() => {
       );
     status.setAttribute("role", "status");
     const actions = el(panel, "div", null, "omv-actions");
+    let controller = null;
     function play(c) {
+      controller = null;
       if (v.embed === false) {
         status.textContent =
           "Incorporação desativada. Use o link externo ou pratique.";
@@ -302,8 +332,32 @@ const OMVideos = (() => {
       f.src =
         "https://www.youtube-nocookie.com/embed/" +
         v.id +
-        "?autoplay=0&playsinline=1&cc_load_policy=1" +
+        "?autoplay=0&playsinline=1&cc_load_policy=1&enablejsapi=1&origin=" +
+        encodeURIComponent(location.origin) +
         (c ? "&start=" + c.start + "&end=" + c.end : "");
+      playerAPI()
+        .then((YT) => {
+          if (!f.isConnected) return;
+          controller = new YT.Player(f, {
+            events: {
+              onError: (event) => {
+                if (!slot.querySelector("iframe")) return;
+                r.problem = event.data;
+                status.textContent =
+                  "Player indisponível (código " +
+                  event.data +
+                  "). Abra no YouTube ou continue com o exercício. A ocorrência ficou registrada neste navegador.";
+                if (other) button(slot, "Consultar outra explicação", other);
+                log("falha", v.id, { error: event.data });
+              },
+            },
+          });
+        })
+        .catch(() => {
+          if (f.isConnected)
+            status.textContent =
+              "Controles adicionais indisponíveis. Use o player ou o link externo e anote o tempo manualmente.";
+        });
       f.onerror = () => {
         status.textContent =
           "Falha ao carregar. Abra no YouTube ou continue com a prática.";
@@ -364,6 +418,16 @@ const OMVideos = (() => {
       "input",
       clock(v.chapters[0].start),
     );
+    button(panel, "Usar tempo atual", () => {
+      const position =
+        slot.querySelector("iframe") && controller?.getCurrentTime?.();
+      if (!Number.isFinite(position)) {
+        status.textContent =
+          "Sem posição disponível. Digite o tempo mostrado no vídeo.";
+        return;
+      }
+      time.value = clock(Math.floor(position));
+    });
     const note = field(
       panel,
       "Anotação local · use apenas dados fictícios",
@@ -572,7 +636,11 @@ const OMVideos = (() => {
           const choices = library
             ? matches
             : matches
-                .filter((v) => data.records[v.id]?.helped !== false)
+                .filter(
+                  (v) =>
+                    data.records[v.id]?.helped !== false &&
+                    !data.records[v.id]?.problem,
+                )
                 .slice(0, 3);
           if (!library && data.errors[code] >= 2 && choices.length)
             el(
