@@ -9,7 +9,7 @@
       <div class="pn-body" role="status">Carregando a amostra…</div>
       <details><summary>De onde vêm esses dados?</summary>
       <p>O coletor lê anexos de contratações públicas e procura referências ao SINAPI. Conta cada contratação uma vez por código. O Orça usa a frequência como ajuda para ordenar sugestões.</p>
-      <p>A amostra é parcial e pode incluir processos encerrados. Registros antigos só têm contagens. Nas novas coletas, os códigos identificados ficam associados à contratação. Para conferir um edital, use o número de controle no Portal Nacional de Contratações Públicas.</p></details>
+      <p>A amostra é parcial e pode incluir processos encerrados. Registros mais antigos podem ter só a contagem de códigos até a coleta diária reler a lista no PNCP; a lista só é gravada quando reproduz a contagem guardada. Nas novas coletas, os códigos identificados ficam associados à contratação. Para conferir um edital, use o número de controle no Portal Nacional de Contratações Públicas.</p></details>
     </div>`;
     const box=view.querySelector(".pn-body");
     try {

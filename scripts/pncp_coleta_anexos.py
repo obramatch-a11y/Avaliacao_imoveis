@@ -235,6 +235,43 @@ class Cliente:
         return r
 
 
+def itens_da_compra(cli, catalogo, c, stats, vistos_sha, max_docs_por_compra=2, log=print):
+    """Itens SINAPI válidos dos anexos de UMA contratação. RuntimeError (limite de requisições) sobe para quem chamou."""
+    itens = []
+    cnpj = c.get("orgaoEntidade", {}).get("cnpj")
+    try:
+        r = cli.get(ARQUIVOS.format(cnpj=cnpj, ano=c["anoCompra"], seq=c["sequencialCompra"]))
+        if r.status_code != 200:
+            return itens
+        docs = [x for x in r.json() if x.get("statusAtivo", True) and prioridade(x)]
+        stats["anexos_listados"] += len(docs)
+        for doc in sorted(docs, key=prioridade, reverse=True)[:max_docs_por_compra]:
+            r = cli.get(doc["url"])           # usa o endereço devolvido pelo PNCP, não remonta o caminho
+            if r.status_code != 200 or len(r.content) > MAX_ARQUIVO:
+                continue
+            sha = hashlib.sha256(r.content).hexdigest()
+            if sha in vistos_sha:
+                continue
+            vistos_sha.add(sha)
+            for nome, pags in documentos(r.content, doc.get("titulo", "")):
+                stats["arquivos_lidos"] += 1
+                achados, mot, banco = achar_itens(pags, catalogo)
+                stats["bancos_de_custos"] += banco
+                for k, v in mot.items():
+                    stats["motivos"][k] = stats["motivos"].get(k, 0) + v
+                for it in achados:
+                    itens.append(dict(it, fonte=doc["url"], sha256_arquivo=sha, arquivo=nome,
+                                      compra=c.get("numeroControlePNCP"),
+                                      uf=(c.get("unidadeOrgao") or {}).get("ufSigla"),
+                                      data=(c.get("dataPublicacaoPncp") or "")[:10]))
+    except RuntimeError:
+        raise
+    except Exception as e:  # um documento ruim não derruba a coleta
+        stats["erros"] += 1
+        log(f"erro em {c.get('numeroControlePNCP')}: {type(e).__name__}: {str(e)[:120]}")
+    return itens
+
+
 def coletar(cli, catalogo, de, ate, modalidades=(4, 5, 8, 6), max_compras=40, max_docs_por_compra=2, log=print):
     stats = dict(compras_vistas=0, compras_triadas=0, anexos_listados=0, arquivos_lidos=0, bancos_de_custos=0,
                  motivos={}, erros=0)
@@ -259,37 +296,10 @@ def coletar(cli, catalogo, de, ate, modalidades=(4, 5, 8, 6), max_compras=40, ma
             break
     stats["compras_triadas"] = len(triadas)
     for c in triadas:
-        cnpj = c.get("orgaoEntidade", {}).get("cnpj")
         try:
-            r = cli.get(ARQUIVOS.format(cnpj=cnpj, ano=c["anoCompra"], seq=c["sequencialCompra"]))
-            if r.status_code != 200:
-                continue
-            docs = [x for x in r.json() if x.get("statusAtivo", True) and prioridade(x)]
-            stats["anexos_listados"] += len(docs)
-            for doc in sorted(docs, key=prioridade, reverse=True)[:max_docs_por_compra]:
-                r = cli.get(doc["url"])           # usa o endereço devolvido pelo PNCP, não remonta o caminho
-                if r.status_code != 200 or len(r.content) > MAX_ARQUIVO:
-                    continue
-                sha = hashlib.sha256(r.content).hexdigest()
-                if sha in vistos_sha:
-                    continue
-                vistos_sha.add(sha)
-                for nome, pags in documentos(r.content, doc.get("titulo", "")):
-                    stats["arquivos_lidos"] += 1
-                    achados, mot, banco = achar_itens(pags, catalogo)
-                    stats["bancos_de_custos"] += banco
-                    for k, v in mot.items():
-                        stats["motivos"][k] = stats["motivos"].get(k, 0) + v
-                    for it in achados:
-                        itens.append(dict(it, fonte=doc["url"], sha256_arquivo=sha, arquivo=nome,
-                                          compra=c.get("numeroControlePNCP"),
-                                          uf=(c.get("unidadeOrgao") or {}).get("ufSigla"),
-                                          data=(c.get("dataPublicacaoPncp") or "")[:10]))
+            itens.extend(itens_da_compra(cli, catalogo, c, stats, vistos_sha, max_docs_por_compra, log))
         except RuntimeError:
             break
-        except Exception as e:  # um documento ruim não derruba a coleta
-            stats["erros"] += 1
-            log(f"erro em {c.get('numeroControlePNCP')}: {type(e).__name__}: {str(e)[:120]}")
     stats["requisicoes"] = cli.feitas
     return itens, stats
 
