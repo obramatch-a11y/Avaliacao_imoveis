@@ -4,7 +4,7 @@ Atualizado em 17/12/2026. Estados: Não iniciado, Em implementação, Implementa
 "Testado" é teste automatizado local. Nada deste documento foi homologado por revisor normativo ou testado com alunos.
 
 ## Último checkpoint
-V6.3 (navegação) publicada: PR #33 em `main` `ae9edfe`, `/versao` do Render confirma `ae9edfea30cf`, páginas /static/estudo.html, /base e residencia.html respondem 200. Entrega seguinte (V6.4, correção no servidor) em PR próprio.
+V6.3 (navegação) publicada: PR #33 em `main` `ae9edfe`, `/versao` do Render confirma `ae9edfea30cf`, páginas /static/estudo.html, /base e residencia.html respondem 200. V6.4 (correção no servidor) publicada: PR #34, `main` em `e08d58f`, `/versao` confirma. Em produção: POST de correção devolveu 10/10 para o caso 3, `/static/casos_integrais.json` e `/app/casos_integrais.json` dão 404, o arquivo público não contém gabarito, Chromium a 390 px corrigiu o caso sem erros de JS ou 404.
 Publicação anterior:
 Publicado em 17/12/2026: `main` em `8a52393` (merges `3abe317` e `8a52393`), `/versao` do Render confirma `8a5239301f82`. PR #32 consta como merged.
 O GitHub devolveu 503 ao tirar o PR de rascunho; o merge foi feito por git com `--no-ff`, autorizado pelo André.
