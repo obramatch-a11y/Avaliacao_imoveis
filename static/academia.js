@@ -21,7 +21,8 @@ function lesson(){
  const i=state.i,[name,concept,calc,excel]=topics[i];
  choose.value=i;
  const ok=k=>state.answers[k]===1-k%2;
- body.innerHTML='<h3>'+name+'</h3><p>'+concept+'</p><div class="case">'+calc+'</div><p><b>Excel</b> · '+excel+'</p>';
+ body.innerHTML='<h3>'+name+'</h3><p>'+concept+'</p><div class="case">'+calc+'</div><p><b>Funções do Excel</b> · '+excel+'</p>';
+ if(window.ExcelPassos&&window.ExcelAulas&&window.ExcelAulas[i]){const dt=document.createElement("details");dt.className="gl-excel-aula";dt.open=true;dt.append(Object.assign(document.createElement("summary"),{textContent:"Como fazer no Excel, passo a passo"}),window.ExcelPassos.bloco(window.ExcelAulas[i]));body.append(dt)}
  const next=document.createElement("button");
  next.textContent=i+1<topics.length?"Continuar para a próxima aula":"Praticar com resíduos";
  next.onclick=()=>{

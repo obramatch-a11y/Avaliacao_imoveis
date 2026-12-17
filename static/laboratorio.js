@@ -136,6 +136,7 @@
               corpo.dataset.ok = "1";
               corpo.innerHTML =
                 '<p class="note">' + e(g.aviso) + "</p>" +
+                (g.layout_excel ? '<p class="note"><b>Antes de usar as fórmulas do Excel:</b> ' + e(g.layout_excel) + "</p>" : "") +
                 Object.values(g.indicadores)
                   .map(
                     (i) =>

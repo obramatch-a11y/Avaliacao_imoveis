@@ -28,6 +28,6 @@ with sync_playwright() as api:
         assert dl.value.suggested_filename.endswith(".xlsx")
         root.get_by_role("button", name="Remover linha 1", exact=True).click()
         p.reload(); p.evaluate("Academia.ir('aulas')"); p.locator('[data-seg="livre"]').click()
-        assert root.locator("tr").count() == 14  # cabeçalho + 13 linhas: a edição ficou guardada
+        assert root.locator("tr").count() - root.locator(".gl-grade tr").count() == 14  # cabeçalho + 13 linhas: a edição ficou guardada
         assert not erros, erros
     print("ok")

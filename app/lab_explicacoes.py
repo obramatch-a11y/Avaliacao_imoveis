@@ -152,6 +152,15 @@ GUIA = {
 }
 
 
+LAYOUT_EXCEL = ("Antes de começar: digite os dados assim. Linha 1 com os títulos; preço (Y) na coluna B, da linha 2 à 31 (B2:B31); "
+                "as variáveis explicativas (X) nas colunas C a E (C2:E31). Neste exemplo n = 30 linhas e k = 3 colunas de X; "
+                "com os seus dados, troque 31 e a coluna E pelos seus. Resíduos na coluna R. "
+                "PROJ.LIN devolve uma tabela: para ver todos os números, selecione uma área de 5 linhas por (k + 1) colunas, digite a fórmula e aperte Ctrl+Shift+Enter "
+                "(no Excel 365 basta Enter). Para pegar um número só, use =ÍNDICE(PROJ.LIN(...);linha;coluna). "
+                "Passo a passo: ")
+
+
 def guia() -> dict:
     return {"indicadores": GUIA,
+            "layout_excel": LAYOUT_EXCEL.removesuffix("Passo a passo: ").strip(),
             "aviso": "Interpretações gerais de estatística. A decisão sobre o modelo é do engenheiro e precisa de justificativa técnica."}

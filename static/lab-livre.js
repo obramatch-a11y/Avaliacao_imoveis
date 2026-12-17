@@ -49,7 +49,7 @@ function passos(){
   const termo=window.Glossario?.porId?.[{r2:"r2",anova:"anova",t:"tCoef",vif:"epCoef",dw:"residuo",cook:"residuo",normalidade:"residuo"}[ind]];
   if(termo){const c=window.Glossario.cartao(termo);c.querySelector("summary").textContent="Entenda do zero, com exemplo resolvido: "+termo.termo;box.append(c)}
   const P=[["1 · O que é",g?.significado],["2 · Seu número agora",null],["3 · Como interpretar",g?.interpretar],["4 · Risco",g?.risco],
-    ["5 · Impacto no laudo",g?.impacto],["6 · O que investigar",g?.investigar],["7 · Mexa num dado",null],["8 · Confira no Excel",g?.excel]];
+    ["5 · Impacto no laudo",g?.impacto],["6 · O que investigar",g?.investigar],["7 · Mexa num dado",null],["8 · Confira no Excel",g?.excel?(guia.layout_excel?guia.layout_excel+" Fórmula: ":"")+g.excel:null]];
   for(const [t,txt] of P){
     const d=el("details");d.open=t[0]==="2"||t[0]==="7";d.append(el("summary",t));
     if(t[0]==="2"){
