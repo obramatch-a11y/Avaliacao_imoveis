@@ -1,15 +1,21 @@
 {
- "coletado_em": "2026-12-16T14:45:50+00:00",
+ "coletado_em": "2026-12-17T16:42:58+00:00",
  "falhas": {
   "AL": {
-   "em": "2026-12-16T14:45:50+00:00",
+   "em": "2026-12-17T16:42:58+00:00",
    "log": [
     "Sinduscon mais recente: HTTPStatusError: Client error '403 Forbidden' for url 'https://sinduscon.fiea.com.br/servicos/cub-m%C2%B2-2/'\nFor more information check:",
     "Sinduscon 2026-11: HTTPStatusError: Client error '403 Forbidden' for url 'https://sinduscon.fiea.com.br/servicos/cub-m%C2%B2-2/'\nFor more information check:"
    ]
   },
+  "RR": {
+   "em": "2026-12-17T16:42:58+00:00",
+   "log": [
+    "CBIC: ValueError: Non-Ascii85 digit found: ~"
+   ]
+  },
   "SE": {
-   "em": "2026-12-16T14:45:50+00:00",
+   "em": "2026-12-17T16:42:58+00:00",
    "log": [
     "Sinduscon mais recente: HTTPStatusError: Client error '403 Forbidden' for url 'https://sinduscon-se.com.br/cub'\nFor more information check: https://developer.moz",
     "Sinduscon 2026-11: HTTPStatusError: Client error '403 Forbidden' for url 'https://sinduscon-se.com.br/cub'\nFor more information check: https://developer.moz",
@@ -17,9 +23,10 @@
    ]
   },
   "TO": {
-   "em": "2026-12-16T14:45:50+00:00",
+   "em": "2026-12-17T16:42:58+00:00",
    "log": [
-    "sem fonte oficial conhecida"
+    "Sinduscon mais recente: LookupError: O site do Sinduscon-TO ainda só exibe registros demonstrativos.",
+    "Sinduscon 2026-11: LookupError: O site do Sinduscon-TO ainda só exibe registros demonstrativos."
    ]
   }
  },
@@ -948,7 +955,7 @@
    "sha256": null,
    "uf": "AC",
    "url": "http://www.cub.org.br/cub-m2-estadual/AC/",
-   "verificado_em": "2026-12-16T14:45:50+00:00",
+   "verificado_em": "2026-12-17T16:42:58+00:00",
    "via": "cbic"
   },
   "AM": {
@@ -982,7 +989,7 @@
    "sha256": null,
    "uf": "AM",
    "url": "http://www.cub.org.br/cub-m2-estadual/AM/",
-   "verificado_em": "2026-12-16T14:45:50+00:00",
+   "verificado_em": "2026-12-17T16:42:58+00:00",
    "via": "cbic"
   },
   "AP": {
@@ -1016,7 +1023,7 @@
    "sha256": "6dabd44c1091c67bc370c85b815909fb88082d9b9ae3077bc3ba7eab7f8d67f8",
    "uf": "AP",
    "url": "https://sindusconap.sitedosindicato.com.br/documents/49/Planilha_outubro_onerado.pdf",
-   "verificado_em": "2026-12-16T14:45:50+00:00",
+   "verificado_em": "2026-12-17T16:42:58+00:00",
    "via": "sinduscon"
   },
   "BA": {
@@ -1050,7 +1057,7 @@
    "sha256": "c946ca882efa988676f3c24a9e5febaaffa0b6c4dbc1ca57466dc6271c5e868f",
    "uf": "BA",
    "url": "https://sinduscon-ba.com.br/wp-content/uploads/2026/12/CUB-Nov-2026.pdf",
-   "verificado_em": "2026-12-16T14:45:50+00:00",
+   "verificado_em": "2026-12-17T16:42:58+00:00",
    "via": "sinduscon"
   },
   "CE": {
@@ -1084,7 +1091,7 @@
    "sha256": "da1a6fa438c89fb7a1dbb624a9b6added9022159db803748559e9a13c4f1cae1",
    "uf": "CE",
    "url": "https://sindusconce.com.br/wp-content/uploads/2026/12/2026-11-Tabela-CUB-m2-variacao-percentualPublicado-1.zip",
-   "verificado_em": "2026-12-16T14:45:50+00:00",
+   "verificado_em": "2026-12-17T16:42:58+00:00",
    "via": "sinduscon"
   },
   "DF": {
@@ -1118,7 +1125,7 @@
    "sha256": null,
    "uf": "DF",
    "url": "http://www.cub.org.br/cub-m2-estadual/DF/",
-   "verificado_em": "2026-12-16T14:45:50+00:00",
+   "verificado_em": "2026-12-17T16:42:58+00:00",
    "via": "cbic"
   },
   "ES": {
@@ -1154,7 +1161,7 @@
    "sha256": "cfd2175acc91f8830e371b02f8e5589f60b4b08a414f423e4f8367f8779220ac",
    "uf": "ES",
    "url": "https://www.sinduscon-es.com.br/v2/upload/02122026163156_Tabela CBIC NOVEMBRO 2026.pdf",
-   "verificado_em": "2026-12-16T14:45:50+00:00",
+   "verificado_em": "2026-12-17T16:42:58+00:00",
    "via": "sinduscon"
   },
   "GO": {
@@ -1190,7 +1197,7 @@
    "sha256": "d27272ce7196629c64545f10bc3160585be1f23327d3227f1431d62e4090274a",
    "uf": "GO",
    "url": "https://www.sinduscongoias.com.br/arquivos/download/cub/cub-novembro-2026.pdf",
-   "verificado_em": "2026-12-16T14:45:50+00:00",
+   "verificado_em": "2026-12-17T16:42:58+00:00",
    "via": "sinduscon"
   },
   "MA": {
@@ -1224,7 +1231,7 @@
    "sha256": null,
    "uf": "MA",
    "url": "http://www.cub.org.br/cub-m2-estadual/MA/",
-   "verificado_em": "2026-12-16T14:45:50+00:00",
+   "verificado_em": "2026-12-17T16:42:58+00:00",
    "via": "cbic"
   },
   "MG": {
@@ -1258,7 +1265,7 @@
    "sha256": "75245ea7fef7cb36d756bf2894c1cfc07fbbee60c44212d605ee460eed4e9885",
    "uf": "MG",
    "url": "https://sinduscon-mg.org.br/wp-content/uploads/2026/12/tabela_cub_novembro_2026.pdf",
-   "verificado_em": "2026-12-16T14:45:50+00:00",
+   "verificado_em": "2026-12-17T16:42:58+00:00",
    "via": "sinduscon"
   },
   "MS": {
@@ -1292,7 +1299,7 @@
    "sha256": "f98d42dd66970acafd5c87493374982041760f77d2355cdc4f636a46d8de503e",
    "uf": "MS",
    "url": "https://sindusconms.com.br/wp-content/uploads/2026/12/11-NOV-NBR_12721_2006.pdf",
-   "verificado_em": "2026-12-16T14:45:50+00:00",
+   "verificado_em": "2026-12-17T16:42:58+00:00",
    "via": "sinduscon"
   },
   "MT": {
@@ -1326,7 +1333,7 @@
    "sha256": null,
    "uf": "MT",
    "url": "http://www.cub.org.br/cub-m2-estadual/MT/",
-   "verificado_em": "2026-12-16T14:45:50+00:00",
+   "verificado_em": "2026-12-17T16:42:58+00:00",
    "via": "cbic"
   },
   "PA": {
@@ -1360,7 +1367,7 @@
    "sha256": null,
    "uf": "PA",
    "url": "http://www.cub.org.br/cub-m2-estadual/PA/",
-   "verificado_em": "2026-12-16T14:45:50+00:00",
+   "verificado_em": "2026-12-17T16:42:58+00:00",
    "via": "cbic"
   },
   "PB": {
@@ -1394,7 +1401,7 @@
    "sha256": null,
    "uf": "PB",
    "url": "http://www.cub.org.br/cub-m2-estadual/PB/",
-   "verificado_em": "2026-12-16T14:45:50+00:00",
+   "verificado_em": "2026-12-17T16:42:58+00:00",
    "via": "cbic"
   },
   "PE": {
@@ -1428,7 +1435,7 @@
    "sha256": "ff6662864116f6cdc238f59b31375671ca8967f1f33fde62ffdfa34b0fafd800",
    "uf": "PE",
    "url": "https://www.sindusconpe.com.br/cub/download/101/cubSemDeson",
-   "verificado_em": "2026-12-16T14:45:50+00:00",
+   "verificado_em": "2026-12-17T16:42:58+00:00",
    "via": "sinduscon"
   },
   "PI": {
@@ -1462,7 +1469,7 @@
    "sha256": null,
    "uf": "PI",
    "url": "http://www.cub.org.br/cub-m2-estadual/PI/",
-   "verificado_em": "2026-12-16T14:45:50+00:00",
+   "verificado_em": "2026-12-17T16:42:58+00:00",
    "via": "cbic"
   },
   "PR": {
@@ -1496,7 +1503,7 @@
    "sha256": "0c335f17a6384f0b900b5f1223033c4baabd9edd67001d42e734be86dbc07dfe",
    "uf": "PR",
    "url": "https://sindusconpr.com.br/wp-content/uploads/2026/12/2026-11-Tabela-CUB-m2.pdf",
-   "verificado_em": "2026-12-16T14:45:50+00:00",
+   "verificado_em": "2026-12-17T16:42:58+00:00",
    "via": "sinduscon"
   },
   "RJ": {
@@ -1530,7 +1537,7 @@
    "sha256": "74c4750efb62ce478939b3f3118010eeb7c3e91608e258a7efea4af6125e9bff",
    "uf": "RJ",
    "url": "https://www.sinduscon-rio.com.br/wp/wp-content/uploads/2021/01/Custos-Unitarios-Basicos-de-Construcao-novembro-de-2026.pdf",
-   "verificado_em": "2026-12-16T14:45:50+00:00",
+   "verificado_em": "2026-12-17T16:42:58+00:00",
    "via": "sinduscon"
   },
   "RN": {
@@ -1564,7 +1571,7 @@
    "sha256": null,
    "uf": "RN",
    "url": "http://www.cub.org.br/cub-m2-estadual/RN/",
-   "verificado_em": "2026-12-16T14:45:50+00:00",
+   "verificado_em": "2026-12-17T16:42:58+00:00",
    "via": "cbic"
   },
   "RO": {
@@ -1598,7 +1605,7 @@
    "sha256": "fad893c4c40f767d2485aeb4b4bea139e58a2837616fc6d998bab3f05285bc2c",
    "uf": "RO",
    "url": "https://sindusconro.com.br/home/?wpfb_dl=611",
-   "verificado_em": "2026-12-16T14:45:50+00:00",
+   "verificado_em": "2026-12-17T16:42:58+00:00",
    "via": "sinduscon"
   },
   "RR": {
@@ -1666,7 +1673,7 @@
    "sha256": "e5eb8e3ea9d75f8da2bf39712fa04d9a895f404662781c0c400d8d47114f3be4",
    "uf": "RS",
    "url": "https://sinduscon-rs.com.br/user/pages/03.produtos/02.pesquisas-e-indices/01.cub-rs/precos-e-custos-da-construcao-de-novembro-2026.pdf",
-   "verificado_em": "2026-12-16T14:45:50+00:00",
+   "verificado_em": "2026-12-17T16:42:58+00:00",
    "via": "sinduscon"
   },
   "SC": {
@@ -1700,7 +1707,7 @@
    "sha256": null,
    "uf": "SC",
    "url": "http://www.cub.org.br/cub-m2-estadual/SC/",
-   "verificado_em": "2026-12-16T14:45:50+00:00",
+   "verificado_em": "2026-12-17T16:42:58+00:00",
    "via": "cbic"
   },
   "SE": {
@@ -1773,7 +1780,7 @@
    "sha256": "9d638ac526dd3ae1e9ef1db6a78b79f22cfa38752cfe7413a426e0e77615f29c",
    "uf": "SP",
    "url": "https://sindusconsp.com.br/download/boletim-economico-novembro-2026-sem-desoneracao/?wpdmdl=156011&ind=1796123762524&refresh=bbd4b7b2&filename=Boletim_Economico_nov26.pdf",
-   "verificado_em": "2026-12-16T14:45:50+00:00",
+   "verificado_em": "2026-12-17T16:42:58+00:00",
    "via": "sinduscon"
   }
  },
