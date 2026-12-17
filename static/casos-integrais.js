@@ -53,6 +53,51 @@ async function carregarVariante(i,seed){
   if(!r.ok)throw Error("variante");
   return variants[k]=await r.json();
 }
+/* Extensões simuladas. Separadas das entradas e notas originais. */
+const revisoes=[
+ ["Recife · apartamento","O corretor reapresentou a mesma unidade com outro telefone. O adquirente quer usar a média das duas ofertas.","Compare fotos, pavimento e datas. Registre uma unidade econômica, preserve as duas fontes e separe oferta de transação.","Que evidência tornaria as duas observações independentes?"],
+ ["Jaboatão dos Guararapes · casa","O cadastro inclui uma varanda fechada sem documento de regularização. O solicitante quer somar toda a área.","Confronte planta, medição e registro. Separe área constatada da documental e condicione o uso à finalidade e às instruções da contratação.","Como sua conclusão muda se o banco não aceitar a área acrescida?"],
+ ["Maceió · terreno","Um lote comparável de esquina tem o dobro da frente e restrição de acesso. A planta do avaliando está desatualizada.","Obtenha levantamento e restrições urbanísticas. Teste comparabilidade da testada e do aproveitamento antes de propor fatores.","Que informação faria você descartar esse comparável?"],
+ ["Alto padrão · extensão do apartamento","Uma cobertura de 210 m² tem vista permanente e terraço descoberto. As três ofertas disponíveis são de unidades padrão, sem terraço. A área anunciada inclui vagas.","Segmente o mercado e confirme áreas e direitos de uso. Sem suporte para o diferencial, suspenda a estimativa. O dossiê de apartamento serve para comparar o procedimento, não para precificar a cobertura.","Como demonstraria o prêmio de vista sem arbitrar um percentual?"],
+ ["Loja · partilha","A loja tem mezanino sem acesso independente. Um anúncio inclui equipamentos e o ponto comercial.","Defina os direitos avaliados. Separe componentes negociáveis e verifique se há evidência para alocar o preço entre imóvel e negócio.","Qual documento comprovaria o preço do imóvel isolado?"],
+ ["Benfeitorias depreciadas","A cobertura foi substituída há dois anos. O restante da casa mantém instalações antigas. A proposta deduz a reforma inteira e aplica depreciação global.","Separe componentes, idades e estados de conservação. Concilie perda física e custo de reparo para evitar dupla dedução.","O que a nota fiscal comprova sobre o estado atual?"],
+ ["Evolutivo · SINAPI e CUB","Orçamento simulado em PE. Terreno de R$ 220 mil, reedição de R$ 310 mil. A memória usa CUB de outra UF, repete pintura via SINAPI e propõe FC 1,08 sem pesquisa.","Confira UF, competência, projeto, inclusões e regime de encargos. VI = (VT + CB) × FC. Com FC hipotético 1,08, 530 mil × 1,08 = 572,4 mil. Cada 0,01 no fator muda R$ 5.300. Não conclua até revisar a reedição e fundamentar o fator.","Qual evidência de comercialização permitiria sair da análise de sensibilidade?"],
+ ["Mercado escasso","Das cinco ofertas, duas repetem a mesma unidade e outra pertence a segmento distinto. O cliente exige uma regressão múltipla.","Registre a depuração e o limite de identificação. Justifique expansão temporal ou espacial antes de reunir mercados. Se faltar suporte, declare a insuficiência.","Qual incerteza persistiria mesmo após ampliar o raio de busca?"],
+ ["Revisão estatística","O relatório combina R² quase unitário, preço por metro quadrado como explicativa do preço total e validação feita no próprio treino.","Remova o vazamento de informação e reconstrua os preditores com dados disponíveis antes de conhecer o preço. Valide por imóvel, mantendo duplicatas no mesmo grupo.","Que diferença entre ajuste e previsão invalidaria sua primeira recomendação?"],
+ ["Defesa independente","O revisor discorda da conciliação entre métodos e pede a média simples sem examinar as bases.","Compare datas, escopos, incertezas e dependência entre fontes. Explique a confiança atribuída a cada evidência, documente a divergência e apresente a mudança de conclusão, se houver.","Quais premissas poderiam inverter a conclusão e qual diligência teria maior valor?"]
+];
+function escritorio(){
+ const panel=el("details"),sel=el("select"),body=el("div");
+ panel.append(el("summary","Escritório Virtual de Avaliações · 10 revisões simuladas"),sel,body);
+ sel.setAttribute("aria-label","Demanda do escritório");
+ revisoes.forEach(([t],i)=>sel.add(new Option((i+1)+" · "+t,i)));
+ const links=[0,1,2,0,3,4,5,6,7,9];
+ const fases=["Demanda e finalidade","Documentos recebidos","Pendências impeditivas","Plano de vistoria","Caracterização e restrições","Método e justificativa","Fontes de mercado","Comparabilidade","Tratamento e exclusões","Modelo ou razão para não modelar","Diagnósticos","Estimativa ou motivo para suspender","Incerteza","Referência normativa a conferir","Memória de cálculo","Minuta do laudo","Resposta ao revisor","Versão final e alterações"];
+ const diary=state.escritorioV7||={};
+ sel.value=String(diary.last||0);
+ function paint(){
+  const j=+sel.value,[title,request,guide,challenge]=revisoes[j];
+  const rec=diary[j]||={notes:[],step:0};
+  const k=rec.step,area=el("textarea"),status=el("p"),label=el("label",(k+1)+" de 18 · "+fases[k]);
+  area.rows=5;area.maxLength=1800;area.value=rec.notes[k]||"";label.append(area);status.setAttribute("role","status");
+  const record=()=>{diary.last=j;rec.notes[k]=area.value;const ok=save();status.textContent=ok?"Rascunho salvo neste navegador.":"Não foi possível salvar. Exporte antes de sair.";return ok};
+  area.oninput=record;
+  const btn=(t,fn)=>{const b=el("button",t);b.type="button";b.onclick=fn;return b};
+  const go=dir=>{if(dir>0&&!area.value.trim()){status.textContent="Registre sua decisão ou justifique a falta de evidência.";area.focus();return}
+   if(!record())return;rec.step+=dir;if(!save()){rec.step=k;status.textContent="Não foi possível registrar a etapa.";return}paint();body.querySelector("textarea").focus()};
+  const guideBox=el("details");guideBox.append(el("summary","Parecer simulado para autoavaliação"),el("p",guide));
+  const related=btn("Consultar dossiê relacionado · "+cases[links[j]].title,()=>{state.i=links[j];diary.last=j;save();render()});
+  body.replaceChildren(el("p",request),el("p","Extensão fictícia independente. Use o dossiê abaixo como referência de procedimento. Não transfira preços ou documentos entre cenários."),related);
+  if(k>=16)body.append(el("p","Revisor · "+challenge));
+  body.append(label,status);
+  if(k)body.append(btn("Etapa anterior",()=>go(-1)));
+  if(k<17)body.append(btn("Registrar e avançar",()=>go(1)));
+  if(j<4||k>=16)body.append(guideBox);
+  body.append(el("p","Autoavaliação sem nota · identifique a fonte, demonstre o cálculo quando aplicável, registre o limite e defenda a decisão. Textos dependem de revisão humana. Use apenas dados fictícios."),
+   btn("Exportar memorial",()=>download("revisao-simulada-"+(j+1)+".txt","text/plain;charset=utf-8",["SIMULAÇÃO",title,request,...fases.map((t,i)=>t+" — "+(rec.notes[i]||"Pendente"))].join("\n\n"))));
+ }
+ sel.onchange=()=>{diary.last=+sel.value;paint()};paint();return panel;
+}
 function sketch(c,i){
   const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg");
   svg.setAttribute("viewBox","0 0 320 150");svg.setAttribute("role","img");svg.setAttribute("aria-label","Ilustração esquemática fictícia: "+c.sketch.join(", "));
@@ -81,6 +126,7 @@ function render(aviso){
   select.onchange=()=>{state.i=+select.value;save();render()};
   const count=cases.filter((_,k)=>approved(k)).length,ind=cases.filter((_,k)=>independente(k)).length;
   root.append(el("p",count+" de 10 casos aprovados"+(ind?" · "+ind+" no nível independente":"")),select,el("h3",c.title+" · "+c.method));
+  root.append(escritorio());
   if(aviso)root.append(el("p",aviso,"aviso"));
   const niv=el("div",null,"niveis");niv.setAttribute("role","group");niv.setAttribute("aria-label","Nível do caso");
   NIVEIS.forEach(([id,nome])=>{const b=el("button",nome);b.type="button";b.dataset.nivel=id;b.setAttribute("aria-pressed",id===nivel);

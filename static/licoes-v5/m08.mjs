@@ -26,5 +26,5 @@ export const lesson = {
   ],
   calculate: ([r, p, h]) => { if (!(p >= 1 && h > 0 && h < 1)) throw Error("Use p ≥ 1 e 0 < h < 1."); return { "r²/p": (r * r) / p, "h/(1−h)": h / (1 - h), Cook: ((r * r) / p) * (h / (1 - h)) }; },
   caveat: "Use o resíduo padronizado do próprio modelo.",
-  task: (i) => { const h = 0.2 + 0.02 * i; return { prompt: "r = 2,5, p = 3 e h = " + String(h.toFixed(2)).replace(".", ",") + ". Calcule a distância de Cook.", result: (6.25 / 3) * (h / (1 - h)), steps: "Divida 6,25 por 3 e multiplique por h ÷ (1 − h).", critical: "Cook alto significa que a amostra deve sair?", right: "Não; indica influência. Confira dados e mercado e justifique qualquer decisão.", wrong: ["Sim, sempre acima de 0,5.", "Sim, se a saída melhorar o R²."] }; },
+  task: (i) => { const h = 0.2 + 0.02 * (i % 35); return { prompt: "r = 2,5, p = 3 e h = " + String(h.toFixed(2)).replace(".", ",") + ". Calcule a distância de Cook.", result: (6.25 / 3) * (h / (1 - h)), steps: "Divida 6,25 por 3 e multiplique por h ÷ (1 − h).", critical: "Cook alto significa que a amostra deve sair?", right: "Não; indica influência. Confira dados e mercado e justifique qualquer decisão.", wrong: ["Sim, sempre acima de 0,5.", "Sim, se a saída melhorar o R²."] }; },
 };
