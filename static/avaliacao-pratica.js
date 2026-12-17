@@ -206,20 +206,21 @@ r=>{const n=int(r,8,25),s=int(r,40,90)*10,m=int(r,48,70)*100,ep=s/Math.sqrt(n),t
  V("Usar 1,28 (normal) em vez da t com 6 dados deixa o intervalo mais largo do que o correto.",false,"Deixa mais estreito: a t com poucos gl tem valor crítico maior que 1,28.",{termo:"distT"})]}
 ];
 function embaralhar(r,l){const a=l.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function prova(i,seed){const r=rng(seed*1009+i*7919+1);const qs=AULAS[i](r);
+const bancos={estatistica:AULAS};
+function prova(i,seed,banco){const B=bancos[banco||"estatistica"],r=rng(seed*1009+i*7919+1);const qs=B[i](r);
   return qs.map(q=>q.tipo==="mc"?{...q,opcoes:embaralhar(r,q.opcoes)}:q)}
 function corrigir(qs,resp){const res=qs.map((q,k)=>{const a=resp[k];
     if(q.tipo==="calc")return confere(q,a);
     if(q.tipo==="mc")return a!=null&&q.opcoes[a]?.[1]===true;
     return a===(q.certo?"V":"F")});
   const ac=res.filter(Boolean).length;return{res,acertos:ac,nota:Math.round(ac/qs.length*100)/10,aprovado:ac/qs.length*10>7}}
-const api={AULAS,T80,prova,corrigir,parse,confere,rng,br,mostra};
+const api={AULAS,T80,prova,corrigir,parse,confere,rng,br,mostra,bancos,H:{C,M,V,int,pick,soma,media,dp,br,rng}};
 if(typeof module!=="undefined"){module.exports=api;return}
 /* ---------- tela ---------- */
 const h=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
-function montar(alvo,i,est,salvar,aoAprovar){
+function montar(alvo,i,est,salvar,aoAprovar,banco){
   est.pratica||={};if(!est.pratica[i]){est.pratica[i]={seed:1,resp:{}};salvar()}const P=est.pratica[i];
-  const qs=prova(i,P.seed),box=h("section","ap-box");
+  const qs=prova(i,P.seed,banco),box=h("section","ap-box");
   box.append(h("h3",null,"Avaliação prática · 6 questões"),h("p","ap-intro","Situações do dia a dia do avaliador. 2 cálculos (os números mudam a cada tentativa), 2 de múltipla escolha e 2 de verdadeiro ou falso. Aprovação: 5 de 6 (nota acima de 7). A correção explica cada resposta."));
   const termo=id=>{const t=window.Glossario?.porId?.[id];if(!t)return null;const a=h("button","ap-termo","Revisar no dicionário: "+t.termo);a.type="button";a.onclick=()=>{const c=window.Glossario.cartao(t,true);a.replaceWith(c)};return a};
   const fb=[];
@@ -233,7 +234,7 @@ function montar(alvo,i,est,salvar,aoAprovar){
   const go=h("button","ap-corrigir","Corrigir e ver minha nota");go.type="button";
   const out=h("p","ap-nota");out.setAttribute("role","status");
   const nova=h("button","ap-nova","Refazer com outros números");nova.type="button";nova.hidden=true;
-  nova.onclick=()=>{est.pratica[i]={seed:(P.seed||1)+1,resp:{},hist:P.hist||[],aprovado:P.aprovado};salvar();const n=montar(alvo,i,est,salvar,aoAprovar);box.replaceWith(n);n.querySelector("h3").scrollIntoView({block:"start"})};
+  nova.onclick=()=>{est.pratica[i]={seed:(P.seed||1)+1,resp:{},hist:P.hist||[],aprovado:P.aprovado};salvar();const n=montar(alvo,i,est,salvar,aoAprovar,banco);box.replaceWith(n);n.querySelector("h3").scrollIntoView({block:"start"})};
   const mostrar=c=>{qs.forEach((q,k)=>{const o=fb[k];o.replaceChildren();o.hidden=false;const ok=c.res[k];o.className="ap-fb "+(ok?"ok":"erro");
       o.append(h("b",null,ok?"Correto.":"Ainda não."));
       if(q.tipo==="calc"){o.append(h("p",null,"Resposta: "+mostra(q)+(P.resp[k]?" · você respondeu "+P.resp[k]:"")));const ol=h("ol");q.passos.forEach(p=>ol.append(h("li",null,p)));o.append(h("p",null,"Como resolver:"),ol)}
@@ -247,5 +248,5 @@ function montar(alvo,i,est,salvar,aoAprovar){
   box.append(go,out,nova);
   if(P.corrigido)mostrar(corrigir(qs,P.resp));
   return box}
-window.AvaliacaoPratica={montar,prova,corrigir};
+window.AvaliacaoPratica={montar,prova,corrigir,bancos,H:api.H};
 })();

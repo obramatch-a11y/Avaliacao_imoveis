@@ -1,6 +1,7 @@
 (()=>{
 "use strict";
 const $=id=>document.getElementById(id), lessons=window.aulas, key="obramatch.estudo.urbano.v1";
+const PRATICA=!!(window.AvaliacaoPratica&&window.AvaliacaoPratica.bancos&&window.AvaliacaoPratica.bancos.guiado);
 let state={i:0,answers:{},notes:{}};
 try{
   const saved=JSON.parse(localStorage.getItem(key));
@@ -30,7 +31,7 @@ function progress(){
   $("progress").max=lessons.length;$("progress").value=n;
   $("count").textContent=n+" de "+lessons.length;
   const pending=lessons.filter((l,i)=>!solved(i)).map(l=>l.nome);
-  $("review").textContent=pending.length?"Para revisar · "+pending.join(" • "):"Você resolveu as dez questões. Agora justifique o resultado com suas palavras.";
+  $("review").textContent=pending.length?"Para revisar · "+pending.join(" • "):"Você foi aprovado nas dez avaliações práticas. Agora justifique o resultado com suas palavras.";
   const pendingDraft=state.i in state.drafts;
   $("next").disabled=!solved(state.i)||pendingDraft;
   $("mark").disabled=!pendingDraft;
@@ -55,7 +56,7 @@ function go(i,scroll=true){
   '<div class="task"><b>Agora é sua vez</b><p>'+l.pratica+'</p>'+
   (l.acao?'<button id="try">'+act[l.acao]+'</button> ':'')+
   (l.solucao?'<details><summary>Conferir raciocínio</summary><p>'+l.solucao+'</p></details>':'')+
-  '<button id="star"></button> <button id="write">Anotar</button></div><h3>'+l.pergunta+'</h3><div class="answers"></div><p>1 questão · acerto vale 10 · aprovação acima de 7. Esta prática não certifica competência profissional.</p><button id="mark" class="primary">Corrigir e ver minha nota</button> <button id="revise">Revisar conteúdo</button><div id="feedback" role="status"></div>'+
+  '<button id="star"></button> <button id="write">Anotar</button></div>'+(PRATICA?'<div id="pg"></div><button id="mark" hidden></button><button id="revise" hidden></button><div id="feedback" role="status" hidden></div>':'<h3>'+l.pergunta+'</h3><div class="answers"></div><p>1 questão · acerto vale 10 · aprovação acima de 7. Esta prática não certifica competência profissional.</p><button id="mark" class="primary">Corrigir e ver minha nota</button> <button id="revise">Revisar conteúdo</button><div id="feedback" role="status"></div>')+
   '<div class="navrow"><button id="prev" '+(i===0?"disabled":"")+'>Anterior</button><button class="primary" id="next"></button></div><small>Para consultar outras aulas, use o índice. O progresso conta as questões resolvidas corretamente.</small>';
   function star(){
     $("star").textContent=state.stars[i]?"Remover dos favoritos":"Favoritar aula";
@@ -63,12 +64,15 @@ function go(i,scroll=true){
   }
   star();$("star").onclick=()=>{state.stars[i]=!state.stars[i];star();progress();save()};
   $("notes").value=state.notes[i]||"";
-  l.op.forEach((answer,j)=>{
+  if(!PRATICA)l.op.forEach((answer,j)=>{
     const b=document.createElement("button");b.textContent="ABC"[j]+" · "+answer;
     b.onclick=()=>{state.drafts[i]=j;feedback();save();$("feedback").scrollIntoView({block:"nearest"})};
     document.querySelector(".answers").append(b);
   });
   $("revise").onclick=()=>$("lesson").scrollIntoView();
+  if(PRATICA)$("pg").append(window.AvaliacaoPratica.montar($("pg"),i,state,save,()=>{
+    state.answers[i]=l.certa;delete state.drafts[i];state.attempts.push({i,choice:l.certa,at:Date.now(),grade:10,pratica:true});
+    window.OMVideos?.outcome("u"+i,true);feedback();save()},"guiado"));
   $("mark").onclick=()=>{
     if(!(i in state.drafts))return;
     const choice=state.drafts[i];

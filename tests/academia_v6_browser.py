@@ -101,16 +101,19 @@ def run():
     p.reload()
     assert p.locator('#work6 details').count()>=9
     for j in range(10):
-     correct=p.evaluate('aulas['+str(j)+'].certa')
-     answers=p.locator('#lesson .answers button')
-     answers.nth((correct+1)%3).click()
+     r=p.evaluate("""(()=>{const st=JSON.parse(localStorage.getItem('obramatch.estudo.urbano.v1'));const i=st.i;
+      return AvaliacaoPratica.prova(i,st.pratica[i].seed,'guiado').map(q=>q.tipo==='calc'?q.resposta.toFixed(4).replace('.',','):q.tipo==='mc'?q.opcoes.findIndex(o=>o[1]):(q.certo?'V':'F'))})()""")
+     box=p.locator('#lesson .ap-box')
      assert p.is_disabled('#next')
-     p.click('#mark')
-     assert p.is_disabled('#next')
-     answers.nth(correct).click()
+     for k,v in enumerate(r):
+      f=box.locator('fieldset').nth(k)
+      if isinstance(v,int):f.locator('input[type=radio]').nth(v).check()
+      elif v in('V','F'):f.locator(f'input[value="{v}"]').check()
+      else:f.locator('input[inputmode=decimal]').fill(v)
      p.reload()
-     p.click('#mark')
-     assert '10/10' in p.inner_text('#feedback')
+     box=p.locator('#lesson .ap-box')
+     box.get_by_role('button',name='Corrigir e ver minha nota').click()
+     assert 'Aprovado' in box.locator('.ap-nota').inner_text()
      if j<9:p.click('#next')
     p.evaluate("Academia.segmento('estat')")
     for j in range(10):
