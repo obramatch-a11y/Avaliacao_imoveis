@@ -110,3 +110,11 @@ Antes da publicação não há o que reverter. Depois do merge, reverter o commi
 - `POST /api/academia/lab/planilha`: .xlsx com LINEST/INDEX/FDIST/TDIST (gerador próprio). Testes: coeficientes, R², F e p conferem com Statsmodels (1e-8) e com o Excel recalculado no LibreOffice.
 - Limites: não há nota nem aprovação neste laboratório (exploração); não cobre as 20 experiências guiadas; sem revisão de especialista; sem teste em celular físico.
 - Rollback: reverter o merge da V6.9. Nenhum dado de aluno é migrado.
+
+
+## V6.10 — Verificação das videoaulas (17/12/2026)
+- Consulta ao oEmbed do YouTube (pela ferramenta de leitura web, pois o servidor de build não alcança o YouTube): os 13 vídeos do catálogo responderam e o título e o canal conferem com `static/videoaulas.json`. Dois retornos vieram de cópia armazenada pelo serviço (zIlOwe-qfKM de 24/10/2026 e YFrve2Yv8n8 de 12/12/2026), portanto sem confirmação do dia.
+- O oEmbed não prova que o vídeo toca na página, que o som e a imagem estão bons nem que o trecho continua correto: **reprodução real, imagem e som continuam NÃO validados**.
+- Novo `tests/test_videoaulas_catalogo.py`: ids, URL, trechos dentro da duração, datas e vínculos com atividades do currículo.
+- Módulos ainda sem trecho aprovado: M01, M02, M07, M12 e M14. Nenhum vídeo da triagem (`triagem-videos.json`, status "pendente") foi promovido: promover exige assistir ou ler a transcrição do trecho e revisão técnica.
+- Rotina existente: `scripts/verificar_videoaulas.py` (YouTube Data API com chave, ou oEmbed). Revisão manual a cada 90 dias.
