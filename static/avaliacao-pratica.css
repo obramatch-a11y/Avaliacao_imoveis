@@ -1,0 +1,19 @@
+.ap-box{margin:18px 0;padding-top:10px;border-top:3px solid #FF6F00}
+.ap-intro{color:#333}
+.ap-q{border:1px solid #cfd8e6;border-radius:10px;margin:12px 0;padding:10px 12px;min-width:0}
+.ap-q legend{font-weight:700;color:#0A3D91;padding:0 6px}
+.ap-pede{font-weight:650}
+.ap-q input[inputmode=decimal]{min-height:44px;font:inherit;padding:6px 8px;width:12em;max-width:100%;box-sizing:border-box;margin-left:4px}
+.ap-op{display:flex;gap:8px;align-items:flex-start;padding:8px 4px;min-height:32px;cursor:pointer;border-radius:6px}
+.ap-op input{margin-top:4px;flex:none;width:18px;height:18px}
+.ap-op:hover{background:#f3f6fb}
+.ap-box button{min-height:44px;font:inherit;margin:6px 6px 6px 0}
+.ap-dica,.ap-termo{background:#fff;border:1px solid #0A3D91;color:#0A3D91;border-radius:8px;padding:6px 10px}
+.ap-formula{font-family:ui-monospace,monospace;font-weight:700}
+.ap-fb{margin-top:8px;padding:8px 10px;border-radius:8px}
+.ap-fb.ok{background:#ecf8ef;border-left:4px solid #1d7a35}
+.ap-fb.erro{background:#fff3ea;border-left:4px solid #FF6F00}
+.ap-fb ol{padding-left:20px}
+.ap-exp{margin:6px 0;opacity:.85}.ap-exp.certa{opacity:1;font-weight:600}.ap-exp.marcada{opacity:1}
+.ap-nota{font-weight:700;font-size:1.05em;color:#0A3D91}
+@media(max-width:480px){.ap-box button{width:100%}}
