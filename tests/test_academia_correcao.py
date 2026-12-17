@@ -242,8 +242,13 @@ def test_planilhas_guiadas_recalculadas_no_libreoffice_batem_com_o_gabarito():
         for i in range(10):
             for s in (0, 1, 5):
                 (ent / f"c{i}_s{s}.xlsx").write_bytes(gerar(i, "guiado", s))
-        sp.run(["soffice", "--headless", "--calc", "--convert-to", "xlsx", "--outdir", str(sai), *map(str, sorted(ent.glob("*.xlsx")))],
-               check=True, capture_output=True, timeout=240)
+        # Limitar o consumo por processo em máquinas modestas. Mesmos 30 arquivos e asserções.
+        arquivos = sorted(ent.glob("*.xlsx"))
+        assert len(arquivos) == 30
+        for inicio in range(0, len(arquivos), 6):
+            lote = arquivos[inicio:inicio + 6]
+            sp.run(["soffice", "--headless", "--calc", "--convert-to", "xlsx", "--outdir", str(sai), *map(str, lote)],
+                   check=True, capture_output=True, timeout=240)
         for i in range(10):
             for s in (0, 1, 5):
                 ws = load_workbook(sai / f"c{i}_s{s}.xlsx", data_only=True)["Cálculo"]

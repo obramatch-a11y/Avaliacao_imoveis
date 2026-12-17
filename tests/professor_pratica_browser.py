@@ -31,7 +31,7 @@ def run():
    p.wait_for_selector('.exam',state='attached')
    for c in LICOES:
     p.evaluate("c=>{const s=document.querySelector('.switch');s.value=c;s.dispatchEvent(new Event('change',{bubbles:true}))}",c)
-    p.wait_for_function("c=>document.querySelector('.switch')?.value===c&&document.querySelector('.ap-box')",arg=c)
+    p.wait_for_function("c=>document.querySelector('.switch')?.value===c&&!document.querySelector('.switch').closest('[inert]')&&AvaliacaoPratica.bancos['prof:'+c]&&document.querySelector('.ap-box')",arg=c)
     assert p.locator('.gl-excel').count()>=1,(c,'sem bloco Excel')
     txt=p.inner_text('article')
     assert 'Resultado esperado' in txt,(c,)

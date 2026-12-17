@@ -113,7 +113,18 @@
       throw Error("Use números positivos, sem separador de milhar.");
     return Number(s.replace(",", "."));
   }
-  function score(a, b, prior, at = Date.now()) {
+  function respostaBR(input,id) {
+    let s=String(input).trim().replace(/\u00a0/g," ");
+    const percentual=/^(m15|m0[1-5]b|m12b)$/.test(id);
+    const dinheiro=/^(m01|m03|m05|m06|m07|m09|m10|m11|m13|m14|m16|m06b|m07b|m08b|m10b|m11b|m13b|m15b|m16b)$/.test(id);
+    if(percentual)s=s.replace(/\s*%$/,"");
+    if(dinheiro)s=s.replace(/^R\$\s*/,"");
+    if(/^[+-]?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)&&!/^[-+]?0\./.test(s))s=s.replaceAll(".","");
+    if(!/^[+-]?\d+(?:[.,]\d+)?$/.test(s)||!Number.isFinite(Number(s.replace(",","."))))
+      throw Error("Confira o sinal e a unidade. Use vírgula decimal e ponto para milhares.");
+    return Number(s.replace(",","."));
+  }
+  function score(a, b, prior, at = Date.now(), intervals=days) {
     const grade = (a ? 7 : 0) + (b ? 3 : 0),
       pass = grade > 7 && b;
     const level =
@@ -130,7 +141,7 @@
       due:
         pass && prior?.pass && at < prior.due
           ? prior.due
-          : at + days[level] * day,
+          : at + intervals[level] * day,
     };
   }
   const fmt = (n) => n.toLocaleString("pt-BR", { maximumFractionDigits: 4 });
@@ -192,7 +203,7 @@
         "/fonte": l.source + " · " + l.url,
         "/exercicio": l.guided,
         "/corrigir": prior
-          ? prior.steps +
+          ? "Sua resposta · "+(last.result??"sem registro")+" · "+(last.choice??"")+" "+(last.diagnostico||"")+" "+prior.steps +
             " Resultado · " +
             fmt(prior.result) +
             ". " +
@@ -302,7 +313,7 @@
     });
   }
   if (typeof window === "undefined") {
-    module.exports = { pilot, percurso, percursoAluno, foco, identity, keyFor, seal, unseal, score, reply, decimal };
+    module.exports = { pilot, percurso, percursoAluno, foco, identity, keyFor, seal, unseal, score, reply, decimal, respostaBR };
     return;
   }
   const e = window.IE.u.esc;
@@ -403,7 +414,7 @@
         const localIV = JSON.parse(record).iv;
         const remoteIV = remote.registro && JSON.parse(remote.registro).iv;
         const empty = state.current === "m01" && !state.history.length && !state.log.length &&
-          !state.duvidas?.length && !Object.keys(state.notes).length &&
+          !state.duvidas?.length && !state.oficinaV7 && !state.revisoesV7 && !Object.values(state.pratica||{}).some(Boolean) && !Object.keys(state.notes).length &&
           !Object.keys(state.profile).length && !Object.keys(state.tempos || {}).length;
         const changedBoth = remote.registro && base !== remoteIV && base !== localIV && !(empty && !base);
         if (changedBoth && (!choice || remote.versao !== c.seen)) {
@@ -630,7 +641,7 @@
         "</div>" +
         '<form class="exam"><label class="wide">' +
         e(task.prompt) +
-        ' Não use separador de milhar.<input name="result" inputmode="decimal" required></label><fieldset class="wide"><legend>' +
+        ' Use vírgula para decimais. Arredonde a duas casas ou informe mais dígitos.<input name="result" inputmode="decimal" required></label><fieldset class="wide"><legend>' +
         e(task.critical) +
         "</legend>" +
         choices
@@ -949,6 +960,7 @@
           await save();
           pending=Math.max(0,pending-delta);
           if (then) await then();
+          return true;
         } catch (err) {
           state = prev;
           alert(err.message);
@@ -957,6 +969,22 @@
           host.inert = false;
         }
       }
+      const agenda=document.createElement("details");
+      agenda.innerHTML='<summary>Configurar próximas revisões</summary><label>Intervalos em dias, do menor para o maior<input inputmode="text"></label><button type="button">Salvar intervalos</button><p role="status"></p>';
+      const dias=agenda.querySelector("input");
+      dias.value=(state.revisoesV7||days).join(", ");
+      agenda.querySelector("button").onclick=async()=>{
+        const lista=dias.value.split(",").map(Number),status=agenda.querySelector("p");
+        if(lista.length!==5||!lista.every((v,i)=>Number.isInteger(v)&&v>0&&v<=365&&(!i||v>lista[i-1]))){
+          status.textContent="Informe cinco dias crescentes entre 1 e 365. Exemplo 1, 3, 7, 14, 30.";return;
+        }
+        if(await update(()=>{state.revisoesV7=lista}))status.textContent="Salvo para novas revisões. As datas já agendadas continuam iguais.";
+      };
+      tools.append(agenda);
+      window.ProfessorV7?.(q("article"),l,current,state.oficinaV7?.[current]||{},patch=>update(()=>{
+        state.oficinaV7 ||= {};
+        state.oficinaV7[current]={...state.oficinaV7[current],...patch};
+      }));
       q(".switch").onchange = (ev) =>
         update(() => (state.current = ev.target.value), draw);
       const checklist=document.createElement("p");
@@ -999,9 +1027,15 @@
         update(
           () => {
             if (!x.reason.trim()) throw Error("Justifique a decisão.");
-            const a = Math.abs(decimal(x.result) - task.result) <= 0.005000001;
+            const valor=respostaBR(x.result,current);
+            const a = Math.abs(valor - task.result) <= 0.005000001;
+            const diagnostico=a?"":Math.abs(valor+task.result)<0.005?"Confira o sinal da variação.":
+              Math.abs(valor*100-task.result)<0.005||Math.abs(valor/100-task.result)<0.005?"Confira se confundiu fração e percentual.":
+              Math.abs(valor*1000-task.result)<0.005||Math.abs(valor/1000-task.result)<0.005?"Confira se misturou reais e milhares.":
+              Math.abs(valor-task.result)<0.05?"Evite arredondar as contas intermediárias.":"Confira a ordem da substituição e a unidade.";
             state.history.push({
-              ...score(a, choices[x.choice] === task.right, last),
+              ...score(a, choices[x.choice] === task.right, last, Date.now(), state.revisoesV7||days),
+              diagnostico,
               id: current,
               variant,
               reason: x.reason,

@@ -14,11 +14,14 @@ const api={parse,fmt,exemplo};
 if(typeof module!=="undefined"){module.exports=api;return}
 const root=document.querySelector("#labLivre");if(!root)return;
 const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
-let st;try{st=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){st=null}
+const treino=root.hasAttribute("data-professor");
+const inicial=()=>treino?{nomeY:"Preço (R$ mil)",nomes:["Área (m²)"],linhas:window.OficinaV7.base().map(r=>[String(r.total),String(r.area)])}:exemplo();
+let st;if(treino)st=inicial();
+else try{st=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){st=null}
 if(!st||!Array.isArray(st.linhas)||!Array.isArray(st.nomes))st=exemplo();
 st.nomes=st.nomes.slice(0,MAXK);st.linhas=st.linhas.slice(0,MAXN).map(r=>r.slice(0,st.nomes.length+1).map(String));
 let guia=null,res=null,base=null,timer=null,ind="r2",seq=0;
-const salvar=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const salvar=()=>{if(treino)return;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 const corpo=()=>{
   const y=[],cols=Object.fromEntries(st.nomes.map(n=>[n,[]]));
   for(const r of st.linhas){const v=r.map(parse);if(v.some(x=>x===null))return{erro:"Há célula vazia ou com texto. Complete a tabela ou remova a linha."};
@@ -59,7 +62,7 @@ function passos(){
       d.append(el("p","Edite qualquer célula acima, ou use um dos atalhos. O valor de referência é o da última vez que você apertou “Fixar como referência”."));
       const b1=el("button","Fixar como referência");b1.type="button";b1.onclick=()=>{base=res;pintar()};
       const b2=el("button","Dobrar o último preço");b2.type="button";b2.onclick=()=>{const r=st.linhas[st.linhas.length-1];if(r){r[0]=String((parse(r[0])||0)*2);montar();agendar()}};
-      const b3=el("button","Voltar ao exemplo");b3.type="button";b3.onclick=()=>{st=exemplo();base=null;montar();agendar()};
+      const b3=el("button","Voltar ao exemplo");b3.type="button";b3.onclick=()=>{st=inicial();base=null;montar();agendar()};
       d.append(b1,b2,b3);
       if(base&&res&&valor[ind]){const a=valor[ind](base).map(x=>x[1]).join(" | "),b=valor[ind](res).map(x=>x[1]).join(" | ");
         d.append(el("p",a===b?"Sem mudança em relação à referência.":"Referência: "+a),a===b?el("span"):el("p","Agora: "+b))}
