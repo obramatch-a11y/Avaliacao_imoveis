@@ -162,6 +162,7 @@
         id +
           " · " +
           (r.feedback || "sem avaliação") +
+          (r.problem ? " · falha no player " + r.problem : "") +
           " · antes " +
           rate(false) +
           " · após " +
