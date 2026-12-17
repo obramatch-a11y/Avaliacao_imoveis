@@ -442,7 +442,19 @@ window.IE = window.IE || {};
         gravaProj(p).catch(function () {}); var idx = IE.indice(); idx.unshift({ id: p.id, nome: p.nome, atualizado: p.atualizado, coleta_id: p.coleta_id, n: p.amostras.length, cidade: par.cidade }); gravaIndice(idx);
         IE.abrir(p.id); IE.origemMsg = "Coleta carregada do servidor e salva neste navegador"; IE.salvar(true); location.hash = "base"; abrirFinal();
       }).catch(function () { semServidor(true); });
-    } else { IE.abrirUltimo(); abrirFinal(); }
+    } else { IE.abrirUltimo(); IE.receberDaAcademia(); abrirFinal(); }
+  };
+  /* Caso da Academia → projeto novo e fictício. Só cria projeto; nunca altera os existentes. */
+  IE.receberDaAcademia = function () {
+    var h = null, K = "obramatch.avalia.handoff.v1";
+    try { h = JSON.parse(localStorage.getItem(K) || "null"); localStorage.removeItem(K); } catch (e) { h = null; }
+    if (!h || typeof h.csv !== "string" || Date.now() - (h.t || 0) > 10 * 60 * 1000) return false;
+    try {
+      var p = IE.novoProjeto(String(h.nome || "Caso da Academia (fictício)").slice(0, 120), { observacoes: "DADOS FICTÍCIOS da Academia (" + (h.origem || "caso") + "). Exercício de estudo, sem validade profissional." });
+      gravaProj(p).catch(function () {}); var idx = IE.indice(); idx.unshift({ id: p.id, nome: p.nome, atualizado: p.atualizado, coleta_id: null, n: 0 }); gravaIndice(idx);
+      IE.abrir(p.id); var r = IE.importarCSV(h.csv, "Academia (fictício)"); IE.salvar(true);
+      IE.origemMsg = "Base do caso importada em projeto novo e fictício (" + r.n + " amostras)"; location.hash = "base"; return true;
+    } catch (e) { IE.origemMsg = "Não foi possível importar o caso: " + e.message; return false; }
   };
   IE.abrirUltimo = function () { var id = IE.prefs.ultimo; if (id && IE.abrir(id)) return true; var i = IE.indice().filter(function (x) { return !x.arquivado; })[0]; return i ? IE.abrir(i.id) : false; };
   document.addEventListener("DOMContentLoaded", function () { setTimeout(IE.iniciar, 0); });

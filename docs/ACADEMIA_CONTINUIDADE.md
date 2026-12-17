@@ -95,3 +95,10 @@ Antes da publicação não há o que reverter. Depois do merge, reverter o commi
 2. Conferir no branch `pncp-dados` o resultado da primeira coleta com `--vincular-antigas`.
 3. Casos: ligação com o motor do Avalia (importar a base no projeto). Depois: laboratório estatístico e videoaulas.
 4. Se for exigida certificação: conta autenticada e histórico de notas no servidor.
+
+
+## V6.8 — Casos ↔ Avalia e correção das planilhas (Testado; Publicado após o merge)
+- Correção: `/api/academia/casos/{i}/planilha` dava 500 em produção (openpyxl só no requirements-dev). Agora usa `app/xlsx_min.py`; teste impede a volta da dependência.
+- Botão "Abrir esta base no Avalia" nos casos com preço e área (1, 2, 3, 4 e 7): a base fictícia vai por `localStorage` (`obramatch.avalia.handoff.v1`, validade de 10 min, lida uma única vez) e `IE.receberDaAcademia` cria um projeto NOVO e fictício, com o importador de CSV existente. Projetos existentes não são alterados (teste cobre).
+- Limites: o caso 7 (regressão) e os de custo/renda não têm base de comparáveis no formato do Avalia; o retorno do Avalia para a Academia (corrigir o resultado do motor) não existe; sem validação em dispositivo físico.
+- Rollback: reverter o merge da V6.8; os projetos criados ficam no navegador do aluno e podem ser arquivados no Avalia.
