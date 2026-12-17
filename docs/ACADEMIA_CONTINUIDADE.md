@@ -146,3 +146,13 @@ Antes da publicação não há o que reverter. Depois do merge, reverter o commi
 - Testes: `tests/avaliacao_pratica.cjs` (10 aulas × 40 sementes), `tests/test_avaliacao_pratica.py` (300 provas recalculadas com NumPy/SciPy a partir do enunciado), `tests/avaliacao_pratica_browser.py`; `tests/academia_v6_browser.py` atualizado.
 - Pendente: o mesmo formato nas 32 lições do Professor, nas 10 aulas do caso guiado e nas 6 de normas; prova final integradora por módulo; revisão por especialista do critério de significância citado (matriz do app, NBR 14653-2).
 - Rollback: reverter o merge da V6.13; o campo `pratica` é ignorado pela versão anterior.
+
+
+## V6.14 — Avaliações práticas nas 10 aulas do caso guiado
+- `static/avaliacao-guiada.js`: mesmo formato da V6.13 (2 cálculos com números novos por semente, 2 múltipla escolha, 2 verdadeiro ou falso; aprovação com 5 de 6), agora com situações do caso de Jaboatão (apartamento de 82 m², 1 vaga, 8 anos): escopo e data de referência, duplicatas e anúncio sem área, coeficientes e vazamento de informação, patamares 3/4/6 × (k + 1), R² ajustado e estatística t, resíduo e resíduo padronizado, extrapolação e elasticidade, amplitude do IC e classificação de precisão, pontuação dos seis itens, arbítrio de ±15% e arredondamento de 1%.
+- `static/avaliacao-pratica.js` passou a aceitar mais de um banco de questões (`bancos`); o da estatística não mudou. `static/trilha.js` mostra a avaliação prática no lugar da pergunta única; a aprovação grava `answers[i] = certa`, o mesmo campo que currículo e jornada já liam. Quem já tinha aula aprovada continua aprovado. Progresso em `obramatch.estudo.urbano.v1` (campo `pratica`).
+- Critérios usados são os que as aulas do caso já apresentavam (patamares, significância 10/20/30%, F 1/2/5%, precisão 30/40/50%, pontuação 6/10/16, arbítrio ±15%, arredondamento 1%). Conferir na cópia da norma e passar por revisão de especialista. O "resíduo padronizado acima de 2" é só triagem.
+- Treino: gabarito no navegador. As provas que valem nota continuam nos casos integrais, corrigidos no servidor.
+- Testes: `tests/avaliacao_guiada.cjs`, `tests/test_avaliacao_guiada.py` (400 provas recalculadas lendo os números do enunciado), `tests/avaliacao_guiada_browser.py` (320 a 1366 px, percorre as 10 aulas); `tests/academia_v6_browser.py` atualizado.
+- Pendente: o mesmo formato nas 6 aulas de normas e nas 32 lições do Professor; prova final integradora por módulo.
+- Rollback: reverter o merge da V6.14; o campo `pratica` é ignorado pela versão anterior.
