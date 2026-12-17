@@ -63,6 +63,8 @@ app.include_router(sinapi_router)
 app.include_router(orca_router)
 app.include_router(laboratorio_router)
 app.include_router(academia_correcao_router)
+from app.academia_lab import router as academia_lab_router  # noqa: E402
+app.include_router(academia_lab_router)
 
 
 def chave_valida(texto: str) -> str | None:

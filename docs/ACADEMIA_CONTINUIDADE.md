@@ -35,7 +35,7 @@ Pedido do André: plataforma pouco fluida e vídeo difícil de achar.
 | Painel de competências (V6.1) | Testado | `static/jornada.js`. Lê caso guiado, estatística, oficinas e casos integrais. Não lê o caderno cifrado do Professor |
 | Modelo e exportação de laudo por caso | Testado (CSV); Implementado (TXT) | Sem avaliação de mérito do texto |
 | Videoaulas | Em implementação | 13 trechos em 9 módulos, conferidos só por transcrição. M01, M02, M07, M12 e M14 sem trecho. Imagem e som não validados |
-| Laboratório estatístico | Em implementação | Gráficos da V6. Falta ensino em oito passos por indicador, edição livre de dados e conferência com Statsmodels/Excel |
+| Laboratório estatístico | Em implementação | Gráficos da V6 + V6.9 (dados livres, 8 passos por indicador, planilha de conferência). Faltam as 20 experiências guiadas e validação por especialista |
 | Residência | Em implementação | 4 casos sequenciais em `residencia.html` e 10 dossiês breves. Falta fluxo único da contratação ao laudo |
 | Tutor adaptativo | Em implementação | Local e determinístico. Sem perfil único entre Professor e Biblioteca |
 | Revisão espaçada | Testado só nas oficinas | Casos integrais ainda sem fila de revisão |
@@ -102,3 +102,11 @@ Antes da publicação não há o que reverter. Depois do merge, reverter o commi
 - Botão "Abrir esta base no Avalia" nos casos com preço e área (1, 2, 3, 4 e 7): a base fictícia vai por `localStorage` (`obramatch.avalia.handoff.v1`, validade de 10 min, lida uma única vez) e `IE.receberDaAcademia` cria um projeto NOVO e fictício, com o importador de CSV existente. Projetos existentes não são alterados (teste cobre).
 - Limites: o caso 7 (regressão) e os de custo/renda não têm base de comparáveis no formato do Avalia; o retorno do Avalia para a Academia (corrigir o resultado do motor) não existe; sem validação em dispositivo físico.
 - Rollback: reverter o merge da V6.8; os projetos criados ficam no navegador do aluno e podem ser arquivados no Avalia.
+
+
+## V6.9 — Laboratório de dados livres (Testado; Publicado após o merge)
+- Segmento "Dados livres · laboratório" em Aulas. Tabela editável (6 a 60 linhas, 1 a 4 variáveis), cálculo no servidor (`POST /api/academia/lab/regressao`, motor `app/estatistica.py`), nada é gravado no servidor; a tabela fica em `obramatch.academia.lablivre.v1`.
+- 7 indicadores (R², ANOVA/F, t, VIF, Durbin-Watson, Cook, normalidade), cada um em 8 passos com o texto de `/api/laboratorio/guia` e o número ao vivo. Atalhos para ver o efeito de mexer num dado, com referência fixável.
+- `POST /api/academia/lab/planilha`: .xlsx com LINEST/INDEX/FDIST/TDIST (gerador próprio). Testes: coeficientes, R², F e p conferem com Statsmodels (1e-8) e com o Excel recalculado no LibreOffice.
+- Limites: não há nota nem aprovação neste laboratório (exploração); não cobre as 20 experiências guiadas; sem revisão de especialista; sem teste em celular físico.
+- Rollback: reverter o merge da V6.9. Nenhum dado de aluno é migrado.

@@ -31,3 +31,5 @@ body.app [hidden]{display:none!important}
  .barra-app{position:sticky;top:44px;bottom:auto;justify-content:center;gap:6px;border:0;border-bottom:1px solid #d8e2ef;box-shadow:none;padding:6px}
  .barra-app a{flex:0 0 120px;flex-direction:row;gap:8px;font-size:15px}
 }
+.segmento{flex-wrap:wrap}
+.segmento button{flex:1 1 140px}
