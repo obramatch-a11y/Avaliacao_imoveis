@@ -693,6 +693,36 @@
         "<p>Consultas recentes · " +
         e(state.log.map((x) => x.id + " " + x.cmd).join(", ")) +
         '</p><button data-action="export">Exportar memória sem cifra</button> <button data-action="delete">Excluir caderno</button></details>';
+      /* Excel em passo a passo e avaliação prática de fixação (6 questões). Falhas aqui não afetam o resto da aula. */
+      try {
+        const xp = window.ExcelPassos, dados = l.excelPassos || (window.ExcelProfessor || {})[current];
+        const ex = Array.from(host.querySelectorAll("article p")).find((p) => p.textContent === l.excel);
+        if (xp && dados && ex) ex.after(xp.bloco(dados));
+      } catch {}
+      const AP = window.AvaliacaoPratica;
+      if (AP && AP.carregarLicoes && AP.registrarLicao) {
+        const ajuda = Array.from(host.querySelectorAll("h3")).find((h) => h.textContent.startsWith("Ajuda e comandos"));
+        if (ajuda) {
+          const slot = document.createElement("section");
+          ajuda.before(slot);
+          try {
+            const todas = await AP.carregarLicoes();
+            const nome = AP.registrarLicao(current, l, Object.values(todas).map((x) => x.pitfall));
+            state.pratica ||= {};
+            const est = { pratica: { 0: state.pratica[current] } };
+            let fila = Promise.resolve();
+            const salvar = () => {
+              state.pratica[current] = est.pratica[0];
+              fila = fila.then(() => save()).catch(() => {});
+            };
+            const titulo = document.createElement("h3");
+            titulo.textContent = "4 · Avaliação prática de fixação · 6 questões (treino)";
+            const aviso = document.createElement("p");
+            aviso.textContent = "Complementa a prática independente acima, que é a que vale nota. Aqui você treina com números novos a cada tentativa.";
+            slot.append(titulo, aviso, AP.montar(slot, 0, est, salvar, () => {}, nome));
+          } catch { slot.remove(); }
+        }
+      }
       if (id.startsWith("oma.prof.google.")) {
         const close = q('[data-action="close"]');
         close.textContent = "Abrir caderno antigo";
