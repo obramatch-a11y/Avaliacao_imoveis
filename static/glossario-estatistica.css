@@ -10,3 +10,5 @@
 .gl-fig{margin:8px 0}.gl-fig svg{width:100%;max-width:420px;height:auto;display:block}
 .gl-fig figcaption{font-size:.88em;color:#444}
 .gl-fontes,.gl-rel{font-size:.92em}.gl-fontes a{overflow-wrap:anywhere}
+
+.gl-excel{background:#fff7ef;border-left:4px solid #FF6F00;border-radius:6px;padding:8px 12px;margin:8px 0}.gl-excel ol{padding-left:20px;margin:6px 0}.gl-excel li{margin:8px 0}.gl-excel code{background:#fff;border:1px solid #e3c9ad;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}.gl-nota{font-size:.88em;color:#444}.gl-grade{border-collapse:collapse;font-size:.9em}.gl-grade th,.gl-grade td{border:1px solid #bbb;padding:2px 8px;text-align:right}.gl-grade th{background:#e8e8e8;text-align:center}.gl-excel .rolar{overflow-x:auto;max-width:100%}

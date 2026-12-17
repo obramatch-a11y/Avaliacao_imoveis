@@ -156,3 +156,12 @@ Antes da publicação não há o que reverter. Depois do merge, reverter o commi
 - Testes: `tests/avaliacao_guiada.cjs`, `tests/test_avaliacao_guiada.py` (400 provas recalculadas lendo os números do enunciado), `tests/avaliacao_guiada_browser.py` (320 a 1366 px, percorre as 10 aulas); `tests/academia_v6_browser.py` atualizado.
 - Pendente: o mesmo formato nas 6 aulas de normas e nas 32 lições do Professor; prova final integradora por módulo.
 - Rollback: reverter o merge da V6.14; o campo `pratica` é ignorado pela versão anterior.
+
+
+## V6.15 — Excel em passo a passo (pedido do André: o Excel estava confuso)
+- Problema: o "No Excel" do dicionário e das aulas de estatística trazia só a fórmula solta ("=MED ou MÉDIA", "PROJ.LIN"), sem dizer onde digitar os dados, em qual célula colocar a fórmula nem o que deveria aparecer.
+- `static/excel-passos.js`: bloco "Como fazer no Excel": tabela com os dados (colunas A, B…, linhas 2…), depois cada passo com a célula, a fórmula em português, o resultado esperado, uma nota e a versão em inglês. Usado nos 15 termos do dicionário (`glossario-estatistica.js`, v2) e nas 10 aulas de estatística (`excel-aulas.js`, cada aula com a própria tabela). Funções difíceis ficaram simples: o erro padrão do coeficiente agora é `=EPADYX(...)/RAIZ(DESVQ(...))`; PROJ.LIN aparece com ÍNDICE para pegar um número por vez.
+- Laboratório (`app/lab_explicacoes.py`, `laboratorio.js`, `lab-livre.js`): um aviso único explica o layout assumido (Y em B2:B31, X em C2:E31, resíduos em R), como usar PROJ.LIN (Ctrl+Shift+Enter ou ÍNDICE) e como adaptar ao seu n e k.
+- Testes: `tests/test_glossario_excel.py` e `tests/test_excel_aulas.py` colocam os dados numa planilha, rodam as fórmulas no LibreOffice e comparam com o resultado mostrado; `tests/excel_passos_browser.py` (320 a 1366 px).
+- Ainda não revisado: os textos de Excel das 32 lições do Professor (`static/licoes-v5/*.mjs`). Muitos já dizem as células, mas são densos; entram na próxima revisão.
+- Rollback: reverter o merge da V6.15; nenhum dado muda.
