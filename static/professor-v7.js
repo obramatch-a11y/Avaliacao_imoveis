@@ -47,7 +47,7 @@ window.ProfessorV7=(article,l,id,mem,write)=>{
  <h4>Laboratório · dados simulados</h4><div class="lab7"></div>
  <p>Para o laudo · “Na amostra simulada de 12 vendas, a área explica ${n(100*f.r2)}% da variação observada no preço total. A análise fica restrita ao segmento estudado e requer exame dos resíduos e da capacidade preditiva.”</p>
  <a href="https://online.stat.psu.edu/stat501/Lesson01" target="_blank" rel="noopener">Penn State · regressão simples</a> · <a href="https://itl.nist.gov/div898/handbook/pmd/section4/pmd44.htm" target="_blank" rel="noopener">NIST · diagnóstico</a></details>`;
- const steps=[['Demanda',l.context,l.aim],['Intuição',l.simple,...l.theory],['Cálculo',l.formula,l.example],['Faça comigo',l.guided,l.excel,l.app],['Revisão técnica',l.pitfall,l.remedy,l.report],['Síntese',l.summary,l.source]];
+ const steps=!l?[]:[['Demanda',l.context,l.aim],['Intuição',l.simple,...l.theory],['Cálculo',l.formula,l.example],['Faça comigo',l.guided,l.excel,l.app],['Revisão técnica',l.pitfall,l.remedy,l.report],['Síntese',l.summary,l.source]];
  let at=mem.at||0;
  function paint(){
  const el=q('.step');el.replaceChildren();
@@ -73,5 +73,20 @@ window.ProfessorV7=(article,l,id,mem,write)=>{
  };
  q('.r2').ontoggle=()=>{if(q('.r2').open&&!q('.lab7').children.length)O.run(q('.lab7'),mem.lab||{},lab=>write({lab}))};
  article.querySelector('h2').after(root);
+ if(!l){
+   q('.focus').remove();
+   q('.r2').open=true;
+ }else{
+   const nav=document.createElement('nav');
+   nav.className='atalhos-professor';
+   nav.innerHTML='<strong>Professor V7</strong><button type="button">Estudar por etapas</button><button type="button">Regressão e R² · 20 experimentos</button>';
+   nav.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
+     const panel=q(i?'.r2':'.focus');
+     panel.open=true;
+     panel.querySelector('summary').focus({preventScroll:true});
+     panel.scrollIntoView({block:'start'});
+   });
+   article.closest('.omprof')?.querySelector('.journey')?.prepend(nav);
+ }
 };
 })();

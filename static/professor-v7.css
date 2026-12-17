@@ -11,3 +11,8 @@
 .om7 :is(th,td){white-space:normal;text-align:left;border-bottom:1px solid #cad5e0;padding:5px 1px}
 .om7 :focus-visible{outline:3px solid #0a3d91;outline-offset:2px}
 .om7 button:disabled{color:#576477;background:#eee}
+.atalhos-professor{display:flex;align-items:center;flex-wrap:wrap;gap:8px;background:#edf4ff;color:#0a3d91;border-left:4px solid #ff6f00;padding:12px;margin:8px 0 14px}
+.atalhos-professor :is(a,button){display:block;box-sizing:border-box;max-width:100%;white-space:normal;font:600 15px/1.4 system-ui;text-align:left;border:1px solid #0a3d91;border-radius:6px;color:#0a3d91;background:white;text-decoration:none;padding:11px;cursor:pointer}
+.atalhos-professor :nth-child(2){background:#0a3d91;color:white}
+.atalhos-professor :focus-visible{outline:3px solid #142d4d;outline-offset:2px}
+@media(max-width:640px){.atalhos-professor>*{width:100%}}
