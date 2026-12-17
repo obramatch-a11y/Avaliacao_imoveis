@@ -5,7 +5,7 @@
   "channel": "DG Engenharia e Perícias",
   "date": "2020-08-17",
   "url": "https://www.youtube.com/watch?v=p-xJlY8lKN8",
-  "topic": "Engenharia de avaliações imóveis IBAPE CREA",
+  "topic": "Objeto e finalidade",
   "module": 1,
   "links": [],
   "status": "pendente",
@@ -14,7 +14,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Objeto e finalidade",
+  "internalId": "yt-p-xJlY8lKN8",
+  "keywords": [
+   "Objeto",
+   "finalidade"
+  ]
  },
  {
   "id": "-q5KmJj6GTo",
@@ -22,8 +28,8 @@
   "channel": "RX ENGENHARIA",
   "date": "2024-05-17",
   "url": "https://www.youtube.com/watch?v=-q5KmJj6GTo",
-  "topic": "Engenharia de avaliações imóveis IBAPE CREA",
-  "module": 1,
+  "topic": "Evolutivo e FC",
+  "module": 11,
   "links": [],
   "status": "pendente",
   "reviewed": null,
@@ -31,7 +37,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Evolutivo e FC",
+  "internalId": "yt--q5KmJj6GTo",
+  "keywords": [
+   "Evolutivo"
+  ]
  },
  {
   "id": "MMjRrM-JFh4",
@@ -39,7 +50,7 @@
   "channel": "Prof Reginaldo Antunes - Laudo Master",
   "date": "2020-11-08",
   "url": "https://www.youtube.com/watch?v=MMjRrM-JFh4",
-  "topic": "data base atualização índices avaliação imóveis",
+  "topic": "Data-base e variação",
   "module": 1,
   "links": [],
   "status": "pendente",
@@ -48,7 +59,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Data-base e variação",
+  "internalId": "yt-MMjRrM-JFh4",
+  "keywords": [
+   "Data-base",
+   "variação"
+  ]
  },
  {
   "id": "G0wjTOcuUFQ",
@@ -56,7 +73,7 @@
   "channel": "Diego Carneiro",
   "date": "2023-03-15",
   "url": "https://www.youtube.com/watch?v=G0wjTOcuUFQ",
-  "topic": "data base atualização índices avaliação imóveis",
+  "topic": "Data-base e variação",
   "module": 1,
   "links": [],
   "status": "pendente",
@@ -65,7 +82,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Data-base e variação",
+  "internalId": "yt-G0wjTOcuUFQ",
+  "keywords": [
+   "Data-base",
+   "variação"
+  ]
  },
  {
   "id": "xzDDmPFrXC8",
@@ -73,8 +96,8 @@
   "channel": "DG Engenharia e Perícias",
   "date": "2020-07-31",
   "url": "https://www.youtube.com/watch?v=xzDDmPFrXC8",
-  "topic": "NBR 14653-2 engenharia avaliações IBAPE",
-  "module": 2,
+  "topic": "Arbítrio",
+  "module": 13,
   "links": [],
   "status": "pendente",
   "reviewed": null,
@@ -82,7 +105,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Arbítrio",
+  "internalId": "yt-xzDDmPFrXC8",
+  "keywords": [
+   "Arbítrio"
+  ]
  },
  {
   "id": "m5T8nLfHmnc",
@@ -90,8 +118,8 @@
   "channel": "DG Engenharia e Perícias",
   "date": "2018-07-30",
   "url": "https://www.youtube.com/watch?v=m5T8nLfHmnc",
-  "topic": "NBR 14653-2 engenharia avaliações IBAPE",
-  "module": 2,
+  "topic": "Relatório e laudo",
+  "module": 13,
   "links": [],
   "status": "pendente",
   "reviewed": null,
@@ -99,7 +127,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Relatório e laudo",
+  "internalId": "yt-m5T8nLfHmnc",
+  "keywords": [
+   "Relatório",
+   "laudo"
+  ]
  },
  {
   "id": "AxUFl2j6Bs8",
@@ -107,7 +141,7 @@
   "channel": "Prof. Elson Junior",
   "date": "2022-08-26",
   "url": "https://www.youtube.com/watch?v=AxUFl2j6Bs8",
-  "topic": "NBR 14653-3 imóveis rurais",
+  "topic": "Avaliação rural",
   "module": 2,
   "links": [],
   "status": "pendente",
@@ -116,7 +150,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Avaliação rural",
+  "internalId": "yt-AxUFl2j6Bs8",
+  "keywords": [
+   "Avaliação",
+   "rural"
+  ]
  },
  {
   "id": "xGIBf4xA2b8",
@@ -124,7 +164,7 @@
   "channel": "TV Crea-PE",
   "date": "2023-07-04",
   "url": "https://www.youtube.com/watch?v=xGIBf4xA2b8",
-  "topic": "vistoria imóveis engenharia avaliações CREA",
+  "topic": "Vistoria",
   "module": 3,
   "links": [],
   "status": "pendente",
@@ -133,7 +173,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Vistoria",
+  "internalId": "yt-xGIBf4xA2b8",
+  "keywords": [
+   "Vistoria"
+  ]
  },
  {
   "id": "Tdoq0BwM75w",
@@ -141,7 +186,7 @@
   "channel": "Engenheira Marília Araújo",
   "date": "2025-04-24",
   "url": "https://www.youtube.com/watch?v=Tdoq0BwM75w",
-  "topic": "vistoria imóveis engenharia avaliações CREA",
+  "topic": "Vistoria",
   "module": 3,
   "links": [],
   "status": "pendente",
@@ -150,7 +195,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Vistoria",
+  "internalId": "yt-Tdoq0BwM75w",
+  "keywords": [
+   "Vistoria"
+  ]
  },
  {
   "id": "30yvurFIXKQ",
@@ -158,7 +208,7 @@
   "channel": "Engenheira Marília Araújo",
   "date": "2025-08-28",
   "url": "https://www.youtube.com/watch?v=30yvurFIXKQ",
-  "topic": "vistoria imóveis engenharia avaliações CREA",
+  "topic": "Vistoria",
   "module": 3,
   "links": [],
   "status": "pendente",
@@ -167,7 +217,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Vistoria",
+  "internalId": "yt-30yvurFIXKQ",
+  "keywords": [
+   "Vistoria"
+  ]
  },
  {
   "id": "bxIjmaxNy6s",
@@ -175,7 +230,7 @@
   "channel": "saladocorretor",
   "date": "2026-08-22",
   "url": "https://www.youtube.com/watch?v=bxIjmaxNy6s",
-  "topic": "diagnóstico mercado pesquisa avaliação imobiliária",
+  "topic": "Pesquisa e diagnóstico",
   "module": 4,
   "links": [],
   "status": "pendente",
@@ -184,7 +239,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Pesquisa e diagnóstico",
+  "internalId": "yt-bxIjmaxNy6s",
+  "keywords": [
+   "Pesquisa",
+   "diagnóstico"
+  ]
  },
  {
   "id": "7LSR5xkoRxo",
@@ -192,7 +253,7 @@
   "channel": "Waldemática",
   "date": "2017-02-22",
   "url": "https://www.youtube.com/watch?v=7LSR5xkoRxo",
-  "topic": "fator oferta desconto observado pesquisa dados imóveis",
+  "topic": "Ajuste de oferta e porcentagem",
   "module": 4,
   "links": [],
   "status": "pendente",
@@ -201,7 +262,14 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Ajuste de oferta e porcentagem",
+  "internalId": "yt-7LSR5xkoRxo",
+  "keywords": [
+   "Ajuste",
+   "oferta",
+   "porcentagem"
+  ]
  },
  {
   "id": "tdQaeXln3hg",
@@ -209,7 +277,7 @@
   "channel": "Professor Silvio Matemática",
   "date": "2022-02-17",
   "url": "https://www.youtube.com/watch?v=tdQaeXln3hg",
-  "topic": "fator oferta desconto observado pesquisa dados imóveis",
+  "topic": "Ajuste de oferta e porcentagem",
   "module": 4,
   "links": [],
   "status": "pendente",
@@ -218,7 +286,14 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Ajuste de oferta e porcentagem",
+  "internalId": "yt-tdQaeXln3hg",
+  "keywords": [
+   "Ajuste",
+   "oferta",
+   "porcentagem"
+  ]
  },
  {
   "id": "b0AQkMYvWU8",
@@ -226,7 +301,7 @@
   "channel": "Descomplica",
   "date": "2021-07-15",
   "url": "https://www.youtube.com/watch?v=b0AQkMYvWU8",
-  "topic": "fator oferta desconto observado pesquisa dados imóveis",
+  "topic": "Ajuste de oferta e porcentagem",
   "module": 4,
   "links": [],
   "status": "pendente",
@@ -235,7 +310,14 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Ajuste de oferta e porcentagem",
+  "internalId": "yt-b0AQkMYvWU8",
+  "keywords": [
+   "Ajuste",
+   "oferta",
+   "porcentagem"
+  ]
  },
  {
   "id": "f5K-adYrnr4",
@@ -243,7 +325,7 @@
   "channel": "Professor Guru",
   "date": "2017-01-24",
   "url": "https://www.youtube.com/watch?v=f5K-adYrnr4",
-  "topic": "média mediana estatística UNIVESP USP",
+  "topic": "Tendência central",
   "module": 5,
   "links": [],
   "status": "pendente",
@@ -252,7 +334,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Tendência central",
+  "internalId": "yt-f5K-adYrnr4",
+  "keywords": [
+   "Tendência",
+   "central"
+  ]
  },
  {
   "id": "39EDfh9FV4U",
@@ -260,7 +348,7 @@
   "channel": "Prof. MURAKAMI - MATEMÁTICA RAPIDOLA",
   "date": "2021-11-16",
   "url": "https://www.youtube.com/watch?v=39EDfh9FV4U",
-  "topic": "média mediana estatística UNIVESP USP",
+  "topic": "Tendência central",
   "module": 5,
   "links": [],
   "status": "pendente",
@@ -269,13 +357,19 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Tendência central",
+  "internalId": "yt-39EDfh9FV4U",
+  "keywords": [
+   "Tendência",
+   "central"
+  ]
  },
  {
   "id": "R32JDAyj4yI",
   "title": "MEDIANA PARA DADOS AGRUPADOS EM CLASSES ✅ ESTATÍSTICA FÁCIL",
   "url": "https://www.youtube.com/watch?v=R32JDAyj4yI",
-  "topic": "média mediana estatística UNIVESP USP",
+  "topic": "Tendência central",
   "module": 5,
   "links": [],
   "status": "pendente",
@@ -284,7 +378,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Tendência central",
+  "internalId": "yt-R32JDAyj4yI",
+  "keywords": [
+   "Tendência",
+   "central"
+  ]
  },
  {
   "id": "hVx2nLGrqC4",
@@ -292,7 +392,7 @@
   "channel": "Fábio Vieira",
   "date": "2020-10-01",
   "url": "https://www.youtube.com/watch?v=hVx2nLGrqC4",
-  "topic": "variância desvio padrão coeficiente variação estatística",
+  "topic": "Dispersão",
   "module": 5,
   "links": [],
   "status": "pendente",
@@ -301,7 +401,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Dispersão",
+  "internalId": "yt-hVx2nLGrqC4",
+  "keywords": [
+   "Dispersão"
+  ]
  },
  {
   "id": "9GP3JnKb3G4",
@@ -309,7 +414,7 @@
   "channel": "Professor Aluízio Costa",
   "date": "2026-06-12",
   "url": "https://www.youtube.com/watch?v=9GP3JnKb3G4",
-  "topic": "variância desvio padrão coeficiente variação estatística",
+  "topic": "Dispersão",
   "module": 5,
   "links": [],
   "status": "pendente",
@@ -318,7 +423,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Dispersão",
+  "internalId": "yt-9GP3JnKb3G4",
+  "keywords": [
+   "Dispersão"
+  ]
  },
  {
   "id": "BhIo8vTtJK4",
@@ -326,7 +436,7 @@
   "channel": "Professor Benigno Rocha",
   "date": "2021-12-20",
   "url": "https://www.youtube.com/watch?v=BhIo8vTtJK4",
-  "topic": "variância desvio padrão coeficiente variação estatística",
+  "topic": "Dispersão",
   "module": 5,
   "links": [],
   "status": "pendente",
@@ -335,7 +445,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Dispersão",
+  "internalId": "yt-BhIo8vTtJK4",
+  "keywords": [
+   "Dispersão"
+  ]
  },
  {
   "id": "bMTfMR5UBwI",
@@ -343,7 +458,7 @@
   "channel": "ensinoeinformacao",
   "date": "2022-03-05",
   "url": "https://www.youtube.com/watch?v=bMTfMR5UBwI",
-  "topic": "variância desvio padrão coeficiente variação estatística",
+  "topic": "Dispersão",
   "module": 5,
   "links": [],
   "status": "pendente",
@@ -352,7 +467,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Dispersão",
+  "internalId": "yt-bMTfMR5UBwI",
+  "keywords": [
+   "Dispersão"
+  ]
  },
  {
   "id": "t-AOVaXePjw",
@@ -360,7 +480,7 @@
   "channel": "Fabricio Germany",
   "date": "2025-03-19",
   "url": "https://www.youtube.com/watch?v=t-AOVaXePjw",
-  "topic": "variância desvio padrão coeficiente variação estatística",
+  "topic": "Dispersão",
   "module": 5,
   "links": [],
   "status": "pendente",
@@ -369,7 +489,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Dispersão",
+  "internalId": "yt-t-AOVaXePjw",
+  "keywords": [
+   "Dispersão"
+  ]
  },
  {
   "id": "MUwREAH0cF0",
@@ -377,7 +502,7 @@
   "channel": "Khan Academy Brasil",
   "date": "2020-11-27",
   "url": "https://www.youtube.com/watch?v=MUwREAH0cF0",
-  "topic": "distribuição normal probabilidade Khan Academy Brasil",
+  "topic": "Distribuição normal",
   "module": 5,
   "links": [],
   "status": "pendente",
@@ -386,7 +511,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Distribuição normal",
+  "internalId": "yt-MUwREAH0cF0",
+  "keywords": [
+   "Distribuição",
+   "normal"
+  ]
  },
  {
   "id": "3kCyTIZRlt4",
@@ -394,7 +525,7 @@
   "channel": "ensinoeinformacao",
   "date": "2017-03-14",
   "url": "https://www.youtube.com/watch?v=3kCyTIZRlt4",
-  "topic": "distribuição normal probabilidade Khan Academy Brasil",
+  "topic": "Distribuição normal",
   "module": 5,
   "links": [],
   "status": "pendente",
@@ -403,7 +534,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Distribuição normal",
+  "internalId": "yt-3kCyTIZRlt4",
+  "keywords": [
+   "Distribuição",
+   "normal"
+  ]
  },
  {
   "id": "VkAQUiPQtws",
@@ -411,7 +548,7 @@
   "channel": "Professor Viégas",
   "date": "2017-10-31",
   "url": "https://www.youtube.com/watch?v=VkAQUiPQtws",
-  "topic": "distribuição normal probabilidade Khan Academy Brasil",
+  "topic": "Distribuição normal",
   "module": 5,
   "links": [],
   "status": "pendente",
@@ -420,7 +557,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Distribuição normal",
+  "internalId": "yt-VkAQUiPQtws",
+  "keywords": [
+   "Distribuição",
+   "normal"
+  ]
  },
  {
   "id": "hgtMWR3TFnY",
@@ -428,7 +571,7 @@
   "channel": "Khan Academy",
   "date": "2009-04-28",
   "url": "https://www.youtube.com/watch?v=hgtMWR3TFnY",
-  "topic": "distribuição normal probabilidade Khan Academy Brasil",
+  "topic": "Distribuição normal",
   "module": 5,
   "links": [],
   "status": "pendente",
@@ -437,7 +580,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Distribuição normal",
+  "internalId": "yt-hgtMWR3TFnY",
+  "keywords": [
+   "Distribuição",
+   "normal"
+  ]
  },
  {
   "id": "BFu8smEp-Cc",
@@ -445,7 +594,7 @@
   "channel": "Khan Academy Brasil",
   "date": "2014-11-04",
   "url": "https://www.youtube.com/watch?v=BFu8smEp-Cc",
-  "topic": "distribuição normal probabilidade Khan Academy Brasil",
+  "topic": "Distribuição normal",
   "module": 5,
   "links": [],
   "status": "pendente",
@@ -454,7 +603,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Distribuição normal",
+  "internalId": "yt-BFu8smEp-Cc",
+  "keywords": [
+   "Distribuição",
+   "normal"
+  ]
  },
  {
   "id": "g7u1CyRdDMo",
@@ -462,7 +617,7 @@
   "channel": "UNIVESP",
   "date": "2023-12-07",
   "url": "https://www.youtube.com/watch?v=g7u1CyRdDMo",
-  "topic": "amostragem estatística UNIVESP Unicamp UFMG",
+  "topic": "Amostragem",
   "module": 5,
   "links": [],
   "status": "pendente",
@@ -471,7 +626,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Amostragem",
+  "internalId": "yt-g7u1CyRdDMo",
+  "keywords": [
+   "Amostragem"
+  ]
  },
  {
   "id": "Oqdf6_WO_GQ",
@@ -479,7 +639,7 @@
   "channel": "UNIVESP",
   "date": "2024-03-05",
   "url": "https://www.youtube.com/watch?v=Oqdf6_WO_GQ",
-  "topic": "amostragem estatística UNIVESP Unicamp UFMG",
+  "topic": "Amostragem",
   "module": 5,
   "links": [],
   "status": "pendente",
@@ -488,7 +648,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Amostragem",
+  "internalId": "yt-Oqdf6_WO_GQ",
+  "keywords": [
+   "Amostragem"
+  ]
  },
  {
   "id": "QkTl-jj8Qbo",
@@ -496,7 +661,7 @@
   "channel": "Scimus Estatística",
   "date": "2020-08-11",
   "url": "https://www.youtube.com/watch?v=QkTl-jj8Qbo",
-  "topic": "intervalo confiança média erro padrão estatística",
+  "topic": "Intervalos de confiança",
   "module": 5,
   "links": [],
   "status": "rejeitado",
@@ -508,7 +673,13 @@
    "Erro técnico relevante"
   ],
   "evidence": "03:10–03:35. Aproxima predição e tolerância como sinônimos. Os objetos inferenciais são diferentes.",
-  "duration": 269
+  "duration": 269,
+  "group": "Intervalos de confiança",
+  "internalId": "yt-QkTl-jj8Qbo",
+  "keywords": [
+   "Intervalos",
+   "confiança"
+  ]
  },
  {
   "id": "sWle26_vNbI",
@@ -516,7 +687,7 @@
   "channel": "Professor Guru",
   "date": "2017-10-13",
   "url": "https://www.youtube.com/watch?v=sWle26_vNbI",
-  "topic": "intervalo confiança média erro padrão estatística",
+  "topic": "Intervalos de confiança",
   "module": 5,
   "links": [],
   "status": "pendente",
@@ -525,7 +696,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Intervalos de confiança",
+  "internalId": "yt-sWle26_vNbI",
+  "keywords": [
+   "Intervalos",
+   "confiança"
+  ]
  },
  {
   "id": "h4QcWDDlrW0",
@@ -533,7 +710,7 @@
   "channel": "Professor Guru",
   "date": "2017-10-31",
   "url": "https://www.youtube.com/watch?v=h4QcWDDlrW0",
-  "topic": "teste hipóteses estatística UFPE UFRJ",
+  "topic": "Testes de hipóteses",
   "module": 5,
   "links": [],
   "status": "pendente",
@@ -542,7 +719,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Testes de hipóteses",
+  "internalId": "yt-h4QcWDDlrW0",
+  "keywords": [
+   "Testes",
+   "hipóteses"
+  ]
  },
  {
   "id": "8JtRMfDD5kc",
@@ -550,7 +733,7 @@
   "channel": "Estatística para Concurso",
   "date": "2021-10-23",
   "url": "https://www.youtube.com/watch?v=8JtRMfDD5kc",
-  "topic": "teste hipóteses estatística UFPE UFRJ",
+  "topic": "Testes de hipóteses",
   "module": 5,
   "links": [],
   "status": "pendente",
@@ -559,7 +742,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Testes de hipóteses",
+  "internalId": "yt-8JtRMfDD5kc",
+  "keywords": [
+   "Testes",
+   "hipóteses"
+  ]
  },
  {
   "id": "7gWN20iFUFw",
@@ -567,7 +756,7 @@
   "channel": "omatematico.com",
   "date": "2013-06-19",
   "url": "https://www.youtube.com/watch?v=7gWN20iFUFw",
-  "topic": "correlação regressão linear simples aula estatística",
+  "topic": "Correlação e regressão",
   "module": 6,
   "links": [],
   "status": "pendente",
@@ -576,7 +765,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Correlação e regressão",
+  "internalId": "yt-7gWN20iFUFw",
+  "keywords": [
+   "Correlação",
+   "regressão"
+  ]
  },
  {
   "id": "5Nmzd9slQk0",
@@ -584,7 +779,7 @@
   "channel": "Falando Matemática ",
   "date": "2014-11-19",
   "url": "https://www.youtube.com/watch?v=5Nmzd9slQk0",
-  "topic": "correlação regressão linear simples aula estatística",
+  "topic": "Correlação e regressão",
   "module": 6,
   "links": [],
   "status": "pendente",
@@ -593,7 +788,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Correlação e regressão",
+  "internalId": "yt-5Nmzd9slQk0",
+  "keywords": [
+   "Correlação",
+   "regressão"
+  ]
  },
  {
   "id": "lLkrCuuhWBk",
@@ -601,7 +802,7 @@
   "channel": "Statplace",
   "date": "2021-11-26",
   "url": "https://www.youtube.com/watch?v=lLkrCuuhWBk",
-  "topic": "correlação regressão linear simples aula estatística",
+  "topic": "Correlação e regressão",
   "module": 6,
   "links": [],
   "status": "pendente",
@@ -610,7 +811,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Correlação e regressão",
+  "internalId": "yt-lLkrCuuhWBk",
+  "keywords": [
+   "Correlação",
+   "regressão"
+  ]
  },
  {
   "id": "4YLOwyx_hxo",
@@ -618,7 +825,7 @@
   "channel": "Fernanda Peres",
   "date": "2021-01-19",
   "url": "https://www.youtube.com/watch?v=4YLOwyx_hxo",
-  "topic": "regressão linear múltipla aula inferência",
+  "topic": "Correlação e regressão",
   "module": 6,
   "links": [],
   "status": "pendente",
@@ -627,7 +834,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Correlação e regressão",
+  "internalId": "yt-4YLOwyx_hxo",
+  "keywords": [
+   "Correlação",
+   "regressão"
+  ]
  },
  {
   "id": "panqm9UWe84",
@@ -635,7 +848,7 @@
   "channel": "Fernanda Peres",
   "date": "2017-06-17",
   "url": "https://www.youtube.com/watch?v=panqm9UWe84",
-  "topic": "regressão linear múltipla aula inferência",
+  "topic": "Correlação e regressão",
   "module": 6,
   "links": [],
   "status": "pendente",
@@ -644,7 +857,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Correlação e regressão",
+  "internalId": "yt-panqm9UWe84",
+  "keywords": [
+   "Correlação",
+   "regressão"
+  ]
  },
  {
   "id": "k09glmgNN3I",
@@ -652,7 +871,7 @@
   "channel": "Escola X",
   "date": "2023-09-22",
   "url": "https://www.youtube.com/watch?v=k09glmgNN3I",
-  "topic": "análise variância ANOVA teste F regressão",
+  "topic": "ANOVA e teste F",
   "module": 6,
   "links": [],
   "status": "pendente",
@@ -661,7 +880,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "ANOVA e teste F",
+  "internalId": "yt-k09glmgNN3I",
+  "keywords": [
+   "ANOVA",
+   "teste"
+  ]
  },
  {
   "id": "t4caU1xUPPU",
@@ -669,7 +894,7 @@
   "channel": "Jamary Oliveira Filho",
   "date": "2020-07-05",
   "url": "https://www.youtube.com/watch?v=t4caU1xUPPU",
-  "topic": "análise variância ANOVA teste F regressão",
+  "topic": "ANOVA e teste F",
   "module": 6,
   "links": [],
   "status": "pendente",
@@ -678,7 +903,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "ANOVA e teste F",
+  "internalId": "yt-t4caU1xUPPU",
+  "keywords": [
+   "ANOVA",
+   "teste"
+  ]
  },
  {
   "id": "L0kBCq1Qmbk",
@@ -686,7 +917,7 @@
   "channel": "ROBERTA MENDIONDO ",
   "date": "2019-09-13",
   "url": "https://www.youtube.com/watch?v=L0kBCq1Qmbk",
-  "topic": "R quadrado ajustado coeficiente determinação",
+  "topic": "R² e R² ajustado",
   "module": 6,
   "links": [],
   "status": "pendente",
@@ -695,7 +926,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "R² e R² ajustado",
+  "internalId": "yt-L0kBCq1Qmbk",
+  "keywords": [
+   "ajustado"
+  ]
  },
  {
   "id": "GI8ohuIGjJA",
@@ -703,7 +939,7 @@
   "channel": "MarinStatsLectures-R Programming & Statistics",
   "date": "2018-11-05",
   "url": "https://www.youtube.com/watch?v=GI8ohuIGjJA",
-  "topic": "R quadrado ajustado coeficiente determinação",
+  "topic": "R² e R² ajustado",
   "module": 6,
   "links": [],
   "status": "pendente",
@@ -712,7 +948,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "R² e R² ajustado",
+  "internalId": "yt-GI8ohuIGjJA",
+  "keywords": [
+   "ajustado"
+  ]
  },
  {
   "id": "5JJPn77yJOg",
@@ -720,7 +961,7 @@
   "channel": "ProfDanilo_DS",
   "date": "2020-03-23",
   "url": "https://www.youtube.com/watch?v=5JJPn77yJOg",
-  "topic": "R quadrado ajustado coeficiente determinação",
+  "topic": "R² e R² ajustado",
   "module": 6,
   "links": [],
   "status": "pendente",
@@ -729,7 +970,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "R² e R² ajustado",
+  "internalId": "yt-5JJPn77yJOg",
+  "keywords": [
+   "ajustado"
+  ]
  },
  {
   "id": "PoyYR4DoYv4",
@@ -737,7 +983,7 @@
   "channel": "Lucivanda Correia",
   "date": "2014-05-05",
   "url": "https://www.youtube.com/watch?v=PoyYR4DoYv4",
-  "topic": "teste t p valor graus liberdade regressão",
+  "topic": "Testes t e valor-p",
   "module": 6,
   "links": [],
   "status": "pendente",
@@ -746,7 +992,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Testes t e valor-p",
+  "internalId": "yt-PoyYR4DoYv4",
+  "keywords": [
+   "Testes",
+   "valor-p"
+  ]
  },
  {
   "id": "vJPqgVGjzNA",
@@ -754,7 +1006,7 @@
   "channel": "Rodrigo Pavão ",
   "date": "2022-03-06",
   "url": "https://www.youtube.com/watch?v=vJPqgVGjzNA",
-  "topic": "teste t p valor graus liberdade regressão",
+  "topic": "Testes t e valor-p",
   "module": 6,
   "links": [],
   "status": "pendente",
@@ -763,7 +1015,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Testes t e valor-p",
+  "internalId": "yt-vJPqgVGjzNA",
+  "keywords": [
+   "Testes",
+   "valor-p"
+  ]
  },
  {
   "id": "Xt1NUR-toFk",
@@ -771,7 +1029,7 @@
   "channel": "Thiago Oliveira",
   "date": "2022-07-13",
   "url": "https://www.youtube.com/watch?v=Xt1NUR-toFk",
-  "topic": "teste t p valor graus liberdade regressão",
+  "topic": "Testes t e valor-p",
   "module": 6,
   "links": [],
   "status": "pendente",
@@ -780,7 +1038,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Testes t e valor-p",
+  "internalId": "yt-Xt1NUR-toFk",
+  "keywords": [
+   "Testes",
+   "valor-p"
+  ]
  },
  {
   "id": "y2hV8LLdz6E",
@@ -788,7 +1052,7 @@
   "channel": "Anderson Canteli",
   "date": "2020-01-14",
   "url": "https://www.youtube.com/watch?v=y2hV8LLdz6E",
-  "topic": "teste t p valor graus liberdade regressão",
+  "topic": "Testes t e valor-p",
   "module": 6,
   "links": [],
   "status": "pendente",
@@ -797,7 +1061,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Testes t e valor-p",
+  "internalId": "yt-y2hV8LLdz6E",
+  "keywords": [
+   "Testes",
+   "valor-p"
+  ]
  },
  {
   "id": "bH5DU1T4GxA",
@@ -805,7 +1075,7 @@
   "channel": "Evandro Saidel",
   "date": "2020-05-30",
   "url": "https://www.youtube.com/watch?v=bH5DU1T4GxA",
-  "topic": "regressão linear Excel análise dados Microsoft",
+  "topic": "Regressão em planilha",
   "module": 6,
   "links": [],
   "status": "pendente",
@@ -814,7 +1084,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Regressão em planilha",
+  "internalId": "yt-bH5DU1T4GxA",
+  "keywords": [
+   "Regressão",
+   "planilha"
+  ]
  },
  {
   "id": "hANgEzO8dao",
@@ -822,7 +1098,7 @@
   "channel": "Meta Bioestatística",
   "date": "2024-06-26",
   "url": "https://www.youtube.com/watch?v=hANgEzO8dao",
-  "topic": "regressão linear Excel análise dados Microsoft",
+  "topic": "Regressão em planilha",
   "module": 6,
   "links": [],
   "status": "pendente",
@@ -831,7 +1107,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Regressão em planilha",
+  "internalId": "yt-hANgEzO8dao",
+  "keywords": [
+   "Regressão",
+   "planilha"
+  ]
  },
  {
   "id": "aFDOzpTeg0s",
@@ -839,7 +1121,7 @@
   "channel": "StatQuest with Josh Starmer",
   "date": "2026-05-17",
   "url": "https://www.youtube.com/watch?v=aFDOzpTeg0s",
-  "topic": "linear regression StatQuest Brandon Foltz",
+  "topic": "Correlação e regressão",
   "module": 6,
   "links": [],
   "status": "pendente",
@@ -848,7 +1130,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Correlação e regressão",
+  "internalId": "yt-aFDOzpTeg0s",
+  "keywords": [
+   "Correlação",
+   "regressão"
+  ]
  },
  {
   "id": "kHZBy1uVNnM",
@@ -856,7 +1144,7 @@
   "channel": "Brandon Foltz",
   "date": "2013-12-29",
   "url": "https://www.youtube.com/watch?v=kHZBy1uVNnM",
-  "topic": "linear regression StatQuest Brandon Foltz",
+  "topic": "Correlação e regressão",
   "module": 6,
   "links": [],
   "status": "pendente",
@@ -865,7 +1153,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Correlação e regressão",
+  "internalId": "yt-kHZBy1uVNnM",
+  "keywords": [
+   "Correlação",
+   "regressão"
+  ]
  },
  {
   "id": "7ArmBVF2dCs",
@@ -873,7 +1167,7 @@
   "channel": "StatQuest with Josh Starmer",
   "date": "2022-11-18",
   "url": "https://www.youtube.com/watch?v=7ArmBVF2dCs",
-  "topic": "linear regression StatQuest Brandon Foltz",
+  "topic": "Correlação e regressão",
   "module": 6,
   "links": [],
   "status": "pendente",
@@ -884,7 +1178,13 @@
   "flags": [],
   "evidence": "Duração confirmada. A análise do conteúdo pela interface não foi suficiente.",
   "duration": 1646,
-  "teacher": "Josh Starmer"
+  "teacher": "Josh Starmer",
+  "group": "Correlação e regressão",
+  "internalId": "yt-7ArmBVF2dCs",
+  "keywords": [
+   "Correlação",
+   "regressão"
+  ]
  },
  {
   "id": "cMF_c2WNPyU",
@@ -892,7 +1192,7 @@
   "channel": "MIT OpenCourseWare",
   "date": "2025-12-03",
   "url": "https://www.youtube.com/watch?v=cMF_c2WNPyU",
-  "topic": "MIT OpenCourseWare linear regression confidence intervals",
+  "topic": "Correlação e regressão",
   "module": 6,
   "links": [],
   "status": "pendente",
@@ -901,7 +1201,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Correlação e regressão",
+  "internalId": "yt-cMF_c2WNPyU",
+  "keywords": [
+   "Correlação",
+   "regressão"
+  ]
  },
  {
   "id": "RruxdEjIvv0",
@@ -909,7 +1215,7 @@
   "channel": "MIT OpenCourseWare",
   "date": "2025-12-03",
   "url": "https://www.youtube.com/watch?v=RruxdEjIvv0",
-  "topic": "MIT OpenCourseWare linear regression confidence intervals",
+  "topic": "Correlação e regressão",
   "module": 6,
   "links": [],
   "status": "pendente",
@@ -918,7 +1224,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Correlação e regressão",
+  "internalId": "yt-RruxdEjIvv0",
+  "keywords": [
+   "Correlação",
+   "regressão"
+  ]
  },
  {
   "id": "vCHtY6Me5FI",
@@ -926,7 +1238,7 @@
   "channel": "Stanford Online",
   "date": "2022-10-07",
   "url": "https://www.youtube.com/watch?v=vCHtY6Me5FI",
-  "topic": "Harvard Stanford linear regression least squares",
+  "topic": "Correlação e regressão",
   "module": 6,
   "links": [],
   "status": "pendente",
@@ -935,7 +1247,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Correlação e regressão",
+  "internalId": "yt-vCHtY6Me5FI",
+  "keywords": [
+   "Correlação",
+   "regressão"
+  ]
  },
  {
   "id": "R7xd624pR1A",
@@ -943,7 +1261,7 @@
   "channel": "StatQuest with Josh Starmer",
   "date": "2022-11-18",
   "url": "https://www.youtube.com/watch?v=R7xd624pR1A",
-  "topic": "Harvard Stanford linear regression least squares",
+  "topic": "Testes t e valor-p",
   "module": 6,
   "links": [],
   "status": "pendente",
@@ -952,7 +1270,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Testes t e valor-p",
+  "internalId": "yt-R7xd624pR1A",
+  "keywords": [
+   "Testes",
+   "valor-p"
+  ]
  },
  {
   "id": "wRqntzPxNXU",
@@ -960,7 +1284,7 @@
   "channel": "Profesor Oscar Luis",
   "date": "2021-05-11",
   "url": "https://www.youtube.com/watch?v=wRqntzPxNXU",
-  "topic": "Harvard Stanford linear regression least squares",
+  "topic": "Correlação e regressão",
   "module": 6,
   "links": [],
   "status": "pendente",
@@ -969,7 +1293,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Correlação e regressão",
+  "internalId": "yt-wRqntzPxNXU",
+  "keywords": [
+   "Correlação",
+   "regressão"
+  ]
  },
  {
   "id": "HFgJLOHC3mw",
@@ -977,7 +1307,7 @@
   "channel": "Universitary Mathematics with Alberto Guzmán",
   "date": "2025-11-27",
   "url": "https://www.youtube.com/watch?v=HFgJLOHC3mw",
-  "topic": "Harvard Stanford linear regression least squares",
+  "topic": "Correlação e regressão",
   "module": 6,
   "links": [],
   "status": "pendente",
@@ -986,7 +1316,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Correlação e regressão",
+  "internalId": "yt-HFgJLOHC3mw",
+  "keywords": [
+   "Correlação",
+   "regressão"
+  ]
  },
  {
   "id": "39WzfSxVP7A",
@@ -994,7 +1330,7 @@
   "channel": "Hashtag Treinamentos",
   "date": "2023-04-25",
   "url": "https://www.youtube.com/watch?v=39WzfSxVP7A",
-  "topic": "tratamento dados Excel duplicatas gráficos",
+  "topic": "Excel e duplicatas",
   "module": 7,
   "links": [],
   "status": "pendente",
@@ -1003,7 +1339,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Excel e duplicatas",
+  "internalId": "yt-39WzfSxVP7A",
+  "keywords": [
+   "Excel",
+   "duplicatas"
+  ]
  },
  {
   "id": "jFr7MHC80ZQ",
@@ -1011,7 +1353,7 @@
   "channel": "MPR Informática",
   "date": "2021-11-15",
   "url": "https://www.youtube.com/watch?v=jFr7MHC80ZQ",
-  "topic": "tratamento dados Excel duplicatas gráficos",
+  "topic": "Excel e duplicatas",
   "module": 7,
   "links": [],
   "status": "pendente",
@@ -1020,7 +1362,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Excel e duplicatas",
+  "internalId": "yt-jFr7MHC80ZQ",
+  "keywords": [
+   "Excel",
+   "duplicatas"
+  ]
  },
  {
   "id": "LRFwHv191To",
@@ -1028,7 +1376,7 @@
   "channel": "Excelente João",
   "date": "2023-04-25",
   "url": "https://www.youtube.com/watch?v=LRFwHv191To",
-  "topic": "tratamento dados Excel duplicatas gráficos",
+  "topic": "Excel e duplicatas",
   "module": 7,
   "links": [],
   "status": "pendente",
@@ -1037,13 +1385,19 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Excel e duplicatas",
+  "internalId": "yt-LRFwHv191To",
+  "keywords": [
+   "Excel",
+   "duplicatas"
+  ]
  },
  {
   "id": "_OGw5aVCzSg",
   "title": "Filtro Avançado - Como filtrar tabela no Excel junto com Validação de Dados e Remover Duplicatas",
   "url": "https://www.youtube.com/watch?v=_OGw5aVCzSg",
-  "topic": "tratamento dados Excel duplicatas gráficos",
+  "topic": "Excel e duplicatas",
   "module": 7,
   "links": [],
   "status": "pendente",
@@ -1052,13 +1406,19 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Excel e duplicatas",
+  "internalId": "yt-_OGw5aVCzSg",
+  "keywords": [
+   "Excel",
+   "duplicatas"
+  ]
  },
  {
   "id": "Ij_FVb1-0AM",
   "title": "Filtro Avançado: A Forma Certa de Usar Filtro no Excel (Passo a Passo)",
   "url": "https://www.youtube.com/watch?v=Ij_FVb1-0AM",
-  "topic": "tratamento dados Excel duplicatas gráficos",
+  "topic": "Excel e duplicatas",
   "module": 7,
   "links": [],
   "status": "pendente",
@@ -1067,7 +1427,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Excel e duplicatas",
+  "internalId": "yt-Ij_FVb1-0AM",
+  "keywords": [
+   "Excel",
+   "duplicatas"
+  ]
  },
  {
   "id": "03d9kKteKUw",
@@ -1075,7 +1441,7 @@
   "channel": "TV CRECI",
   "date": "2020-08-10",
   "url": "https://www.youtube.com/watch?v=03d9kKteKUw",
-  "topic": "micronumerosidade amostra mínima avaliação imóveis",
+  "topic": "Amostra mínima",
   "module": 7,
   "links": [],
   "status": "rejeitado",
@@ -1087,7 +1453,13 @@
    "Erro técnico relevante"
   ],
   "evidence": "00:10–00:42. A orientação geral de contagem sem distinguir métodos conflita com o uso das tabelas 1 e 3 na trilha urbana.",
-  "duration": 128
+  "duration": 128,
+  "group": "Amostra mínima",
+  "internalId": "yt-03d9kKteKUw",
+  "keywords": [
+   "Amostra",
+   "mínima"
+  ]
  },
  {
   "id": "X4JacCedpIY",
@@ -1095,8 +1467,8 @@
   "channel": "Aprendendo Gestão",
   "date": "2016-10-28",
   "url": "https://www.youtube.com/watch?v=X4JacCedpIY",
-  "topic": "micronumerosidade amostra mínima avaliação imóveis",
-  "module": 7,
+  "topic": "Amostragem",
+  "module": 5,
   "links": [],
   "status": "pendente",
   "reviewed": null,
@@ -1104,7 +1476,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Amostragem",
+  "internalId": "yt-X4JacCedpIY",
+  "keywords": [
+   "Amostragem"
+  ]
  },
  {
   "id": "MweCR5wQsJs",
@@ -1112,8 +1489,8 @@
   "channel": "Prof. Thaís Moura TCC",
   "date": "2021-12-06",
   "url": "https://www.youtube.com/watch?v=MweCR5wQsJs",
-  "topic": "micronumerosidade amostra mínima avaliação imóveis",
-  "module": 7,
+  "topic": "Amostragem",
+  "module": 5,
   "links": [],
   "status": "pendente",
   "reviewed": null,
@@ -1121,7 +1498,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Amostragem",
+  "internalId": "yt-MweCR5wQsJs",
+  "keywords": [
+   "Amostragem"
+  ]
  },
  {
   "id": "fr48f3uLFXg",
@@ -1129,8 +1511,8 @@
   "channel": "Prof. Miguel Dias",
   "date": "2022-08-26",
   "url": "https://www.youtube.com/watch?v=fr48f3uLFXg",
-  "topic": "micronumerosidade amostra mínima avaliação imóveis",
-  "module": 7,
+  "topic": "Amostragem",
+  "module": 5,
   "links": [],
   "status": "pendente",
   "reviewed": null,
@@ -1138,7 +1520,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Amostragem",
+  "internalId": "yt-fr48f3uLFXg",
+  "keywords": [
+   "Amostragem"
+  ]
  },
  {
   "id": "zWMpeNdb3Ek",
@@ -1146,7 +1533,7 @@
   "channel": "Guia da Engenharia",
   "date": "2020-04-09",
   "url": "https://www.youtube.com/watch?v=zWMpeNdb3Ek",
-  "topic": "modelagem SisDEA regressão avaliação imóveis inferência",
+  "topic": "Modelagem e SisDEA",
   "module": 8,
   "links": [],
   "status": "pendente",
@@ -1155,7 +1542,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Modelagem e SisDEA",
+  "internalId": "yt-zWMpeNdb3Ek",
+  "keywords": [
+   "Modelagem",
+   "SisDEA"
+  ]
  },
  {
   "id": "_IM_fIgYvCw",
@@ -1163,8 +1556,8 @@
   "channel": "Data ICMC",
   "date": "2025-04-11",
   "url": "https://www.youtube.com/watch?v=_IM_fIgYvCw",
-  "topic": "transformação variáveis elasticidade regressão linear",
-  "module": 8,
+  "topic": "Correlação e regressão",
+  "module": 6,
   "links": [],
   "status": "pendente",
   "reviewed": null,
@@ -1172,7 +1565,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Correlação e regressão",
+  "internalId": "yt-_IM_fIgYvCw",
+  "keywords": [
+   "Correlação",
+   "regressão"
+  ]
  },
  {
   "id": "hZCOZNuMaTo",
@@ -1180,8 +1579,8 @@
   "channel": "Walmes Zeviani",
   "date": "2021-03-15",
   "url": "https://www.youtube.com/watch?v=hZCOZNuMaTo",
-  "topic": "transformação variáveis elasticidade regressão linear",
-  "module": 8,
+  "topic": "Correlação e regressão",
+  "module": 6,
   "links": [],
   "status": "pendente",
   "reviewed": null,
@@ -1189,7 +1588,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Correlação e regressão",
+  "internalId": "yt-hZCOZNuMaTo",
+  "keywords": [
+   "Correlação",
+   "regressão"
+  ]
  },
  {
   "id": "beORLZfy2Ic",
@@ -1197,7 +1602,7 @@
   "channel": "DG Engenharia e Perícias",
   "date": "2020-07-18",
   "url": "https://www.youtube.com/watch?v=beORLZfy2Ic",
-  "topic": "extrapolação regressão NBR 14653 avaliação",
+  "topic": "Transformações e extrapolação",
   "module": 8,
   "links": [],
   "status": "pendente",
@@ -1206,7 +1611,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Transformações e extrapolação",
+  "internalId": "yt-beORLZfy2Ic",
+  "keywords": [
+   "Transformações",
+   "extrapolação"
+  ]
  },
  {
   "id": "WP66WyoL0co",
@@ -1214,7 +1625,7 @@
   "channel": "PET Engenharia Química UFPR",
   "date": "2020-12-17",
   "url": "https://www.youtube.com/watch?v=WP66WyoL0co",
-  "topic": "extrapolação regressão NBR 14653 avaliação",
+  "topic": "Transformações e extrapolação",
   "module": 8,
   "links": [],
   "status": "pendente",
@@ -1223,7 +1634,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Transformações e extrapolação",
+  "internalId": "yt-WP66WyoL0co",
+  "keywords": [
+   "Transformações",
+   "extrapolação"
+  ]
  },
  {
   "id": "bFve4h_Fkz4",
@@ -1231,8 +1648,8 @@
   "channel": "Daniel Almeida",
   "date": "2020-06-09",
   "url": "https://www.youtube.com/watch?v=bFve4h_Fkz4",
-  "topic": "extrapolação regressão NBR 14653 avaliação",
-  "module": 8,
+  "topic": "Correlação e regressão",
+  "module": 6,
   "links": [],
   "status": "pendente",
   "reviewed": null,
@@ -1240,7 +1657,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Correlação e regressão",
+  "internalId": "yt-bFve4h_Fkz4",
+  "keywords": [
+   "Correlação",
+   "regressão"
+  ]
  },
  {
   "id": "8Ovfwp-vdio",
@@ -1248,8 +1671,8 @@
   "channel": "Marks EDU",
   "date": "2021-08-14",
   "url": "https://www.youtube.com/watch?v=8Ovfwp-vdio",
-  "topic": "extrapolação regressão NBR 14653 avaliação",
-  "module": 8,
+  "topic": "Correlação e regressão",
+  "module": 6,
   "links": [],
   "status": "pendente",
   "reviewed": null,
@@ -1257,7 +1680,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Correlação e regressão",
+  "internalId": "yt-8Ovfwp-vdio",
+  "keywords": [
+   "Correlação",
+   "regressão"
+  ]
  },
  {
   "id": "CWxaXyXZ-1A",
@@ -1265,7 +1694,7 @@
   "channel": "Apoena Stack - Iury Rosal",
   "date": "2021-09-14",
   "url": "https://www.youtube.com/watch?v=CWxaXyXZ-1A",
-  "topic": "validação cruzada regressão estatística",
+  "topic": "Validação cruzada",
   "module": 8,
   "links": [],
   "status": "pendente",
@@ -1274,7 +1703,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Validação cruzada",
+  "internalId": "yt-CWxaXyXZ-1A",
+  "keywords": [
+   "Validação",
+   "cruzada"
+  ]
  },
  {
   "id": "R1Az99cQqBM",
@@ -1282,7 +1717,7 @@
   "channel": "INFORMA - Grupo de Pesquisa",
   "date": "2020-06-25",
   "url": "https://www.youtube.com/watch?v=R1Az99cQqBM",
-  "topic": "linearidade normalidade análise resíduos regressão",
+  "topic": "Resíduos e variância",
   "module": 9,
   "links": [],
   "status": "pendente",
@@ -1291,7 +1726,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Resíduos e variância",
+  "internalId": "yt-R1Az99cQqBM",
+  "keywords": [
+   "Resíduos",
+   "variância"
+  ]
  },
  {
   "id": "IOj-egKmDNE",
@@ -1299,7 +1740,7 @@
   "channel": "Professor Máiron Chaves",
   "date": "2024-12-08",
   "url": "https://www.youtube.com/watch?v=IOj-egKmDNE",
-  "topic": "linearidade normalidade análise resíduos regressão",
+  "topic": "Resíduos e variância",
   "module": 9,
   "links": [],
   "status": "pendente",
@@ -1310,13 +1751,19 @@
   "flags": [],
   "evidence": "04:08–04:55. Conferir possível inversão de sinal na fala ou legenda. Em 05:13–05:54 os eixos estão corretamente descritos. Rever também o alcance do histograma.",
   "duration": 581,
-  "teacher": "Máiron Chaves"
+  "teacher": "Máiron Chaves",
+  "group": "Resíduos e variância",
+  "internalId": "yt-IOj-egKmDNE",
+  "keywords": [
+   "Resíduos",
+   "variância"
+  ]
  },
  {
   "id": "JLGTOlo-kQQ",
   "title": "Curso de Estatística Reta de Regressão na Planilha Excel Análise de Regressão Linear Exercício",
   "url": "https://www.youtube.com/watch?v=JLGTOlo-kQQ",
-  "topic": "linearidade normalidade análise resíduos regressão",
+  "topic": "Resíduos e variância",
   "module": 9,
   "links": [],
   "status": "pendente",
@@ -1325,7 +1772,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Resíduos e variância",
+  "internalId": "yt-JLGTOlo-kQQ",
+  "keywords": [
+   "Resíduos",
+   "variância"
+  ]
  },
  {
   "id": "JvBRjFeERoE",
@@ -1333,7 +1786,7 @@
   "channel": "Adriano Marcos Rodrigues Figueiredo",
   "date": "2020-11-11",
   "url": "https://www.youtube.com/watch?v=JvBRjFeERoE",
-  "topic": "heterocedasticidade homocedasticidade resíduos econometria",
+  "topic": "Resíduos e variância",
   "module": 9,
   "links": [],
   "status": "pendente",
@@ -1342,7 +1795,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Resíduos e variância",
+  "internalId": "yt-JvBRjFeERoE",
+  "keywords": [
+   "Resíduos",
+   "variância"
+  ]
  },
  {
   "id": "QBb614thAlY",
@@ -1350,7 +1809,7 @@
   "channel": "Adriano Marcos Rodrigues Figueiredo",
   "date": "2020-10-22",
   "url": "https://www.youtube.com/watch?v=QBb614thAlY",
-  "topic": "heterocedasticidade homocedasticidade resíduos econometria",
+  "topic": "Resíduos e variância",
   "module": 9,
   "links": [],
   "status": "pendente",
@@ -1359,7 +1818,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Resíduos e variância",
+  "internalId": "yt-QBb614thAlY",
+  "keywords": [
+   "Resíduos",
+   "variância"
+  ]
  },
  {
   "id": "OB9PFYuKsms",
@@ -1367,7 +1832,7 @@
   "channel": "Statistik am PC",
   "date": "2017-09-10",
   "url": "https://www.youtube.com/watch?v=OB9PFYuKsms",
-  "topic": "autocorrelação resíduos Durbin Watson",
+  "topic": "Autocorrelação",
   "module": 9,
   "links": [],
   "status": "pendente",
@@ -1376,7 +1841,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Autocorrelação",
+  "internalId": "yt-OB9PFYuKsms",
+  "keywords": [
+   "Autocorrelação"
+  ]
  },
  {
   "id": "_SAzHUySrSs",
@@ -1384,7 +1854,7 @@
   "channel": "EAD Acadêmico",
   "date": "2024-05-13",
   "url": "https://www.youtube.com/watch?v=_SAzHUySrSs",
-  "topic": "autocorrelação resíduos Durbin Watson",
+  "topic": "Autocorrelação",
   "module": 9,
   "links": [],
   "status": "pendente",
@@ -1393,7 +1863,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Autocorrelação",
+  "internalId": "yt-_SAzHUySrSs",
+  "keywords": [
+   "Autocorrelação"
+  ]
  },
  {
   "id": "0Ovw968JsMQ",
@@ -1401,7 +1876,7 @@
   "channel": "NEDL",
   "date": "2020-07-15",
   "url": "https://www.youtube.com/watch?v=0Ovw968JsMQ",
-  "topic": "autocorrelação resíduos Durbin Watson",
+  "topic": "Autocorrelação",
   "module": 9,
   "links": [],
   "status": "pendente",
@@ -1410,7 +1885,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Autocorrelação",
+  "internalId": "yt-0Ovw968JsMQ",
+  "keywords": [
+   "Autocorrelação"
+  ]
  },
  {
   "id": "JcJrqM2DuMg",
@@ -1418,7 +1898,7 @@
   "channel": "Learn Analytics",
   "date": "2015-04-08",
   "url": "https://www.youtube.com/watch?v=JcJrqM2DuMg",
-  "topic": "multicolinearidade VIF regressão",
+  "topic": "Multicolinearidade",
   "module": 9,
   "links": [],
   "status": "pendente",
@@ -1427,7 +1907,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Multicolinearidade",
+  "internalId": "yt-JcJrqM2DuMg",
+  "keywords": [
+   "Multicolinearidade"
+  ]
  },
  {
   "id": "5IjyCcAvKSw",
@@ -1435,7 +1920,7 @@
   "channel": "Statistical Models for Social Sciences",
   "date": "2020-04-04",
   "url": "https://www.youtube.com/watch?v=5IjyCcAvKSw",
-  "topic": "multicolinearidade VIF regressão",
+  "topic": "Multicolinearidade",
   "module": 9,
   "links": [],
   "status": "pendente",
@@ -1444,7 +1929,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Multicolinearidade",
+  "internalId": "yt-5IjyCcAvKSw",
+  "keywords": [
+   "Multicolinearidade"
+  ]
  },
  {
   "id": "3XUo2b38e6E",
@@ -1452,7 +1942,7 @@
   "channel": "BIOS 6611",
   "date": "2021-08-02",
   "url": "https://www.youtube.com/watch?v=3XUo2b38e6E",
-  "topic": "influential points Cook leverage residuals regression",
+  "topic": "Influência e alavancagem",
   "module": 9,
   "links": [],
   "status": "pendente",
@@ -1461,7 +1951,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Influência e alavancagem",
+  "internalId": "yt-3XUo2b38e6E",
+  "keywords": [
+   "Influência",
+   "alavancagem"
+  ]
  },
  {
   "id": "31xA3hsxW6k",
@@ -1469,7 +1965,7 @@
   "channel": "Phil Chan",
   "date": "2017-01-22",
   "url": "https://www.youtube.com/watch?v=31xA3hsxW6k",
-  "topic": "influential points Cook leverage residuals regression",
+  "topic": "Influência e alavancagem",
   "module": 9,
   "links": [],
   "status": "pendente",
@@ -1478,7 +1974,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Influência e alavancagem",
+  "internalId": "yt-31xA3hsxW6k",
+  "keywords": [
+   "Influência",
+   "alavancagem"
+  ]
  },
  {
   "id": "XdYBRDjPdmg",
@@ -1486,7 +1988,7 @@
   "channel": "Luis Fernando Mottola",
   "date": "2024-10-30",
   "url": "https://www.youtube.com/watch?v=XdYBRDjPdmg",
-  "topic": "método comparativo tratamento fatores imóveis IBAPE",
+  "topic": "Comparativo e fatores",
   "module": 10,
   "links": [],
   "status": "pendente",
@@ -1495,7 +1997,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Comparativo e fatores",
+  "internalId": "yt-XdYBRDjPdmg",
+  "keywords": [
+   "Comparativo",
+   "fatores"
+  ]
  },
  {
   "id": "CrHs3xRKxEM",
@@ -1503,7 +2011,7 @@
   "channel": "Avaliação de imóveis",
   "date": "2022-06-18",
   "url": "https://www.youtube.com/watch?v=CrHs3xRKxEM",
-  "topic": "método comparativo tratamento fatores imóveis IBAPE",
+  "topic": "Comparativo e fatores",
   "module": 10,
   "links": [],
   "status": "pendente",
@@ -1512,7 +2020,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Comparativo e fatores",
+  "internalId": "yt-CrHs3xRKxEM",
+  "keywords": [
+   "Comparativo",
+   "fatores"
+  ]
  },
  {
   "id": "2Z4OVItOjlk",
@@ -1520,7 +2034,7 @@
   "channel": "Escola de Números com Thyago Araujo",
   "date": "2018-06-15",
   "url": "https://www.youtube.com/watch?v=2Z4OVItOjlk",
-  "topic": "método comparativo tratamento fatores imóveis IBAPE",
+  "topic": "Comparativo e fatores",
   "module": 10,
   "links": [],
   "status": "pendente",
@@ -1529,7 +2043,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Comparativo e fatores",
+  "internalId": "yt-2Z4OVItOjlk",
+  "keywords": [
+   "Comparativo",
+   "fatores"
+  ]
  },
  {
   "id": "MxVUY9exzyI",
@@ -1537,7 +2057,7 @@
   "channel": "Mastermática Com Prof Marcos Gomes",
   "date": "2024-05-25",
   "url": "https://www.youtube.com/watch?v=MxVUY9exzyI",
-  "topic": "método comparativo tratamento fatores imóveis IBAPE",
+  "topic": "Comparativo e fatores",
   "module": 10,
   "links": [],
   "status": "pendente",
@@ -1546,7 +2066,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Comparativo e fatores",
+  "internalId": "yt-MxVUY9exzyI",
+  "keywords": [
+   "Comparativo",
+   "fatores"
+  ]
  },
  {
   "id": "_IlsDZM12_E",
@@ -1554,7 +2080,7 @@
   "channel": "Eng. Murilo Reis",
   "date": "2026-02-26",
   "url": "https://www.youtube.com/watch?v=_IlsDZM12_E",
-  "topic": "homogeneização fatores avaliação imóveis",
+  "topic": "Comparativo e fatores",
   "module": 10,
   "links": [],
   "status": "pendente",
@@ -1563,7 +2089,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Comparativo e fatores",
+  "internalId": "yt-_IlsDZM12_E",
+  "keywords": [
+   "Comparativo",
+   "fatores"
+  ]
  },
  {
   "id": "IGc8jVzGOpM",
@@ -1571,7 +2103,7 @@
   "channel": "Rede Ceteps ",
   "date": "2020-07-27",
   "url": "https://www.youtube.com/watch?v=IGc8jVzGOpM",
-  "topic": "homogeneização fatores avaliação imóveis",
+  "topic": "Comparativo e fatores",
   "module": 10,
   "links": [],
   "status": "pendente",
@@ -1580,7 +2112,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Comparativo e fatores",
+  "internalId": "yt-IGc8jVzGOpM",
+  "keywords": [
+   "Comparativo",
+   "fatores"
+  ]
  },
  {
   "id": "WOv7teowaGw",
@@ -1588,7 +2126,7 @@
   "channel": "Rede Ceteps ",
   "date": "2020-07-27",
   "url": "https://www.youtube.com/watch?v=WOv7teowaGw",
-  "topic": "homogeneização fatores avaliação imóveis",
+  "topic": "Comparativo e fatores",
   "module": 10,
   "links": [],
   "status": "pendente",
@@ -1597,7 +2135,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Comparativo e fatores",
+  "internalId": "yt-WOv7teowaGw",
+  "keywords": [
+   "Comparativo",
+   "fatores"
+  ]
  },
  {
   "id": "o5xcOI1AhPA",
@@ -1605,7 +2149,7 @@
   "channel": "LAMS Engenharia",
   "date": "2025-03-18",
   "url": "https://www.youtube.com/watch?v=o5xcOI1AhPA",
-  "topic": "método evolutivo fator comercialização avaliações imóveis",
+  "topic": "Evolutivo e FC",
   "module": 11,
   "links": [],
   "status": "pendente",
@@ -1614,7 +2158,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Evolutivo e FC",
+  "internalId": "yt-o5xcOI1AhPA",
+  "keywords": [
+   "Evolutivo"
+  ]
  },
  {
   "id": "jMBTq03FS1g",
@@ -1622,7 +2171,7 @@
   "channel": "HUGO FARIAS | Mercado Imobiliário Descomplicado",
   "date": "2020-12-09",
   "url": "https://www.youtube.com/watch?v=jMBTq03FS1g",
-  "topic": "método evolutivo fator comercialização avaliações imóveis",
+  "topic": "Evolutivo e FC",
   "module": 11,
   "links": [],
   "status": "pendente",
@@ -1631,13 +2180,18 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Evolutivo e FC",
+  "internalId": "yt-jMBTq03FS1g",
+  "keywords": [
+   "Evolutivo"
+  ]
  },
  {
   "id": "6BmDjwndFKE",
   "title": "AVALIANDO BARRACÃO pelo MÉTODO EVOLUTIVO DEPRECIANDO BENFEITORIAS por ROSS HEIDECKE",
   "url": "https://www.youtube.com/watch?v=6BmDjwndFKE",
-  "topic": "método evolutivo fator comercialização avaliações imóveis",
+  "topic": "Evolutivo e FC",
   "module": 11,
   "links": [],
   "status": "pendente",
@@ -1646,7 +2200,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Evolutivo e FC",
+  "internalId": "yt-6BmDjwndFKE",
+  "keywords": [
+   "Evolutivo"
+  ]
  },
  {
   "id": "U9TCx5LaSHY",
@@ -1654,7 +2213,7 @@
   "channel": "Canal Silmara Gottardi",
   "date": "2022-11-01",
   "url": "https://www.youtube.com/watch?v=U9TCx5LaSHY",
-  "topic": "Ross Heidecke depreciação imóveis",
+  "topic": "Depreciação",
   "module": 11,
   "links": [],
   "status": "pendente",
@@ -1663,7 +2222,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Depreciação",
+  "internalId": "yt-U9TCx5LaSHY",
+  "keywords": [
+   "Depreciação"
+  ]
  },
  {
   "id": "KrKIqt3lVoE",
@@ -1671,7 +2235,7 @@
   "channel": "Eng. Maicon Franzin",
   "date": "2026-06-03",
   "url": "https://www.youtube.com/watch?v=KrKIqt3lVoE",
-  "topic": "SINAPI composições orçamento CAIXA IBGE",
+  "topic": "SINAPI",
   "module": 11,
   "links": [],
   "status": "pendente",
@@ -1680,7 +2244,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "SINAPI",
+  "internalId": "yt-KrKIqt3lVoE",
+  "keywords": [
+   "SINAPI"
+  ]
  },
  {
   "id": "79KHrki3uu4",
@@ -1688,7 +2257,7 @@
   "channel": "Samuel Duarte",
   "date": "2026-03-15",
   "url": "https://www.youtube.com/watch?v=79KHrki3uu4",
-  "topic": "SINAPI composições orçamento CAIXA IBGE",
+  "topic": "SINAPI",
   "module": 11,
   "links": [],
   "status": "pendente",
@@ -1697,7 +2266,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "SINAPI",
+  "internalId": "yt-79KHrki3uu4",
+  "keywords": [
+   "SINAPI"
+  ]
  },
  {
   "id": "F-PzqwEyRbA",
@@ -1705,7 +2279,7 @@
   "channel": "Aulas de Engenharia Civil - Prof Arthur Rebouças",
   "date": "2020-08-05",
   "url": "https://www.youtube.com/watch?v=F-PzqwEyRbA",
-  "topic": "SINAPI composições orçamento CAIXA IBGE",
+  "topic": "CUB e orçamentos",
   "module": 11,
   "links": [],
   "status": "pendente",
@@ -1714,7 +2288,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "CUB e orçamentos",
+  "internalId": "yt-F-PzqwEyRbA",
+  "keywords": [
+   "orçamentos"
+  ]
  },
  {
   "id": "MvK8Aikjies",
@@ -1722,7 +2301,7 @@
   "channel": "prof.ibere",
   "date": "2021-06-10",
   "url": "https://www.youtube.com/watch?v=MvK8Aikjies",
-  "topic": "CUB área equivalente Sinduscon CBIC",
+  "topic": "CUB e orçamentos",
   "module": 11,
   "links": [],
   "status": "pendente",
@@ -1731,7 +2310,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "CUB e orçamentos",
+  "internalId": "yt-MvK8Aikjies",
+  "keywords": [
+   "orçamentos"
+  ]
  },
  {
   "id": "Gqigzg7oDr8",
@@ -1739,7 +2323,7 @@
   "channel": "Daniel Funchal",
   "date": "2021-12-08",
   "url": "https://www.youtube.com/watch?v=Gqigzg7oDr8",
-  "topic": "orçamento analítico BDI curva ABC obras",
+  "topic": "CUB e orçamentos",
   "module": 11,
   "links": [],
   "status": "pendente",
@@ -1748,7 +2332,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "CUB e orçamentos",
+  "internalId": "yt-Gqigzg7oDr8",
+  "keywords": [
+   "orçamentos"
+  ]
  },
  {
   "id": "SXg12AaD0g4",
@@ -1756,7 +2345,7 @@
   "channel": "Mais Controle - Software de Gestão de Obras",
   "date": "2023-01-31",
   "url": "https://www.youtube.com/watch?v=SXg12AaD0g4",
-  "topic": "orçamento analítico BDI curva ABC obras",
+  "topic": "CUB e orçamentos",
   "module": 11,
   "links": [],
   "status": "pendente",
@@ -1765,7 +2354,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "CUB e orçamentos",
+  "internalId": "yt-SXg12AaD0g4",
+  "keywords": [
+   "orçamentos"
+  ]
  },
  {
   "id": "SH-rz7m3Qzo",
@@ -1773,7 +2367,7 @@
   "channel": "Professor Benito Bueno",
   "date": "2023-02-06",
   "url": "https://www.youtube.com/watch?v=SH-rz7m3Qzo",
-  "topic": "método involutivo engenharia avaliações imóveis",
+  "topic": "Involutivo",
   "module": 12,
   "links": [],
   "status": "pendente",
@@ -1783,7 +2377,12 @@
   "scores": [],
   "flags": [],
   "evidence": "19:49–20:57 e 30:03–31:06. Distinguir área edificável, equivalente e vendável antes de usar o exemplo estático. Exige revisão de prazos e receitas.",
-  "duration": 5907
+  "duration": 5907,
+  "group": "Involutivo",
+  "internalId": "yt-SH-rz7m3Qzo",
+  "keywords": [
+   "Involutivo"
+  ]
  },
  {
   "id": "qe0YL6T21AI",
@@ -1791,7 +2390,7 @@
   "channel": "Professor Benito Bueno",
   "date": "2023-04-19",
   "url": "https://www.youtube.com/watch?v=qe0YL6T21AI",
-  "topic": "método involutivo engenharia avaliações imóveis",
+  "topic": "Involutivo",
   "module": 12,
   "links": [],
   "status": "pendente",
@@ -1800,7 +2399,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Involutivo",
+  "internalId": "yt-qe0YL6T21AI",
+  "keywords": [
+   "Involutivo"
+  ]
  },
  {
   "id": "Gz0Pt7K49Kc",
@@ -1808,7 +2412,7 @@
   "channel": "Eng. Murilo Reis",
   "date": "2026-03-10",
   "url": "https://www.youtube.com/watch?v=Gz0Pt7K49Kc",
-  "topic": "laudo avaliação imóveis IBAPE engenharia",
+  "topic": "Relatório e laudo",
   "module": 13,
   "links": [],
   "status": "pendente",
@@ -1817,7 +2421,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Relatório e laudo",
+  "internalId": "yt-Gz0Pt7K49Kc",
+  "keywords": [
+   "Relatório",
+   "laudo"
+  ]
  },
  {
   "id": "B99c0KkpkLI",
@@ -1825,7 +2435,7 @@
   "channel": "saladocorretor",
   "date": "2026-08-28",
   "url": "https://www.youtube.com/watch?v=B99c0KkpkLI",
-  "topic": "grau fundamentação precisão NBR 14653 imóveis",
+  "topic": "Graus e especificação",
   "module": 13,
   "links": [],
   "status": "pendente",
@@ -1834,7 +2444,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Graus e especificação",
+  "internalId": "yt-B99c0KkpkLI",
+  "keywords": [
+   "Graus",
+   "especificação"
+  ]
  },
  {
   "id": "6XWnJk-Uk4I",
@@ -1842,8 +2458,8 @@
   "channel": "Rogério Moura",
   "date": "2023-08-10",
   "url": "https://www.youtube.com/watch?v=6XWnJk-Uk4I",
-  "topic": "grau fundamentação precisão NBR 14653 imóveis",
-  "module": 13,
+  "topic": "Procedimentos gerais",
+  "module": 2,
   "links": [],
   "status": "pendente",
   "reviewed": null,
@@ -1851,7 +2467,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Procedimentos gerais",
+  "internalId": "yt-6XWnJk-Uk4I",
+  "keywords": [
+   "Procedimentos",
+   "gerais"
+  ]
  },
  {
   "id": "GYRULjWTcGQ",
@@ -1859,7 +2481,7 @@
   "channel": "PelliSistemas Engenharia",
   "date": "2026-01-13",
   "url": "https://www.youtube.com/watch?v=GYRULjWTcGQ",
-  "topic": "campo arbítrio intervalo confiança avaliação imóveis",
+  "topic": "Arbítrio",
   "module": 13,
   "links": [],
   "status": "pendente",
@@ -1870,7 +2492,12 @@
   "flags": [],
   "evidence": "00:23–00:57. Exige justificativa, mas a formulação ampla sobre independência do IC pede confronto com 8.2.1.5 e A.10. Não ensinar ±15% como liberdade automática.",
   "duration": 73,
-  "teacher": "Pelli Sistemas"
+  "teacher": "Pelli Sistemas",
+  "group": "Arbítrio",
+  "internalId": "yt-GYRULjWTcGQ",
+  "keywords": [
+   "Arbítrio"
+  ]
  },
  {
   "id": "C47PGmcqHmY",
@@ -1878,7 +2505,7 @@
   "channel": "Meu Avaliador",
   "date": "2021-08-19",
   "url": "https://www.youtube.com/watch?v=C47PGmcqHmY",
-  "topic": "campo arbítrio intervalo confiança avaliação imóveis",
+  "topic": "Arbítrio",
   "module": 13,
   "links": [],
   "status": "pendente",
@@ -1887,7 +2514,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Arbítrio",
+  "internalId": "yt-C47PGmcqHmY",
+  "keywords": [
+   "Arbítrio"
+  ]
  },
  {
   "id": "JyXHtTkkuYI",
@@ -1895,8 +2527,8 @@
   "channel": "ENGENHARIA OBJETIVA",
   "date": "2018-07-30",
   "url": "https://www.youtube.com/watch?v=JyXHtTkkuYI",
-  "topic": "caso prático completo engenharia avaliação imóveis SisDEA",
-  "module": 14,
+  "topic": "Relatório e laudo",
+  "module": 13,
   "links": [],
   "status": "pendente",
   "reviewed": null,
@@ -1904,7 +2536,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Relatório e laudo",
+  "internalId": "yt-JyXHtTkkuYI",
+  "keywords": [
+   "Relatório",
+   "laudo"
+  ]
  },
  {
   "id": "_UMKANj_oaM",
@@ -1912,7 +2550,7 @@
   "channel": "Khan Academy Brasil",
   "date": "2014-10-03",
   "url": "https://www.youtube.com/watch?v=_UMKANj_oaM",
-  "topic": "estatística IMPA Khan Academy Brasil média desvio",
+  "topic": "Tendência central",
   "module": 5,
   "links": [],
   "status": "pendente",
@@ -1921,7 +2559,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Tendência central",
+  "internalId": "yt-_UMKANj_oaM",
+  "keywords": [
+   "Tendência",
+   "central"
+  ]
  },
  {
   "id": "Rpo_PWE7xRY",
@@ -1929,7 +2573,7 @@
   "channel": "Click Habitação",
   "date": "2021-12-12",
   "url": "https://www.youtube.com/watch?v=Rpo_PWE7xRY",
-  "topic": "avaliação de imóveis valor de mercado",
+  "topic": "Objeto e finalidade",
   "module": 1,
   "links": [],
   "status": "pendente",
@@ -1938,7 +2582,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Objeto e finalidade",
+  "internalId": "yt-Rpo_PWE7xRY",
+  "keywords": [
+   "Objeto",
+   "finalidade"
+  ]
  },
  {
   "id": "-w4baBeDevM",
@@ -1946,8 +2596,8 @@
   "channel": "Vida de Corretor",
   "date": "2024-12-07",
   "url": "https://www.youtube.com/watch?v=-w4baBeDevM",
-  "topic": "avaliação de imóveis valor de mercado",
-  "module": 1,
+  "topic": "Comparativo e fatores",
+  "module": 10,
   "links": [],
   "status": "pendente",
   "reviewed": null,
@@ -1955,7 +2605,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Comparativo e fatores",
+  "internalId": "yt--w4baBeDevM",
+  "keywords": [
+   "Comparativo",
+   "fatores"
+  ]
  },
  {
   "id": "EVTtd-sMTcE",
@@ -1963,7 +2619,7 @@
   "channel": "Corretor Conteúdo IBREP",
   "date": "2025-09-30",
   "url": "https://www.youtube.com/watch?v=EVTtd-sMTcE",
-  "topic": "avaliação de imóveis valor de mercado",
+  "topic": "Objeto e finalidade",
   "module": 1,
   "links": [],
   "status": "pendente",
@@ -1972,7 +2628,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Objeto e finalidade",
+  "internalId": "yt-EVTtd-sMTcE",
+  "keywords": [
+   "Objeto",
+   "finalidade"
+  ]
  },
  {
   "id": "dPJt3lhqC7c",
@@ -1980,7 +2642,7 @@
   "channel": "CEAPASUL",
   "date": "2022-05-15",
   "url": "https://www.youtube.com/watch?v=dPJt3lhqC7c",
-  "topic": "NBR 14653 imóveis rurais parte 3",
+  "topic": "Procedimentos gerais",
   "module": 2,
   "links": [],
   "status": "pendente",
@@ -1989,7 +2651,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Procedimentos gerais",
+  "internalId": "yt-dPJt3lhqC7c",
+  "keywords": [
+   "Procedimentos",
+   "gerais"
+  ]
  },
  {
   "id": "EsOCKFAZkTY",
@@ -1997,7 +2665,7 @@
   "channel": "Lúcio Silva Corretor ",
   "date": "2026-09-09",
   "url": "https://www.youtube.com/watch?v=EsOCKFAZkTY",
-  "topic": "vistoria avaliação de imóveis laudo",
+  "topic": "Vistoria",
   "module": 3,
   "links": [],
   "status": "pendente",
@@ -2006,7 +2674,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Vistoria",
+  "internalId": "yt-EsOCKFAZkTY",
+  "keywords": [
+   "Vistoria"
+  ]
  },
  {
   "id": "JC_XAIz7Svo",
@@ -2014,7 +2687,7 @@
   "channel": "Universal Software",
   "date": "2026-03-18",
   "url": "https://www.youtube.com/watch?v=JC_XAIz7Svo",
-  "topic": "vistoria avaliação de imóveis laudo",
+  "topic": "Vistoria",
   "module": 3,
   "links": [],
   "status": "pendente",
@@ -2023,7 +2696,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Vistoria",
+  "internalId": "yt-JC_XAIz7Svo",
+  "keywords": [
+   "Vistoria"
+  ]
  },
  {
   "id": "td8fzjHC2SQ",
@@ -2031,7 +2709,7 @@
   "channel": "Prof Reginaldo Antunes - Laudo Master",
   "date": "2026-08-18",
   "url": "https://www.youtube.com/watch?v=td8fzjHC2SQ",
-  "topic": "vistoria avaliação de imóveis laudo",
+  "topic": "Vistoria",
   "module": 3,
   "links": [],
   "status": "pendente",
@@ -2040,13 +2718,18 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Vistoria",
+  "internalId": "yt-td8fzjHC2SQ",
+  "keywords": [
+   "Vistoria"
+  ]
  },
  {
   "id": "oo70NZMAuQw",
   "title": "✅ Domine INTERVALO de CONFIANÇA no EXCEL em 10 minutos!",
   "url": "https://www.youtube.com/watch?v=oo70NZMAuQw",
-  "topic": "intervalo de confiança estatística",
+  "topic": "Intervalos de confiança",
   "module": 5,
   "links": [],
   "status": "pendente",
@@ -2055,7 +2738,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Intervalos de confiança",
+  "internalId": "yt-oo70NZMAuQw",
+  "keywords": [
+   "Intervalos",
+   "confiança"
+  ]
  },
  {
   "id": "Ua352vMlhHs",
@@ -2063,7 +2752,7 @@
   "channel": "Centro de Ingeniería de la Calidad -  CICALIDAD",
   "date": "2023-06-13",
   "url": "https://www.youtube.com/watch?v=Ua352vMlhHs",
-  "topic": "R² ajustado regressão",
+  "topic": "R² e R² ajustado",
   "module": 6,
   "links": [],
   "status": "pendente",
@@ -2072,7 +2761,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "R² e R² ajustado",
+  "internalId": "yt-Ua352vMlhHs",
+  "keywords": [
+   "ajustado"
+  ]
  },
  {
   "id": "FJLGdC1kexs",
@@ -2080,7 +2774,7 @@
   "channel": "ESTATIVERSO",
   "date": "2024-03-23",
   "url": "https://www.youtube.com/watch?v=FJLGdC1kexs",
-  "topic": "R² ajustado regressão",
+  "topic": "Testes t e valor-p",
   "module": 6,
   "links": [],
   "status": "pendente",
@@ -2089,7 +2783,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Testes t e valor-p",
+  "internalId": "yt-FJLGdC1kexs",
+  "keywords": [
+   "Testes",
+   "valor-p"
+  ]
  },
  {
   "id": "1T6E7m5G7JY",
@@ -2097,8 +2797,8 @@
   "channel": "Analise",
   "date": "2026-06-17",
   "url": "https://www.youtube.com/watch?v=1T6E7m5G7JY",
-  "topic": "R² ajustado regressão",
-  "module": 6,
+  "topic": "Modelagem e SisDEA",
+  "module": 8,
   "links": [],
   "status": "pendente",
   "reviewed": null,
@@ -2106,7 +2806,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Modelagem e SisDEA",
+  "internalId": "yt-1T6E7m5G7JY",
+  "keywords": [
+   "Modelagem",
+   "SisDEA"
+  ]
  },
  {
   "id": "y6Vdm0WBRiU",
@@ -2114,7 +2820,7 @@
   "channel": "Edenir Pereira Filho",
   "date": "2018-08-13",
   "url": "https://www.youtube.com/watch?v=y6Vdm0WBRiU",
-  "topic": "teste F regressão ANOVA",
+  "topic": "ANOVA e teste F",
   "module": 6,
   "links": [],
   "status": "pendente",
@@ -2123,7 +2829,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "ANOVA e teste F",
+  "internalId": "yt-y6Vdm0WBRiU",
+  "keywords": [
+   "ANOVA",
+   "teste"
+  ]
  },
  {
   "id": "Ew__Y33wpGs",
@@ -2131,7 +2843,7 @@
   "channel": "Edenir Pereira Filho",
   "date": "2018-08-13",
   "url": "https://www.youtube.com/watch?v=Ew__Y33wpGs",
-  "topic": "teste F regressão ANOVA",
+  "topic": "ANOVA e teste F",
   "module": 6,
   "links": [],
   "status": "pendente",
@@ -2140,7 +2852,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "ANOVA e teste F",
+  "internalId": "yt-Ew__Y33wpGs",
+  "keywords": [
+   "ANOVA",
+   "teste"
+  ]
  },
  {
   "id": "qSEvSgyYoKo",
@@ -2148,7 +2866,7 @@
   "channel": "Paulo Filgueiras",
   "date": "2022-12-13",
   "url": "https://www.youtube.com/watch?v=qSEvSgyYoKo",
-  "topic": "teste F regressão ANOVA",
+  "topic": "ANOVA e teste F",
   "module": 6,
   "links": [],
   "status": "pendente",
@@ -2157,7 +2875,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "ANOVA e teste F",
+  "internalId": "yt-qSEvSgyYoKo",
+  "keywords": [
+   "ANOVA",
+   "teste"
+  ]
  },
  {
   "id": "dxqJnuPMT0A",
@@ -2165,7 +2889,7 @@
   "channel": "Paulo Filgueiras",
   "date": "2022-12-13",
   "url": "https://www.youtube.com/watch?v=dxqJnuPMT0A",
-  "topic": "teste F regressão ANOVA",
+  "topic": "ANOVA e teste F",
   "module": 6,
   "links": [],
   "status": "pendente",
@@ -2174,7 +2898,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "ANOVA e teste F",
+  "internalId": "yt-dxqJnuPMT0A",
+  "keywords": [
+   "ANOVA",
+   "teste"
+  ]
  },
  {
   "id": "UlDkQd8Zniw",
@@ -2182,8 +2912,8 @@
   "channel": "Flavio Barros",
   "date": "2026-06-16",
   "url": "https://www.youtube.com/watch?v=UlDkQd8Zniw",
-  "topic": "p-valor estatística",
-  "module": 6,
+  "topic": "Testes de hipóteses",
+  "module": 5,
   "links": [],
   "status": "pendente",
   "reviewed": null,
@@ -2191,7 +2921,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Testes de hipóteses",
+  "internalId": "yt-UlDkQd8Zniw",
+  "keywords": [
+   "Testes",
+   "hipóteses"
+  ]
  },
  {
   "id": "IwKcoqSpPts",
@@ -2199,8 +2935,8 @@
   "channel": "Prof. Fernanda Maciel",
   "date": "2020-11-20",
   "url": "https://www.youtube.com/watch?v=IwKcoqSpPts",
-  "topic": "p-valor estatística",
-  "module": 6,
+  "topic": "Testes de hipóteses",
+  "module": 5,
   "links": [],
   "status": "pendente",
   "reviewed": null,
@@ -2208,7 +2944,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Testes de hipóteses",
+  "internalId": "yt-IwKcoqSpPts",
+  "keywords": [
+   "Testes",
+   "hipóteses"
+  ]
  },
  {
   "id": "Jk-PhSIAsiY",
@@ -2216,8 +2958,8 @@
   "channel": "Consultoria Estatística Acadêmica - Alex Santos",
   "date": "2022-07-13",
   "url": "https://www.youtube.com/watch?v=Jk-PhSIAsiY",
-  "topic": "p-valor estatística",
-  "module": 6,
+  "topic": "Testes de hipóteses",
+  "module": 5,
   "links": [],
   "status": "pendente",
   "reviewed": null,
@@ -2225,7 +2967,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Testes de hipóteses",
+  "internalId": "yt-Jk-PhSIAsiY",
+  "keywords": [
+   "Testes",
+   "hipóteses"
+  ]
  },
  {
   "id": "nkGe6oyl0Mw",
@@ -2233,7 +2981,7 @@
   "channel": "Antonio Neto",
   "date": "2015-10-03",
   "url": "https://www.youtube.com/watch?v=nkGe6oyl0Mw",
-  "topic": "SisDEA modelos Pelli",
+  "topic": "Modelagem e SisDEA",
   "module": 8,
   "links": [],
   "status": "pendente",
@@ -2242,7 +2990,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Modelagem e SisDEA",
+  "internalId": "yt-nkGe6oyl0Mw",
+  "keywords": [
+   "Modelagem",
+   "SisDEA"
+  ]
  },
  {
   "id": "QQkUiQtPFx0",
@@ -2250,7 +3004,7 @@
   "channel": "PelliSistemas Engenharia",
   "date": "2023-03-16",
   "url": "https://www.youtube.com/watch?v=QQkUiQtPFx0",
-  "topic": "SisDEA modelos Pelli",
+  "topic": "Modelagem e SisDEA",
   "module": 8,
   "links": [],
   "status": "pendente",
@@ -2259,7 +3013,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Modelagem e SisDEA",
+  "internalId": "yt-QQkUiQtPFx0",
+  "keywords": [
+   "Modelagem",
+   "SisDEA"
+  ]
  },
  {
   "id": "KvBuqKvl2Kw",
@@ -2267,7 +3027,7 @@
   "channel": "Smart Machines",
   "date": "2021-05-07",
   "url": "https://www.youtube.com/watch?v=KvBuqKvl2Kw",
-  "topic": "regressão elasticidade transformação log",
+  "topic": "Transformações e extrapolação",
   "module": 8,
   "links": [],
   "status": "pendente",
@@ -2276,7 +3036,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Transformações e extrapolação",
+  "internalId": "yt-KvBuqKvl2Kw",
+  "keywords": [
+   "Transformações",
+   "extrapolação"
+  ]
  },
  {
   "id": "Pj-3k2ursfY",
@@ -2284,7 +3050,7 @@
   "channel": "Programação Simples",
   "date": "2020-02-05",
   "url": "https://www.youtube.com/watch?v=Pj-3k2ursfY",
-  "topic": "heterocedasticidade econometria",
+  "topic": "Resíduos e variância",
   "module": 9,
   "links": [],
   "status": "pendente",
@@ -2293,7 +3059,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Resíduos e variância",
+  "internalId": "yt-Pj-3k2ursfY",
+  "keywords": [
+   "Resíduos",
+   "variância"
+  ]
  },
  {
   "id": "v1RdycfK_TU",
@@ -2301,7 +3073,7 @@
   "channel": "Samuel Campos",
   "date": "2021-09-07",
   "url": "https://www.youtube.com/watch?v=v1RdycfK_TU",
-  "topic": "heterocedasticidade econometria",
+  "topic": "Resíduos e variância",
   "module": 9,
   "links": [],
   "status": "pendente",
@@ -2310,7 +3082,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Resíduos e variância",
+  "internalId": "yt-v1RdycfK_TU",
+  "keywords": [
+   "Resíduos",
+   "variância"
+  ]
  },
  {
   "id": "Hv9TlslegyQ",
@@ -2318,7 +3096,7 @@
   "channel": "economiaetv",
   "date": "2020-09-25",
   "url": "https://www.youtube.com/watch?v=Hv9TlslegyQ",
-  "topic": "multicolinearidade regressão",
+  "topic": "Multicolinearidade",
   "module": 9,
   "links": [],
   "status": "pendente",
@@ -2327,7 +3105,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Multicolinearidade",
+  "internalId": "yt-Hv9TlslegyQ",
+  "keywords": [
+   "Multicolinearidade"
+  ]
  },
  {
   "id": "UOHxeacprBo",
@@ -2335,7 +3118,7 @@
   "channel": "economiaetv",
   "date": "2011-11-16",
   "url": "https://www.youtube.com/watch?v=UOHxeacprBo",
-  "topic": "multicolinearidade regressão",
+  "topic": "Multicolinearidade",
   "module": 9,
   "links": [],
   "status": "pendente",
@@ -2344,7 +3127,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Multicolinearidade",
+  "internalId": "yt-UOHxeacprBo",
+  "keywords": [
+   "Multicolinearidade"
+  ]
  },
  {
   "id": "QdOzl0j-ziA",
@@ -2352,7 +3140,7 @@
   "channel": "Rafael Jantsch",
   "date": "2017-06-14",
   "url": "https://www.youtube.com/watch?v=QdOzl0j-ziA",
-  "topic": "tratamento por fatores imóveis",
+  "topic": "Comparativo e fatores",
   "module": 10,
   "links": [],
   "status": "rejeitado",
@@ -2364,7 +3152,13 @@
    "Erro técnico relevante"
   ],
   "evidence": "10:30–11:04. Não retirar dados só para reduzir CV a um patamar genérico. Conferir a origem dos ajustes de oferta.",
-  "duration": 1283
+  "duration": 1283,
+  "group": "Comparativo e fatores",
+  "internalId": "yt-QdOzl0j-ziA",
+  "keywords": [
+   "Comparativo",
+   "fatores"
+  ]
  },
  {
   "id": "wcsv7H4JFj8",
@@ -2372,7 +3166,7 @@
   "channel": "Lucas Winter - Data Science Brasil",
   "date": "2020-08-13",
   "url": "https://www.youtube.com/watch?v=wcsv7H4JFj8",
-  "topic": "tratamento por fatores imóveis",
+  "topic": "Comparativo e fatores",
   "module": 10,
   "links": [],
   "status": "pendente",
@@ -2381,7 +3175,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Comparativo e fatores",
+  "internalId": "yt-wcsv7H4JFj8",
+  "keywords": [
+   "Comparativo",
+   "fatores"
+  ]
  },
  {
   "id": "fu-RfgOFM9I",
@@ -2389,8 +3189,8 @@
   "channel": "TV CRECI",
   "date": "2026-02-27",
   "url": "https://www.youtube.com/watch?v=fu-RfgOFM9I",
-  "topic": "tratamento por fatores imóveis",
-  "module": 10,
+  "topic": "Pesquisa e diagnóstico",
+  "module": 4,
   "links": [],
   "status": "pendente",
   "reviewed": null,
@@ -2398,7 +3198,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Pesquisa e diagnóstico",
+  "internalId": "yt-fu-RfgOFM9I",
+  "keywords": [
+   "Pesquisa",
+   "diagnóstico"
+  ]
  },
  {
   "id": "lGASbFqyLGc",
@@ -2406,211 +3212,7 @@
   "channel": "TV CRECI",
   "date": "2026-02-27",
   "url": "https://www.youtube.com/watch?v=lGASbFqyLGc",
-  "topic": "tratamento por fatores imóveis",
-  "module": 10,
-  "links": [],
-  "status": "pendente",
-  "reviewed": null,
-  "checked": null,
-  "chapters": [],
-  "scores": [],
-  "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
- },
- {
-  "id": "sTHxoY59bSQ",
-  "title": "[ INBECLIVE ] O LAUDO DE AVALIAÇÃO IRRECUSÁVEL: Como atender às exigências da CEF, BB e BNDES",
-  "channel": "INBEC Brasil",
-  "date": "2026-02-10",
-  "url": "https://www.youtube.com/watch?v=sTHxoY59bSQ",
-  "topic": "tratamento por fatores imóveis",
-  "module": 10,
-  "links": [],
-  "status": "pendente",
-  "reviewed": null,
-  "checked": null,
-  "chapters": [],
-  "scores": [],
-  "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
- },
- {
-  "id": "lqbHwFqCNBY",
-  "title": "COMO USAR O CUB (CUSTO UNITÁRIO BÁSICO)",
-  "channel": "Cleidson Café",
-  "date": "2024-10-26",
-  "url": "https://www.youtube.com/watch?v=lqbHwFqCNBY",
-  "topic": "CUB custo unitário básico construção civil Sinduscon",
-  "module": 11,
-  "links": [],
-  "status": "pendente",
-  "reviewed": null,
-  "checked": null,
-  "chapters": [],
-  "scores": [],
-  "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
- },
- {
-  "id": "XAgf7zncSmw",
-  "title": "Orçamento de Obras: 3 Técnicas para Nunca Mais Errar",
-  "channel": "Engenheiro de Custos | Gustavo Martins",
-  "date": "2021-03-04",
-  "url": "https://www.youtube.com/watch?v=XAgf7zncSmw",
-  "topic": "área equivalente NBR 12721",
-  "module": 11,
-  "links": [],
-  "status": "pendente",
-  "reviewed": null,
-  "checked": null,
-  "chapters": [],
-  "scores": [],
-  "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
- },
- {
-  "id": "gVG9ScEou0M",
-  "title": "Como Baixar e Usar a SINAPI 💰📊 Passo a Passo Atualizado | Orçamento de Obras",
-  "channel": "Manual da Engenharia",
-  "date": "2024-05-12",
-  "url": "https://www.youtube.com/watch?v=gVG9ScEou0M",
-  "topic": "SINAPI CAIXA custos",
-  "module": 11,
-  "links": [],
-  "status": "pendente",
-  "reviewed": null,
-  "checked": null,
-  "chapters": [],
-  "scores": [],
-  "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
- },
- {
-  "id": "uahZHS8Tgyk",
-  "title": "O MANUAL mais COMPLETO sobre o NOVO SINAPI aqui no YouTube!",
-  "channel": "Como Orçar?",
-  "date": "2025-04-02",
-  "url": "https://www.youtube.com/watch?v=uahZHS8Tgyk",
-  "topic": "SINAPI CAIXA custos",
-  "module": 11,
-  "links": [],
-  "status": "pendente",
-  "reviewed": null,
-  "checked": null,
-  "chapters": [],
-  "scores": [],
-  "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
- },
- {
-  "id": "wBDRxvDrX2s",
-  "title": "SINAPI: ORÇAMENTO DE OBRAS PARA FRE DA CAIXA",
-  "channel": "Target Engenharia | Estratégia para Incorporadores",
-  "date": "2023-10-22",
-  "url": "https://www.youtube.com/watch?v=wBDRxvDrX2s",
-  "topic": "SINAPI CAIXA custos",
-  "module": 11,
-  "links": [],
-  "status": "pendente",
-  "reviewed": null,
-  "checked": null,
-  "chapters": [],
-  "scores": [],
-  "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
- },
- {
-  "id": "24X0nDR0Xe0",
-  "title": "Como Baixar a Tabela SINAPI e Catalogo de Composições, Custos da Construção Civil",
-  "channel": "Eng. Ronivaldo Lagassi",
-  "date": "2016-07-04",
-  "url": "https://www.youtube.com/watch?v=24X0nDR0Xe0",
-  "topic": "SINAPI CAIXA custos",
-  "module": 11,
-  "links": [],
-  "status": "pendente",
-  "reviewed": null,
-  "checked": null,
-  "chapters": [],
-  "scores": [],
-  "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
- },
- {
-  "id": "ZxWsngYSRww",
-  "title": "Descobrindo quem são Ross e Heidecke!",
-  "channel": "Canal Silmara Gottardi",
-  "date": "2025-02-11",
-  "url": "https://www.youtube.com/watch?v=ZxWsngYSRww",
-  "topic": "depreciação Ross Heidecke",
-  "module": 11,
-  "links": [],
-  "status": "pendente",
-  "reviewed": null,
-  "checked": null,
-  "chapters": [],
-  "scores": [],
-  "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
- },
- {
-  "id": "0M_u8fnG3Jc",
-  "title": "Curva ABC em Obras Públicas: Guia Prático",
-  "channel": "Alma de Estagiario",
-  "date": "2026-07-29",
-  "url": "https://www.youtube.com/watch?v=0M_u8fnG3Jc",
-  "topic": "curva ABC obras",
-  "module": 11,
-  "links": [],
-  "status": "pendente",
-  "reviewed": null,
-  "checked": null,
-  "chapters": [],
-  "scores": [],
-  "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
- },
- {
-  "id": "RKNhRwY10y4",
-  "title": "Gestão de Obras em Curva ABC na Prática",
-  "channel": "Engenheiro de Custos | Gustavo Martins",
-  "date": "2023-01-19",
-  "url": "https://www.youtube.com/watch?v=RKNhRwY10y4",
-  "topic": "curva ABC obras",
-  "module": 11,
-  "links": [],
-  "status": "pendente",
-  "reviewed": null,
-  "checked": null,
-  "chapters": [],
-  "scores": [],
-  "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
- },
- {
-  "id": "E0e6FAzyXQs",
-  "title": "Como determinar sua Curva ABC para reduzir custos de obras",
-  "channel": "Instituto Bramante de Educação",
-  "date": "2024-04-25",
-  "url": "https://www.youtube.com/watch?v=E0e6FAzyXQs",
-  "topic": "curva ABC obras",
-  "module": 11,
-  "links": [],
-  "status": "pendente",
-  "reviewed": null,
-  "checked": null,
-  "chapters": [],
-  "scores": [],
-  "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
- },
- {
-  "id": "kgnV8aiE6mc",
-  "title": "AVALIAÇÃO de IMÓVEIS - Método da Renda",
-  "channel": "Vida de Corretor",
-  "date": "2025-01-03",
-  "url": "https://www.youtube.com/watch?v=kgnV8aiE6mc",
-  "topic": "método da renda avaliação imóveis",
+  "topic": "Renda",
   "module": 12,
   "links": [],
   "status": "pendente",
@@ -2619,15 +3221,20 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Renda",
+  "internalId": "yt-lGASbFqyLGc",
+  "keywords": [
+   "Renda"
+  ]
  },
  {
-  "id": "zELscXH0hYQ",
-  "title": "LAUDO de Avaliação Imobiliária COMPLETO | Engenheiro Perito Avaliador",
-  "channel": "Engenheiro Civil Alessandro",
-  "date": "2023-04-12",
-  "url": "https://www.youtube.com/watch?v=zELscXH0hYQ",
-  "topic": "laudo de avaliação imóveis engenharia",
+  "id": "sTHxoY59bSQ",
+  "title": "[ INBECLIVE ] O LAUDO DE AVALIAÇÃO IRRECUSÁVEL: Como atender às exigências da CEF, BB e BNDES",
+  "channel": "INBEC Brasil",
+  "date": "2026-02-10",
+  "url": "https://www.youtube.com/watch?v=sTHxoY59bSQ",
+  "topic": "Relatório e laudo",
   "module": 13,
   "links": [],
   "status": "pendente",
@@ -2636,7 +3243,278 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Relatório e laudo",
+  "internalId": "yt-sTHxoY59bSQ",
+  "keywords": [
+   "Relatório",
+   "laudo"
+  ]
+ },
+ {
+  "id": "lqbHwFqCNBY",
+  "title": "COMO USAR O CUB (CUSTO UNITÁRIO BÁSICO)",
+  "channel": "Cleidson Café",
+  "date": "2024-10-26",
+  "url": "https://www.youtube.com/watch?v=lqbHwFqCNBY",
+  "topic": "CUB e orçamentos",
+  "module": 11,
+  "links": [],
+  "status": "pendente",
+  "reviewed": null,
+  "checked": null,
+  "chapters": [],
+  "scores": [],
+  "flags": [],
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "CUB e orçamentos",
+  "internalId": "yt-lqbHwFqCNBY",
+  "keywords": [
+   "orçamentos"
+  ]
+ },
+ {
+  "id": "XAgf7zncSmw",
+  "title": "Orçamento de Obras: 3 Técnicas para Nunca Mais Errar",
+  "channel": "Engenheiro de Custos | Gustavo Martins",
+  "date": "2021-03-04",
+  "url": "https://www.youtube.com/watch?v=XAgf7zncSmw",
+  "topic": "CUB e orçamentos",
+  "module": 11,
+  "links": [],
+  "status": "pendente",
+  "reviewed": null,
+  "checked": null,
+  "chapters": [],
+  "scores": [],
+  "flags": [],
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "CUB e orçamentos",
+  "internalId": "yt-XAgf7zncSmw",
+  "keywords": [
+   "orçamentos"
+  ]
+ },
+ {
+  "id": "gVG9ScEou0M",
+  "title": "Como Baixar e Usar a SINAPI 💰📊 Passo a Passo Atualizado | Orçamento de Obras",
+  "channel": "Manual da Engenharia",
+  "date": "2024-05-12",
+  "url": "https://www.youtube.com/watch?v=gVG9ScEou0M",
+  "topic": "SINAPI",
+  "module": 11,
+  "links": [],
+  "status": "pendente",
+  "reviewed": null,
+  "checked": null,
+  "chapters": [],
+  "scores": [],
+  "flags": [],
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "SINAPI",
+  "internalId": "yt-gVG9ScEou0M",
+  "keywords": [
+   "SINAPI"
+  ]
+ },
+ {
+  "id": "uahZHS8Tgyk",
+  "title": "O MANUAL mais COMPLETO sobre o NOVO SINAPI aqui no YouTube!",
+  "channel": "Como Orçar?",
+  "date": "2025-04-02",
+  "url": "https://www.youtube.com/watch?v=uahZHS8Tgyk",
+  "topic": "SINAPI",
+  "module": 11,
+  "links": [],
+  "status": "pendente",
+  "reviewed": null,
+  "checked": null,
+  "chapters": [],
+  "scores": [],
+  "flags": [],
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "SINAPI",
+  "internalId": "yt-uahZHS8Tgyk",
+  "keywords": [
+   "SINAPI"
+  ]
+ },
+ {
+  "id": "wBDRxvDrX2s",
+  "title": "SINAPI: ORÇAMENTO DE OBRAS PARA FRE DA CAIXA",
+  "channel": "Target Engenharia | Estratégia para Incorporadores",
+  "date": "2023-10-22",
+  "url": "https://www.youtube.com/watch?v=wBDRxvDrX2s",
+  "topic": "SINAPI",
+  "module": 11,
+  "links": [],
+  "status": "pendente",
+  "reviewed": null,
+  "checked": null,
+  "chapters": [],
+  "scores": [],
+  "flags": [],
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "SINAPI",
+  "internalId": "yt-wBDRxvDrX2s",
+  "keywords": [
+   "SINAPI"
+  ]
+ },
+ {
+  "id": "24X0nDR0Xe0",
+  "title": "Como Baixar a Tabela SINAPI e Catalogo de Composições, Custos da Construção Civil",
+  "channel": "Eng. Ronivaldo Lagassi",
+  "date": "2016-07-04",
+  "url": "https://www.youtube.com/watch?v=24X0nDR0Xe0",
+  "topic": "SINAPI",
+  "module": 11,
+  "links": [],
+  "status": "pendente",
+  "reviewed": null,
+  "checked": null,
+  "chapters": [],
+  "scores": [],
+  "flags": [],
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "SINAPI",
+  "internalId": "yt-24X0nDR0Xe0",
+  "keywords": [
+   "SINAPI"
+  ]
+ },
+ {
+  "id": "ZxWsngYSRww",
+  "title": "Descobrindo quem são Ross e Heidecke!",
+  "channel": "Canal Silmara Gottardi",
+  "date": "2025-02-11",
+  "url": "https://www.youtube.com/watch?v=ZxWsngYSRww",
+  "topic": "Depreciação",
+  "module": 11,
+  "links": [],
+  "status": "pendente",
+  "reviewed": null,
+  "checked": null,
+  "chapters": [],
+  "scores": [],
+  "flags": [],
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Depreciação",
+  "internalId": "yt-ZxWsngYSRww",
+  "keywords": [
+   "Depreciação"
+  ]
+ },
+ {
+  "id": "0M_u8fnG3Jc",
+  "title": "Curva ABC em Obras Públicas: Guia Prático",
+  "channel": "Alma de Estagiario",
+  "date": "2026-07-29",
+  "url": "https://www.youtube.com/watch?v=0M_u8fnG3Jc",
+  "topic": "Curva ABC",
+  "module": 11,
+  "links": [],
+  "status": "pendente",
+  "reviewed": null,
+  "checked": null,
+  "chapters": [],
+  "scores": [],
+  "flags": [],
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Curva ABC",
+  "internalId": "yt-0M_u8fnG3Jc",
+  "keywords": [
+   "Curva"
+  ]
+ },
+ {
+  "id": "RKNhRwY10y4",
+  "title": "Gestão de Obras em Curva ABC na Prática",
+  "channel": "Engenheiro de Custos | Gustavo Martins",
+  "date": "2023-01-19",
+  "url": "https://www.youtube.com/watch?v=RKNhRwY10y4",
+  "topic": "Curva ABC",
+  "module": 11,
+  "links": [],
+  "status": "pendente",
+  "reviewed": null,
+  "checked": null,
+  "chapters": [],
+  "scores": [],
+  "flags": [],
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Curva ABC",
+  "internalId": "yt-RKNhRwY10y4",
+  "keywords": [
+   "Curva"
+  ]
+ },
+ {
+  "id": "E0e6FAzyXQs",
+  "title": "Como determinar sua Curva ABC para reduzir custos de obras",
+  "channel": "Instituto Bramante de Educação",
+  "date": "2024-04-25",
+  "url": "https://www.youtube.com/watch?v=E0e6FAzyXQs",
+  "topic": "Curva ABC",
+  "module": 11,
+  "links": [],
+  "status": "pendente",
+  "reviewed": null,
+  "checked": null,
+  "chapters": [],
+  "scores": [],
+  "flags": [],
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Curva ABC",
+  "internalId": "yt-E0e6FAzyXQs",
+  "keywords": [
+   "Curva"
+  ]
+ },
+ {
+  "id": "kgnV8aiE6mc",
+  "title": "AVALIAÇÃO de IMÓVEIS - Método da Renda",
+  "channel": "Vida de Corretor",
+  "date": "2025-01-03",
+  "url": "https://www.youtube.com/watch?v=kgnV8aiE6mc",
+  "topic": "Renda",
+  "module": 12,
+  "links": [],
+  "status": "pendente",
+  "reviewed": null,
+  "checked": null,
+  "chapters": [],
+  "scores": [],
+  "flags": [],
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Renda",
+  "internalId": "yt-kgnV8aiE6mc",
+  "keywords": [
+   "Renda"
+  ]
+ },
+ {
+  "id": "zELscXH0hYQ",
+  "title": "LAUDO de Avaliação Imobiliária COMPLETO | Engenheiro Perito Avaliador",
+  "channel": "Engenheiro Civil Alessandro",
+  "date": "2023-04-12",
+  "url": "https://www.youtube.com/watch?v=zELscXH0hYQ",
+  "topic": "Relatório e laudo",
+  "module": 13,
+  "links": [],
+  "status": "pendente",
+  "reviewed": null,
+  "checked": null,
+  "chapters": [],
+  "scores": [],
+  "flags": [],
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Relatório e laudo",
+  "internalId": "yt-zELscXH0hYQ",
+  "keywords": [
+   "Relatório",
+   "laudo"
+  ]
  },
  {
   "id": "eB10F7-myYI",
@@ -2644,7 +3522,7 @@
   "channel": "Rodrigo Ciabatari",
   "date": "2020-04-06",
   "url": "https://www.youtube.com/watch?v=eB10F7-myYI",
-  "topic": "perícia judicial defesa laudo imobiliário",
+  "topic": "Defesa e revisão",
   "module": 14,
   "links": [],
   "status": "pendente",
@@ -2653,13 +3531,19 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Defesa e revisão",
+  "internalId": "yt-eB10F7-myYI",
+  "keywords": [
+   "Defesa",
+   "revisão"
+  ]
  },
  {
   "id": "W09MYRsEhuo",
   "title": "👉 Como Funciona a Perícia Judicial e Como se Tornar um Perito",
   "url": "https://www.youtube.com/watch?v=W09MYRsEhuo",
-  "topic": "perícia judicial defesa laudo imobiliário",
+  "topic": "Defesa e revisão",
   "module": 14,
   "links": [],
   "status": "pendente",
@@ -2668,7 +3552,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Defesa e revisão",
+  "internalId": "yt-W09MYRsEhuo",
+  "keywords": [
+   "Defesa",
+   "revisão"
+  ]
  },
  {
   "id": "cmNe73fi-UQ",
@@ -2676,7 +3566,7 @@
   "channel": "Engenheira Civil Camila Soares - Perícia Judicial ",
   "date": "2026-09-27",
   "url": "https://www.youtube.com/watch?v=cmNe73fi-UQ",
-  "topic": "perícia judicial defesa laudo imobiliário",
+  "topic": "Defesa e revisão",
   "module": 14,
   "links": [],
   "status": "pendente",
@@ -2685,7 +3575,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Defesa e revisão",
+  "internalId": "yt-cmNe73fi-UQ",
+  "keywords": [
+   "Defesa",
+   "revisão"
+  ]
  },
  {
   "id": "jd_P-f2QSMY",
@@ -2693,7 +3589,7 @@
   "channel": "Engenheira Civil Camila Soares - Perícia Judicial ",
   "date": "2022-06-02",
   "url": "https://www.youtube.com/watch?v=jd_P-f2QSMY",
-  "topic": "perícia judicial defesa laudo imobiliário",
+  "topic": "Defesa e revisão",
   "module": 14,
   "links": [],
   "status": "pendente",
@@ -2702,7 +3598,13 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Defesa e revisão",
+  "internalId": "yt-jd_P-f2QSMY",
+  "keywords": [
+   "Defesa",
+   "revisão"
+  ]
  },
  {
   "id": "aa6vM5hv7TM",
@@ -2710,8 +3612,8 @@
   "channel": "Prof Reginaldo Antunes - Laudo Master",
   "date": "2018-05-22",
   "url": "https://www.youtube.com/watch?v=aa6vM5hv7TM",
-  "topic": "avaliação de imóveis caso prático laudo completo",
-  "module": 14,
+  "topic": "Vistoria",
+  "module": 3,
   "links": [],
   "status": "pendente",
   "reviewed": null,
@@ -2719,7 +3621,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Vistoria",
+  "internalId": "yt-aa6vM5hv7TM",
+  "keywords": [
+   "Vistoria"
+  ]
  },
  {
   "id": "bm5fXrGqkZU",
@@ -2727,7 +3634,7 @@
   "channel": "Eduardo Mendes",
   "date": "2023-08-13",
   "url": "https://www.youtube.com/watch?v=bm5fXrGqkZU",
-  "topic": "avaliação de imóveis caso prático laudo completo",
+  "topic": "Defesa e revisão",
   "module": 14,
   "links": [],
   "status": "pendente",
@@ -2736,6 +3643,12 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar."
+  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "group": "Defesa e revisão",
+  "internalId": "yt-bm5fXrGqkZU",
+  "keywords": [
+   "Defesa",
+   "revisão"
+  ]
  }
 ]
