@@ -64,7 +64,7 @@ Armazenamento: `obramatch.casos.integrais.v1`.
 Situação encontrada em 17/12/2026 (`pncp.json`, branch `pncp-dados`): 42 contratações, 14 com lista de serviços e 28 só com a contagem de códigos (1.605 de 2.373 pares contratação×código); 1.208 códigos distintos.
 `scripts/auditar_pncp.py`: confere lista × contagem, soma por UF e por mês contra o agregado e a viabilidade do que falta. Resultado nos dados reais: coerente, sem inconsistência.
 `scripts/pncp_indicadores.py --vincular-antigas N` (agora na coleta diária, N=40): relê no PNCP os anexos da contratação antiga e só grava a lista se reproduz a contagem guardada; senão registra `divergente` em `auditoria_vinculos` e não grava. Não altera as contagens agregadas. Contratação já auditada não é relida.
-Ensaio real numa cópia: 28 de 28 vinculadas, 0 divergentes, 77 requisições, dados coerentes depois. A coleta diária publica o resultado no branch `pncp-dados`; o passo de auditoria do workflow impede a publicação se algo não fechar.
+Ensaio real numa cópia: 28 de 28 vinculadas, 0 divergentes, 77 requisições, dados coerentes depois. Primeira coleta real do workflow (17/12/2026): 27 vinculadas e 1 sem leitura (achou 0 de 11; no ensaio local a mesma foi lida, então a falha foi transitória); painel público passou a 41 de 42 com lista, dados coerentes. A coleta diária publica o resultado no branch `pncp-dados`; o passo de auditoria do workflow impede a publicação se algo não fechar.
 Limites: a lista recuperada vem dos anexos hoje disponíveis no PNCP (se o edital mudou, aparece como divergente); amostra continua parcial; planilhas escaneadas não são lidas; nada aqui valida preço, só uso de código.
 `itens_da_compra` foi extraída de `coletar` sem mudar o comportamento (testes antigos passam).
 

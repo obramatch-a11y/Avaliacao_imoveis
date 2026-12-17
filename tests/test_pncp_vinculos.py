@@ -58,12 +58,13 @@ def test_vincula_so_quando_reproduz_a_contagem_e_nao_mexe_nos_agregados(monkeypa
     assert b["compras"][CID(1)]["servicos"] == ["87878", "88489"]
     assert "servicos" not in b["compras"][CID(2)]  # achou 2, esperava 1
     assert b["auditoria_vinculos"][CID(2)]["situacao"] == "divergente" and b["auditoria_vinculos"][CID(2)]["achado"] == 2
+    assert b["auditoria_vinculos"][CID(2)]["tentativas"] == 1
     assert (r["vinculadas"], r["divergentes"]) == (1, 1)
     assert b["codigos"] == antes
     assert auditar(b)["coerente"]
 
 
-def test_nao_reler_o_ja_auditado_e_respeita_maximo(monkeypatch):
+def test_nao_reler_vinculada_e_respeita_maximo(monkeypatch):
     b = base_antiga()
     chamadas = usa(monkeypatch, {CID(1): item(CID(1), "87878", "88489"), CID(2): item(CID(2), "87878")})
     pi.vincular_antigas(b, None, {}, 1)
@@ -72,6 +73,21 @@ def test_nao_reler_o_ja_auditado_e_respeita_maximo(monkeypatch):
     assert chamadas == [CID(1), CID(2)]
     pi.vincular_antigas(b, None, {}, 10)
     assert len(chamadas) == 2
+
+
+def test_leitura_vazia_e_repetida_ate_tres_vezes_e_depois_recupera(monkeypatch):
+    b = base_antiga()
+    tabela = {CID(1): item(CID(1), "87878", "88489"), CID(2): []}  # falha transitória no segundo
+    chamadas = usa(monkeypatch, tabela)
+    r = pi.vincular_antigas(b, None, {}, 10)
+    assert r["sem_leitura"] == 1 and b["auditoria_vinculos"][CID(2)]["situacao"] == "sem_leitura"
+    tabela[CID(2)] = item(CID(2), "87878")  # PNCP volta
+    pi.vincular_antigas(b, None, {}, 10)
+    assert b["compras"][CID(2)]["servicos"] == ["87878"] and chamadas.count(CID(2)) == 2
+    b2 = base_antiga(); tab2 = {CID(1): [], CID(2): []}; ch2 = usa(monkeypatch, tab2)
+    for _ in range(5):
+        pi.vincular_antigas(b2, None, {}, 10)
+    assert ch2.count(CID(1)) == 3 and b2["auditoria_vinculos"][CID(1)]["tentativas"] == 3
 
 
 def test_limite_de_requisicoes_interrompe_sem_gravar(monkeypatch):
