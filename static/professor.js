@@ -788,17 +788,17 @@
       };
       if(last){
         const title=document.createElement("strong");
-        title.textContent=(last.pass?"Aula aprovada":"Tente novamente")+" · "+last.grade+"/10";
+        title.textContent=(last.pass?"Você foi aprovado nesta etapa.":"Vamos reforçar os assuntos que precisam de mais atenção.")+" · "+last.grade+"/10";
         const points=document.createElement("p");
         points.textContent="Cálculo "+(last.a?7:0)+"/7 · Interpretação "+(last.b?3:0)+"/3 · "+route.passed+"/32 aulas aprovadas";
         const explanation=document.createElement("details");
         explanation.innerHTML="<summary>Ver correção da última tentativa</summary>";
         explanation.append(resultBox.textContent);
-        explanation.open=!last.pass;
+        explanation.open=true;
         const onward=document.createElement("button");
         onward.type="button";onward.className="onward";
         onward.textContent=!last.pass?"Tentar novamente →":nextLesson?
-          (later?"Próxima aula · ":"Retomar pendência · ")+lessons[nextLesson]+" →":"Trilha concluída · Ver progresso";
+          (later?"Continuar para a próxima aula · ":"Retomar pendência · ")+lessons[nextLesson]+" →":"Trilha concluída · Ver progresso";
         onward.onclick=proceed;
         resultBox.replaceChildren(title,points,onward);
         if(last.pass && current.endsWith("b") && latest.get(current.slice(0,3))?.pass){
@@ -818,6 +818,7 @@
       evaluate.type="button";evaluate.textContent=last?"Ver minha nota":"Ir à avaliação";
       evaluate.onclick=()=>resultBox.scrollIntoView({block:"center"});
       q("article").append(evaluate);
+      window.OMVideos?.mount(q("article"),current);
       const timer = document.createElement("details");
       timer.innerHTML = '<summary>Tempo de estudo desta aula</summary><p>Inicie um bloco de estudo. Só os períodos com esta página visível e em foco entram na contagem. Salve antes de trocar de aula ou sair. A medição é pessoal e não certifica carga horária.</p><button type="button">Iniciar bloco</button> <output></output>';
       q(".switch").closest("label").after(timer);
@@ -917,6 +918,40 @@
       }
       q(".switch").onchange = (ev) =>
         update(() => (state.current = ev.target.value), draw);
+      const checklist=document.createElement("p");
+      checklist.setAttribute("role","status");
+      exam.prepend(checklist);
+      function showPending(){
+        const missing=["result","choice","reason"].flatMap((k,i)=>exam.elements[k].value.trim()?[]:[["cálculo","interpretação","justificativa"][i]]);
+        checklist.textContent="1 questão · "+(3-missing.length)+"/3 campos · nota > 7. "+(missing.length?"Falta preencher "+missing.join(", "):"Agora clique em Corrigir e ver minha nota.")+" A justificativa fica registrada para revisão humana.";
+      }
+      // Local only. Bind drafts to this encrypted notebook and task variant.
+      const draftKey=id+".draft."+current;
+      const draftNotice=document.createElement("small");
+      exam.append(draftNotice);
+      let revision=0;
+      try {
+        const stored=localStorage.getItem(draftKey);
+        if(stored){
+          const draft=await unseal(key,stored);
+          if(draft.variant===variant && draft.current===current){
+            for(const k of ["result","choice","reason"])exam.elements[k].value=draft[k]??"";
+            draftNotice.textContent="Rascunho local recuperado.";
+          }
+        }
+      }catch{draftNotice.textContent="Rascunho indisponível. Confira os campos."}
+      exam.addEventListener("input",async()=>{
+        showPending();
+        const seq=++revision;
+        draftNotice.textContent="Salvando rascunho…";
+        try{
+          const payload=await seal(key,salt,{current,variant,...Object.fromEntries(new FormData(exam))});
+          if(seq!==revision||!exam.isConnected)return;
+          localStorage.setItem(draftKey,payload);
+          draftNotice.textContent="Rascunho cifrado neste navegador.";
+        }catch{draftNotice.textContent="Não foi possível salvar o rascunho."}
+      });
+      showPending();
       q(".exam").onsubmit = (ev) => {
         ev.preventDefault();
         const x = Object.fromEntries(new FormData(ev.target));
@@ -934,6 +969,9 @@
             });
           },
           async () => {
+            window.OMVideos?.outcome(current,state.history.at(-1).pass);
+            revision++;
+            try{localStorage.removeItem(draftKey)}catch{}
             await draw();
             q(".correction").focus({preventScroll:true});
             q(".correction").scrollIntoView({block:"center"});
@@ -1027,6 +1065,7 @@
           return;
         if (record !== localStorage.getItem(id))
           return alert("O caderno mudou em outra aba. Abra-o novamente.");
+        for(const lessonId of Object.keys(lessons))localStorage.removeItem(id+".draft."+lessonId);
         localStorage.removeItem(id);
         if (cloud) localStorage.removeItem(id+".base");
         lock();

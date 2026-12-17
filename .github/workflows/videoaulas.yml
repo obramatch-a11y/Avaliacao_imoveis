@@ -1,0 +1,19 @@
+name: Revisar videoaulas da Academia
+on:
+  schedule:
+    - cron: '18 10 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Consultar disponibilidade e sinalizar revisões
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: python3 scripts/verificar_videoaulas.py

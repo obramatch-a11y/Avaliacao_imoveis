@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Curadoria de videoaulas · ObraMatch</title>
+    <link rel="stylesheet" href="/static/videos.css?v=1" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: #f2f6fb;
+        color: #183152;
+        margin: auto;
+        padding: 14px;
+        max-width: 1080px;
+        font: 16px/1.55 system-ui;
+      }
+      h1,
+      h2 {
+        line-height: 1.2;
+        color: #0a3d91;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
+        gap: 12px;
+      }
+      .omv input[type="checkbox"] {
+        width: 20px;
+        min-height: 20px;
+        display: inline;
+        vertical-align: middle;
+        margin: 5px;
+      }
+      #notice {
+        position: sticky;
+        bottom: 0;
+        padding: 10px;
+        background: #0a3d91;
+        color: white;
+        z-index: 1;
+      }
+      #history {
+        white-space: pre-wrap;
+        max-height: 300px;
+        overflow: auto;
+      }
+      #metrics {
+        white-space: pre-line;
+      }
+    </style>
+  </head>
+  <body>
+    <a href="/static/estudo.html#videos">← Academia</a>
+    <h1>Curadoria de videoaulas</h1>
+    <p>
+      Área editorial local. Mudanças ficam neste navegador. A publicação exige
+      revisão do arquivo exportado por alguém com acesso de escrita ao
+      repositório.
+    </p>
+    <main class="omv">
+      <h2>Cobertura e pendências</h2>
+      <p id="metrics"></p>
+      <details>
+        <summary>Lacunas, relatos e resultados locais</summary>
+        <div id="reports"></div>
+      </details>
+      <h2>Catálogo</h2>
+      <label
+        >Pesquisar por módulo, título, competência ou canal<input
+          id="query" /></label
+      ><label>Referência<select id="pick"></select></label>
+      <button id="add">Adicionar vídeo</button
+      ><button id="replace">Preparar substituição</button
+      ><button id="verify">Verificar no YouTube</button>
+      <div class="grid" id="fields"></div>
+      <details>
+        <summary>Como vincular uma competência</summary>
+        Use códigos separados por espaço. m01 a m16 e seus pares com b
+        identificam o Professor. u0 a u9 identificam o caso guiado, s0 a s9
+        estatística, lab0 a lab8 oficinas, case0 a case9 escritório, clinica os
+        gráficos e reading o funil. A numeração curricular M01 a M14 é
+        independente dos códigos do Professor.
+      </details>
+      <label
+        >Trechos conferidos · uma linha por trecho, no formato segundos iniciais
+        | segundos finais | assunto<textarea id="chapters"></textarea>
+      </label>
+      <div id="proof"></div>
+      <h2>Critérios eliminatórios</h2>
+      <div id="flags"></div>
+      <h2>Avaliação pedagógica</h2>
+      <div id="scores" class="grid"></div>
+      <label
+        ><input id="av" type="checkbox" />Som e imagem ainda sem avaliação.
+        Somente trecho com pontuação mínima documentada.</label
+      >
+      <label><input id="down" type="checkbox" />Indisponível</label>
+      <label
+        ><input id="noEmbed" type="checkbox" />Incorporação desativada</label
+      >
+      <button data-status="pendente">Salvar pendente</button
+      ><button data-status="trecho">Aprovar trecho</button
+      ><button data-status="aprovado">Aprovar integral</button
+      ><button data-status="rejeitado">Rejeitar</button>
+      <p id="notice" role="status">Carregando…</p>
+      <button id="export">Exportar revisão JSON</button>
+      <details>
+        <summary>Histórico local</summary>
+        <div id="history"></div>
+      </details>
+    </main>
+    <script src="/static/videos.js?v=1"></script>
+    <script src="/static/curadoria.js?v=1"></script>
+  </body>
+</html>

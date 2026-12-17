@@ -1,0 +1,20 @@
+#v6{background:white;border-radius:16px;border:1px solid #ccd9eb;border-top:5px solid #ff6f00;padding:clamp(14px,3vw,34px);margin-bottom:24px;overflow-wrap:anywhere;color:#172f4f}
+#v6 h2,#v6 h3,#v6 a,#v6 summary{color:#0a3d91}
+#v6 h2{font-size:clamp(23px,3vw,34px);margin:12px 0}
+#v6 .strip{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-block:12px}
+#v6 :is(button,select,input,textarea){max-width:100%;min-height:44px;font:inherit}
+#v6 :is(select,input,textarea){width:100%}
+#v6 input[type=checkbox]{width:20px;min-height:20px;vertical-align:middle}
+#v6 details{padding:12px 0;border-top:1px solid #dce6f4}
+#v6 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-block:12px}
+#v6 label{display:block;font-size:15px;min-width:0}
+#v6 .panel{background:#eff5ff;padding:16px;border-radius:10px;margin:12px 0;white-space:pre-line}
+#v6 button[aria-pressed=true],#v6 .start,.answers button.selected{background:#0a3d91;color:white}
+#v6 svg{width:100%;max-width:760px;display:block;margin:auto}
+#v6 circle{cursor:pointer;stroke:white;stroke-width:1}
+#v6 circle:is(:focus,:hover){stroke:#111;stroke-width:3}
+#v6 :focus-visible{outline:3px solid #ba5100;outline-offset:2px}
+#v6 summary{min-height:38px}
+#v6 progress{width:100%;accent-color:#0a3d91}
+#v6 small{color:#465874}
+@media(max-width:540px){#v6 .strip button{flex:1 1 42%}#lesson .navrow{flex-wrap:wrap}#lesson button{white-space:normal;max-width:100%}}
