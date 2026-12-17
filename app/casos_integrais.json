@@ -1,5 +1,5 @@
 {
- "aviso": "Dados FICTÍCIOS. Fonte única dos dez casos; contém gabarito e por isso fica fora de static/.",
+ "aviso": "Dados FICTÍCIOS. Fonte única dos dez casos; contém gabarito e por isso fica fora de static/. Valores monetários escaláveis: células {\"m\": x} e marcas {{m:x}} (com separador de milhar) ou {{n:x}} (sem).",
  "versao": 1,
  "laudo": [
   "Solicitante, objetivo, finalidade e data de referência",
@@ -35,37 +35,49 @@
     [
      "A",
      75,
-     390000,
+     {
+      "m": 390000
+     },
      "venda"
     ],
     [
      "B",
      80,
-     424000,
+     {
+      "m": 424000
+     },
      "venda"
     ],
     [
      "B (2º anúncio)",
      80,
-     424000,
+     {
+      "m": 424000
+     },
      "venda"
     ],
     [
      "C",
      85,
-     442000,
+     {
+      "m": 442000
+     },
      "venda"
     ],
     [
      "D",
      90,
-     495000,
+     {
+      "m": 495000
+     },
      "venda"
     ],
     [
      "E",
      82,
-     520000,
+     {
+      "m": 520000
+     },
      "oferta"
     ]
    ],
@@ -74,12 +86,14 @@
     {
      "rotulo": "Mediana do preço unitário das vendas distintas (R$/m²)",
      "esperado": 5250,
-     "dica": "Divida preço por área privativa, uma vez por imóvel."
+     "dica": "Divida preço por área privativa, uma vez por imóvel.",
+     "escala": true
     },
     {
      "rotulo": "Referência para 82 m² (R$)",
      "esperado": 430500,
-     "dica": "Multiplique o unitário central pela área do avaliando."
+     "dica": "Multiplique o unitário central pela área do avaliando.",
+     "escala": true
     }
    ],
    "decisoes": [
@@ -167,31 +181,41 @@
     [
      "1",
      130,
-     520000,
+     {
+      "m": 520000
+     },
      "venda"
     ],
     [
      "2",
      150,
-     630000,
+     {
+      "m": 630000
+     },
      "venda"
     ],
     [
      "3",
      120,
-     560000,
+     {
+      "m": 560000
+     },
      "oferta"
     ],
     [
      "4",
      160,
-     688000,
+     {
+      "m": 688000
+     },
      "venda"
     ],
     [
      "5",
      145,
-     725000,
+     {
+      "m": 725000
+     },
      "oferta"
     ]
    ],
@@ -200,12 +224,14 @@
     {
      "rotulo": "Mediana dos unitários homogeneizados (R$/m²)",
      "esperado": 4200,
-     "dica": "Primeiro homogeneíze a oferta, depois divida pela área."
+     "dica": "Primeiro homogeneíze a oferta, depois divida pela área.",
+     "escala": true
     },
     {
      "rotulo": "Referência para 140 m² (R$)",
      "esperado": 588000,
-     "dica": "Unitário central vezes a área do avaliando."
+     "dica": "Unitário central vezes a área do avaliando.",
+     "escala": true
     }
    ],
    "decisoes": [
@@ -293,31 +319,41 @@
     [
      "P",
      300,
-     255000,
+     {
+      "m": 255000
+     },
      "residencial"
     ],
     [
      "Q",
      360,
-     316800,
+     {
+      "m": 316800
+     },
      "residencial"
     ],
     [
      "R",
      400,
-     360000,
+     {
+      "m": 360000
+     },
      "residencial"
     ],
     [
      "S",
      330,
-     287100,
+     {
+      "m": 287100
+     },
      "residencial"
     ],
     [
      "T",
      350,
-     525000,
+     {
+      "m": 525000
+     },
      "comercial de esquina"
     ]
    ],
@@ -326,17 +362,19 @@
     {
      "rotulo": "Mediana dos unitários do segmento (R$/m²)",
      "esperado": 875,
-     "dica": "Compare apenas lotes com o mesmo potencial de uso."
+     "dica": "Compare apenas lotes com o mesmo potencial de uso.",
+     "escala": true
     },
     {
      "rotulo": "Referência para 360 m² (R$)",
      "esperado": 315000,
-     "dica": "Unitário central vezes a área do lote."
+     "dica": "Unitário central vezes a área do lote.",
+     "escala": true
     }
    ],
    "decisoes": [
     {
-     "pergunta": "O lote T vale 1.500 R$/m². Qual o tratamento?",
+     "pergunta": "O lote T vale {{m:1500}} R$/m². Qual o tratamento?",
      "opcoes": [
       {
        "texto": "Manter, amostra maior é sempre melhor",
@@ -419,25 +457,33 @@
     [
      "L1",
      90,
-     720000,
+     {
+      "m": 720000
+     },
      "térreo"
     ],
     [
      "L2",
      110,
-     924000,
+     {
+      "m": 924000
+     },
      "térreo"
     ],
     [
      "L3",
      100,
-     820000,
+     {
+      "m": 820000
+     },
      "térreo"
     ],
     [
      "L4",
      100,
-     450000,
+     {
+      "m": 450000
+     },
      "sobreloja"
     ]
    ],
@@ -446,12 +492,14 @@
     {
      "rotulo": "Média dos unitários comparáveis (R$/m²)",
      "esperado": 8200,
-     "dica": "Selecione o mesmo pavimento antes da média."
+     "dica": "Selecione o mesmo pavimento antes da média.",
+     "escala": true
     },
     {
      "rotulo": "Referência para a loja (R$)",
      "esperado": 820000,
-     "dica": "Unitário médio vezes 100 m²."
+     "dica": "Unitário médio vezes 100 m².",
+     "escala": true
     }
    ],
    "decisoes": [
@@ -539,19 +587,19 @@
     [
      "Casa",
      180,
-     "R$ 2.500/m²",
+     "R$ {{m:2500}}/m²",
      25
     ],
     [
      "Piscina",
      1,
-     "R$ 60.000/un",
+     "R$ {{m:60000}}/un",
      40
     ],
     [
      "Muro",
      80,
-     "R$ 500/m",
+     "R$ {{m:500}}/m",
      50
     ]
    ],
@@ -560,12 +608,14 @@
     {
      "rotulo": "Custo de reedição depreciado da casa (R$)",
      "esperado": 337500,
-     "dica": "Quantidade × custo × (1 − depreciação)."
+     "dica": "Quantidade × custo × (1 − depreciação).",
+     "escala": true
     },
     {
      "rotulo": "Total depreciado das três benfeitorias (R$)",
      "esperado": 393500,
-     "dica": "Deprecie item a item antes de somar."
+     "dica": "Deprecie item a item antes de somar.",
+     "escala": true
     }
    ],
    "decisoes": [
@@ -653,13 +703,17 @@
     [
      "Terreno",
      300,
-     900,
+     {
+      "m": 900
+     },
      0
     ],
     [
      "Construção",
      150,
-     2800,
+     {
+      "m": 2800
+     },
      20
     ]
    ],
@@ -668,12 +722,14 @@
     {
      "rotulo": "Custo de reedição da construção (R$)",
      "esperado": 336000,
-     "dica": "Custo novo menos a depreciação."
+     "dica": "Custo novo menos a depreciação.",
+     "escala": true
     },
     {
      "rotulo": "Valor pelo evolutivo (R$)",
      "esperado": 654480,
-     "dica": "(terreno + reedição) × fator."
+     "dica": "(terreno + reedição) × fator.",
+     "escala": true
     }
    ],
    "decisoes": [
@@ -742,7 +798,7 @@
    "norma": "Parte 2:2011, 7 e 8.2.1.3",
    "solicitacao": "Bia entrega uma planilha de anúncios para um apartamento de 70 m².",
    "finalidade": "Referência exploratória.",
-   "documentos": "Planilha sem fontes completas. Uma ligação simulada confirma que o dado 6 foi vendido por R$ 424.000.",
+   "documentos": "Planilha sem fontes completas. Uma ligação simulada confirma que o dado 6 foi vendido por R$ {{m:424000}}.",
    "imovel": "70 m² privativos.",
    "restricoes": "Não impute informações ausentes.",
    "croqui": [
@@ -763,49 +819,63 @@
      1,
      70,
      "",
-     357000,
+     {
+      "m": 357000
+     },
      "venda"
     ],
     [
      2,
      65,
      "",
-     338000,
+     {
+      "m": 338000
+     },
      "venda"
     ],
     [
      3,
      65,
      "",
-     338000,
+     {
+      "m": 338000
+     },
      "mesmo imóvel do 2"
     ],
     [
      4,
      72,
      95,
-     374400,
+     {
+      "m": 374400
+     },
      "venda"
     ],
     [
      5,
      "",
      88,
-     400000,
+     {
+      "m": 400000
+     },
      "sem área privativa"
     ],
     [
      6,
      80,
      "",
-     424,
+     {
+      "m": 424
+     },
      "preço digitado em milhares"
     ],
     [
      7,
      75,
      "",
-     390000,
+     {
+      "m": 390000
+     },
      "venda"
     ]
    ],
@@ -814,12 +884,14 @@
     {
      "rotulo": "Quantos dados válidos e distintos?",
      "esperado": 5,
-     "dica": "Trate duplicata, área ausente e unidade de preço separadamente."
+     "dica": "Trate duplicata, área ausente e unidade de preço separadamente.",
+     "escala": false
     },
     {
      "rotulo": "Referência para 70 m² (R$)",
      "esperado": 364000,
-     "dica": "Mediana dos unitários privativos vezes 70."
+     "dica": "Mediana dos unitários privativos vezes 70.",
+     "escala": true
     }
    ],
    "decisoes": [
@@ -862,7 +934,7 @@
      "critica": true
     },
     {
-     "pergunta": "Dado 6 corrigido de 424 para 424.000.",
+     "pergunta": "Dado 6 corrigido de {{m:424}} para {{m:424000}}.",
      "opcoes": [
       {
        "texto": "Corrigir sem registro",
@@ -904,23 +976,33 @@
    "linhas": [
     [
      60,
-     312
+     {
+      "m": 312
+     }
     ],
     [
      70,
-     355
+     {
+      "m": 355
+     }
     ],
     [
      80,
-     405
+     {
+      "m": 405
+     }
     ],
     [
      90,
-     448
+     {
+      "m": 448
+     }
     ],
     [
      100,
-     500
+     {
+      "m": 500
+     }
     ]
    ],
    "problema": "Refaça sem a variável que usa o próprio preço: regressão simples do preço pela área.",
@@ -928,12 +1010,14 @@
     {
      "rotulo": "Inclinação do modelo refeito (R$ por m²)",
      "esperado": 4690,
-     "dica": "Mínimos quadrados. Atenção: a tabela está em milhares."
+     "dica": "Mínimos quadrados. Atenção: a tabela está em milhares.",
+     "escala": true
     },
     {
      "rotulo": "Previsão para 85 m² (R$)",
      "esperado": 427450,
-     "dica": "Intercepto + inclinação × 85."
+     "dica": "Intercepto + inclinação × 85.",
+     "escala": true
     }
    ],
    "decisoes": [
@@ -1003,8 +1087,8 @@
    "solicitacao": "Um fundo simulado quer a referência de um conjunto comercial alugado.",
    "finalidade": "Aquisição. Valor pela renda.",
    "documentos": "Contrato e demonstrativo de 12 meses.",
-   "imovel": "Conjunto de salas, aluguel de R$ 8.000 mensais.",
-   "restricoes": "Vacância de 8%, despesas de R$ 1.200 mensais e taxa de 8% ao ano são premissas fictícias. Perpetuidade supõe renda estável.",
+   "imovel": "Conjunto de salas, aluguel de R$ {{m:8000}} mensais.",
+   "restricoes": "Vacância de 8%, despesas de R$ {{m:1200}} mensais e taxa de 8% ao ano são premissas fictícias. Perpetuidade supõe renda estável.",
    "croqui": [
     "Aluguel",
     "Vacância",
@@ -1019,7 +1103,9 @@
    "linhas": [
     [
      "Aluguel",
-     8000,
+     {
+      "m": 8000
+     },
      "mensal"
     ],
     [
@@ -1029,7 +1115,9 @@
     ],
     [
      "Despesas do proprietário",
-     1200,
+     {
+      "m": 1200
+     },
      "mensal"
     ],
     [
@@ -1043,12 +1131,14 @@
     {
      "rotulo": "Renda líquida anual (R$)",
      "esperado": 73920,
-     "dica": "Desconte vacância e despesas e anualize."
+     "dica": "Desconte vacância e despesas e anualize.",
+     "escala": true
     },
     {
      "rotulo": "Valor pela capitalização (R$)",
      "esperado": 924000,
-     "dica": "Renda anual dividida pela taxa anual."
+     "dica": "Renda anual dividida pela taxa anual.",
+     "escala": true
     }
    ],
    "decisoes": [
@@ -1133,15 +1223,19 @@
    "linhas": [
     [
      "Unitários comparáveis R$/m²",
-     "5000; 5150; 5250; 5300; 5600"
+     "{{n:5000}}; {{n:5150}}; {{n:5250}}; {{n:5300}}; {{n:5600}}"
     ],
     [
      "Terreno R$",
-     250000
+     {
+      "m": 250000
+     }
     ],
     [
      "Reedição R$",
-     320000
+     {
+      "m": 320000
+     }
     ],
     [
      "Fator de comercialização",
@@ -1153,12 +1247,14 @@
     {
      "rotulo": "Valor pelo evolutivo (R$)",
      "esperado": 598500,
-     "dica": "(terreno + reedição) × fator."
+     "dica": "(terreno + reedição) × fator.",
+     "escala": true
     },
     {
      "rotulo": "Diferença do evolutivo em relação ao comparativo (%, em módulo)",
      "esperado": 5,
-     "dica": "Comparativo = mediana × 120. Divida a diferença por ele."
+     "dica": "Comparativo = mediana × 120. Divida a diferença por ele.",
+     "escala": false
     }
    ],
    "decisoes": [

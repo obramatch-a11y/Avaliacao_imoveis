@@ -13,17 +13,9 @@ SAIDA = RAIZ / "static" / "casos-integrais-dados.js"
 
 
 def publico(dados: dict) -> dict:
-    casos = []
-    for c in dados["casos"]:
-        casos.append({
-            "title": c["titulo"], "method": c["metodo"], "norm": c["norma"], "request": c["solicitacao"],
-            "purpose": c["finalidade"], "docs": c["documentos"], "property": c["imovel"],
-            "restrictions": c["restricoes"], "sketch": c["croqui"], "columns": c["colunas"], "rows": c["linhas"],
-            "problem": c["problema"],
-            "numbers": [[n["rotulo"], n["dica"]] for n in c["numeros"]],
-            "decisions": [{"q": d["pergunta"], "options": [o["texto"] for o in d["opcoes"]]} for d in c["decisoes"]],
-        })
-    return {"cases": casos, "laudo": dados["laudo"]}
+    sys.path.insert(0, str(RAIZ))
+    from app.academia_correcao import caso_renderizado, publico as pub  # base padrão: fator 1
+    return {"cases": [pub(caso_renderizado(i)) for i in range(len(dados["casos"]))], "laudo": dados["laudo"]}
 
 
 def gerar() -> str:

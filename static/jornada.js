@@ -21,13 +21,14 @@ function evaluate(data,now=Date.now()){
   return skills.map(([name,g,s,c,l])=>{
     const quiz=[...g.map(i=>guided.answers?.[i]==null?null:guided.answers[i]===right[i]),
       ...s.map(i=>stats.answers?.[i]==null?null:stats.answers[i]===1-i%2)];
-    const last=c.map(i=>integral.cases?.[i]?.history?.at(-1)).filter(Boolean);
+    const ultima=i=>(integral.cases?.[i]?.history||[]).filter(h=>h.nivel!=="guiado").at(-1);
+    const last=c.map(ultima).filter(Boolean);
     const labs=l.map(i=>(v6.history||[]).filter(h=>h.lab===i).at(-1)).filter(Boolean);
     const due=l.some(i=>v6.reviews?.[i]?.due<=now);
     let status=0;
     if(quiz.some(q=>q!=null)||labs.length||c.some(i=>integral.cases?.[i]))status=1;
     if(quiz.length?quiz.every(q=>q===true):labs.some(h=>h.correct))status=2;
-    if(c.length&&c.every(i=>integral.cases?.[i]?.history?.at(-1)?.pass))status=3;
+    if(c.length&&c.every(i=>ultima(i)?.pass))status=3;
     if(quiz.includes(false)||last.some(h=>!h.pass)||labs.some(h=>h.correct===false)||due)status=4;
     return {name,status,label:names[status],cases:c,guided:g,stats:s};
   });

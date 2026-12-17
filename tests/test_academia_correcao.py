@@ -105,3 +105,148 @@ def test_gabarito_nao_vai_ao_navegador():
 def test_arquivo_publico_esta_em_dia_com_a_fonte():
     r = subprocess.run([sys.executable, str(RAIZ / "scripts" / "gerar_casos_publicos.py"), "--verificar"])
     assert r.returncode == 0, "rode: python scripts/gerar_casos_publicos.py"
+
+
+# ---- níveis, versões em outra escala e planilhas ----
+import io  # noqa: E402
+import shutil  # noqa: E402
+import statistics as st  # noqa: E402
+import subprocess as sp  # noqa: E402
+import tempfile  # noqa: E402
+
+from openpyxl import load_workbook  # noqa: E402
+
+SEMENTES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+
+
+def _n(x):
+    return float(str(x).replace(".", "").replace(",", "."))
+
+
+def referencia_independente(i, semente):
+    """Recalcula os dois resultados só a partir das linhas renderizadas, sem usar o gabarito do arquivo."""
+    L = ac.caso_renderizado(i, semente)["linhas"]
+    if i in (0, 1, 2, 3):
+        unit = {0: lambda: [r[2] / r[1] for r in (L[0], L[1], L[3], L[4])],
+                1: lambda: [r[2] * (0.9 if r[3] == "oferta" else 1) / r[1] for r in L],
+                2: lambda: [r[2] / r[1] for r in L[:4]],
+                3: lambda: [r[2] / r[1] for r in L[:3]]}[i]()
+        m = st.mean(unit) if i == 3 else st.median(unit)
+        area = {0: 82, 1: 140, 2: 360, 3: 100}[i]
+        return [m, area * m]
+    if i == 4:
+        un = [_n(__import__("re").search(r"R\$\s*([\d.,]+)", r[2])[1]) for r in L]
+        cd = [r[1] * u * (1 - r[3] / 100) for r, u in zip(L, un)]
+        return [cd[0], sum(cd)]
+    if i == 5:
+        red = L[1][1] * L[1][2] * (1 - L[1][3] / 100)
+        return [red, (L[0][1] * L[0][2] + red) * 1.08]
+    if i == 6:
+        validos = [(r[3] * 1000 if r[3] < 1000 else r[3]) / r[1] for r in L if r[0] in (1, 2, 4, 6, 7)]
+        return [5, 70 * st.median(validos)]
+    if i == 7:
+        x, y = [r[0] for r in L], [r[1] for r in L]
+        mx, my = st.mean(x), st.mean(y)
+        b = sum((a - mx) * (c - my) for a, c in zip(x, y)) / sum((a - mx) ** 2 for a in x)
+        return [b * 1000, (my - b * mx + b * 85) * 1000]
+    if i == 8:
+        renda = (L[0][1] * (1 - L[1][1] / 100) - L[2][1]) * 12
+        return [renda, renda / (L[3][1] / 100)]
+    uni = [_n(x) for x in L[0][1].split(";")]
+    evo = (L[1][1] + L[2][1]) * L[3][1]
+    comp = st.median(uni) * 120
+    return [evo, abs(evo - comp) / comp * 100]
+
+
+@pytest.mark.parametrize("i", range(10))
+def test_resultado_em_todas_as_escalas_confere_com_recalculo_independente(i):
+    for semente in SEMENTES:
+        f = ac.fator(semente)
+        for k, n in enumerate(ac.CASOS[i]["numeros"]):
+            esperado = n["esperado"] * (f if n.get("escala") else 1)
+            assert esperado == pytest.approx(referencia_independente(i, semente)[k], abs=0.01), (i + 1, semente, k)
+
+
+def test_fator_e_variante_sem_gabarito():
+    assert ac.fator(0) == 1.0 and len(set(ac.fator(s) for s in range(1, 9))) == 8 and ac.fator(9) == ac.fator(1)
+    v = ac.variante(2, 1)
+    texto = json.dumps(v, ensure_ascii=False)
+    for proibido in ["esperado", "correta", "critica", "consequencia", "escala"]:
+        assert proibido not in texto
+    assert v["rows"][0][2] != ac.variante(2, 0)["rows"][0][2]
+    assert "1.560" in v["decisions"][0]["q"] and "1.500" in ac.variante(2, 0)["decisions"][0]["q"]
+    assert ac.variante(8, 3)["property"] != ac.variante(8, 0)["property"]
+
+
+def resposta_certa(i, semente):
+    f = ac.fator(semente)
+    c = ac.CASOS[i]
+    return {"justification": TEXTO, "defense": TEXTO,
+            "numbers": [f'{n["esperado"] * (f if n.get("escala") else 1):.2f}'.replace(".", ",") for n in c["numeros"]],
+            "decisions": [d["correta"] for d in c["decisoes"]]}
+
+
+def test_niveis_devolutiva_e_contagem():
+    for i in range(10):
+        errada = resposta_certa(i, 0); errada["numbers"][0] = "1"
+        g = ac.corrigir(i, errada, "guiado")
+        assert g["counts"] is False and any("·" in e for e in g["errors"])
+        ind_certa = ac.corrigir(i, resposta_certa(i, 3), "independente", 3)
+        assert ind_certa["pass"] and ind_certa["counts"] and "reference" not in ind_certa
+        errada_i = resposta_certa(i, 3); errada_i["numbers"][0] = "1"
+        r = ac.corrigir(i, errada_i, "independente", 3)
+        assert all("·" not in e for e in r["errors"]) and r["errors"][0] == ac.caso_renderizado(i, 3)["numeros"][0]["rotulo"]
+        # resposta da base padrão perde pontos na versão escalada (no caso 7 só o 2º número muda de escala)
+        assert ac.corrigir(i, resposta_certa(i, 0), "independente", 3)["points"] < 10
+    assert ac.corrigir(0, resposta_certa(0, 0), "guiado")["reference"]
+
+
+def test_rotas_de_nivel_variante_e_planilha():
+    cl = TestClient(app)
+    assert cl.post("/api/academia/casos/0/corrigir", json={**certo(0), "level": "independente", "seed": 0}).status_code == 422
+    assert cl.post("/api/academia/casos/0/corrigir", json={**certo(0), "level": "guiado", "seed": 2}).status_code == 422
+    assert cl.post("/api/academia/casos/0/corrigir", json={**certo(0), "level": "x"}).status_code == 422
+    r = cl.post("/api/academia/casos/0/corrigir", json={**resposta_certa(0, 2), "level": "independente", "seed": 2})
+    assert r.status_code == 200 and r.json()["pass"]
+    assert cl.get("/api/academia/casos/0/variante?semente=0").status_code == 422
+    assert cl.get("/api/academia/casos/0/variante?semente=2").json()["rows"][0][2] == ac.variante(0, 2)["rows"][0][2]
+    assert cl.get("/api/academia/casos/12/variante?semente=2").status_code == 404
+    x = cl.get("/api/academia/casos/0/planilha?nivel=guiado")
+    assert x.status_code == 200 and "spreadsheetml" in x.headers["content-type"] and "caso-1-guiado" in x.headers["content-disposition"]
+    assert cl.get("/api/academia/casos/0/planilha?nivel=guiado&semente=3").status_code == 422
+    assert cl.get("/api/academia/casos/0/planilha?nivel=independente").status_code == 422
+    assert cl.get("/api/academia/casos/0/planilha?nivel=independente&semente=3").status_code == 200
+
+
+def formulas(wb):
+    return [c.value for ws in wb.worksheets for row in ws.iter_rows() for c in row if isinstance(c.value, str) and c.value.startswith("=")]
+
+
+def test_planilha_sem_guiado_nao_traz_formula_nem_resposta():
+    from app.academia_planilhas import gerar
+    for i in range(10):
+        for nivel, sem in (("supervisionado", 0), ("independente", 4)):
+            wb = load_workbook(io.BytesIO(gerar(i, nivel, sem)))
+            assert not formulas(wb), (i, nivel)
+            assert [c.value for c in wb["Cálculo"]["B"][1:]] == [None, None]
+        wb = load_workbook(io.BytesIO(gerar(i, "guiado", 0)))
+        assert len(formulas(wb)) >= 2
+
+
+@pytest.mark.skipif(not shutil.which("soffice"), reason="LibreOffice ausente")
+def test_planilhas_guiadas_recalculadas_no_libreoffice_batem_com_o_gabarito():
+    from app.academia_planilhas import gerar
+    with tempfile.TemporaryDirectory() as d:
+        ent, sai = Path(d, "in"), Path(d, "out")
+        ent.mkdir(); sai.mkdir()
+        for i in range(10):
+            for s in (0, 1, 5):
+                (ent / f"c{i}_s{s}.xlsx").write_bytes(gerar(i, "guiado", s))
+        sp.run(["soffice", "--headless", "--calc", "--convert-to", "xlsx", "--outdir", str(sai), *map(str, sorted(ent.glob("*.xlsx")))],
+               check=True, capture_output=True, timeout=240)
+        for i in range(10):
+            for s in (0, 1, 5):
+                ws = load_workbook(sai / f"c{i}_s{s}.xlsx", data_only=True)["Cálculo"]
+                f = ac.fator(s)
+                for k, n in enumerate(ac.CASOS[i]["numeros"]):
+                    assert ws.cell(2 + k, 2).value == pytest.approx(n["esperado"] * (f if n.get("escala") else 1), abs=0.05), (i + 1, s, k)
