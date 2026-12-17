@@ -22,6 +22,7 @@ from app.sinapi_caixa import router as caixa_router, sinapi as sinapi_router
 from app.orca_xlsx import orca as orca_router
 import app.orca_pdf  # noqa: F401  registra /api/orca/pdf e /api/orca/composicao no mesmo roteador
 from app.laboratorio import router as laboratorio_router
+from app.academia_correcao import router as academia_correcao_router
 
 FONTES = {"olx": OLXScraper, "chaves": ChavesNaMaoMCPScraper}
 
@@ -61,6 +62,7 @@ app.include_router(caixa_router)
 app.include_router(sinapi_router)
 app.include_router(orca_router)
 app.include_router(laboratorio_router)
+app.include_router(academia_correcao_router)
 
 
 def chave_valida(texto: str) -> str | None:

@@ -4,6 +4,8 @@ Atualizado em 17/12/2026. Estados: Não iniciado, Em implementação, Implementa
 "Testado" é teste automatizado local. Nada deste documento foi homologado por revisor normativo ou testado com alunos.
 
 ## Último checkpoint
+V6.3 (navegação) publicada: PR #33 em `main` `ae9edfe`, `/versao` do Render confirma `ae9edfea30cf`, páginas /static/estudo.html, /base e residencia.html respondem 200. Entrega seguinte (V6.4, correção no servidor) em PR próprio.
+Publicação anterior:
 Publicado em 17/12/2026: `main` em `8a52393` (merges `3abe317` e `8a52393`), `/versao` do Render confirma `8a5239301f82`. PR #32 consta como merged.
 O GitHub devolveu 503 ao tirar o PR de rascunho; o merge foi feito por git com `--no-ff`, autorizado pelo André.
 Validação pública (Chromium, 320/390/768/1366 px): sem erros de JS nem 404 em /static; curriculo com 14 módulos; caso 1 corrigido com 10/10 e mantido após recarregar; caso guiado com 0/10, 10/10, avanço à aula 2 e retomada após recarregar; clínica com 48 pontos; /base e residencia.html respondem 200.
@@ -52,17 +54,25 @@ O Professor passou a ordenar as lições pela matriz e mostra 14 módulos. `perc
 Lacuna real: AV02 (normas e ética) só tem decisões críticas dos casos 1, 4 e 6; falta aula própria.
 
 ## Critérios dos casos
-2 respostas numéricas e 3 decisões, 2 pontos cada. Aprovação com mais de 7 e nenhum erro crítico. Gabarito recalculado em `tests/casos_integrais.cjs`. O gabarito está no JavaScript do navegador: serve a treino, não a prova certificadora.
+2 respostas numéricas e 3 decisões, 2 pontos cada. Aprovação com mais de 7 e nenhum erro crítico. Gabarito recalculado à mão em `tests/test_academia_correcao.py`.
 Armazenamento: `obramatch.casos.integrais.v1`.
 
 ## Reproduzir
 `PYTHONPATH=. python -m pytest -q`, `node --test tests/*.cjs`, `python tests/casos_integrais_browser.py`, `python tests/academia_v6_browser.py`, `python tests/videos_browser.py`.
 
+## Correção no servidor (V6.4, Testado)
+Fonte única dos dez casos: `app/casos_integrais.json` (com gabarito, consequências, alternativa correta e marca de erro crítico; fora de `static/`). `scripts/gerar_casos_publicos.py` gera `static/casos-integrais-dados.js` só com o enunciado público; teste falha se o arquivo gerado estiver desatualizado.
+`POST /api/academia/casos/{i}/corrigir` (`app/academia_correcao.py`): recebe respostas, devolve nota, erros e, só após aprovação, os resultados de referência. Limite de 40 correções por IP a cada 10 min (memória do processo; reinicia com o deploy).
+Sem internet o caso mostra aviso, mantém o rascunho e não pontua. Nada é corrigido às escondidas no navegador.
+Continua com gabarito no navegador, de propósito, por ser treino: caso guiado (`casos-v5.js`) e exercícios das aulas (`professor.js`).
+Limites conhecidos: o histórico de notas fica no navegador (localStorage) e pode ser editado pelo próprio aluno; a nota não é certificado nem prova identidade. Certificação exigiria conta autenticada e registro no servidor.
+Rollback da V6.4: reverter o merge; os dados dos alunos não mudam (mesma chave `obramatch.casos.integrais.v1`, com o campo opcional `reference`).
+
 ## Rollback
 Antes da publicação não há o que reverter. Depois do merge, reverter o commit de merge; as chaves do navegador são novas e podem permanecer.
 
 ## Próxima ação
-1. Correção no servidor para a avaliação independente (tirar gabaritos do navegador), mantendo o modo de treino offline.
-2. Aula própria para AV02.
-3. Auditar o fluxo SINAPI das contratações antigas.
-4. Completar videoaulas e laboratório estatístico.
+1. Aula própria para AV02 (normas e ética).
+2. Auditar o fluxo SINAPI das contratações antigas.
+3. Aprofundar os casos (três níveis, arquivos Excel, motor do Avalia), laboratório estatístico e videoaulas.
+4. Se for exigida certificação: conta autenticada e histórico de notas no servidor.
