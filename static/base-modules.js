@@ -380,7 +380,7 @@
       }
       h+='<section class="next-step"><div><small>Próxima ação recomendada</small><strong>'+task+'</strong>'+info+'</div>'+(P?'<a class="btn pri" href="#'+target+'">Continuar avaliação →</a>':'<a class="btn" href="/static/estudo.html#practice">Abrir demonstração</a>')+'</section>';
     }
-    h += '<div class="start-paths"><a href="#academia" aria-label="Academia"><strong>Academia →</strong><span>Começar ou retomar a trilha de 16 módulos</span></a><a href="#licitacoes"><strong>Licitações · PNCP →</strong><span>Consultar órgãos por CNPJ e uso do SINAPI</span></a></div>';
+    h += '<div class="start-paths"><a href="#academia" aria-label="Academia"><strong>Academia →</strong><span>Começar ou retomar a trilha de 14 módulos</span></a><a href="#licitacoes"><strong>Licitações · PNCP →</strong><span>Consultar órgãos por CNPJ e uso do SINAPI</span></a></div>';
     h += '<div class="card project-tools" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn pri" id="pNovo">' + (iniciarPesquisa ? "Iniciar pesquisa" : "+ Novo projeto") + '</button><label class="btn" style="cursor:pointer">Importar projeto (.json)<input type="file" id="pImp" accept=".json,application/json" hidden></label><label style="display:flex;gap:5px;align-items:center;margin-left:auto"><input type="checkbox" id="pArq"' + (mostrarArq ? " checked" : "") + '> mostrar arquivados</label></div>';
     h += '<div class="card project-list"><table class="t"><thead><tr><th>Projeto</th><th>Cidade</th><th class="n">Amostras</th><th>Atualizado</th><th></th></tr></thead><tbody>' + linhasProjetos() + "</tbody></table></div>";
     h += '<p class="note">Use Exportação para guardar uma cópia independente.</p>';

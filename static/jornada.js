@@ -51,7 +51,10 @@ function draw(){
   const open=root.querySelector("details")?.open;
   root.innerHTML='<h2>Minhas competências</h2><p>'+done+' de '+list.length+' demonstradas em casos práticos. Ler uma aula não conta como domínio.</p><progress max="'+list.length+'" value="'+done+'" aria-label="Competências demonstradas"></progress>'+
     (step?'<p><b>Próxima atividade:</b> '+step.text+' · '+step.skill+'</p><a class="jump" href="#'+step.hash+'"'+(step.caso==null?"":' data-caso="'+step.caso+'"')+'>Continuar</a>':'<p>Todas demonstradas nos exercícios. Submeta seu portfólio a um revisor.</p>')+
-    '<details'+(open?' open':'')+'><summary>Ver as '+list.length+' competências</summary><ul>'+list.map(x=>'<li data-status="'+x.status+'"><span>'+x.name+'</span><b>'+x.label+'</b></li>').join("")+'</ul></details>';
+    '<details'+(open?' open':'')+'><summary>Ver as '+list.length+' competências</summary><ul>'+list.map(x=>'<li data-status="'+x.status+'"><span>'+x.name+'</span><b>'+x.label+'</b></li>').join("")+'</ul></details>'+
+    (window.Curriculo?'<details class="modulos"><summary>Progresso pelos 14 módulos</summary><p>Atividades desta página aprovadas por módulo. As aulas do Professor ficam no caderno protegido e aparecem lá.</p><ul>'+
+      window.Curriculo.progresso({guiado:read("obramatch.estudo.urbano.v1"),estatistica:read("obramatch.academia.estatistica.v1"),v6:read("obramatch.academia.v6"),casos:read("obramatch.casos.integrais.v1")},(window.aulas||[]).map(a=>a.certa))
+      .map(m=>{const local=window.Curriculo.doModulo(m.id).filter(k=>!/^m\d/.test(k)).length;return '<li><span>'+m.id+' · '+m.nome+' · '+m.horas+' h</span><b>'+(local?m.aprovadas+'/'+local:'só no Professor')+'</b></li>'}).join("")+'</ul></details>':"");
 }
 root.addEventListener("click",e=>{const c=e.target.dataset.caso;if(c!=null)document.dispatchEvent(new CustomEvent("academia:abrir-caso",{detail:+c}))});
 document.addEventListener("academia:progresso",draw);
