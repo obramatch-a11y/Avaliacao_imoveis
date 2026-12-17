@@ -17,6 +17,25 @@ const rows = [
  ["Largura do intervalo","Calcule a largura monetária de um intervalo antes de avaliar a precisão.","Limite inferior (R$)",360000,"Limite superior (R$)",440000,"Amplitude (R$)","=B2-A2",(a,b)=>b-a,"A diferença entre extremos é a amplitude total. Dividir por dois fornece a semiamplitude, que responde a outra pergunta.","Verifique o nível de confiança e o centro da estimativa para obter a medida relativa.","Atribuir o grau pela largura em reais.","Usar apenas a distância do centro ao limite superior."],
  ["Conciliação de custos","Uma proposta inclui um reparo já previsto no orçamento principal. Qual a parcela adicional?","Proposta (R$)",28000,"Parcela repetida (R$)",6500,"Incremento (R$)","=A2-B2",(a,b)=>a-b,"A comparação exige mesma data, escopo e regime de preços. A parcela comum entra apenas uma vez.","Anexe a conciliação item a item e explique diferenças de escopo.","Somar as duas propostas integralmente.","Descontar o reparo novamente na depreciação."]
 ];
+// Pergunta de transferência e orientação de revisão para cada aplicação.
+const revisao=[
+ ["O índice subiu 10% e depois caiu 10%. Voltou à origem?","Em R$ 300 mil, o primeiro movimento leva a 330 mil. A queda incide sobre 330 e deixa 297 mil. A base de comparação muda. Não some taxas consecutivas."],
+ ["Se chegaram 19 de 20 documentos, é possível assinar?","19/20 representa 95% dos itens. Se o documento ausente for o único que identifica o bem, o percentual esconde uma pendência decisiva. Liste a função de cada evidência em falta."],
+ ["O cliente pede que aplique o desconto de uma única venda a todos os anúncios. Como responder?","A diferença entre oferta e venda só descreve esse negócio. Confirme que os dois preços são do mesmo imóvel e da mesma negociação. Procure pares comparáveis antes de estimar um ajuste."],
+ ["Como tratar os cômodos fechados durante a visita?","Marque a restrição no croqui. Registre o denominador utilizado, a origem da área declarada e o que ficou sem inspeção. Solicite retorno se a condição desse trecho puder mudar o resultado."],
+ ["É correto escolher o bairro com menor CV para compor a amostra?","Não basta ter dispersão relativa baixa. O coeficiente compara desvio e média na mesma escala com zero significativo. Um bairro homogêneo pode pertencer a outro segmento e induzir viés."],
+ ["Dividir o mesmo anúncio em quatro registros reduz a incerteza?","Quatro cópias não criam quatro vendas independentes. Dobrar artificialmente a raiz de n reduz o erro padrão calculado pela metade sem aumentar a informação. Revise a independência antes do cálculo."],
+ ["Posso aplicar o coeficiente de área de preço total a um modelo em logaritmos?","No ajuste em reais, o coeficiente em R$/m² multiplica a diferença de área, mantendo os demais atributos fixos. No log-log, o coeficiente é uma elasticidade. Use a razão das áreas elevada ao coeficiente."],
+ ["Um único erro de R$ 30 mil e oito acertos exatos dão RMSE de R$ 30 mil?","Some os quadrados. São 900 milhões de R$² em nove previsões. A média é 100 milhões de R$². A raiz devolve R$ 10 mil. Localize a venda responsável antes de recomendar o modelo."],
+ ["Um fator de localização já incorpora a vista. Cabe outro ajuste integral por vista?","Compare os atributos usados na construção dos fatores. Multiplicar fatores sobrepostos pode contar a mesma vantagem duas vezes. Exija referência e sentido de aplicação para cada um."],
+ ["FC igual a 1 é uma escolha neutra?","Em uma soma de R$ 500 mil, fatores de 0,95 e 1,05 deslocam o resultado em R$ 25 mil para cada lado. São cenários, não evidências. Confronte transações do mesmo segmento e data."],
+ ["Uma loja ocupada o ano inteiro não recebeu dois aluguéis. A vacância foi de dois meses?","Ocupação e recebimento são registros diferentes. Separe meses vagos, carência e inadimplência. Reconcilie contrato, extrato de pagamentos e despesas antes de capitalizar a renda líquida."],
+ ["Duas manchas de 4 m² e 3 m² se sobrepõem em 1 m². Qual área usar?","A união mede 4 + 3 − 1 = 6 m². Desenhe o contorno e desconte a interseção uma única vez. Extensão visível não determina causa ou risco da manifestação."],
+ ["O preço unitário já contém mão de obra. Somar novamente o orçamento do pintor?","Abra a composição e identifique a parcela incluída. Confira acesso, preparo e descarte. Documente apenas complementos comprovadamente fora da composição para evitar duplicidade."],
+ ["O coeficiente de consumo inclui perdas de execução. Acrescentar mais 10%?","Leia a memória de composição e confira a unidade de fornecimento. Se o coeficiente já absorve as mesmas perdas, o novo acréscimo duplica custo. Diferencie consumo técnico e arredondamento para compra."],
+ ["Dois intervalos têm largura de R$ 80 mil. A precisão relativa é a mesma?","Para centros de R$ 400 mil e R$ 800 mil, a largura representa 20% e 10%, respectivamente. Só compare após conferir tipo de intervalo, nível de confiança e escala."],
+ ["O reparo consta na depreciação física e na proposta do empreiteiro. O que deduzir?","Rastreie cada serviço por componente e extensão. Isole a parcela já reconhecida. A diferença da proposta é um custo incremental, cujo impacto no valor de mercado ainda precisa de justificativa."]
+];
 const fmt = x => x.toLocaleString('pt-BR',{maximumFractionDigits:2});
 export function aplicacao(i) {
  const [title,context,na,a,nb,b,label,excel,calc,theory,right,w1,w2]=rows[i-1];
@@ -29,7 +48,7 @@ export function aplicacao(i) {
  };
  const steps=(x,y)=>na+" = "+fmt(x)+" e "+nb+" = "+fmt(y)+". "+excel.slice(1).replaceAll("A2","("+fmt(x)+")").replace("B2","("+fmt(y)+")")+" → "+fmt(run(x,y))+".";
  return {title,context,aim:"Calcule e interprete a medida de "+title.toLowerCase()+".",simple:theory,
-   theory:[right,"Verificação de escopo · discuta o risco de "+w1[0].toLowerCase()+w1.slice(1)],
+   theory:[right,...revisao[i-1],"Verificação de escopo · discuta o risco de "+w1[0].toLowerCase()+w1.slice(1)],
    formula:label+" "+excel.replaceAll("A2",na).replace("B2",nb),example:steps(a,b),
    excel:"Excel · em A1 escreva “"+na+"” e em B1 “"+nb+"”; em A2 digite "+String(a).replace(".",",")+" e em B2 digite "+String(b).replace(".",",")+" (sem ponto de milhar). Na célula C2, digite "+excel+" e aperte Enter. Deve aparecer "+fmt(calc(a,b))+". Troque A2 e B2 por outros valores e confira.",
    excelPassos:{plan:{cab:[na,nb],lin:[[a,b]]},passos:[{onde:"C2",f:excel,en:excel.replace(/RAIZ/g,"SQRT"),res:fmt(calc(a,b)),v:calc(a,b),nota:label+" para os valores iniciais. Depois troque A2 e B2 e veja o resultado mudar."}]},
