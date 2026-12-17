@@ -4,15 +4,10 @@ Aba Base: dados numéricos do caso na escala da semente. Aba Cálculo: no nível
 fórmulas reais; nos demais níveis só os rótulos, com as células de resposta vazias. As fórmulas não são
 enviadas fora do nível guiado, que só existe para a base padrão (semente 0).
 """
-import io
 import re
 
-from openpyxl import Workbook
-from openpyxl.styles import Alignment, Font, PatternFill
-
 from .academia_correcao import caso_renderizado
-
-AZUL, LARANJA = "0A3D91", "FFF1E0"
+from .xlsx_min import Formula, gerar_xlsx  # gerador próprio: produção não depende de openpyxl
 
 
 def _br(txt) -> float:
@@ -67,45 +62,24 @@ def gerar(i: int, nivel: str, semente: int = 0) -> bytes:
     c = caso_renderizado(i, semente)
     cab, linhas, aux, calculo = _definicao(i, c)
     guiado = nivel == "guiado"
-    wb = Workbook()
-    ler = wb.active
-    ler.title = "Leia-me"
-    texto = [f"Caso {i + 1} · {c['titulo']} · {c['metodo']}", "DADOS FICTÍCIOS. Exercício de estudo, sem validade profissional.",
-             f"Nível: {nivel}.", f"Pedido: {c['solicitacao']}", f"Problema: {c['problema']}",
-             "Aba Base: dados do caso. Aba Cálculo: " + ("passo a passo com fórmulas." if guiado else "preencha com fórmulas e confira no site."),
-             "Cite a norma aplicável no laudo e confira o texto vigente. Esta planilha não substitui revisão humana."]
-    for k, t in enumerate(texto, 1):
-        ler.cell(k, 1, t)
-    ler["A1"].font = Font(bold=True, size=13, color=AZUL)
-    ler.column_dimensions["A"].width = 110
-    base = wb.create_sheet("Base")
-    todas = list(cab) + [a[0] for a in aux]
-    for k, h in enumerate(todas, 1):
-        cel = base.cell(1, k, h)
-        cel.font, cel.fill = Font(bold=True, color="FFFFFF"), PatternFill("solid", fgColor=AZUL)
-        cel.alignment = Alignment(wrap_text=True, vertical="top")
-        base.column_dimensions[cel.column_letter].width = 22
+    leia = [f"Caso {i + 1} · {c['titulo']} · {c['metodo']}", "DADOS FICTÍCIOS. Exercício de estudo, sem validade profissional.",
+            f"Nível: {nivel}.", f"Pedido: {c['solicitacao']}", f"Problema: {c['problema']}",
+            "Aba Base: dados do caso. Aba Cálculo: " + ("passo a passo com fórmulas." if guiado else "preencha com fórmulas e confira no site."),
+            "Cite a norma aplicável no laudo e confira o texto vigente. Esta planilha não substitui revisão humana."]
+    usar = (1, 1, 0, 1, 0, 1, 1)  # caso 7: decisões do tratamento da base, justificadas nas devolutivas do caso
+    base = []
     for r, linha in enumerate(linhas, 2):
-        for k, v in enumerate(linha, 1):
-            base.cell(r, k, v if v != "" else None)
-        if guiado:
-            for j, (_, f) in enumerate(aux):
-                if f:
-                    base.cell(r, len(cab) + 1 + j, f(r))
-    if guiado and i == 6:  # decisões do tratamento da base (justificadas nas devolutivas do caso)
-        for r, usar in zip(range(2, 9), (1, 1, 0, 1, 0, 1, 1)):
-            base.cell(r, 7, usar)
-    calc = wb.create_sheet("Cálculo")
-    calc["A1"], calc["B1"] = "Item", "Valor"
-    calc["A1"].font = calc["B1"].font = Font(bold=True, color="FFFFFF")
-    calc["A1"].fill = calc["B1"].fill = PatternFill("solid", fgColor=AZUL)
-    for k, (rotulo, f) in enumerate(calculo, 2):
-        calc.cell(k, 1, rotulo)
-        cel = calc.cell(k, 2, f if guiado else None)
-        if not guiado:
-            cel.fill = PatternFill("solid", fgColor=LARANJA)
-    calc.column_dimensions["A"].width = 70
-    calc.column_dimensions["B"].width = 20
-    buf = io.BytesIO()
-    wb.save(buf)
-    return buf.getvalue()
+        row = [v if v != "" else None for v in linha]
+        for j, (_, f) in enumerate(aux):
+            if guiado and f:
+                row.append(Formula(f(r)[1:]))
+            elif guiado and i == 6:
+                row.append(usar[r - 2])
+            else:
+                row.append(None)
+        base.append(row)
+    abas = [{"nome": "Leia-me", "cabecalho": [leia[0]], "linhas": [[t] for t in leia[1:]]},
+            {"nome": "Base", "cabecalho": list(cab) + [a[0] for a in aux], "linhas": base},
+            {"nome": "Cálculo", "cabecalho": ["Item", "Valor"],
+             "linhas": [[rot, Formula(f[1:]) if guiado else None] for rot, f in calculo]}]
+    return gerar_xlsx(abas)

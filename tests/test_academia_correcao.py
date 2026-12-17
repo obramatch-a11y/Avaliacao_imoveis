@@ -250,3 +250,10 @@ def test_planilhas_guiadas_recalculadas_no_libreoffice_batem_com_o_gabarito():
                 f = ac.fator(s)
                 for k, n in enumerate(ac.CASOS[i]["numeros"]):
                     assert ws.cell(2 + k, 2).value == pytest.approx(n["esperado"] * (f if n.get("escala") else 1), abs=0.05), (i + 1, s, k)
+
+
+def test_producao_nao_depende_de_openpyxl():
+    """requirements.txt não traz openpyxl (só o dev); o gerador de planilhas usa app/xlsx_min.py."""
+    fonte = (RAIZ / "app" / "academia_planilhas.py").read_text(encoding="utf-8")
+    assert "openpyxl" not in fonte and "xlsx_min" in fonte
+    assert "openpyxl" not in (RAIZ / "requirements.txt").read_text(encoding="utf-8")
