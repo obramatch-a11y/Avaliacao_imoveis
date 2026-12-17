@@ -818,6 +818,7 @@
       evaluate.type="button";evaluate.textContent=last?"Ver minha nota":"Ir à avaliação";
       evaluate.onclick=()=>resultBox.scrollIntoView({block:"center"});
       q("article").append(evaluate);
+      window.OMVideos?.mount(q("article"),current);
       const timer = document.createElement("details");
       timer.innerHTML = '<summary>Tempo de estudo desta aula</summary><p>Inicie um bloco de estudo. Só os períodos com esta página visível e em foco entram na contagem. Salve antes de trocar de aula ou sair. A medição é pessoal e não certifica carga horária.</p><button type="button">Iniciar bloco</button> <output></output>';
       q(".switch").closest("label").after(timer);
@@ -968,6 +969,7 @@
             });
           },
           async () => {
+            window.OMVideos?.outcome(current,state.history.at(-1).pass);
             revision++;
             try{localStorage.removeItem(draftKey)}catch{}
             await draw();
