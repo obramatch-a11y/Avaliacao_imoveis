@@ -1296,7 +1296,9 @@
       <li>Depois das duas aulas, abra o trabalho do módulo e resolva o caso indicado no Escritório virtual. Baixe o parecer antes de sair.</li>
       <li>Use a Prática PRESS ao estudar o erro fora da amostra no módulo 8. Exercícios extras e casos têm registros separados das 32 aulas.</li></ol>
       <a href="/static/estudo.html">Biblioteca e treinamento NBR 14653</a> · <a href="/static/residencia.html">Residência prática</a>`;
-    root.querySelector("h1").after(help);
+    const links=document.createElement("p");
+    links.innerHTML='<a href="/static/estudo.html#norma">Norma na prática</a> · <a href="/static/estudo.html#grau">Enquadramento</a> · <a href="/static/estudo.html#clinica">Clínica de gráficos</a> · <a href="/static/estudo.html#portfolio">Portfólio de oficinas</a>';
+    root.querySelector("h1").after(links,help);
     const bar=root.querySelector(".office-mode");
     help.append(bar,root.querySelector(".mode-guide"));
     nav.prepend(nav.children[1]);
