@@ -1,0 +1,106 @@
+.omv {
+  background: white;
+  color: #152f50;
+  border: 1px solid #cbd9ed;
+  border-left: 4px solid #ff6f00;
+  border-radius: 12px;
+  padding: 14px !important;
+  margin: 16px 0;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  text-align: left;
+}
+.omv summary {
+  color: #0a3d91;
+  cursor: pointer;
+  font-weight: 700;
+}
+.omv :is(button, a, input, textarea, select) {
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+  box-sizing: border-box;
+  font: inherit;
+}
+.omv label {
+  display: block;
+  min-width: 0;
+  color: #183152;
+  margin: 10px 0;
+}
+.omv input,
+.omv textarea,
+.omv select {
+  width: 100%;
+  display: block;
+  background: white;
+  color: #142f4f;
+  border: 1px solid #99aec9;
+  padding: 8px;
+  border-radius: 7px;
+}
+.omv textarea {
+  min-height: 84px;
+}
+.omv button,
+.omv a {
+  display: inline-flex;
+  align-items: center;
+  background: #eaf2ff;
+  color: #0a3d91;
+  border: none;
+  padding: 10px;
+  border-radius: 8px;
+  margin: 3px;
+  cursor: pointer;
+}
+.omv button:hover,
+.omv button:focus-visible,
+.omv a:focus-visible {
+  background: #0a3d91;
+  color: white;
+}
+.omv :focus-visible {
+  outline: 3px solid #b44b00;
+  outline-offset: 2px;
+}
+.omv iframe,
+.omv img {
+  display: block;
+  width: 100%;
+  max-width: 800px;
+  aspect-ratio: 16/9;
+  min-height: 200px;
+  border: 0;
+  object-fit: contain;
+}
+.omv small {
+  display: block;
+  color: #465b75;
+  margin: 8px 0;
+}
+.omv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.omv-actions label {
+  flex: 1 1 140px;
+}
+.omv-card {
+  max-width: 800px;
+  line-height: 1.55;
+}
+.omv-card h3,
+.omv-card h4 {
+  color: #0a3d91;
+  line-height: 1.3;
+}
+.omv-card details {
+  padding: 10px 0;
+}
+@media print {
+  .omv {
+    display: none;
+  }
+}
