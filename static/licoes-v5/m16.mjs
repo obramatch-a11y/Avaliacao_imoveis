@@ -27,5 +27,5 @@ export const lesson = {
   ],
   calculate: ([vt, cb, fc, r]) => { if (!(vt >= 0 && cb >= 0 && fc > 0 && r >= 0)) throw Error("Confira os valores."); return { "(VT + CB) × FC": (vt + cb) * fc, Valor: (vt + cb) * fc - r }; },
   caveat: "R só para danos ainda não considerados.",
-  task: (i) => { const r = 20000 + 1000 * i; return { prompt: "VT de R$ 150.000, CB de R$ 280.000, FC 1,00 e reparo não considerado de R$ " + r + ". Informe o valor.", result: 430000 - r, steps: "Some VT e CB, multiplique por 1,00 e subtraia " + r + ".", critical: "Se o estado de conservação já considerou o dano…", right: "O reparo não é descontado de novo; declare como o dano entrou no cálculo.", wrong: ["Desconta-se de novo, por segurança.", "Desconta-se do valor do terreno."] }; },
+  task: (i) => { const r = 20000 + 1000 * (i % 100); return { prompt: "VT de R$ 150.000, CB de R$ 280.000, FC 1,00 e reparo não considerado de R$ " + r + ". Informe o valor.", result: 430000 - r, steps: "Some VT e CB, multiplique por 1,00 e subtraia " + r + ".", critical: "Se o estado de conservação já considerou o dano…", right: "O reparo não é descontado de novo; declare como o dano entrou no cálculo.", wrong: ["Desconta-se de novo, por segurança.", "Desconta-se do valor do terreno."] }; },
 };

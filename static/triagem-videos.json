@@ -59,13 +59,17 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "evidence": "Página pública, título, canal e duração conferidos. A consulta das legendas retornou vazia. Revisão audiovisual e definição de trecho pendentes.",
   "group": "Data-base e variação",
   "internalId": "yt-MMjRrM-JFh4",
   "keywords": [
    "Data-base",
    "variação"
-  ]
+  ],
+  "duration": 255,
+  "metadataChecked": "2026-12-17",
+  "beforeDraft": "Qual a data de referência solicitada?",
+  "afterDraft": "Separe evidências da época e posteriores à data-base."
  },
  {
   "id": "G0wjTOcuUFQ",
@@ -1339,13 +1343,17 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "evidence": "Página pública, título, canal e duração conferidos. A consulta das legendas retornou vazia. Revisão audiovisual e definição de trecho pendentes.",
   "group": "Excel e duplicatas",
   "internalId": "yt-39WzfSxVP7A",
   "keywords": [
    "Excel",
    "duplicatas"
-  ]
+  ],
+  "duration": 901,
+  "metadataChecked": "2026-12-17",
+  "beforeDraft": "Dois endereços idênticos garantem duplicidade?",
+  "afterDraft": "Marque candidatos em uma cópia e preserve a base bruta."
  },
  {
   "id": "jFr7MHC80ZQ",
@@ -2376,13 +2384,16 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "19:49–20:57 e 30:03–31:06. Distinguir área edificável, equivalente e vendável antes de usar o exemplo estático. Exige revisão de prazos e receitas.",
+  "evidence": "Página pública, título, canal e duração conferidos. A consulta das legendas retornou vazia. Revisão audiovisual e definição de trecho pendentes.",
   "duration": 5907,
   "group": "Involutivo",
   "internalId": "yt-SH-rz7m3Qzo",
   "keywords": [
    "Involutivo"
-  ]
+  ],
+  "metadataChecked": "2026-12-17",
+  "beforeDraft": "Que hipótese de aproveitamento precisa de suporte?",
+  "afterDraft": "Explique como o prazo de absorção altera o fluxo projetado."
  },
  {
   "id": "qe0YL6T21AI",
@@ -2467,13 +2478,17 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "evidence": "Página pública, título, canal e duração conferidos. A consulta das legendas retornou vazia. Revisão audiovisual e definição de trecho pendentes.",
   "group": "Procedimentos gerais",
   "internalId": "yt-6XWnJk-Uk4I",
   "keywords": [
    "Procedimentos",
    "gerais"
-  ]
+  ],
+  "duration": 472,
+  "metadataChecked": "2026-12-17",
+  "beforeDraft": "Que distinção existe entre finalidade e objetivo?",
+  "afterDraft": "Escreva o escopo e verifique cada afirmação na edição consultada."
  },
  {
   "id": "GYRULjWTcGQ",
@@ -3531,13 +3546,17 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
+  "evidence": "Página pública, título, canal e duração conferidos. A consulta das legendas retornou vazia. Revisão audiovisual e definição de trecho pendentes.",
   "group": "Defesa e revisão",
   "internalId": "yt-eB10F7-myYI",
   "keywords": [
    "Defesa",
    "revisão"
-  ]
+  ],
+  "duration": 419,
+  "metadataChecked": "2026-12-17",
+  "beforeDraft": "Que quesito depende da vistoria?",
+  "afterDraft": "Defenda a conclusão e indique evidências ausentes."
  },
  {
   "id": "W09MYRsEhuo",
