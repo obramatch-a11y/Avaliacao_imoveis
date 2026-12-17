@@ -15,7 +15,7 @@
 <body>
   <header class="top" id="top">
     <button class="ic" id="bMenu" aria-label="Módulos" title="Módulos"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h12M2 8h12M2 12h12"/></svg></button>
-    <div class="brand"><a class="vm-brand" href="/base#projetos" aria-label="ObraMatch Avalia — Projetos"><img src="/static/obramatch-avalia-mark.svg" width="32" height="32" alt=""><b>Obra<span class="match">Match</span> Avalia</b></a><span class="sep">/</span><input id="projNome" class="projnome" aria-label="Nome do projeto" value="Novo projeto" spellcheck="false"></div>
+    <div class="brand"><a id="voltarAcademia" hidden style="color:white;font-weight:600" href="/static/estudo.html#casosIntegrais">‹ Academia</a><a class="vm-brand" href="/base#projetos" aria-label="ObraMatch Avalia — Projetos"><img src="/static/obramatch-avalia-mark.svg" width="32" height="32" alt=""><b>Obra<span class="match">Match</span> Avalia</b></a><span class="sep">/</span><input id="projNome" class="projnome" aria-label="Nome do projeto" value="Novo projeto" spellcheck="false"></div>
     <div class="sp"></div>
     <span id="bLogin" class="login" style="display:flex;align-items:center;gap:6px"></span>
     <span class="save" id="saveSt" title="Salvamento local. Confira a sincronização em Projetos.">—</span>
@@ -28,7 +28,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script>window.IE_BOOT = {{ boot|tojson }};</script>
   <script src="/static/base-db.js?v=81"></script>
-  <script src="/static/base-core.js?v=86"></script>
+  <script src="/static/base-core.js?v=87"></script>
   <script src="/static/projetos-sync.js?v=1"></script>
   <script src="/static/base-graficos.js?v=81"></script>
   <script src="/static/base-grid.js?v=81"></script>
