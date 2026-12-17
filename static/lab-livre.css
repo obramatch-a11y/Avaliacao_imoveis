@@ -1,0 +1,13 @@
+#labLivre{max-width:100%}
+#labLivre .rolar{overflow-x:auto}
+#labLivre table{border-collapse:collapse;min-width:100%}
+#labLivre th,#labLivre td{padding:2px;white-space:nowrap}
+#labLivre td input,#labLivre th input{width:100%;min-width:84px;box-sizing:border-box;font:inherit;padding:8px 6px;min-height:40px}
+#labLivre th input{font-weight:700}
+#labLivre button,#labLivre select{min-height:44px;margin:4px 4px 4px 0;font:inherit}
+#labLivre .ll-msg{color:#9a3412;font-weight:600;min-height:1.2em}
+#labLivre .ll-resumo{background:#eef3fb;border-left:4px solid #0A3D91;padding:8px 10px}
+#labLivre details{border:1px solid #cfd8e6;border-radius:8px;margin:6px 0;padding:6px 10px}
+#labLivre summary{cursor:pointer;font-weight:700;color:#0A3D91;min-height:32px}
+#labLivre dt{font-weight:700}#labLivre dd{margin:0 0 6px}
+@media(max-width:480px){#labLivre button{width:100%}}
