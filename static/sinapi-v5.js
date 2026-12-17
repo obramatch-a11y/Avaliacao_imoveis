@@ -109,6 +109,18 @@
       share,
     }));
   }
+  window.precoPNCP=async(service,uf,competencia,regime)=>{
+    const params={uf,competencia,regime,tipo:"C"};
+    const data=await lookup(params,null);
+    const matches=describe(data).filter(row=>String(row.code)===service.codigo);
+    if(matches.length!==1||norm(matches[0].unit)!==norm(service.unidade))
+      throw Error("Código ausente, duplicado ou unidade divergente. Confira a competência.");
+    const ref=matches[0];
+    if(!Number.isFinite(ref.price)||ref.price<=0||!/^https:\/\/(?:[\w-]+\.)*caixa\.gov\.br\//i.test(data.url))
+      throw Error("Sem preço válido ou origem confirmada para esta seleção.");
+    return {ref,source:{...params,label:regimes[regime],hash:data.hash,obtido:data.obtido,url:data.url,
+      versao:data.versao,manual:false,notice:data.notice}};
+  };
   window.sinapiV5 = (root, ufs, read) => {
     const form = root.querySelector("form"),
       panel = document.createElement("details");

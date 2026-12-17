@@ -37,3 +37,10 @@
  .meter span{font-size:13px}
 }
 .study-stage{font-weight:700;color:#ffcf9e;font-size:14px}
+.omprof .correction{white-space:normal}
+.omprof .correction strong{font-size:1.2em}
+.omprof .correction button,.pncp .quote,.pncp .send{display:block;width:100%;margin:10px 0;min-height:46px}
+.omprof .correction details{margin-top:14px}
+.pncp .quote,.pncp .send{background:#0a3d91;color:white;font-weight:650}
+.pncp .send[hidden]{display:none}
+.pncp article a{display:inline-block;margin:12px 0 0}
