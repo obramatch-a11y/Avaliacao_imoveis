@@ -18,7 +18,41 @@ async function fit(avaliando,omit){
 }
 let serial=0;
 const form=document.querySelector("#practice form");
-form.oninput=()=>{serial++;el("memory").hidden=true;el("laboratorio").hidden=true;el("print").disabled=true;el("result").textContent="Cenário alterado. Recalcule para atualizar."};
+const guide=document.createElement("details");
+guide.innerHTML='<summary>Faça comigo · o que muda de 82 para 90 m²?</summary><p>Compare imóveis mantendo uma vaga, oito anos e as 48 ofertas. Antes do cálculo, antecipe o efeito no preço total. No modelo linear, a variação prevista é oito vezes o coeficiente da área em R$/m².</p><label>Minha hipótese<select id="expectArea"><option value="">Escolha</option><option value="1">Aumenta</option><option value="0">Não muda</option><option value="-1">Diminui</option></select></label><p role="status" id="compareArea"></p><label>Que variável omitida poderia explicar uma divergência?<textarea id="defendArea" maxlength="1800"></textarea></label><small id="guideStatus"></small>';
+form.before(guide);
+const guideKey="obramatch.area.v6";
+try{
+ const saved=JSON.parse(localStorage.getItem(guideKey)||"{}");
+ el("expectArea").value=saved.hypothesis||"";
+ el("defendArea").value=saved.reason||"";
+ el("compareArea").textContent=saved.report||"";
+}catch{el("guideStatus").textContent="Não foi possível recuperar a prática."}
+function recordGuide(){
+ try{
+  localStorage.setItem(guideKey,JSON.stringify({hypothesis:el("expectArea").value,reason:el("defendArea").value,report:el("compareArea").textContent}));
+  el("guideStatus").textContent="Prática salva neste navegador.";
+ }catch{el("guideStatus").textContent="Não foi possível gravar esta prática."}
+}
+el("expectArea").onchange=()=>{
+ form.oninput();
+ el("compareArea").textContent="Preencha 90 m², 1 vaga, 8 anos, sem omissões, e recalcule.";
+ el("area").focus();recordGuide();
+};
+el("defendArea").oninput=recordGuide;
+function compareArea(x,omit,original,estimate){
+ const hypothesis=el("expectArea").value;
+ if(!guide.open||!hypothesis)return;
+ const diff=estimate-original;
+ el("compareArea").textContent=omit||x.area!==90||x.vagas!==1||x.idade!==8?
+ "Você mudou o cenário. Use 90 m², 1 vaga, 8 anos e todas as ofertas para isolar o efeito.":
+ (Math.sign(diff)===+hypothesis?"O sentido confirma sua hipótese. ":"O resultado diverge da hipótese. Investigue correlação entre atributos e segmentação. ")+
+ "De 82 para 90 m², diferença de "+money(diff)+" ou "+money(diff/8)+"/m² adicional. A associação não demonstra causalidade. Confira o coeficiente na memória.";
+ recordGuide();
+}
+form.oninput=()=>{serial++;
+ if(el("expectArea").value){el("compareArea").textContent="Cenário alterado. Recalcule.";recordGuide()}
+ el("memory").hidden=true;el("laboratorio").hidden=true;el("print").disabled=true;el("result").textContent="Cenário alterado. Recalcule para atualizar."};
 form.onsubmit=async event=>{
   event.preventDefault();
   const seq=++serial, omit=Number(el("omit").value);
@@ -30,6 +64,7 @@ form.onsubmit=async event=>{
     const r=await fit(x,omit);
     if(seq!==serial)return;
     const a=base.estimativa.escala_original.estimativa, e=r.estimativa.escala_original, m=r.modelo;
+    compareArea(x,omit,a,e.estimativa);
     const alerts=Object.keys(x).map(k=>{
       const vals=rows.filter(t=>t.id!==omit).map(t=>t[k]), lo=Math.min(...vals),hi=Math.max(...vals);
       return x[k]<lo||x[k]>hi ? "Extrapolação em "+k+" ("+lo+" a "+hi+"). Pesquise imóveis próximos de "+x[k]+"." : "";
