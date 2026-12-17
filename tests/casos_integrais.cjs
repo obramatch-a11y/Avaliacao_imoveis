@@ -1,29 +1,28 @@
 const assert=require("node:assert/strict"),test=require("node:test");
 const C=require("../static/casos-integrais.js"),J=require("../static/jornada.js");
-const text="x".repeat(80);
-const right=i=>({justification:text,defense:text,numbers:C.cases[i].numbers.map(n=>n[1].toLocaleString("pt-BR")),decisions:C.cases[i].decisions.map(d=>d.right)});
-// Gabarito recalculado à mão, independente das expressões do módulo.
-const manual=[[5250,430500],[4200,588000],[875,315000],[8200,820000],[337500,393500],[336000,654480],[5,364000],[4690,427450],[73920,924000],[598500,5]];
-test("dez casos completos com gabarito conferido",()=>{
+const fs=require("node:fs");
+test("público: dez casos completos e sem nenhum gabarito",()=>{
   assert.equal(C.cases.length,10);
-  C.cases.forEach((c,i)=>{
-    c.numbers.forEach((n,k)=>assert.ok(Math.abs(n[1]-manual[i][k])<1e-6,c.title+" "+n[1]));
+  const bruto=fs.readFileSync(__dirname+"/../static/casos-integrais-dados.js","utf8");
+  for(const proibido of ["esperado","correta","critica","consequencia","right","critical"])assert.ok(!bruto.includes(proibido),proibido);
+  assert.ok(!fs.readFileSync(__dirname+"/../static/casos-integrais.js","utf8").match(/\.right\b|expected/));
+  C.cases.forEach(c=>{
     for(const k of ["request","purpose","docs","property","restrictions","problem","norm"])assert.ok(c[k],c.title+k);
-    assert.equal(c.decisions.length,3);assert.ok(c.decisions.some(d=>d.critical));
-    assert.equal(C.grade(i,right(i)).points,10);assert.equal(C.grade(i,right(i)).pass,true);
-    assert.ok(C.csv(i).split("\r\n").length===c.rows.length+1);
+    assert.equal(c.numbers.length,2);assert.equal(c.decisions.length,3);
+    c.decisions.forEach(d=>{assert.equal(d.options.length,3);d.options.forEach(o=>assert.equal(typeof o,"string"))});
   });
+  C.cases.forEach((c,i)=>assert.ok(C.csv(i).split("\r\n").length===c.rows.length+1));
 });
-test("erro crítico reprova mesmo com nota 8",()=>{
-  C.cases.forEach((c,i)=>{
-    const a=right(i),k=c.decisions.findIndex(d=>d.critical);a.decisions[k]=(c.decisions[k].right+1)%3;
-    const g=C.grade(i,a);assert.equal(g.points,8);assert.equal(g.pass,false);
-  });
-});
-test("oito pontos sem erro crítico aprova; seis não; incompleto não pontua",()=>{
-  const a=right(0);a.numbers[0]="1";assert.equal(C.grade(0,a).pass,true);
-  a.numbers[1]="1";assert.equal(C.grade(0,a).pass,false);
-  assert.equal(C.grade(0,{...right(0),defense:""}).complete,false);
+test("correção remota: envia só respostas e trata falhas sem pontuar",async()=>{
+  const corpo=[];
+  const ok=async(url,o)=>{corpo.push([url,JSON.parse(o.body)]);return {ok:true,status:200,json:async()=>({complete:true,points:10,pass:true})}};
+  const r=await C.corrigir(3,{numbers:["8.200,00",820000],decisions:[1,1,null],justification:"j",defense:"d"},ok);
+  assert.equal(r.pass,true);assert.equal(corpo[0][0],"/api/academia/casos/3/corrigir");
+  assert.deepEqual(corpo[0][1].numbers,["8.200,00","820000"]);assert.deepEqual(corpo[0][1].decisions,[1,1,null]);
+  assert.equal((await C.corrigir(0,{},async()=>{throw new Error("rede")})).offline,true);
+  assert.equal((await C.corrigir(0,{},async()=>({ok:false,status:429}))).offline,true);
+  assert.equal((await C.corrigir(0,{},async()=>({ok:false,status:500}))).offline,true);
+  assert.equal((await C.corrigir(0,{},null)).offline,true);
 });
 test("formato numérico brasileiro",()=>{
   assert.equal(C.number("R$ 430.500,00"),430500);assert.equal(C.number("5%"),5);
