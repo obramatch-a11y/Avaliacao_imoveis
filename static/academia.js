@@ -31,6 +31,7 @@ function lesson(){
    const j=state.drafts[i];
    if(j==null)return;
    state.answers[i]=j;
+   window.OMVideos?.outcome("s"+i,j===1-i%2);
    state.attempts.push({i,j,at:Date.now(),grade:j===1-i%2?10:0});
    delete state.drafts[i];save();feedback();
  };
@@ -51,6 +52,7 @@ function lesson(){
   body.querySelectorAll(".alternativas button").forEach((btn,j)=>btn.setAttribute("aria-pressed",j===ans));
   body.querySelector("p[role]").textContent=draft?"Clique em Corrigir.":ans==null?"1 questão · aprovação acima de 7.":(ans===1-i%2?"Você foi aprovado nesta etapa. Nota 10/10. ":"Nota 0/10. Revise e refaça. ")+reason;
  }
+ window.OMVideos?.mount(body,"s"+i);
  feedback();
 }
 topics.forEach(([n],i)=>choose.add(new Option((i+1)+" · "+n,i)));
