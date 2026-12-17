@@ -1,5 +1,5 @@
 const assert=require("node:assert/strict"),test=require("node:test");
-const C=require("../static/casos-integrais.js"),J=require("../static/jornada.js");
+const C=require("../static/casos-integrais.js"),J=require("../static/jornada.js"),C2=require("../static/curriculo.js");
 const fs=require("node:fs");
 test("público: dez casos completos e sem nenhum gabarito",()=>{
   assert.equal(C.cases.length,10);
@@ -23,6 +23,22 @@ test("correção remota: envia só respostas e trata falhas sem pontuar",async()
   assert.equal((await C.corrigir(0,{},async()=>({ok:false,status:429}))).offline,true);
   assert.equal((await C.corrigir(0,{},async()=>({ok:false,status:500}))).offline,true);
   assert.equal((await C.corrigir(0,{},null)).offline,true);
+});
+test("corrigir envia nível e semente ao servidor",async()=>{
+  const corpos=[];const f=async(u,o)=>{corpos.push(JSON.parse(o.body));return {ok:true,status:200,json:async()=>({complete:true})}};
+  await C.corrigir(1,{},f);await C.corrigir(1,{},f,{level:"independente",seed:42});
+  assert.equal(corpos[0].level,"supervisionado");assert.equal(corpos[0].seed,0);
+  assert.equal(corpos[1].level,"independente");assert.equal(corpos[1].seed,42);
+});
+test("nível guiado não vira aprovação nem demonstração de competência",()=>{
+  const g={integral:{cases:{0:{history:[{pass:true,nivel:"guiado"}]}}}};
+  assert.notEqual(J.evaluate(g)[0].status,3);
+  const g2={integral:{cases:{0:{history:[{pass:true,nivel:"supervisionado"},{pass:true,nivel:"guiado"}]}}}};
+  assert.equal(J.evaluate(g2)[0].status,3);
+  const av=d=>C2.progresso(d).find(m=>m.id==="AV10");
+  assert.equal(av({casos:{cases:{0:{history:[{pass:true,nivel:"guiado"}]}}}}).aprovadas,0);
+  assert.equal(av({casos:{cases:{0:{history:[{pass:true}]}}}}).aprovadas,1);
+  assert.equal(av({casos:{cases:{0:{history:[{pass:true,nivel:"independente"},{pass:true,nivel:"guiado"}]}}}}).aprovadas,1);
 });
 test("formato numérico brasileiro",()=>{
   assert.equal(C.number("R$ 430.500,00"),430500);assert.equal(C.number("5%"),5);

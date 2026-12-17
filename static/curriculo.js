@@ -52,7 +52,7 @@ function progresso(d={},right=[]){
   for(const [i,a] of Object.entries(d.estatistica?.answers||{}))mark("s"+i,a===1-i%2);
   for(const h of d.v6?.history||[])if(h.lab!=null)mark("lab"+h.lab,h.correct);
   for(const [i,ok2] of Object.entries(d.normas?.result||{}))mark("n"+i,ok2===true);
-  for(const [i,c] of Object.entries(d.casos?.cases||{}))if(c.history?.length)mark("c"+i,c.history.at(-1).pass);
+  for(const [i,c] of Object.entries(d.casos?.cases||{}))if(c.history?.length){const v=c.history.filter(h=>h.nivel!=="guiado").at(-1);mark("c"+i,!!v?.pass)}
   const last=new Map();for(const h of d.professor||[])last.set(h.id,h);
   for(const [id,h] of last)mark(id,h.pass);
   return modulos.map(m=>{const ids=doModulo(m.id);

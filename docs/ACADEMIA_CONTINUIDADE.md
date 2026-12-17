@@ -60,6 +60,13 @@ Armazenamento: `obramatch.casos.integrais.v1`.
 ## Reproduzir
 `PYTHONPATH=. python -m pytest -q`, `node --test tests/*.cjs`, `python tests/casos_integrais_browser.py`, `python tests/academia_v6_browser.py`, `python tests/videos_browser.py`.
 
+## Casos em três níveis e planilhas Excel (V6.7, Testado)
+Níveis por caso (`static/casos-integrais.js`): **Guiado** (base padrão, dicas nos campos, planilha com o passo a passo; não conta como aprovação), **Supervisionado** (base padrão, devolutiva completa com dica e consequência; conta) e **Independente** (versão com valores monetários em outra escala, devolutiva só com os itens errados, sem dicas nem consequências, sem resultado de referência; conta e é contado à parte). Registros antigos, sem nível, valem como supervisionado. `jornada.js` e `curriculo.js` ignoram tentativas guiadas.
+Versões: semente 0 = base padrão; semente ≥ 1 escolhe um de oito fatores (0,92 a 1,12). Células `{"m": x}` e marcas `{{m:x}}`/`{{n:x}}` do arquivo-fonte `app/casos_integrais.json` escalam com o fator, inclusive nos textos (ex.: R$ 424.000, R$ 8.000). Resultados monetários escalam; contagens e percentuais não (`escala` por número). Com fator 1 o caso é idêntico ao original (conferido nos 10 casos).
+Rotas: `POST /api/academia/casos/{i}/corrigir` (level, seed), `GET /api/academia/casos/{i}/variante?semente=N` (sem gabarito), `GET /api/academia/casos/{i}/planilha?nivel=…&semente=…` (.xlsx). Guiado e supervisionado exigem semente 0; independente exige ≥ 1; planilha guiada só existe para a base padrão.
+Planilhas (`app/academia_planilhas.py`): abas Leia-me, Base (números reais) e Cálculo. Só a guiada traz fórmulas; nas demais não há fórmula nem resposta. Conferência: 10 casos × várias versões recalculados no LibreOffice batem com o gabarito (teste; pula se `soffice` ausente), e um recálculo independente em Python confere os resultados em 10 versões.
+Limites: a versão independente muda a escala dos valores, não a estrutura do caso; quem obtém a solução guiada da base padrão e percebe o fator poderia converter a resposta. Dificulta a cópia, não é prova. O histórico continua no navegador (ver V6.4). Ainda não há ligação dos casos com o motor do Avalia.
+
 ## Auditoria SINAPI/PNCP das contratações antigas (V6.6)
 Situação encontrada em 17/12/2026 (`pncp.json`, branch `pncp-dados`): 42 contratações, 14 com lista de serviços e 28 só com a contagem de códigos (1.605 de 2.373 pares contratação×código); 1.208 códigos distintos.
 `scripts/auditar_pncp.py`: confere lista × contagem, soma por UF e por mês contra o agregado e a viabilidade do que falta. Resultado nos dados reais: coerente, sem inconsistência.
@@ -86,5 +93,5 @@ Antes da publicação não há o que reverter. Depois do merge, reverter o commi
 
 ## Próxima ação
 2. Conferir no branch `pncp-dados` o resultado da primeira coleta com `--vincular-antigas`.
-3. Aprofundar os casos (três níveis, arquivos Excel, motor do Avalia), laboratório estatístico e videoaulas.
+3. Casos: ligação com o motor do Avalia (importar a base no projeto). Depois: laboratório estatístico e videoaulas.
 4. Se for exigida certificação: conta autenticada e histórico de notas no servidor.
