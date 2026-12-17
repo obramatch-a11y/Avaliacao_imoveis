@@ -48,6 +48,8 @@ function draw(){
   const list=evaluate({guided:read("obramatch.estudo.urbano.v1"),stats:read("obramatch.academia.estatistica.v1"),
     v6:read("obramatch.academia.v6"),integral:read("obramatch.casos.integrais.v1"),right:(window.aulas||[]).map(a=>a.certa)});
   const done=list.filter(x=>x.status===3).length,step=next(list);
+  window.Jornada={estado:()=>({passo:step,feitas:done,total:list.length})};
+  document.dispatchEvent(new Event("academia:jornada"));
   const open=root.querySelector("details")?.open;
   root.innerHTML='<h2>Minhas competências</h2><p>'+done+' de '+list.length+' demonstradas em casos práticos. Ler uma aula não conta como domínio.</p><progress max="'+list.length+'" value="'+done+'" aria-label="Competências demonstradas"></progress>'+
     (step?'<p><b>Próxima atividade:</b> '+step.text+' · '+step.skill+'</p><a class="jump" href="#'+step.hash+'"'+(step.caso==null?"":' data-caso="'+step.caso+'"')+'>Continuar</a>':'<p>Todas demonstradas nos exercícios. Submeta seu portfólio a um revisor.</p>')+

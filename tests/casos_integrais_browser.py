@@ -17,6 +17,7 @@ with sync_playwright() as api:
         p.on("pageerror", lambda e: errors.append(e.message))
         p.route("**/*", route); p.goto("http://localhost/static/estudo.html")
         root = p.locator("#casosIntegrais")
+        p.evaluate("Academia.ir('casos')")
         for i, c in enumerate(C):
             p.select_option("#casoIntegral", str(i))
             assert p.evaluate("document.documentElement.scrollWidth<=innerWidth"), (w, i)
@@ -38,9 +39,10 @@ with sync_playwright() as api:
             with p.expect_download() as dl: root.get_by_text("Baixar base").click()
             assert dl.value.suggested_filename.endswith(".csv")
         if w == 390:
-            p.reload()
+            p.reload(); p.evaluate("Academia.ir('casos')")
             assert "10 de 10 casos aprovados" in root.inner_text()
             assert "Demonstrado em prática" in p.locator("#jornada").inner_html()
+            p.evaluate("Academia.ir('progresso')")
             p.screenshot(path="/tmp/jornada390.png")
         assert not errors, errors
         print(w, "ok"); p.close()

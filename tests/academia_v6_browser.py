@@ -26,7 +26,7 @@ def run():
    p.goto('http://localhost/static/estudo.html')
    assert not errors,errors
    def tab(i):
-    p.locator('#v6 .strip button').nth(i).click()
+    p.evaluate('n=>Academia.ir(n)',['formacao','norma','grau','intervalos','clinica','escritorio','revisao','portfolio'][i])
     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),(w,i,p.evaluate('Array.from(document.querySelectorAll("*")).filter(e=>e.getBoundingClientRect().right>innerWidth+1).map(e=>e.id||e.className).slice(0,12)'))
    for i in range(8):tab(i)
    tab(1)
@@ -50,12 +50,14 @@ def run():
      route.fulfill(json=dict(estimativa=dict(escala_original=dict(estimativa=amount,ic=[amount-10000,amount+10000],ip=[amount-20000,amount+20000])),modelo=dict(n=48,k=3,gl_residuos=44,r2_ajustado=.8,erro_padrao_regressao=12000,coeficientes=[90000,5000,0,0],nomes=['constante','Área','Vagas','Idade'],F_p_valor=.01,p_valores=[.1,.01,.5,.8]),observacoes=[dict(id=1,cook=.1)]))
     p.route('**/api/modelo',model)
     p.evaluate('window.painelGraficos=()=>{}')
+    p.evaluate("Academia.ir('simulador')")
     p.click('#inputs details summary')
     p.select_option('#expectArea','1')
     p.fill('#area','90')
     p.click('#practice form button')
     p.wait_for_selector('#compareArea:has-text("confirma")')
     assert '40.000' in p.inner_text('#compareArea')
+    p.evaluate("Academia.ir('cub')")
     p.fill('#oficinaCub [name=resposta]','327018')
     p.click('#oficinaCub button')
     assert 'Correto' in p.inner_text('#oficinaCub output')
@@ -110,6 +112,7 @@ def run():
      p.click('#mark')
      assert '10/10' in p.inner_text('#feedback')
      if j<9:p.click('#next')
+    p.evaluate("Academia.segmento('estat')")
     for j in range(10):
      p.locator('#statsLab .alternativas button').nth(1-j%2).click()
      p.locator('#statsLab button',has_text='Corrigir').click()
