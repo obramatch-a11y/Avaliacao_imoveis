@@ -165,3 +165,12 @@ Antes da publicação não há o que reverter. Depois do merge, reverter o commi
 - Testes: `tests/test_glossario_excel.py` e `tests/test_excel_aulas.py` colocam os dados numa planilha, rodam as fórmulas no LibreOffice e comparam com o resultado mostrado; `tests/excel_passos_browser.py` (320 a 1366 px).
 - Ainda não revisado: os textos de Excel das 32 lições do Professor (`static/licoes-v5/*.mjs`). Muitos já dizem as células, mas são densos; entram na próxima revisão.
 - Rollback: reverter o merge da V6.15; nenhum dado muda.
+
+
+## V6.16 — Avaliações práticas nas 6 aulas de normas e ética (AV02)
+- `static/avaliacao-normas.js`: 2 cálculos + 2 múltipla escolha + 2 V/F por aula, no mesmo formato. Cálculos só onde há número real na aula: contagem e porcentagem de afirmações por tipo (n0), elementos do laudo presentes e faltantes (n1), diferença percentual, teto de 1% de arredondamento e teto de 15% de arbítrio (n2, n4), serviços com ART (n3) e limites conferidos na norma vigente (n5). Situações: contratante que exige foto, "conferência concluída" que não certifica atendimento, piscina omitida pelo modelo, ART "depois", cliente que só aceita acima de um valor, matrícula com pendência, aluno que copia limite da aula.
+- `static/normas-etica.js` (v2) usa a avaliação prática no lugar da pergunta única; aprovação grava `result[i]=true`, o campo que currículo e jornada já liam. Progresso em `obramatch.academia.normas.v1` (campo `pratica`). Quem já tinha aula marcada continua marcado.
+- Só usa o que as aulas afirmam. O texto das normas não é reproduzido. Revisão por especialista habilitado segue PENDENTE. A ART e o Código de Ética (Resolução 1.002/2002) dependem do Crea e do texto vigente.
+- Testes: `tests/avaliacao_normas.cjs`, `tests/test_avaliacao_normas.py` (240 provas recalculadas do enunciado), `tests/normas_etica_browser.py` atualizado (320 a 1920 px).
+- Pendente: o mesmo formato nas 32 lições do Professor e revisão do texto de Excel delas; prova final integradora por módulo.
+- Rollback: reverter o merge da V6.16.

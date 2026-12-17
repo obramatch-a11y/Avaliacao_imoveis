@@ -24,14 +24,29 @@ with sync_playwright() as api:
             p.select_option("#normasEtica select", str(i))
             assert p.evaluate("document.documentElement.scrollWidth<=innerWidth"), (w, i)
             if w != 390: continue
-            root.locator("form button.primary").click()
-            expect(root.locator(".resultado")).to_contain_text("Escolha uma resposta")
-            root.get_by_label(l["options"][(l["right"] + 1) % 3]).check()
-            root.locator("form button.primary").click()
-            expect(root.locator(".resultado")).to_contain_text("Ainda não")
-            root.get_by_label(l["options"][l["right"]]).check()
-            root.locator("form button.primary").click()
-            expect(root.locator(".resultado")).to_contain_text("Correto")
+            box = root.locator(".ap-box"); expect(box).to_be_visible(); assert box.locator("fieldset").count() == 6
+            box.get_by_role("button", name="Corrigir e ver minha nota").click()
+            expect(box.locator(".ap-nota")).to_contain_text("Responda a questão 1")
+            r = p.evaluate("""(()=>{const st=JSON.parse(localStorage.getItem('obramatch.academia.normas.v1'));const i=st.i;
+              return AvaliacaoPratica.prova(i,st.pratica[i].seed,'normas').map(q=>q.tipo==='calc'?q.resposta.toFixed(4).replace('.',','):q.tipo==='mc'?q.opcoes.findIndex(o=>o[1]):(q.certo?'V':'F'))})()""")
+            for k, v in enumerate(r):
+                f = box.locator("fieldset").nth(k)
+                if isinstance(v, int): f.locator("input[type=radio]").nth((v + 1) % 4).check()
+                elif v in ("V", "F"): f.locator(f'input[value="{"F" if v == "V" else "V"}"]').check()
+                else: f.locator("input[inputmode=decimal]").fill("1")
+            box.get_by_role("button", name="Corrigir e ver minha nota").click()
+            expect(box.locator(".ap-nota")).to_contain_text("0 de 6")
+            box.get_by_role("button", name="Refazer com outros números").click()
+            box = root.locator(".ap-box")
+            r = p.evaluate("""(()=>{const st=JSON.parse(localStorage.getItem('obramatch.academia.normas.v1'));const i=st.i;
+              return AvaliacaoPratica.prova(i,st.pratica[i].seed,'normas').map(q=>q.tipo==='calc'?q.resposta.toFixed(4).replace('.',','):q.tipo==='mc'?q.opcoes.findIndex(o=>o[1]):(q.certo?'V':'F'))})()""")
+            for k, v in enumerate(r):
+                f = box.locator("fieldset").nth(k)
+                if isinstance(v, int): f.locator("input[type=radio]").nth(v).check()
+                elif v in ("V", "F"): f.locator(f'input[value="{v}"]').check()
+                else: f.locator("input[inputmode=decimal]").fill(v)
+            box.get_by_role("button", name="Corrigir e ver minha nota").click()
+            expect(box.locator(".ap-nota")).to_contain_text("Aprovado")
         if w == 390:
             p.reload(); p.evaluate("Academia.ir('aulas')"); p.evaluate("Academia.segmento('norma')")
             assert "6 de 6 exercícios corretos" in root.inner_text()
