@@ -21,17 +21,35 @@ function lesson(){
  const i=state.i,[name,concept,calc,excel,question,a,b,reason]=topics[i];
  choose.value=i;
  body.innerHTML='<h3>'+name+'</h3><p>'+concept+'</p><div class="case">'+calc+'</div><p><b>Excel</b> · '+excel+'</p><h3>'+question+'</h3><div class="alternativas"></div><p role="status"></p>';
+ state.drafts ||= {};
+ state.attempts ||= [];
+ const mark=document.createElement("button"),next=document.createElement("button");
+ mark.textContent="Corrigir e ver minha nota";
+ next.textContent=i+1<topics.length?"Continuar para a próxima aula":"Praticar com resíduos";
+ body.append(mark,next);
+ mark.onclick=()=>{
+   const j=state.drafts[i];
+   if(j==null)return;
+   state.answers[i]=j;
+   state.attempts.push({i,j,at:Date.now(),grade:j===1-i%2?10:0});
+   delete state.drafts[i];save();feedback();
+ };
+ next.onclick=()=>{
+   if(i+1===topics.length){location.hash="reading";return}
+   state.i++;save();lesson();area.scrollIntoView();
+ };
  [a,b].forEach((label,j)=>{
   const btn=document.createElement("button");btn.textContent=label;
-  btn.onclick=()=>{state.answers[i]=j;save();feedback()};
+  btn.onclick=()=>{state.drafts[i]=j;save();feedback()};
   body.querySelector(".alternativas").append(btn);
  });
  function feedback(){
-  const ans=state.answers[i];
+  const draft=i in state.drafts,ans=state.drafts[i]??state.answers[i];
+  mark.disabled=!draft;next.disabled=draft||ans!==1-i%2;
   const n=topics.filter((_,k)=>state.answers[k]===1-k%2).length;
   document.querySelector("#statsCount").textContent=n+" de 10";
-  body.querySelectorAll("button").forEach((btn,j)=>btn.setAttribute("aria-pressed",j===ans));
-  body.querySelector("p[role]").textContent=ans==null?"":(ans===1-i%2?"Correto. ":"Revise. ")+reason;
+  body.querySelectorAll(".alternativas button").forEach((btn,j)=>btn.setAttribute("aria-pressed",j===ans));
+  body.querySelector("p[role]").textContent=draft?"Clique em Corrigir.":ans==null?"1 questão · aprovação acima de 7.":(ans===1-i%2?"Você foi aprovado nesta etapa. Nota 10/10. ":"Nota 0/10. Revise e refaça. ")+reason;
  }
  feedback();
 }
