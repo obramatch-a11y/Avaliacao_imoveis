@@ -117,6 +117,7 @@
       .forEach((b, k) => b.setAttribute("aria-pressed", i === k));
     work.innerHTML = "<h3>" + tabs[i] + "</h3>";
     [plan, practice, grade, interval, clinic, office, tutor, portfolio][i]();
+    if(i===4)window.OMVideos?.mount(work,"clinica");
     if (focus) work.focus();
   }
   function plan() {
@@ -1031,6 +1032,7 @@
         ) +
         '<button id="link6">Abrir ferramenta relacionada</button>';
       bind("lab" + i);
+      window.OMVideos?.mount(q("#task6"),"lab"+i);
       q("#link6").onclick = () => {
         if (i === 5 || i === 8) show(2);
         else if (i === 7) show(4);
@@ -1084,6 +1086,7 @@
         const correct = Math.abs(+raw - expected) <= 0.0100000001,
           at = Date.now(),
           h = { lab: i, x, expected, value: +raw, correct, at };
+        window.OMVideos?.outcome("lab"+i,correct);
         state.history.push(h);
         state.reviews[i] = M.schedule(
           state.reviews[i],
@@ -1227,6 +1230,7 @@
           answer + " Soluções alternativas exigem sustentação técnica.",
         );
       bind("case" + i);
+      window.OMVideos?.mount(q("#file6"),"case"+i);
       q("#board").onclick = () => {
         const jury = q("#jury");
         jury.replaceChildren();
@@ -1317,6 +1321,7 @@
                 ? "Converta milhares em reais. "
                 : "") +
             labs[i][6];
+      if(h&&!h.correct)window.OMVideos?.mount(card,"lab"+i);
       work.append(card);
     }
   }
@@ -1392,6 +1397,8 @@
     };
   }
   all(".strip button").forEach((b, i) => (b.onclick = () => show(i)));
+  const requestedLab=new URLSearchParams(location.search).get("oficina");
+  if(location.hash==="#norma"&&requestedLab!==null&&/^[0-8]$/.test(requestedLab))state.lab=+requestedLab;
   const startTab = [
     "formacao",
     "norma",
@@ -1403,6 +1410,11 @@
     "portfolio",
   ].indexOf(location.hash.slice(1));
   show(startTab >= 0 ? startTab : tabs[state.tab] ? state.tab : 0, false);
+  const tray=document.createElement("section");
+  root.before(tray);tray.id="videos";
+  const library=window.OMVideos?.mount(tray,"",true);
+  if(library&&location.hash==="#videos")library.open=true;
+  window.OMVideos?.mount(document.querySelector("#reading"),"reading");
   root.addEventListener("click", (e) => {
     if (e.target.hash === "#notes")
       document.querySelector(".notebook").open = true;
