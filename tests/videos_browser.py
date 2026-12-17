@@ -32,7 +32,13 @@ with sync_playwright() as api:
    pick.select_option(index=i)
    fit()
   def click(t):panel.get_by_role("button",name=t).first.click()
+  if width==390:
+   page.evaluate("""window.YT={Player:class{constructor(f,opt){this.getCurrentTime=()=>65;opt.events.onError({data:101})}}}""")
   click("Assistir trecho")
+  if width==390:
+   panel.locator('p:has-text("código 101")').wait_for()
+   click("Usar tempo atual")
+   assert panel.locator("input").first.input_value()=="1:05"
   assert "autoplay=0" in panel.locator("iframe").get_attribute("src")
   fit()
   click("Fechar player")
