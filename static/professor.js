@@ -431,11 +431,11 @@
       cloud = null;
       id = key = salt = record = state = null;
       host.innerHTML = `
-        <h2>ObraMatch Professor</h2>
-        <p>Entre com Google no topo para continuar de onde parou neste navegador.</p>
+        <div class="study-banner"><p>Etapa 1 de 4 · Fundamentos e vistoria</p><strong>01 · Data-base</strong><p>Abra seu caderno para começar ou recuperar o progresso nas 32 aulas.</p></div>
+        <p>Entre com Google para sincronizar ou crie um caderno local abaixo.</p>
         <button data-google>Continuar com a conta conectada</button>
         <p role="alert"></p>
-        <details open><summary>Caderno antigo ou acesso sem Google</summary>
+        <details open><summary>Estudar neste navegador sem Google</summary>
         <p>Use a frase original para abrir um caderno antigo. Não há recuperação da frase.</p>
         <form><label>Identificador pessoal<input name="student" required maxlength="64" autocomplete="off"></label>
         <label>Frase secreta (mínimo 12 caracteres)<input name="secret" type="password" minlength="12" required autocomplete="off"></label>
@@ -472,7 +472,7 @@
                   notes: {},
                   profile: {},
                   log: [],
-                  current: "m06",
+                  current: "m01",
                 }
               : await unseal(key, record);
           } catch {
@@ -713,10 +713,7 @@
       const [hours,caseNo,title,brief,question]=percurso[moduleNo-1];
       const plan=document.createElement("section");
       plan.className="plano-aluno";
-      plan.innerHTML='<h3>Seu percurso</h3><p>'+route.passed+' de '+Object.keys(lessons).length+
-        ' aulas com aprovação objetiva · '+e(route.reason)+(route.id?' · '+e(lessons[route.id]):'')+'</p>'+
-        '<p>'+e(foco(state.history,current))+'</p>'+
-        (route.id && route.id!==current ? '<button type="button" data-next>Ir para '+e(lessons[route.id])+'</button>' : '')+
+      plan.innerHTML=
         '<details><summary>Trabalho do módulo · '+e(title)+'</summary><p>Escritório virtual · caso '+caseNo+
         '. Use apenas dados simulados. '+e(brief)+'</p><p>'+e(question)+'</p>'+
         '<p>Entregue a memória de cálculo, a fonte das premissas e a limitação da conclusão. Registre os pontos para discutir com o revisor nas notas do caderno.</p>'+
@@ -728,7 +725,7 @@
           const ms=(state.tempos?.[code]||0)+(state.tempos?.[code+"b"]||0);
           return "<p>"+(i+1)+" · "+e(t)+" · caso "+n+" · "+h+" h previstas · "+Math.floor(ms/60000)+" min registrados</p>";
         }).join("")+'<p>O relatório inclui as tentativas, os erros por tipo e o tempo salvo em cada aula. O caso proposto ainda precisa de avaliação humana. Revise o arquivo antes de compartilhar.</p><button type="button" data-pilot>Baixar relatório do piloto</button></details>';
-      q(".switch").closest("label").after(plan);
+      q("article").after(plan);
       plan.querySelector("[data-pilot]").onclick=()=>{
         const a=document.createElement("a");
         a.href=URL.createObjectURL(new Blob([JSON.stringify(pilot(state),null,2)],{type:"application/json"}));
@@ -736,17 +733,72 @@
         a.click();
         setTimeout(()=>URL.revokeObjectURL(a.href),1500);
       };
-      const next=plan.querySelector("[data-next]");
-      if(next) next.onclick=()=>update(()=>{state.current=route.id},draw);
+
       plan.querySelector("[data-case]").onclick=()=>{
         const target=section.parentElement.querySelector(".casos-v5");
         if (!target) return alert("Abra o Escritório virtual na Academia.");
         if (running) return alert("Pare e salve o bloco de estudo antes de abrir o caso.");
         target.dispatchEvent(new CustomEvent("abrir-caso",{detail:caseNo}));
       };
+      const ids=Object.keys(lessons),latest=new Map(state.history.map(h=>[h.id,h]));
+      const groups=["Fundamentos e vistoria","Estatística e modelos","Métodos de avaliação","Diagnóstico e laudo"];
+      const boundaries=[0,8,16,22,32];
+      const pct=Math.round(100*route.passed/ids.length);
+      const target=route.id||current;
+      const phase=groups.findIndex((_,i)=>ids.indexOf(target)<boundaries[i+1]);
+      const journey=document.createElement("section");
+      journey.className="journey";
+      journey.innerHTML=`<div class="study-banner">
+        <div class="meter"><b>${pct}%</b><span>${route.passed} de 32 aulas aprovadas</span></div>
+        <progress max="32" value="${route.passed}" aria-label="Aulas aprovadas"></progress>
+        <div class="study-stage">Etapa ${phase+1} de 4 · ${groups[phase]}</div>
+        <p>${state.history.length?route.reason:"Comece aqui"} · Aula ${ids.indexOf(target)+1} de 32</p>
+        <strong>${e(lessons[target])}</strong>
+        <button type="button" data-go="${target}">${!state.history.length?"Começar a primeira aula":route.reason==="Recuperação"?"Rever a aula":route.reason==="Revisão vencida"?"Fazer revisão":route.id?"Continuar estudos":"Revisar aula atual"} →</button>
+      </div><details class="study-map"><summary>Ver trilha completa · 16 módulos</summary>
+        <p>A aprovação depende da última tentativa de cada aula. As revisões vencidas continuam aprovadas até nova tentativa.</p>
+        ${groups.map((name,i)=>{
+          const group=ids.slice(boundaries[i],boundaries[i+1]);
+          return `<h3>${i+1}. ${name} · ${group.filter(k=>latest.get(k)?.pass).length}/${group.length}</h3>`+
+            group.map(k=>{
+              const h=latest.get(k);
+              const label=h?.pass?(h.due<=Date.now()?"Revisar":"✓ Aprovada"):h?"Refazer":k===target?"Próxima":"Pendente";
+              return `<button type="button" data-go="${k}" aria-current="${k===current?"step":"false"}"><span>${e(lessons[k])}</span><b>${label}</b></button>`;
+            }).join("");
+        }).join("")}</details>`;
+      host.prepend(journey);
+      const jump=()=>{const article=q("article");article.tabIndex=-1;article.focus({preventScroll:true});article.scrollIntoView({block:"start"});};
+      const openLesson=k=>{
+        if(k===current)return jump();
+        update(()=>{state.current=k},async()=>{await draw();jump()});
+      };
+      journey.querySelectorAll("[data-go]").forEach(btn=>btn.onclick=()=>openLesson(btn.dataset.go));
+      if(last?.pass){
+        const onward=document.createElement("button");
+        onward.type="button";onward.className="onward";
+        const work=current.endsWith("b")&&latest.get(current.slice(0,3))?.pass;
+        onward.textContent=work?"Praticar o caso "+caseNo+" deste módulo →":route.id?"Continuar · "+lessons[target]+" →":"Ver progresso";
+        onward.onclick=()=>{
+          if(work){const brief=plan.querySelector("details");brief.open=true;brief.scrollIntoView();}
+          else if(route.id)openLesson(target);
+          else journey.scrollIntoView();
+        };
+        q(".correction").after(onward);
+      }
       const timer = document.createElement("details");
       timer.innerHTML = '<summary>Tempo de estudo desta aula</summary><p>Inicie um bloco de estudo. Só os períodos com esta página visível e em foco entram na contagem. Salve antes de trocar de aula ou sair. A medição é pessoal e não certifica carga horária.</p><button type="button">Iniciar bloco</button> <output></output>';
       q(".switch").closest("label").after(timer);
+      const wasOpen=section.dataset.tools==="open";
+      const tools=document.createElement("details");
+      tools.className="study-tools";
+      tools.innerHTML="<summary>Caderno, sincronização e troca de aula</summary>";
+      const controlRow=q("[data-action=close]");
+      const syncRow=q("[data-sync]")?.parentElement;
+      journey.after(tools);
+      tools.append(q("h2"),controlRow,q(".switch").closest("label"));
+      if(syncRow) journey.after(syncRow);
+      tools.open=wasOpen;
+      tools.addEventListener("toggle",()=>{if(tools.isConnected)section.dataset.tools=tools.open?"open":"closed"});
       const counter = timer.querySelector("output"), control = timer.querySelector("button");
       let tick, running = false, pending = 0, previous = performance.now();
       const elapsed = () => (state.tempos?.[current] || 0);

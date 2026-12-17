@@ -41,3 +41,18 @@ def resumo(dados: dict, uf: str = "", codigo: str = "") -> dict:
                                                        "descricao": c["descricao"], "unidade": c["unidade"]}}
     return {**base, "uf": uf or None,
             "codigos": {k: [v["compras"], v["ufs"].get(uf, 0) if uf else v["compras"]] for k, v in cods.items()}}
+
+
+def painel(dados: dict) -> dict:
+    """Séries independentes. O arquivo histórico não associa cada código a uma compra."""
+    import re
+    compras = []
+    for controle, c in dados.get("compras", {}).items():
+        match = re.fullmatch(r"(\d{14})-\d+-\d+/\d{4}", controle)
+        compras.append({"controle": controle, "cnpj": match[1] if match else "",
+                        "uf": c["uf"], "mes": c["mes"], "quantidade": c["codigos"]})
+    return {"atualizado": dados.get("atualizado_em"), "catalogo": dados.get("catalogo"),
+            "compras": compras,
+            "servicos": [{"codigo": k, "nome": c["descricao"], "unidade": c["unidade"],
+                          "total": c["compras"], "ufs": c["ufs"]}
+                         for k, c in dados["codigos"].items()]}

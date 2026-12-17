@@ -21,6 +21,7 @@ with sync_playwright() as pw:
         page.fill(".omprof [name=student]", "Teste")
         page.fill(".omprof [name=secret]", "ensaio-sintetico")
         page.click(".omprof button[value=new]")
+        page.locator(".study-tools").evaluate("el=>el.open=true")
         page.select_option(".switch", "m06b")
         page.wait_for_selector(".omprof .lab output:has-text('8.000')")
         page.get_by_text("Tempo de estudo desta aula", exact=True).click()

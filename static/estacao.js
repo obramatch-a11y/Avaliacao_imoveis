@@ -1,11 +1,11 @@
 (()=>{
 "use strict";
 const groups=[
- ["Visão geral","Início",["projetos","banco"]],
+ ["Visão geral","Início",["projetos","banco","licitacoes"]],
  ["Dados de mercado","Dados",["avaliando","pesquisa","base","geografia","variaveis"]],
  ["Análise estatística","Análise",["exploratoria","matriz","laboratorio","modelo"]],
  ["Avaliação","Avaliação",["modelo","fatores","diagnostico","orca","referencias","custos","exportar"]],
- ["Conhecimento e ajustes","Mais",["estudo","academia","residencia","ia","nuvem"]]
+ ["Conhecimento e ajustes","Mais",["academia","estudo","residencia","ia","nuvem"]]
 ];
 const paths=["M3 10 12 3l9 7v11h-6v-7H9v7H3Z","M3 4h18v16H3ZM3 10h18M3 15h18M9 10v10","M4 20V9m8 11V4m8 16v-7","M6 3h12v18H6ZM9 8h6M9 12h6M9 16h3","M3 6h18M3 12h18M3 18h18"];
 const svg=d=>'<svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
@@ -28,14 +28,14 @@ function show(index){
   if(!term&&index!=null&&i!==index)return;
   const area=document.createElement("div");
   for(const id of keys){
-   const name=({estudo:"Academia ObraMatch",residencia:"Residência prática",modelo:i===3?"Estimativa e revisão normativa":"Modelagem e gráficos",ia:"Assistente técnico"})[id]||IE.modulos.find(m=>m.id===id)?.titulo;
-   if(!name||!clean(title+" "+name+" "+id).includes(term))continue;
+   const name=({estudo:"Biblioteca · NBR 14653",residencia:"Residência prática",modelo:i===3?"Estimativa e revisão normativa":"Modelagem e gráficos",ia:"Assistente técnico"})[id]||IE.modulos.find(m=>m.id===id)?.titulo;
+   if(!name||!clean(title+" "+name+" "+id+(id==="licitacoes"?" CNPJ SINAPI PNCP edital":id==="academia"?" curso treinamento professor aulas":"")).includes(term))continue;
    const link=document.createElement("a");
    link.textContent=name;
    link.href=["estudo","residencia"].includes(id)?"/static/"+id+".html":"#"+id;
    link.onclick=e=>{
     menu.close();
-    if(!IE.P&&link.hash&&!["projetos","banco","pesquisa"].includes(id)){
+    if(!IE.P&&link.hash&&!["projetos","banco","pesquisa","licitacoes","academia"].includes(id)){
      e.preventDefault();IE.ir("projetos");IE.u.toast("Crie ou abra um projeto para acessar "+name);
     }
    };

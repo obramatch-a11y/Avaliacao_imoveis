@@ -49,6 +49,7 @@ with TemporaryDirectory() as folder, sync_playwright() as p:
  t.wait_for_function("IE.atual==='custos'")
  assert t.evaluate("IE.P.custos.ref.at(-1).valor") == 10
  t.evaluate("IE.ir('academia')")
+ t.get_by_role("button",name="Prática PRESS",exact=True).click()
  t.fill('[name=answer]','16')
  t.select_option('[name=essential]','Sim')
  t.click('.oficina form button')
@@ -60,6 +61,7 @@ with TemporaryDirectory() as folder, sync_playwright() as p:
  t.fill("[name=student]","Teste isolado")
  t.fill("[name=secret]","Frase temporária de teste")
  t.click(".omprof [value=new]")
+ t.locator(".study-tools").evaluate("el=>el.open=true")
  t.wait_for_selector(".omprof .switch")
  for lesson in ["m06","m10","m14"]:
   t.select_option(".omprof .switch",lesson)
@@ -68,7 +70,8 @@ with TemporaryDirectory() as folder, sync_playwright() as p:
   assert t.locator(".omprof article").inner_text()
  t.click(".omprof [data-action=close]")
  t.get_by_role("button",name="Escritório virtual",exact=True).click()
- t.click(".casos-v5 summary")
+ assert t.locator(".casos-v5").evaluate("el=>el.open")
+ t.click(".study-help summary")
  assert t.locator(".casos-v5 select").first.locator("option").count()==10
  t.select_option(".office-mode select","Aprendiz")
  assert t.locator(".mode-guide").is_visible()

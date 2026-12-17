@@ -887,6 +887,15 @@ def _agendar_complemento(uf: str, mes_atual: str) -> None:
     asyncio.create_task(completar())
 
 
+@app.get("/api/pncp/painel")
+async def painel_pncp():
+    from app import pncp_dados
+    dados = await pncp_dados.carregar()
+    if not dados:
+        return JSONResponse({"erro": "Amostra indisponível."}, status_code=503)
+    return pncp_dados.painel(dados)
+
+
 @app.get("/api/pncp/uso")
 async def api_pncp_uso(uf: str = "", codigo: str = ""):
     """Em quantas contratações do PNCP cada código SINAPI aparece (total e na UF). Dado pré-coletado."""

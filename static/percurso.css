@@ -1,0 +1,39 @@
+.start-paths,.pn-filters{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.start-paths a{border:1px solid var(--line);border-left:4px solid #2876db;background:var(--surface);border-radius:12px;padding:16px 20px;text-decoration:none;color:var(--text);display:grid;gap:5px}
+.start-paths a+a{border-left-color:#ff8019}
+.start-paths a:hover{border-color:var(--accent)}
+.start-paths strong{font-size:17px}
+.start-paths span{font-size:14px;color:var(--muted)}
+#view .page.academy,#view .page.pncp{max-width:940px}
+.academy .omprof{border:0;margin:0;padding:0}
+.academy .learning-nav{margin:12px 0;padding:0;border:0}
+.academy .learning-nav button,.pncp .learning-nav button{flex:1;font-weight:650;min-height:46px}
+.academy .study-help,.academy .study-map,.academy .study-tools,.pncp details{padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--paper);margin:10px 0}
+.study-banner{background:linear-gradient(115deg,#0a2954,#104895);color:#fff;border-radius:18px;padding:clamp(16px,3vw,28px);margin:14px 0}
+#view .study-banner p{color:#e0edff;margin:12px 0 4px}
+#view .study-banner strong{display:block;font-size:clamp(20px,3vw,26px);color:white;line-height:1.3}
+.study-banner .meter,.oficina .study-map button{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.meter b{font-size:26px}
+.study-banner progress{display:block;height:10px;width:100%;margin:8px 0 20px;border:none;border-radius:8px;overflow:hidden;appearance:none;background:#54759d}
+.study-banner progress::-webkit-progress-bar{background:#54759d}
+.study-banner progress::-webkit-progress-value{background:#ff983e}
+.study-banner progress::-moz-progress-bar{background:#ff983e}
+#view .study-banner button,#view button.onward{background:#ff9a45;color:#142443;font-weight:750;border:0;padding:12px 18px;margin-top:16px;border-radius:9px}
+.oficina .study-map button{width:100%;text-align:left;min-height:44px}
+.study-map b{font-size:13px;color:var(--ink)}
+.study-map [aria-current=step]{outline:2px solid #3588ec}
+.academy article,.academy .plano-aluno,.journey{scroll-margin-top:116px}
+.academy .omprof article{padding:clamp(16px,3vw,30px);line-height:1.7}
+#view .study-tools h2{font-size:16px;margin:10px 0}
+.pncp article{margin:8px 0}
+.pncp article strong{color:var(--ink)}
+.pncp article div{margin-top:5px;font-size:14px}
+@media(max-width:650px){
+ .start-paths,.pn-filters{grid-template-columns:1fr;gap:8px}
+ .start-paths a{padding:12px}
+ .academy .learning-nav{gap:5px}
+ .academy .learning-nav button{padding:7px 3px;font-size:13px}
+ .study-banner button{width:100%}
+ .meter span{font-size:13px}
+}
+.study-stage{font-weight:700;color:#ffcf9e;font-size:14px}
