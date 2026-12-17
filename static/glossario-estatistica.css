@@ -1,0 +1,12 @@
+.gl-box{margin-top:22px;border-top:3px solid #0A3D91;padding-top:10px}
+.gl-box input[type=search]{width:100%;box-sizing:border-box;min-height:44px;padding:8px 10px;font:inherit;margin:6px 0 10px}
+.gl-termo,.gl-aula{border:1px solid #cfd8e6;border-radius:10px;margin:8px 0;padding:6px 12px;background:#fff}
+.gl-aula{background:#fff8f1;border-color:#ffd2ad}
+.gl-termo>summary,.gl-aula>summary{cursor:pointer;font-weight:700;color:#0A3D91;min-height:36px;display:list-item;padding-top:6px}
+.gl-exemplo{background:#eef3fb;border-left:4px solid #0A3D91;border-radius:6px;padding:8px 12px;margin:8px 0}
+.gl-exemplo ol{padding-left:20px;margin:6px 0}.gl-exemplo li{margin:4px 0}
+.gl-formula{font-weight:700;font-family:ui-monospace,monospace}
+.gl-termo code{white-space:normal;overflow-wrap:anywhere;background:#f3f5f8;padding:1px 4px;border-radius:4px}
+.gl-fig{margin:8px 0}.gl-fig svg{width:100%;max-width:420px;height:auto;display:block}
+.gl-fig figcaption{font-size:.88em;color:#444}
+.gl-fontes,.gl-rel{font-size:.92em}.gl-fontes a{overflow-wrap:anywhere}

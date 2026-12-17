@@ -126,3 +126,13 @@ Antes da publicação não há o que reverter. Depois do merge, reverter o commi
 - O Professor mantém o caderno cifrado e as 3 abas (Professor, Prática PRESS, Escritório virtual). A barra inferior de 5 áreas da Academia não foi trazida para o Avalia, que já tem a própria barra (Início, Dados, Análise, Avaliação, Mais).
 - Teste: `tests/academia_avalia_nav_browser.py` (320 a 1366 px).
 - Rollback: reverter o merge da V6.11; nada de dados muda.
+
+
+## V6.12 — Dicionário de estatística com exemplo resolvido (pedido do André: explicações pouco didáticas)
+- `static/glossario-estatistica.js/.css`: 15 termos (média e mediana, desvio-padrão, erro padrão da média, graus de liberdade, distribuição t, confiança e α, bicaudal/unicaudal, p-valor, intervalo de confiança, coeficiente, resíduo, erro padrão do coeficiente, teste t do coeficiente, R², ANOVA/F). Cada um: em uma frase, analogia, por que importa no laudo, exemplo resolvido passo a passo, Excel, erro comum e fontes externas.
+- Dois exemplos fictícios atravessam todos os termos (6 ofertas em R$/m²; regressão área × preço), para os números se ligarem. Gráfico da curva t × normal com as caudas de 80% bicaudal.
+- Onde aparece: no fim do segmento Estatística (com busca); em cada uma das 10 aulas, bloco "Antes de começar: entenda os termos"; no laboratório de dados livres, junto do indicador escolhido.
+- Fontes consultadas em 17/12/2026: livro aberto da UFRGS (cap. 5), apostila de Bioestatística da USP sobre a distribuição t, material da USP sobre erro-padrão, documentação do Excel da Microsoft (INVT, DIST.F.CD, referência), Omni Calculator (valor-p), FM2S (teste de hipótese, graus de liberdade).
+- Testes: `tests/test_glossario_estatistica.py` recalcula todos os números com SciPy/Statsmodels; `tests/glossario.cjs`; `tests/glossario_browser.py` (320 a 1366 px).
+- Pendente: o mesmo tratamento para VIF, Cook, Durbin-Watson, normalidade, transformações e correlação; levar o dicionário ao Professor dentro do Avalia; revisão por especialista.
+- Rollback: reverter o merge da V6.12.
