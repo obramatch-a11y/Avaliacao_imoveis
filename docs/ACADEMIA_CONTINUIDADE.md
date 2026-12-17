@@ -118,3 +118,11 @@ Antes da publicação não há o que reverter. Depois do merge, reverter o commi
 - Novo `tests/test_videoaulas_catalogo.py`: ids, URL, trechos dentro da duração, datas e vínculos com atividades do currículo.
 - Módulos ainda sem trecho aprovado: M01, M02, M07, M12 e M14. Nenhum vídeo da triagem (`triagem-videos.json`, status "pendente") foi promovido: promover exige assistir ou ler a transcrição do trecho e revisão técnica.
 - Rotina existente: `scripts/verificar_videoaulas.py` (YouTube Data API com chave, ou oEmbed). Revisão manual a cada 90 dias.
+
+
+## V6.11 — Academia dentro do Avalia (/base#academia)
+- A linha de links sublinhados virou 6 atalhos (Aulas, Vídeos, Praticar, Casos, Laboratório, Progresso) que abrem as áreas da Academia em `estudo.html`. Os atalhos antigos (Norma na prática, Enquadramento, Clínica, Portfólio) foram para o guia "Como estudar".
+- Professor: sem login, o texto indicava "Entre com Google" sem botão visível na área; agora aponta para "Fazer login" no topo, ou avisa quando o login não está configurado.
+- O Professor mantém o caderno cifrado e as 3 abas (Professor, Prática PRESS, Escritório virtual). A barra inferior de 5 áreas da Academia não foi trazida para o Avalia, que já tem a própria barra (Início, Dados, Análise, Avaliação, Mais).
+- Teste: `tests/academia_avalia_nav_browser.py` (320 a 1366 px).
+- Rollback: reverter o merge da V6.11; nada de dados muda.

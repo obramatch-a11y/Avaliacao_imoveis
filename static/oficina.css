@@ -180,3 +180,7 @@
   border-left: 4px solid #ff6f00;
   background: var(--paper);
 }
+.oficina .academia-atalhos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px}
+.oficina .academia-atalhos a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px;border:1px solid #cfd8e6;border-radius:10px;background:#fff;color:#0A3D91;font-weight:650;text-decoration:none;text-align:center}
+.oficina .academia-atalhos a:hover,.oficina .academia-atalhos a:focus-visible{border-color:#FF6F00;outline:none}
+@media(min-width:760px){.oficina .academia-atalhos{grid-template-columns:repeat(6,1fr)}}
