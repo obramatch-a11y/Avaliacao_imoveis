@@ -440,7 +440,7 @@
       id = key = salt = record = state = null;
       host.innerHTML = `
         <div class="study-banner"><p>Etapa 1 de 4 · Fundamentos e vistoria</p><strong>01 · Data-base</strong><p>Abra seu caderno para começar ou recuperar o progresso nas 32 aulas.</p></div>
-        <p>Entre com Google para sincronizar ou crie um caderno local abaixo.</p>
+        <p data-login-dica>Para sincronizar entre aparelhos, entre com Google pelo botão “Fazer login” no topo da página. Sem login, crie um caderno local abaixo.</p>
         <button data-google>Continuar com a conta conectada</button>
         <p role="alert"></p>
         <details open><summary>Estudar neste navegador sem Google</summary>
@@ -505,6 +505,10 @@
         if (response.status === 401) {
           lock();
           q("[data-google]").hidden = true;
+          fetch("/auth/config").then(r => r.json()).then(c => {
+            const d = q("[data-login-dica]");
+            if (d && !c.login) d.textContent = "O login com Google não está disponível agora. Crie ou abra um caderno local abaixo.";
+          }).catch(() => {});
           return;
         }
         if (!response.ok) throw Error();
