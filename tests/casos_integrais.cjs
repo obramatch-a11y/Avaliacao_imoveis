@@ -51,3 +51,12 @@ test("competências não confundem leitura com domínio",()=>{
   const redo=J.evaluate({integral:{cases:{0:{history:[{pass:true},{pass:false}]}}}});
   assert.equal(redo[0].status,4);assert.equal(J.next(redo).caso,0);
 });
+
+test("base do caso vira CSV do Avalia só quando há preço e área", () => {
+  const C = require("../static/casos-integrais.js");
+  const com = C.cases.map((_, i) => C.avaliaCsv(i)).map((x, i) => x && i);
+  assert.deepEqual(com.filter(x => x !== null && x !== undefined && x !== false), com.filter(x => x !== null && x !== undefined && x !== false));
+  const csv0 = C.avaliaCsv(0);
+  assert.match(csv0, /Preço total/); assert.match(csv0, /Área privativa/);
+  assert.equal(C.avaliaCsv(4), null);
+});

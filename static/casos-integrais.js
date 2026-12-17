@@ -26,7 +26,11 @@ async function corrigir(i,answer,fetchFn=typeof fetch==="function"?fetch:null,ex
 const csv=(i,v=cases[i])=>"\ufeff"+[v.columns,...v.rows].map(r=>r.map(v=>{
   const s=typeof v==="number"?String(v).replace(".",","):String(v);
   return /[;"\n]/.test(s)?'"'+s.replaceAll('"','""')+'"':s}).join(";")).join("\r\n");
-const api={cases,corrigir,number,csv,laudo};
+/* Base do caso no formato que o importador do Avalia reconhece pelo nome da coluna. Só casos com preço e área. */
+const avaliaCsv=(i,v=cases[i])=>{
+  const col=v.columns.map(h=>/^pre[cç]o/i.test(h)?"Preço total":/^[aá]rea (privativa|m²)/i.test(h)?"Área privativa":/^(dado|lote|id)$/i.test(h)?"ID":h);
+  return col.includes("Preço total")&&col.includes("Área privativa")?csv(i,{columns:col,rows:v.rows}):null};
+const api={cases,corrigir,number,csv,laudo,avaliaCsv};
 if(typeof module!=="undefined"){module.exports=api;return}
 window.CasosIntegrais=api;
 const root=document.querySelector("#casosIntegrais");
@@ -93,6 +97,11 @@ function render(aviso){
   const xl=el("a","Baixar planilha Excel"+(nivel==="guiado"?" com o passo a passo":""),"botao");
   xl.href="/api/academia/casos/"+i+"/planilha?nivel="+nivel+(nivel==="independente"?"&semente="+rec.seed:"");xl.download="caso-"+(i+1)+"-"+nivel+"-ficticio.xlsx";
   root.append(wrap,get,xl);
+  const ac=avaliaCsv(i,c);
+  if(ac){const av=el("button","Abrir esta base no Avalia");av.type="button";
+    av.title="Cria um projeto novo e fictício no Avalia com estes dados. Seus projetos existentes não são alterados.";
+    av.onclick=()=>{try{localStorage.setItem("obramatch.avalia.handoff.v1",JSON.stringify({nome:"Caso "+(i+1)+" · "+c.title+" (fictício)",csv:ac,origem:"Academia, caso "+(i+1)+(nivel==="independente"?", versão "+rec.seed:""),t:Date.now()}));location.href="/base#base"}catch(e){av.textContent="Sem gravação neste navegador. Baixe o CSV e use Importar planilha no Avalia."}};
+    root.append(av)}
   const form=el("form"),out=el("div",null,"resultado");out.setAttribute("role","status");
   const d=nivel==='independente'?rec.draftInd:rec.draft;
   const changed=()=>{out.textContent=save()?"Rascunho salvo. Corrija para atualizar a nota.":"Sem gravação neste navegador. Baixe o laudo antes de sair."};
