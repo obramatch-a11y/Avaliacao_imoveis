@@ -7,7 +7,7 @@ enviadas fora do nível guiado, que só existe para a base padrão (semente 0).
 import re
 
 from .academia_correcao import caso_renderizado
-from .xlsx_min import Formula, gerar_xlsx  # gerador próprio: produção não depende de openpyxl
+from .xlsx_min import Formula, gerar_xlsx  # gerador próprio, sem dependência de biblioteca externa em produção
 
 
 def _br(txt) -> float:
