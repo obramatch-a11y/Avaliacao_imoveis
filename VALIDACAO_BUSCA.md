@@ -94,3 +94,7 @@ O ajuste trata flexões de termos, distingue ações e ambientes e reduz a influ
 ### Medidas decimais e divergências numéricas
 
 A busca remove zeros fracionários finais sem converter a medida em ponto flutuante. A penalidade é maior quando falta um número solicitado do que quando diverge apenas um marcador. Permanecem os avisos para revisar especificações. Na mesma amostra de desenvolvimento PNCP, a primeira posição passou de 72 para 75 em 187 e as cinco primeiras de 136 para 138. Nos 425 pares derivados permaneceram 381 e 417. O ajuste foi escolhido usando essas amostras. Não é validação cega nem estimativa de precisão em obras novas.
+
+### Preservação de códigos técnicos
+
+O filtro de etiquetas de esquadrias passa a reconhecer uma lista delimitada de prefixos. Antes, podia remover DN25, PN20 ou FCK25 no fim da descrição. No catálogo PE SD de novembro de 2026 com 10.757 composições, a primeira posição passou de 75 para 77 entre 187 pares PNCP e os cinco primeiros mantiveram 138. A base derivada manteve 381 e 417 de 425. A medição usa as mesmas consultas de desenvolvimento, sem validação cega. A identificação continua sujeita à confirmação de unidade, material e escopo.

@@ -351,6 +351,12 @@
       pass: numeric && critical,
     };
   }
+  function recordAttempt(log,id,variant,g,checks) {
+    const n=log.filter(row=>row.caso===id && row.cenario===variant+1).length;
+    log.push({caso:id,cenario:variant+1,tentativa:n+1,aposCorrecao:n>0,
+      calculo:g.numeric,decisao:g.critical,notaObjetiva:g.score,
+      unidadesConferidas:!!checks[0],limitacaoRegistrada:!!checks[1]});
+  }
   function worksheet(c) {
     return [
       ["SIMULAÇÃO ACADÊMICA", c.title],
@@ -376,7 +382,7 @@
       .join("\r\n");
   }
   if (typeof window === "undefined") {
-    module.exports = { anexo, exercise, grade, worksheet };
+    module.exports = { anexo, exercise, grade, worksheet, recordAttempt };
     return;
   }
   function download(name, text) {
@@ -398,11 +404,24 @@
       pane = block.querySelector("section");
     for (let i = 1; i <= 10; i++)
       menu.add(new Option(i + " · " + exercise(i).title, i));
+    const log=[];
+    const pilot=document.createElement("div");
+    pilot.innerHTML='<p class="count"></p><button type="button" disabled>Baixar tentativas desta sessão</button><p>O arquivo contém somente indicadores objetivos e conferências declaradas. Salve antes de sair do módulo. O parecer exige revisão humana.</p>';
+    block.append(pilot);
+    const exportLog=pilot.querySelector("button");
+    exportLog.onclick=()=>download("tentativas-casos.json",JSON.stringify(log,null,2));
+    function progress(){
+      const count=new Set(log.map(r=>r.caso)).size;
+      pilot.querySelector(".count").textContent=count+" de 10 casos tentados nesta sessão · "+log.length+" entregas";
+      exportLog.disabled=!log.length;
+    }
+    progress();
     let cycle = 0;
     function display() {
-      const c = exercise(+menu.value, cycle);
+      const variant=cycle;
+      const c = exercise(+menu.value, variant);
       pane.innerHTML =
-        "<h3>" +
+        "<h3>Cenário " + (variant+1) + " de 4 · " +
         c.client +
         "</h3><p>" +
         c.brief +
@@ -482,7 +501,12 @@
             )
           )
             return;
+          if(!pane.contains(form)) return;
           const g = grade(c, answer, input.choice);
+          const checks=Array.from(pane.querySelectorAll(".dossie input"),box=>box.checked);
+          recordAttempt(log,c.id,variant,g,checks);
+          progress();
+          const attempt=log.at(-1);
           status.textContent = [
             source,
             g.score +
@@ -504,6 +528,9 @@
               [
                 "EXERCÍCIO ACADÊMICO · SEM VALIDADE PROFISSIONAL",
                 c.title,
+                "Cenário "+attempt.cenario+" · tentativa "+attempt.tentativa+" nesta sessão",
+                attempt.aposCorrecao?"Após acesso à correção":"Primeira tentativa registrada nesta sessão",
+                "Conferências declaradas · unidades "+(checks[0]?"sim":"pendente")+" · limitações "+(checks[1]?"sim":"pendente"),
                 c.client,
                 c.brief,
                 c.doc,

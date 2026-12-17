@@ -36,3 +36,15 @@ test("Doze cálculos de controle comparados ao motor profissional", () => {
   );
   result.forEach((n, i) => assert.ok(Math.abs(n - cases[i].expected) < 1e-6));
 });
+test("piloto separa cenário, tentativa inicial e repetição sem dados do parecer",()=>{
+  const {recordAttempt}=require("../static/casos-v5.js");
+  const log=[];
+  for(let id=1;id<=10;id++)for(let v=0;v<4;v++){
+    const c=exercise(id,v);
+    recordAttempt(log,id,v,grade(c,c.expected,c.wrong),[false,false]);
+    recordAttempt(log,id,v,grade(c,c.expected,c.correct),[true,true]);
+  }
+  assert.equal(log.filter(x=>!x.aposCorrecao&&x.notaObjetiva===7).length,40);
+  assert.equal(log.filter(x=>x.aposCorrecao&&x.notaObjetiva===10).length,40);
+  assert.ok(log.every(x=>Object.values(x).every(v=>typeof v!=="string")));
+});
