@@ -10,6 +10,8 @@ function save(){
   try{localStorage.setItem(key,JSON.stringify(state));$("storage").textContent="Respostas e notas salvas neste navegador. Baixe uma cópia para guardar."}
   catch{$("storage").textContent="Gravação local indisponível. Baixe o caderno antes de sair."}
 }
+state.drafts ||= {};
+state.attempts ||= [];
 state.stars=state.stars||{};
 const solved=i=>state.answers[i]===lessons[i].certa;
 const number=i=>String(i+1).padStart(2,"0");
@@ -29,16 +31,19 @@ function progress(){
   $("count").textContent=n+" de "+lessons.length;
   const pending=lessons.filter((l,i)=>!solved(i)).map(l=>l.nome);
   $("review").textContent=pending.length?"Para revisar · "+pending.join(" • "):"Você resolveu as dez questões. Agora justifique o resultado com suas palavras.";
-  $("next").textContent=n===lessons.length&&state.i===lessons.length-1?"Revisar caderno":state.i===lessons.length-1?"Revisar pendências":"Próxima aula →";
+  const pendingDraft=state.i in state.drafts;
+  $("next").disabled=!solved(state.i)||pendingDraft;
+  $("mark").disabled=!pendingDraft;
+  $("next").textContent=n===lessons.length&&state.i===lessons.length-1?"Revisar caderno":state.i===lessons.length-1?"Revisar pendências":"Continuar para a próxima aula →";
 }
 function feedback(){
-  const l=lessons[state.i],a=state.answers[state.i],ok=solved(state.i);
+  const l=lessons[state.i],draft=state.i in state.drafts,a=state.drafts[state.i]??state.answers[state.i],ok=solved(state.i);
   document.querySelectorAll(".answers button").forEach((b,i)=>{
-    b.className=a===i?(ok?"correct":"wrong"):"";
+    b.className=a===i?(draft?"selected":ok?"correct":"wrong"):"";
     b.setAttribute("aria-pressed",String(i===a));
   });
   $("feedback").className=ok?"good":"retry";
-  $("feedback").textContent=l.porque[a]?(ok?"Correto. ":"Revise e tente de novo. ")+l.porque[a]:"";
+  $("feedback").textContent=draft?"Resposta selecionada. Clique em Corrigir.":l.porque[a]?(ok?"Você foi aprovado nesta etapa. Nota 10/10. ":"Nota 0/10. Vamos reforçar os assuntos que precisam de mais atenção. ")+l.porque[a]:"";
   progress();
 }
 function go(i,scroll=true){
@@ -50,8 +55,8 @@ function go(i,scroll=true){
   '<div class="task"><b>Agora é sua vez</b><p>'+l.pratica+'</p>'+
   (l.acao?'<button id="try">'+act[l.acao]+'</button> ':'')+
   (l.solucao?'<details><summary>Conferir raciocínio</summary><p>'+l.solucao+'</p></details>':'')+
-  '<button id="star"></button> <button id="write">Anotar</button></div><h3>'+l.pergunta+'</h3><div class="answers"></div><div id="feedback" role="status"></div>'+
-  '<div class="navrow"><button id="prev" '+(i===0?"disabled":"")+'>Anterior</button><button class="primary" id="next"></button></div><small>Você pode avançar e voltar. O progresso conta as questões resolvidas corretamente.</small>';
+  '<button id="star"></button> <button id="write">Anotar</button></div><h3>'+l.pergunta+'</h3><div class="answers"></div><p>1 questão · acerto vale 10 · aprovação acima de 7. Esta prática não certifica competência profissional.</p><button id="mark" class="primary">Corrigir e ver minha nota</button> <button id="revise">Revisar conteúdo</button><div id="feedback" role="status"></div>'+
+  '<div class="navrow"><button id="prev" '+(i===0?"disabled":"")+'>Anterior</button><button class="primary" id="next"></button></div><small>Para consultar outras aulas, use o índice. O progresso conta as questões resolvidas corretamente.</small>';
   function star(){
     $("star").textContent=state.stars[i]?"Remover dos favoritos":"Favoritar aula";
     $("star").setAttribute("aria-pressed",!!state.stars[i]);
@@ -60,9 +65,18 @@ function go(i,scroll=true){
   $("notes").value=state.notes[i]||"";
   l.op.forEach((answer,j)=>{
     const b=document.createElement("button");b.textContent="ABC"[j]+" · "+answer;
-    b.onclick=()=>{state.answers[i]=j;feedback();save();$("feedback").scrollIntoView({block:"nearest"})};
+    b.onclick=()=>{state.drafts[i]=j;feedback();save();$("feedback").scrollIntoView({block:"nearest"})};
     document.querySelector(".answers").append(b);
   });
+  $("revise").onclick=()=>$("lesson").scrollIntoView();
+  $("mark").onclick=()=>{
+    if(!(i in state.drafts))return;
+    const choice=state.drafts[i];
+    state.answers[i]=choice;
+    delete state.drafts[i];
+    state.attempts.push({i,choice,at:Date.now(),grade:solved(i)?10:0});
+    feedback();save();$("feedback").scrollIntoView({block:"nearest"});
+  };
   $("prev").onclick=()=>go(i-1);
   $("write").onclick=()=>{$("notes").closest("details").open=true;$("notes").focus()};
   $("next").onclick=()=>{
