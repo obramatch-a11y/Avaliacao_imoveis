@@ -50,7 +50,7 @@ def painel(dados: dict) -> dict:
     for controle, c in dados.get("compras", {}).items():
         match = re.fullmatch(r"(\d{14})-\d+-\d+/\d{4}", controle)
         compras.append({"controle": controle, "cnpj": match[1] if match else "",
-                        "uf": c["uf"], "mes": c["mes"], "quantidade": c["codigos"]})
+                        "uf": c["uf"], "mes": c["mes"], "quantidade": c["codigos"], "servicos": c.get("servicos")})
     return {"atualizado": dados.get("atualizado_em"), "catalogo": dados.get("catalogo"),
             "compras": compras,
             "servicos": [{"codigo": k, "nome": c["descricao"], "unidade": c["unidade"],

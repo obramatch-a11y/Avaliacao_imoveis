@@ -424,6 +424,48 @@
     "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(
       " ",
     );
+  // Só importa o serviço após consulta da mesma referência usada pelo Orça.
+  IE.orcarPNCP=async function(service,quantity,source,ref,project){
+    const qty=number(quantity);
+    if(!qty||!Number.isFinite(qty*ref.price)||!(ref.price>0))fail("Confira o preço e a quantidade.");
+    if(project!==IE.P)fail("O projeto mudou. Reabra a seleção.");
+    const d=project?.oficina, b=d?.budget;
+    if(service.codigo!==String(ref.code)||norm(service.unidade)!==norm(ref.unit))fail("Confira código e unidade.");
+    if(d?.report!=null&&d.report!==b?.report)fail("Confira primeiro o vínculo com o diagnóstico no Orça.");
+    if(b && (b.caixa?.hash!==source.hash || b.uf!==source.uf || b.month!==source.competencia || b.caixa.regime!==source.regime))
+      fail("O orçamento aberto usa outra referência. Selecione a mesma tabela ou abra outro projeto.");
+    if(b?.lines.some(l=>l.code===service.codigo||l.accepted===service.codigo))
+      fail("O código já consta no orçamento. Confira a quantidade no Orça.");
+    if(b?.lines.length>=500)fail("Limite de 500 serviços atingido.");
+    const cleanCell=t=>String(t).replace(/[\t\r\n]+/g," ");
+    const line={stage:"PNCP",code:service.codigo,desc:cleanCell(ref.desc),unit:ref.unit,qty};
+    const lines=[...(b?.lines||[]),{...line,options:match(line,[ref])}];
+    const items=["Etapa\tCódigo\tDescrição\tUnidade\tQuantidade",...lines.map(l=>
+      [l.stage||"",l.code||"",l.desc,l.unit,String(l.qty).replace(".",",")].map(cleanCell).join("\t"))].join("\n");
+    const catalogRows=b?read(b.refs,true,b):[];
+    const found=catalogRows.find(r=>r.code===ref.code);
+    if(found && (found.price!==ref.price||norm(found.unit)!==norm(ref.unit)||norm(found.desc)!==norm(ref.desc)))
+      fail("A referência existente difere da CAIXA. Confira a tabela no Orça.");
+    if(!found)catalogRows.push(ref);
+    const refs=["Código\tDescrição\tUnidade\tPreço\tSituação",...catalogRows.map(r=>
+      [r.code,r.desc,r.unit,r.price==null?"":String(r.price).replace(".",","),r.status||""].map(cleanCell).join("\t"))].join("\n");
+    read(items);read(refs,true);
+    const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(refs));
+    const budget={...b,uf:source.uf,month:source.competencia,regime:source.label,url:source.url,
+      at:new Date().toISOString(),hash:Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,"0")).join(""),
+      caixa:{...source,shares:{...b?.caixa?.shares,[ref.code]:ref.share}},originalRefs:source.hash,items,refs,lines};
+    if(IE.atual!=="licitacoes"||IE.P!==project||project?.oficina?.budget!==b)fail("A seleção mudou. Tente novamente.");
+    if(!project){
+      const p=IE.novoProjeto("Orçamento SINAPI · "+source.uf);
+      await IEDB.setProj(p.id,JSON.stringify(p));
+      if(IE.P||IE.atual!=="licitacoes"||!IE.abrir(p.id))fail("Não foi possível abrir o projeto.");
+    }
+    const dest=data();
+    if(b)(dest.versions??=[]).push(structuredClone(b));
+    dest.budget=budget;
+    IE.salvar(true);
+    IE.ir("orca");
+  };
   IE.registrar("orca", "Orçamentos", (v) => {
     const d = data(),
       b = d.budget,
@@ -433,7 +475,7 @@
     const root = page(
       v,
       "Pré-orçamento",
-      '<p>Importe os serviços e consulte a CAIXA ou forneça seu recorte de composições. O indicador IBGE e o CUB ficam em <a href="#referencias">Custos</a>.</p>' +
+      '<p><a href="#licitacoes">Adicionar serviço das licitações</a> · Importe os serviços e consulte a CAIXA ou forneça seu recorte de composições. O indicador IBGE e o CUB ficam em <a href="#referencias">Custos</a>.</p>' +
         (report
           ? "<aside>Recuperação · " +
             e(report.where + " — " + report.sign) +

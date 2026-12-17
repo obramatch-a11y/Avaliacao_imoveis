@@ -50,3 +50,12 @@ def test_painel_publico(monkeypatch):
     d=TestClient(main.app).get("/api/pncp/painel").json()
     assert d["compras"][0]["cnpj"]=="01234567000123"
     assert d["servicos"][0]["ufs"]=={"PE":1}
+
+
+def test_vinculo_sem_inferencia_para_compras_antigas():
+    from app.pncp_dados import painel
+    base = {"compras":{"antiga":{"uf":"PE","mes":"2026-10","codigos":2}}}
+    agregar(base, itens("nova","PE","88489","87878","88489"), CAT, ["a","b"], {}, "ensaio")
+    antiga,nova=painel(base)["compras"]
+    assert antiga["servicos"] is None
+    assert nova["servicos"]==["87878","88489"]

@@ -565,7 +565,7 @@
           )
           .join("") +
         "</select></label>" +
-        "<article><h2>" +
+        "<article><small>1 · Entenda a aula</small><h2>" +
         e(l.title) +
         "</h2><p>" +
         e(l.aim) +
@@ -588,7 +588,7 @@
         '">' +
         e(l.source) +
         "</a></article>" +
-        "<h3>Laboratório isolado</h3><p>" +
+        "<h3>2 · Treine sem nota</h3><p>Altere os valores e recalcule o exemplo. A nota vem na próxima etapa.</p><p>" +
         e(l.guided) +
         '</p><form class="lab">' +
         l.parameters
@@ -612,7 +612,7 @@
         "</p><aside>" +
         e(l.summary) +
         "</aside>" +
-        "<h3>Prática independente</h3><p>Para concluir esta prática, obtenha mais de 7 e acerte a interpretação. O cálculo vale 7 pontos e a interpretação vale 3. Justificativas ficam para revisão humana.</p>" +
+        "<h3>3 · Prática independente · vale nota</h3><p>Responda à conta (7 pontos), escolha a interpretação (3 pontos) e justifique. Para passar, acerte as duas partes. A justificativa é obrigatória e fica para revisão humana.</p>" +
         '<div class="correction" role="status" tabindex="-1">' +
         e(last ? reply("/corrigir", l, state) : feedback(null, l)) +
         "</div>" +
@@ -631,8 +631,8 @@
               "</label>",
           )
           .join("") +
-        '</fieldset><label class="wide">Justifique sua decisão<textarea name="reason" required maxlength="1500"></textarea></label><button>Corrigir e gerar nova tentativa</button></form>' +
-        '<h3>Orientação contextual</h3><form class="ask"><label>Comando<input name="command" list="omprof-commands" value="/continuar" autocomplete="off"></label><datalist id="omprof-commands">' +
+        '</fieldset><label class="wide">Justifique sua decisão<textarea name="reason" required maxlength="1500"></textarea></label><button>Corrigir e ver minha nota</button></form>' +
+        '<h3>Ajuda e comandos opcionais</h3><p>Use /corrigir para enviar sua resposta ou rever a nota. Use /continuar para ir à avaliação ou avançar após a aprovação.</p><form class="ask"><label>Comando<input name="command" list="omprof-commands" value="/continuar" autocomplete="off"></label><datalist id="omprof-commands">' +
         commands.map((c) => '<option value="/' + c + '"></option>').join("") +
         '</datalist><button>Consultar</button><output class="wide"></output></form><details><summary>Comandos disponíveis</summary>' +
         commands
@@ -725,7 +725,7 @@
           const ms=(state.tempos?.[code]||0)+(state.tempos?.[code+"b"]||0);
           return "<p>"+(i+1)+" · "+e(t)+" · caso "+n+" · "+h+" h previstas · "+Math.floor(ms/60000)+" min registrados</p>";
         }).join("")+'<p>O relatório inclui as tentativas, os erros por tipo e o tempo salvo em cada aula. O caso proposto ainda precisa de avaliação humana. Revise o arquivo antes de compartilhar.</p><button type="button" data-pilot>Baixar relatório do piloto</button></details>';
-      q("article").after(plan);
+      q(".exam").after(plan);
       plan.querySelector("[data-pilot]").onclick=()=>{
         const a=document.createElement("a");
         a.href=URL.createObjectURL(new Blob([JSON.stringify(pilot(state),null,2)],{type:"application/json"}));
@@ -773,18 +773,51 @@
         update(()=>{state.current=k},async()=>{await draw();jump()});
       };
       journey.querySelectorAll("[data-go]").forEach(btn=>btn.onclick=()=>openLesson(btn.dataset.go));
-      if(last?.pass){
+      const later=ids.slice(ids.indexOf(current)+1).find(k=>!latest.get(k)?.pass);
+      const nextLesson=later||ids.find(k=>!latest.get(k)?.pass);
+      const exam=q(".exam"), resultBox=q(".correction");
+      const startPractice=()=>{
+        exam.scrollIntoView({block:"center"});
+        exam.elements.result.focus({preventScroll:true});
+      };
+      const proceed=()=>{
+        if(!last?.pass)return startPractice();
+        if(nextLesson)return openLesson(nextLesson);
+        journey.querySelector("details").open=true;
+        journey.scrollIntoView({block:"start"});
+      };
+      if(last){
+        const title=document.createElement("strong");
+        title.textContent=(last.pass?"Aula aprovada":"Tente novamente")+" · "+last.grade+"/10";
+        const points=document.createElement("p");
+        points.textContent="Cálculo "+(last.a?7:0)+"/7 · Interpretação "+(last.b?3:0)+"/3 · "+route.passed+"/32 aulas aprovadas";
+        const explanation=document.createElement("details");
+        explanation.innerHTML="<summary>Ver correção da última tentativa</summary>";
+        explanation.append(resultBox.textContent);
+        explanation.open=!last.pass;
         const onward=document.createElement("button");
         onward.type="button";onward.className="onward";
-        const work=current.endsWith("b")&&latest.get(current.slice(0,3))?.pass;
-        onward.textContent=work?"Praticar o caso "+caseNo+" deste módulo →":route.id?"Continuar · "+lessons[target]+" →":"Ver progresso";
-        onward.onclick=()=>{
-          if(work){const brief=plan.querySelector("details");brief.open=true;brief.scrollIntoView();}
-          else if(route.id)openLesson(target);
-          else journey.scrollIntoView();
-        };
-        q(".correction").after(onward);
-      }
+        onward.textContent=!last.pass?"Tentar novamente →":nextLesson?
+          (later?"Próxima aula · ":"Retomar pendência · ")+lessons[nextLesson]+" →":"Trilha concluída · Ver progresso";
+        onward.onclick=proceed;
+        resultBox.replaceChildren(title,points,onward);
+        if(last.pass && current.endsWith("b") && latest.get(current.slice(0,3))?.pass){
+          const work=document.createElement("button");
+          work.type="button";work.textContent="Praticar o caso "+caseNo+" deste módulo";
+          work.onclick=()=>{const brief=plan.querySelector("details");brief.open=true;brief.scrollIntoView({block:"center"})};
+          resultBox.append(work);
+        }
+        resultBox.append(explanation);
+        if(last.pass){
+          const repeat=document.createElement("details");
+          repeat.innerHTML="<summary>Refazer a avaliação · a nova nota valerá para o progresso</summary>";
+          exam.before(repeat);repeat.append(exam);
+        }
+      }else resultBox.textContent="Preencha os três campos abaixo e clique em Corrigir e ver minha nota.";
+      const evaluate=document.createElement("button");
+      evaluate.type="button";evaluate.textContent=last?"Ver minha nota":"Ir à avaliação";
+      evaluate.onclick=()=>resultBox.scrollIntoView({block:"center"});
+      q("article").append(evaluate);
       const timer = document.createElement("details");
       timer.innerHTML = '<summary>Tempo de estudo desta aula</summary><p>Inicie um bloco de estudo. Só os períodos com esta página visível e em foco entram na contagem. Salve antes de trocar de aula ou sair. A medição é pessoal e não certifica carga horária.</p><button type="button">Iniciar bloco</button> <output></output>';
       q(".switch").closest("label").after(timer);
@@ -902,7 +935,8 @@
           },
           async () => {
             await draw();
-            q(".correction").focus();
+            q(".correction").focus({preventScroll:true});
+            q(".correction").scrollIntoView({block:"center"});
           },
         );
       };
@@ -947,6 +981,17 @@
       ask.onsubmit = (ev) => {
         ev.preventDefault();
         const cmd = ask.elements.command.value.trim().toLowerCase();
+        if(cmd==="/continuar")return proceed();
+        if(cmd==="/corrigir"){
+          if(exam.elements.result.value || exam.elements.choice.value || exam.elements.reason.value){
+            if(exam.parentElement.tagName==="DETAILS")exam.parentElement.open=true;
+            exam.requestSubmit();
+          }else if(last){
+            resultBox.querySelector("details").open=true;
+            resultBox.scrollIntoView({block:"center"});
+          }else startPractice();
+          return;
+        }
         ask.querySelector("output").textContent = reply(cmd, l, state);
         if (commands.includes(cmd.slice(1)) && cmd.startsWith("/"))
           update(
@@ -961,8 +1006,8 @@
         (b) =>
           (b.onclick = () => {
             ask.elements.command.value = b.dataset.command;
-            ask.requestSubmit();
             ask.scrollIntoView();
+            ask.requestSubmit();
           }),
       );
       q('[data-action="close"]').onclick = lock;

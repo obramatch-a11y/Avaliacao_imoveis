@@ -59,7 +59,7 @@ def agregar(base: dict, itens: list[dict], catalogo: dict, janela: list[str], st
         if cid.startswith("__info__"):
             continue
         uf, mes = sorted(novas["__info__" + cid])[0]
-        compras[cid] = {"uf": uf, "mes": mes, "codigos": len(codigos)}
+        compras[cid] = {"uf": uf, "mes": mes, "codigos": len(codigos), "servicos": sorted(codigos)}
         for cod in codigos:
             desc, un = catalogo[cod]
             c = cods.setdefault(cod, {"descricao": desc, "unidade": un, "compras": 0, "ufs": {}, "meses": {}})
