@@ -18,42 +18,26 @@ let state={i:0,answers:{}};
 try{const old=JSON.parse(localStorage.getItem(key));if(topics[old?.i]&&old.answers)state=old}catch{}
 function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{area.querySelector("small").textContent="Sem gravação local."}}
 function lesson(){
- const i=state.i,[name,concept,calc,excel,question,a,b,reason]=topics[i];
+ const i=state.i,[name,concept,calc,excel]=topics[i];
  choose.value=i;
- body.innerHTML='<h3>'+name+'</h3><p>'+concept+'</p><div class="case">'+calc+'</div><p><b>Excel</b> · '+excel+'</p><h3>'+question+'</h3><div class="alternativas"></div><p role="status"></p>';
- state.drafts ||= {};
- state.attempts ||= [];
- const mark=document.createElement("button"),next=document.createElement("button");
- mark.textContent="Corrigir e ver minha nota";
+ const ok=k=>state.answers[k]===1-k%2;
+ body.innerHTML='<h3>'+name+'</h3><p>'+concept+'</p><div class="case">'+calc+'</div><p><b>Excel</b> · '+excel+'</p>';
+ const next=document.createElement("button");
  next.textContent=i+1<topics.length?"Continuar para a próxima aula":"Praticar com resíduos";
- body.append(mark,next);
- mark.onclick=()=>{
-   const j=state.drafts[i];
-   if(j==null)return;
-   state.answers[i]=j;
-   window.OMVideos?.outcome("s"+i,j===1-i%2);
-   state.attempts.push({i,j,at:Date.now(),grade:j===1-i%2?10:0});
-   delete state.drafts[i];save();feedback();
- };
  next.onclick=()=>{
    if(i+1===topics.length){location.hash="reading";return}
    state.i++;save();lesson();area.scrollIntoView();
  };
- [a,b].forEach((label,j)=>{
-  const btn=document.createElement("button");btn.textContent=label;
-  btn.onclick=()=>{state.drafts[i]=j;save();feedback()};
-  body.querySelector(".alternativas").append(btn);
- });
- function feedback(){
-  const draft=i in state.drafts,ans=state.drafts[i]??state.answers[i];
-  mark.disabled=!draft;next.disabled=draft||ans!==1-i%2;
-  const n=topics.filter((_,k)=>state.answers[k]===1-k%2).length;
-  document.querySelector("#statsCount").textContent=n+" de 10";
-  body.querySelectorAll(".alternativas button").forEach((btn,j)=>btn.setAttribute("aria-pressed",j===ans));
-  body.querySelector("p[role]").textContent=draft?"Clique em Corrigir.":ans==null?"1 questão · aprovação acima de 7.":(ans===1-i%2?"Você foi aprovado nesta etapa. Nota 10/10. ":"Nota 0/10. Revise e refaça. ")+reason;
+ const conta=()=>{document.querySelector("#statsCount").textContent=topics.filter((_,k)=>ok(k)).length+" de 10";next.disabled=!ok(i)};
+ /* avaliação prática; aprovação registrada no mesmo campo que o currículo e a jornada já leem */
+ if(window.AvaliacaoPratica){
+   body.append(window.AvaliacaoPratica.montar(body,i,state,save,()=>{
+     state.answers[i]=1-i%2;state.attempts||=[];state.attempts.push({i,at:Date.now(),grade:10,pratica:true});
+     window.OMVideos?.outcome("s"+i,true);save();conta()}));
  }
+ body.append(next);
  window.OMVideos?.mount(body,"s"+i);
- feedback();
+ conta();
 }
 topics.forEach(([n],i)=>choose.add(new Option((i+1)+" · "+n,i)));
 choose.onchange=()=>{state.i=choose.selectedIndex;save();lesson()};lesson();

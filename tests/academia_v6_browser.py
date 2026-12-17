@@ -114,8 +114,15 @@ def run():
      if j<9:p.click('#next')
     p.evaluate("Academia.segmento('estat')")
     for j in range(10):
-     p.locator('#statsLab .alternativas button').nth(1-j%2).click()
-     p.locator('#statsLab button',has_text='Corrigir').click()
+     r=p.evaluate("""(()=>{const st=JSON.parse(localStorage.getItem('obramatch.academia.estatistica.v1'));const i=st.i;
+      return AvaliacaoPratica.prova(i,st.pratica[i].seed).map(q=>q.tipo==='calc'?q.resposta.toFixed(4).replace('.',','):q.tipo==='mc'?q.opcoes.findIndex(o=>o[1]):(q.certo?'V':'F'))})()""")
+     box=p.locator('#statsLab .ap-box')
+     for k,v in enumerate(r):
+      f=box.locator('fieldset').nth(k)
+      if isinstance(v,int):f.locator('input[type=radio]').nth(v).check()
+      elif v in('V','F'):f.locator(f'input[value="{v}"]').check()
+      else:f.locator('input[inputmode=decimal]').fill(v)
+     box.get_by_role('button',name='Corrigir e ver minha nota').click()
      if j<9:p.locator('#statsLab button',has_text='Continuar').click()
     assert '10 de 10' in p.inner_text('#statsCount')
     p.route('**/isolated-professor',lambda r:r.fulfill(content_type='text/html',body='<body></body>'))

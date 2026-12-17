@@ -136,3 +136,13 @@ Antes da publicação não há o que reverter. Depois do merge, reverter o commi
 - Testes: `tests/test_glossario_estatistica.py` recalcula todos os números com SciPy/Statsmodels; `tests/glossario.cjs`; `tests/glossario_browser.py` (320 a 1366 px).
 - Pendente: o mesmo tratamento para VIF, Cook, Durbin-Watson, normalidade, transformações e correlação; levar o dicionário ao Professor dentro do Avalia; revisão por especialista.
 - Rollback: reverter o merge da V6.12.
+
+
+## V6.13 — Avaliações práticas nas 10 aulas de estatística (pedido do André: avaliações mais práticas)
+- `static/avaliacao-pratica.js/.css`: cada aula passa de 1 pergunta de 2 opções para 6 questões em situação do dia a dia do avaliador: 2 cálculos (números novos a cada tentativa, por semente), 2 de múltipla escolha (4 alternativas, cada uma com a explicação do porquê) e 2 de verdadeiro ou falso. Aprovação: 5 de 6 (nota acima de 7).
+- Correção que ensina: passo a passo da conta, explicação de todas as alternativas, "Mostrar a fórmula" antes de responder e "Revisar no dicionário" nos erros. "Refazer com outros números" gera nova versão.
+- Compatibilidade: a aprovação grava o mesmo campo que o currículo e a jornada já liam; quem já tinha sido aprovado continua aprovado. Progresso em `obramatch.academia.estatistica.v1` (campo `pratica`).
+- Treino: gabarito no navegador, de propósito, como nas aulas de normas. As avaliações independentes continuam nos casos integrais, corrigidos no servidor.
+- Testes: `tests/avaliacao_pratica.cjs` (10 aulas × 40 sementes), `tests/test_avaliacao_pratica.py` (300 provas recalculadas com NumPy/SciPy a partir do enunciado), `tests/avaliacao_pratica_browser.py`; `tests/academia_v6_browser.py` atualizado.
+- Pendente: o mesmo formato nas 32 lições do Professor, nas 10 aulas do caso guiado e nas 6 de normas; prova final integradora por módulo; revisão por especialista do critério de significância citado (matriz do app, NBR 14653-2).
+- Rollback: reverter o merge da V6.13; o campo `pratica` é ignorado pela versão anterior.
