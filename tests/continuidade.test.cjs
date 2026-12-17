@@ -76,3 +76,11 @@ test("zeros decimais não alteram medidas nem autorizam aceite automático",()=>
   a.match(top[0].reason,/Conferir escopo/);
   a.match(top[1].reason,/Especificações/);
 });
+test("especificações no fim do pedido não são etiquetas de esquadria",()=>{
+  for(const prefix of ["DN","FCK","PN"]){
+    const refs=["20","25"].map(code=>({code,desc:"Serviço "+prefix+code,unit:"m",price:2}));
+    const r=find({desc:"Serviço "+prefix+"25",unit:"m"},refs);
+    a.equal(r[0].code,"25");
+    a.equal(r[0].ok,true);
+  }
+});

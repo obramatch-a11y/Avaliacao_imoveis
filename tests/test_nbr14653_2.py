@@ -106,3 +106,16 @@ def test_invalido_nao_recebe_grau():
 def test_hipotese_superior_exige_revisao():
     assert _it4(110)["revisao_superior"]
     assert not _it4(80).get("revisao_superior")
+
+@pytest.mark.parametrize("transform,edge", [("ln",10),("raiz",10),("inversa",10)])
+def test_limite_original_preservado(transform,edge):
+    vs=[dict(nome="y",papel="dependente",tipo="continua"),
+        dict(nome="x",papel="independente",tipo="continua",transformacao=transform)]
+    rows=[dict(id=i,x=i,y=200+10*i+i%3) for i in range(1,edge+1)]
+    def item(x):
+        result=M.ajustar_modelo(rows,vs,avaliando={"x":M._transforma(x,transform)})
+        return result["nbr14653_2"]["item4"]
+    assert item(edge)["grau"]=="III"
+    assert item(1)["grau"]=="III"
+    assert item(edge+0.00001)["revisao_superior"]
+    assert item(0.99999)["extrapoladas"]==["x"]

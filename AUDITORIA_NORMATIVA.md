@@ -93,3 +93,7 @@ Evidências reproduzíveis em tests/continuidade.test.cjs, tests/auditoria/test_
 ### Complemento G01 · publicação dos limites
 
 O painel aceita os dois limites a publicar e verifica separadamente a variação de cada um em relação ao extremo correspondente da faixa simulada antes do arredondamento. Quando apenas um extremo é preenchido, falta o outro. Inversão, excesso de tolerância e indisponibilidade da faixa solicitada geram pendências. Os valores informados e as ressalvas acompanham a ficha TXT. A conferência é opcional, exige bases positivas e não valida por si só a escolha do intervalo. Continuam abertas as ressalvas de escopo e versão acima.
+
+### Regressão urbana · fronteiras transformadas
+
+O ensaio com dez registros (x de 1 a 10) reproduziu uma falsa extrapolação em ln(10). A inversão retornava 10,000000000000002. Para logaritmo, raiz e inversa, o cálculo agora recupera o extremo original se o valor fornecido coincide exatamente com o extremo transformado. Não há margem adicional para aceitar observações externas. O teste em tests/test_nbr14653_2.py verifica as duas fronteiras e os dois lados externos para as três transformações. A interpretação do teto superior continua condicionada à revisão profissional.

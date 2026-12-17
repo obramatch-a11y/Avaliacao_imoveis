@@ -326,6 +326,13 @@ def ajustar_modelo(registros: list[dict], variaveis: list[dict], ids_usados: lis
             raws = [l["xraw"][c["nome"]] for l in mat["linhas"]]
             vs_col[c["nome"]] = (v, tv)
             r0 = _inverte(x0[c["nome"]], tv)
+            # A inversão numérica pode deslocar uma fronteira em alguns ulps.
+            # Reconheça apenas igualdade exata no espaço de entrada do modelo.
+            if tv in ("ln", "raiz", "inversa"):
+                for bound in (min(raws), max(raws)):
+                    if x0[c["nome"]] == _transforma(bound, tv):
+                        r0 = bound
+                        break
             if r0 is not None:
                 info.append({"nome": c["nome"], "minimo": min(raws), "maximo": max(raws), "valor": r0, "dicotomica": v["tipo"] in ("dicotomica", "ordinal")})  # códigos alocados: extrapolação vedada (A.6)
 

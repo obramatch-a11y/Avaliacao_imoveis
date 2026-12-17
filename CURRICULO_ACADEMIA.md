@@ -53,3 +53,7 @@ A sugestão do próximo estudo prioriza tentativas sem aprovação, revisões ve
 ### Coleta do piloto
 
 No Professor, abra “Plano dos 16 módulos e tempo registrado” e use “Baixar relatório do piloto”. Salve o bloco de estudo antes de baixar. O JSON local contém contagens de erros de cálculo e interpretação, número da primeira aprovação, resultado da tentativa mais recente e milissegundos salvos por aula. O campo nulo de última aprovação indica ausência de tentativa. Não há texto livre nem identificador de conta. Não some exportações sucessivas de um mesmo participante, pois cada arquivo acumula o histórico disponível. O caso indicado é uma proposta e não comprova a entrega do parecer.
+
+### Evidência por caso
+
+Em Escritório virtual, baixe as tentativas antes de sair do módulo. O arquivo registra o caso, a variante de 1 a 4, a ordem das tentativas nessa variante, acertos objetivos e as duas conferências declaradas pelo participante. A repetição após a correção fica separada. O registro existe apenas na sessão do módulo. Ao reabrir, a contagem reinicia. Para acompanhar um piloto, identifique as sessões externamente e confira as primeiras exposições com o participante. Avalie o parecer em separado. Não some horas de caso ao tempo do caderno se houver sobreposição. O teste automatizado usa o próprio gabarito e mede integração, sem demonstrar aprendizagem ou duração pedagógica.

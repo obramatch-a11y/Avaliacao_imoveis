@@ -147,7 +147,7 @@
     const uso = opcoes.uso || null;
     // Rótulos de projeto (JA-06, PM1, PV1) e "conforme projeto de esquadrias" não descrevem o serviço.
     const pedido = String(item.desc)
-      .replace(/(^|[\s(\-–])[A-Z]{1,3}-?\d{1,2}(?=\s*[-–,;)]|\s*$)/g, " ")
+      .replace(/(^|[\s(\-–])(?:JA|PA|PM|PV|PJ|JM|PT|J|P)-?\d{1,2}(?=\s*[-–,;)]|\s*$)/g, " ")
       .replace(/\bconforme\s+projeto(\s+de\s+\w+)?/gi, " ");
     const q = parse(pedido),
       ix = index(refs),
