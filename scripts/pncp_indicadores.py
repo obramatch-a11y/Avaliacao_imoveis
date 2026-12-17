@@ -85,10 +85,15 @@ def vincular_antigas(base: dict, cli, catalogo: dict, maximo: int = 10, log=prin
 
     Não mexe nas contagens agregadas (elas já incluem essas contratações). A lista só é gravada se reproduz a
     contagem guardada; se o PNCP devolver outra coisa, registra a divergência em `auditoria_vinculos` e não grava.
-    Contratação já auditada (vinculada ou divergente) não é relida."""
+    Leitura vazia ou divergente é repetida nas próximas coletas, até 3 tentativas; vinculada não é relida."""
     compras, aud = base.get("compras", {}), base.setdefault("auditoria_vinculos", {})
-    pendentes = [c for c, v in sorted(compras.items()) if v.get("servicos") is None and c not in aud][:maximo]
-    res = dict(tentadas=0, vinculadas=0, divergentes=0, interrompida=False)
+    TENTATIVAS = 3  # leitura que falha (rede, anexo fora do ar) ou diverge é repetida até 3 vezes antes de ficar como está
+
+    def pendente(c, v):
+        a = aud.get(c)
+        return v.get("servicos") is None and (a is None or (a["situacao"] in ("divergente", "sem_leitura") and a.get("tentativas", 1) < TENTATIVAS))
+    pendentes = [c for c, v in sorted(compras.items()) if pendente(c, v)][:maximo]
+    res = dict(tentadas=0, vinculadas=0, divergentes=0, sem_leitura=0, interrompida=False)
     stats = dict(compras_vistas=0, compras_triadas=0, anexos_listados=0, arquivos_lidos=0, bancos_de_custos=0, motivos={}, erros=0)
     agora = datetime.now(timezone.utc).isoformat(timespec="seconds")
     for cid in pendentes:
@@ -111,8 +116,10 @@ def vincular_antigas(base: dict, cli, catalogo: dict, maximo: int = 10, log=prin
             aud[cid] = {"situacao": "vinculada", "em": agora}
             res["vinculadas"] += 1
         else:
-            aud[cid] = {"situacao": "divergente", "esperado": info.get("codigos"), "achado": len(achados), "em": agora}
-            res["divergentes"] += 1
+            n = aud.get(cid, {}).get("tentativas", 0) + 1
+            aud[cid] = {"situacao": "divergente" if achados else "sem_leitura", "esperado": info.get("codigos"),
+                        "achado": len(achados), "tentativas": n, "em": agora}
+            res["divergentes" if achados else "sem_leitura"] = res.get("divergentes" if achados else "sem_leitura", 0) + 1
     return res
 
 
