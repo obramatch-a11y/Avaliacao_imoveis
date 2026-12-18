@@ -30,7 +30,7 @@ Propriedades: invariância à reordenação, mudança de escala, equivalência d
 - **Interpretação registrada (item 4):** a redação "não sejam superiores a 100 % do limite amostral superior" é ambígua; adotado: até 2× o máximo e no mínimo 0,5× o mínimo. O avaliador deve confirmar.
 - **Itens que a norma atribui ao avaliador e o app NÃO verifica:** 1 (caracterização do imóvel), 3 (identificação dos dados, fotos, características observadas no local), 9.2.1.1 (laudo completo, coerência/elasticidades, endereços/fontes), pontuação mínima da Tabela 2 (16/10/6). O app mostra apenas o teto imposto pelos itens quantitativos e **não declara grau nem conformidade**.
 - A.2: a norma não fixa como contar k com variáveis dicotômicas; o app conta cada coluna do modelo (cada dummy) como variável independente.
-- Não comparados: R, Excel, JMP, Minitab, Gretl, SISDEA. Sem equivalência declarada.
+- Não comparados: R, Excel, JMP, Minitab, Gretl. Sem equivalência declarada.
 - Sem Shapiro–Wilk, Anderson–Darling, White, resíduos externamente studentizados, DFFITS/DFBETAS, Spearman, autocorrelação espacial.
 - Durbin–Watson agora é calculado com os resíduos ordenados pelos valores ajustados, como pede a NBR 14653-2:2011, A.2.1.4 (antes dependia da ordem arbitrária das linhas — P1 corrigido).
 - Retransformação de ln/raiz/1/y tende à mediana (aviso na tela); sem correção de viés (escolha do avaliador).

@@ -67,7 +67,6 @@ Links localizados em resultados de busca. Não equivalem a leitura integral, rec
 - [open.edu](<https://www.open.edu/openlearn/science-maths-technology/mathematics-statistics/diagrams-charts-and-graphs/content-section-0?active-tab=description-tab%2Fcontent-section-3.3>) · statistics activities graphs
 - [openintro.org](<https://www.openintro.org/book/statlabs/>) · regression labs
 - [ox.ac.uk](<https://english.web.ox.ac.uk/article/what-happens-in-an-english-tutorial>) · tutorials students
-- [pellisistemas.com](<https://pellisistemas.com/produto/software-sisdea/>) · sisdea regressão
 - [pysal.org](<https://pysal.org/esda/dev/generated/esda.Moran.html>) · moran
 - [repositorio.ufpe.br](<https://repositorio.ufpe.br/bitstream/123456789/10722/1/DISSERTA%C3%87%C3%83O%20Ana%20Maria%20Cavalcanti%20Nery.pdf#page=21>) · avaliação imóveis regressão
 - [rics.org](<https://www.rics.org/profession-standards/rics-standards-and-guidance/sector-standards/valuation-standards/red-book/red-book-global/red-book-50>) · red book valuation

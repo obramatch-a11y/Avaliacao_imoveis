@@ -60,7 +60,6 @@ Consultas em 17/12/2026. As páginas de ensino e programas documentam métodos o
 - [Appraisal Institute · relatório residencial](https://www.appraisalinstitute.org/education-hub/courses-programs/search-courses/residential-report-writing-and-case-studies/389303) — Escrever a cadeia de evidências do comparativo. Conciliar quantidades brutas e efetivas. Medir reprodutibilidade por outro leitor.
 - [IBAPE-SP · inferência urbana](https://www.ibape-sp.org.br/noticias/evento/curso-avaliacao-de-imoveis-urbanos-por-tratamento-cientifico-inferencia-estatistica-5/) — Aplicar estatística à leitura de mercado. Comparar especificações para 82 m². Medir erro fora da amostra e justificativa econômica.
 - [EEL/USP · ensino por projetos](https://sites.usp.br/engprod_eel/aprendizagem-baseada-em-projetos-piep/) — Construir entregas encadeadas. Confrontar proposta, vistoria e conclusão. Medir inconsistências entre versões.
-- [Pelli · referência de produto](https://pellisistemas.com/produto/software-sisdea-avaliacao-de-imoveis-urbanos-rurais-e-de-maquinas-e-equipamentos-assinatura-anual/) — Documentação de escopo. Não foi comprovada equivalência de menus. Não se atribuem comandos.
 - [SPU · instruções](https://www.gov.br/gestao/pt-br/assuntos/patrimonio-da-uniao/avaliacao-de-imoveis-da-uniao/instrucoes-normativas) — Consultar o instrumento aplicável a cada demanda pública antes de classificar uma regra institucional.
 - [CAIXA · SINAPI](https://www.caixa.gov.br/Downloads/sinapi-metodologia/Livro_SINAPI_Calculos_Parametros.pdf#page=3) — Conferir metodologia, data, referência geográfica e componentes de custo.
 - [IBGE · SINAPI](https://www.ibge.gov.br/estatisticas/economicas/precos-e-custos/9270-sistema-nacional-de-pesquisa-de-custos-e-novoportal/economicas/precos-e-custos/9270-sistema-nacional-de-pesquisa-de-custos-e-indices-da-construcao-civil.html) — Distinguir série estatística de composição analítica. Conferir unidade e competência.
@@ -76,12 +75,12 @@ Foram consultadas as cópias pessoais da Parte 1 de 2019, Parte 2 de 2011 e Part
 - Convenção estatística · Cook, DFFITS, DFBETAS e validação por retirada são auxiliares. O modelo simples só usa área e preço. Não aplicar sua previsão a um laudo.
 - Critério didático · nota estritamente superior a sete, intervalos configuráveis e rubrica proposta. Aprovação por alternativa diz respeito ao exercício. A rubrica de sete dimensões é simulação, sem certificação.
 
-|Conceito|Excel|ObraMatch|SisDEA|
-|---|---|---|---|
-|Resíduo|=B2-C2 com observado e estimado|Clínica, resíduos|Operação não confirmada|
-|Amplitude|=(C2-B2)/A2, formatar em %|Intervalos|Operação não confirmada|
-|PRESS individual|=(A2/(1-B2))^2 com resíduo e alavancagem|Prática PRESS|Operação não confirmada|
-|CUB parcial|=ARRED(2575,15*A2+B2;2)|Oficina CUB|Operação não confirmada|
+|Conceito|Excel|ObraMatch|
+|---|---|---|
+|Resíduo|=B2-C2 com observado e estimado|Clínica, resíduos|
+|Amplitude|=(C2-B2)/A2, formatar em %|Intervalos|
+|PRESS individual|=(A2/(1-B2))^2 com resíduo e alavancagem|Prática PRESS|
+|CUB parcial|=ARRED(2575,15*A2+B2;2)|Oficina CUB|
 
 ## Evidências por fase e trabalho restante
 
