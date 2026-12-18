@@ -36,3 +36,39 @@
 
 /* Trilha do cabeçalho: o rótulo curto nunca é cortado. */
 .top .crumb #crA{max-width:none;overflow:visible}
+
+/* Avisos: cinco estados com ícone textual (não dependem só da cor) e espaçamento uniforme. */
+.warnbox,.infobox,.okbox,.badbox,.offbox{margin:10px 0;padding:8px 12px;border-radius:8px;border-left:4px solid currentColor;font-size:13px;line-height:1.4}
+.infobox{background:var(--info-bg);color:var(--info)}
+.warnbox{background:var(--warn-bg);color:var(--warn)}
+.okbox{background:var(--ok-bg);color:var(--ok)}
+.badbox{background:var(--bad-bg);color:var(--bad)}
+.offbox{background:var(--surface-3);color:var(--muted);border-left-style:dashed}
+.infobox::before{content:"ℹ  ";font-weight:700}.warnbox::before{content:"⚠  ";font-weight:700}.okbox::before{content:"✓  ";font-weight:700}.badbox::before{content:"✕  ";font-weight:700}.offbox::before{content:"⊘  ";font-weight:700}
+.page>.warnbox:first-child,.page>.infobox:first-child{margin-top:0}
+
+/* Links: estados coerentes com o tema (normal, visitado, hover, foco, ativo, desabilitado). Especificidade zero para não vencer regras existentes. */
+:where(a:link,a:visited){color:var(--accent)}
+:where(a:hover){color:var(--accent-2);text-decoration:underline}
+:where(a:active){color:var(--accent)}
+:where(a:focus-visible){outline:3px solid var(--accent);outline-offset:2px;border-radius:3px}
+a[aria-disabled=true],a.disabled{pointer-events:none;opacity:.55;text-decoration:none}
+
+/* Banco local: filtros sem placeholder cortado e botões alinhados. */
+#bQ{flex:1 1 260px;min-width:min(100%,260px)}
+#bQmin{width:116px!important}
+#view .card>.btn,#view .card>label.btn,#view label.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;box-sizing:border-box}
+
+/* Ajuda contextual (ⓘ): ícone acoplado ao rótulo, acessível por toque, mouse e teclado; tema claro e escuro. */
+details.aj{display:inline}
+details.aj>summary{display:inline-flex;align-items:center;justify-content:center;min-width:28px;min-height:28px;vertical-align:middle;cursor:pointer;color:var(--accent);font-weight:700;list-style:none;border-radius:50%}
+details.aj>summary::-webkit-details-marker{display:none}
+details.aj>summary:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+@media(pointer:coarse){details.aj>summary{min-width:44px;min-height:44px}}
+.aj-txt{display:block;background:var(--info-bg);color:var(--text);border-left:3px solid var(--accent);padding:8px 10px;margin:6px 0;border-radius:0 8px 8px 0;font-size:.92em;line-height:1.45;font-weight:400;text-align:left;white-space:normal}
+
+/* Seletor de arquivo em português (ver layout-v8.js) */
+.fx{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:100%}
+.fx-input{position:absolute!important;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);pointer-events:none}
+.fx .btn{min-height:44px}
+.fx-nome{color:var(--muted);font-size:13px;overflow-wrap:anywhere;min-width:0}
