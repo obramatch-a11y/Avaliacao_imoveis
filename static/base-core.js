@@ -347,10 +347,14 @@ window.IE = window.IE || {};
     geografia: "M8 14s4.5-4 4.5-7.5a4.5 4.5 0 10-9 0C3.5 10 8 14 8 14zM8 8a1.5 1.5 0 100-3 1.5 1.5 0 000 3z", exportar: "M8 2v8M5 7l3 3 3-3M3 13h10", banco: "M3 4c0-1 2.2-2 5-2s5 1 5 2-2.2 2-5 2-5-1-5-2zM3 4v8c0 1 2.2 2 5 2s5-1 5-2V4M3 8c0 1 2.2 2 5 2s5-1 5-2",
     nuvem: "M4.5 12.5a3 3 0 010-6 4 4 0 017.6 1A2.5 2.5 0 0111.5 12.5z", ia: "M8 2l1.3 3.7L13 7l-3.7 1.3L8 12 6.7 8.3 3 7l3.7-1.3z" };
   IE.registrar = function (id, titulo, render, opts) { IE.modulos.push({ id: id, titulo: titulo, opts: opts || {} }); IE.mod[id] = render; };
+  /* Rotas amigáveis. Os identificadores internos (diagnostico, nuvem) continuam válidos para links e favoritos antigos. */
+  IE.ALIAS = { vistoria: "diagnostico", configuracoes: "nuvem" };
+  IE.GLOBAIS = ["projetos", "banco", "academia", "licitacoes", "ia", "nuvem", "recuperar"];
+  IE.rotaId = function (hash) { var id = String(hash == null ? location.hash : hash).replace(/^#/, "").split("/")[0] || "base"; return IE.ALIAS[id] || id; };
   IE.atual = null;
   IE.ir = function (id) { if (location.hash !== "#" + id) location.hash = id; else IE.render(); };
   IE.render = function () {
-    var id = (location.hash || "#base").slice(1).split("/")[0]; if (!IE.mod[id]) id = "base";
+    var id = IE.rotaId(location.hash || "#base"); if (!IE.mod[id]) id = "base";
     if (IE.atual && IE.sair) { try { IE.sair(); } catch (e) {} } IE.sair = null; IE.atual = id;
     var nav = $("#mods"), ic = function (k) { return '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="' + (IE.ICONES[k] || "M3 8h10") + '"/></svg>'; }, tit = function (k) { var m = IE.modulos.filter(function (x) { return x.id === k; })[0]; return m ? m.titulo : k; };
     nav.innerHTML = IE.RAIL.map(function (k) { return '<button data-m="' + k + '" title="' + esc(tit(k)) + '"' + (k === id ? ' aria-current="page"' : "") + ">" + ic(k) + '<span class="tx">' + esc(tit(k)) + "</span></button>"; }).join("") + '<button class="recolhe" data-rail title="Recolher/expandir menu"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M9.5 4 5.5 8l4 4"/></svg><span class="tx">Recolher</span></button>';
@@ -385,6 +389,10 @@ window.IE = window.IE || {};
     if (!$("#toast").classList.contains("err")) $("#toast").classList.remove("on");
     nav.classList.remove("on"); var v = $("#view"); v.innerHTML = ""; IE.barra();
     if (!IE.P) $("#projNome").value = "";
+    var fora = ["academia", "licitacoes", "ia", "nuvem", "recuperar", "banco"].indexOf(id) >= 0, tp = !!IE.P && !fora, nomeMod = (IE.modulos.filter(function (x) { return x.id === id; })[0] || {}).titulo || id;
+    $("#projNome").hidden = !tp; $("#sepB").hidden = !tp; $("#sepC").hidden = !tp || id === "projetos";
+    $("#crA").innerHTML = tp ? (id === "projetos" ? '<span aria-current="page">Projetos</span>' : '<a href="#projetos">Projetos</a>') : '<span aria-current="page">' + esc(id === "projetos" || !fora ? "Projetos" : nomeMod) + "</span>";
+    $("#crC").textContent = tp && id !== "projetos" ? (IE.SUBN[id] || nomeMod) : "";
     if (!IE.P && id !== "academia" && id !== "licitacoes" && id !== "projetos" && id !== "banco" && id !== "recuperar") { IE.mod.projetos(v); return; }
     IE.mod[id](v);
   };

@@ -128,3 +128,9 @@ body{font-variant-numeric:tabular-nums}
 @media (pointer: coarse) and (min-width: 768px) {
   #tabs .t2 button, #view select { min-height: 44px }
 }
+/* V8 — trilha de navegação no cabeçalho */
+.top .crumb{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
+.top .crumb a{color:#cfe0e3;text-decoration:none}.top .crumb a:hover,.top .crumb a:focus-visible{text-decoration:underline}
+.top .crumb .cr{overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+.top .crumb [hidden]{display:none!important}
+@media(max-width:720px){.top .crumb .cr,.top .crumb #sepA,.top .crumb #sepB,.top .crumb #sepC{display:none}.top .crumb{flex:1}}
