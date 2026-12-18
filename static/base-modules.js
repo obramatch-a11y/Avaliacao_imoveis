@@ -370,7 +370,7 @@
     var P = IE.P, idx = IE.indice(), mostrarArq = !!IE._arq;
     var iniciarPesquisa = IE.atual === "pesquisa" && !P;
     var h = iniciarPesquisa ? '<h2>Pesquisa de mercado</h2><p class="note">Crie ou abra um projeto para iniciar a pesquisa.</p>' : '<h2>Projetos</h2><p class="note">Armazenados neste navegador. Use Exportar para backup.</p>';
-    if (!iniciarPesquisa) h = '<section class="portfolio"><div><small>OBRAMATCH &nbsp; / &nbsp; AVALIAÇÕES</small><h1>Meus projetos</h1><p>' + (idx.length ? 'Abra uma avaliação para continuar de onde parou.' : 'Crie uma avaliação ou importe um projeto salvo.') + '</p></div><img src="/static/obramatch-avalia-city.svg" alt=""></section>';
+    if (!iniciarPesquisa) h = '<section class="portfolio"><div><small>OBRAMATCH &nbsp; / &nbsp; AVALIAÇÕES</small><h1>Meus projetos</h1><p>' + (idx.length ? 'Abra uma avaliação para continuar de onde parou.' : 'Crie uma avaliação ou importe um projeto salvo.') + '</p></div><img src="/static/obramatch-avalia-city.svg" alt="" width="580" height="270" decoding="async"></section>';
     if(!iniciarPesquisa){
       var all=P?P.amostras:[], enabled=all.filter(a=>a.usar), target=!P?"":!all.length?"pesquisa":!enabled.length?"base":!P.avaliando.area_privativa?"avaliando":"modelo";
       var task=!P?"Crie ou importe sua primeira avaliação":({pesquisa:"Pesquise imóveis comparáveis",base:"Confira os dados e habilite os comparáveis",avaliando:"Revise a caracterização do imóvel",modelo:"Confira as variáveis e ajuste o modelo"})[target];
