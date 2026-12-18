@@ -31,7 +31,7 @@
     if (rot) bt.setAttribute("aria-label", (inp.multiple ? "Selecionar arquivos: " : "Selecionar arquivo: ") + rot);
     caixa.append(bt, nome);
     inp.classList.add("fx-input"); inp.tabIndex = -1; inp.setAttribute("aria-hidden", "true");
-    inp.after(caixa);
+    inp.after(caixa); caixa.prepend(inp);
     bt.addEventListener("click", function () { inp.click(); });
     function atualizar() {
       var n = inp.files ? inp.files.length : 0;
