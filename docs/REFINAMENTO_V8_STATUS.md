@@ -49,3 +49,9 @@ Todas as demais fases (navegação, ficha do imóvel, fotos, layout, PT-BR, aces
 - `tests/v8/offline_backup_browser.py` (16 OK): edição, leitura e geração de backup com a rede desligada depois do carregamento; migração da ficha idempotente e sem reescrever strings legadas; restauração cria novo projeto sem sobrescrever; aceita backup legado v2 e v3 sem anexos; recusa backup adulterado (SHA-256), JSON truncado e versão futura; `__proto__` não polui objetos; projetos persistem após recarregar. O IndexedDB nunca é apagado.
 - Limitação: não há service worker, então recarregar a página sem rede não funciona; o uso offline vale para a página já carregada.
 - Sem mudança de código da aplicação neste lote.
+
+## Lote 4 — Fase 6 (visual)
+- Cores da marca já aplicadas nos dois temas: acento #0A3D91 (claro) e azul claro no escuro; o laranja #FF6F00 aparece em detalhes e uma variante escurecida (#b94d00) é usada onde há texto, por contraste.
+- Botão do Google: já usa o componente oficial (`google.accounts.id.renderButton`, tema outline, pt-BR); nenhum botão desenhado à mão.
+- Atrasos de banner: deslocamento de layout (CLS) medido em 10 rotas, todas abaixo de 0,05; a única ilustração sem dimensões (`obramatch-avalia-city.svg` em Projetos) passou a declarar width/height e proporção.
+- Integrações: SINAPI e CUB já estão resolvidos (informação do responsável) e ficam fora desta revisão; resta Google, IA e Licitações.
