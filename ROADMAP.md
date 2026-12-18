@@ -11,8 +11,6 @@
 ## Benchmark documental preliminar
 |Ferramenta e fonte|Recurso documentado|Experimento pendente|
 |---|---|---|
-|[SisDEA](https://pellisistemas.com/produto/software-sisdea/)|Regressão linear e não linear, DEA, redes neurais|Repetir ajuste comum e auditar coeficientes, tempo, exportação e explicação|
-|[SisREN](https://pellisistemas.com/faq/)|Diferenças de escopo indicadas pelo fornecedor|Confirmar versão e tarefas comuns|
 |[R](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/predict.lm.html)|IC e predição individual|Executar a mesma matriz em R|
 |[jamovi](https://jamovi.readthedocs.io/is/latest/jmv/jmv_linReg/) e [JASP](https://jasp-stats.org/release-notes/)|Regressão e apresentação de resultados|Medir aprendizagem e interpretação com iniciantes|
 |[QGIS](https://docs.qgis.org/testing/en/docs/user_manual/processing_algs/qgis/vectoranalysis.html) e [PySAL](https://pysal.org/esda/dev/generated/esda.Moran.html)|Análise vetorial e Moran|Validar vizinhança, projeção e permutações|

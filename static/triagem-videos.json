@@ -1541,7 +1541,7 @@
   "channel": "Guia da Engenharia",
   "date": "2020-04-09",
   "url": "https://www.youtube.com/watch?v=zWMpeNdb3Ek",
-  "topic": "Modelagem e SisDEA",
+  "topic": "Modelagem estatística",
   "module": 8,
   "links": [],
   "status": "pendente",
@@ -1551,11 +1551,10 @@
   "scores": [],
   "flags": [],
   "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
-  "group": "Modelagem e SisDEA",
+  "group": "Modelagem estatística",
   "internalId": "yt-zWMpeNdb3Ek",
   "keywords": [
-   "Modelagem",
-   "SisDEA"
+   "Modelagem"
   ]
  },
  {
@@ -2812,7 +2811,7 @@
   "channel": "Analise",
   "date": "2026-06-17",
   "url": "https://www.youtube.com/watch?v=1T6E7m5G7JY",
-  "topic": "Modelagem e SisDEA",
+  "topic": "Modelagem estatística",
   "module": 8,
   "links": [],
   "status": "pendente",
@@ -2822,11 +2821,10 @@
   "scores": [],
   "flags": [],
   "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
-  "group": "Modelagem e SisDEA",
+  "group": "Modelagem estatística",
   "internalId": "yt-1T6E7m5G7JY",
   "keywords": [
-   "Modelagem",
-   "SisDEA"
+   "Modelagem"
   ]
  },
  {
@@ -2991,35 +2989,12 @@
   ]
  },
  {
-  "id": "nkGe6oyl0Mw",
-  "title": "SisDEA Tutorial",
-  "channel": "Antonio Neto",
-  "date": "2015-10-03",
-  "url": "https://www.youtube.com/watch?v=nkGe6oyl0Mw",
-  "topic": "Modelagem e SisDEA",
-  "module": 8,
-  "links": [],
-  "status": "pendente",
-  "reviewed": null,
-  "checked": null,
-  "chapters": [],
-  "scores": [],
-  "flags": [],
-  "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
-  "group": "Modelagem e SisDEA",
-  "internalId": "yt-nkGe6oyl0Mw",
-  "keywords": [
-   "Modelagem",
-   "SisDEA"
-  ]
- },
- {
   "id": "QQkUiQtPFx0",
   "title": "Introdução ao curso (Aula 1 de 13)",
   "channel": "PelliSistemas Engenharia",
   "date": "2023-03-16",
   "url": "https://www.youtube.com/watch?v=QQkUiQtPFx0",
-  "topic": "Modelagem e SisDEA",
+  "topic": "Modelagem estatística",
   "module": 8,
   "links": [],
   "status": "pendente",
@@ -3029,11 +3004,10 @@
   "scores": [],
   "flags": [],
   "evidence": "Triagem bibliográfica. Verificar pertinência e conteúdo antes de recomendar.",
-  "group": "Modelagem e SisDEA",
+  "group": "Modelagem estatística",
   "internalId": "yt-QQkUiQtPFx0",
   "keywords": [
-   "Modelagem",
-   "SisDEA"
+   "Modelagem"
   ]
  },
  {

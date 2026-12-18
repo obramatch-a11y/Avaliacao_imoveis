@@ -41,7 +41,7 @@ window.IE = window.IE || {};
     { k: "longitude", label: "Longitude", tipo: "num", w: 90, grupo: "Localização", editavel: true, dec: 6 },
     { k: "area_privativa", label: "Área privativa (m²)", tipo: "num", w: 100, grupo: "Áreas", editavel: true, dec: 2 },
     { k: "area_construida", label: "Área construída (m²)", tipo: "num", w: 106, grupo: "Áreas", editavel: true, dec: 2 },
-    { k: "area_territorial", label: "Área territorial (m²)", tipo: "num", w: 106, grupo: "Áreas", editavel: true, dec: 2 },
+    { k: "area_territorial", label: "Área do terreno (m²)", tipo: "num", w: 106, grupo: "Áreas", editavel: true, dec: 2 },
     { k: "valor_total", label: "Preço total (R$)", tipo: "num", w: 106, grupo: "Valores", editavel: true, dec: 0, forte: true },
     { k: "valor_unitario", label: "Preço unitário (R$/m²)", tipo: "num", w: 150, grupo: "Valores", calc: true, dec: 0 },
     { k: "quartos", label: "Quartos", tipo: "num", w: 64, grupo: "Características", editavel: true, dec: 0 },
@@ -55,7 +55,7 @@ window.IE = window.IE || {};
     { k: "elevador", label: "Elevador", tipo: "bool", w: 70, grupo: "Características", editavel: true },
     { k: "piscina", label: "Piscina", tipo: "bool", w: 62, grupo: "Características", editavel: true },
     { k: "varanda", label: "Varanda", tipo: "bool", w: 68, grupo: "Características", editavel: true },
-    { k: "vista_mar", label: "Vista p/ o mar", tipo: "bool", w: 90, grupo: "Características", editavel: true },
+    { k: "vista_mar", label: "Vista para o mar", tipo: "bool", w: 90, grupo: "Características", editavel: true },
     { k: "churrasqueira", label: "Churrasqueira", tipo: "bool", w: 90, grupo: "Características", editavel: true },
     { k: "portaria_24h", label: "Portaria 24h", tipo: "bool", w: 84, grupo: "Características", editavel: true },
     { k: "condominio", label: "Condomínio (R$)", tipo: "num", w: 100, grupo: "Valores", editavel: true, dec: 0 },
@@ -177,7 +177,7 @@ window.IE = window.IE || {};
     p.historico_projeto = (p.historico_projeto || []).concat([{ t: agora(), tipo: "duplicacao", nota: "Duplicado de " + id }]);
     gravaProj(p).catch(function () {}); var idx = IE.indice(); idx.unshift({ id: p.id, nome: p.nome, atualizado: agora(), n: (p.amostras || []).length }); gravaIndice(idx); return p.id;
   };
-  IE.removerProjeto = function (id) { IE.sync?.ocultar(id); if (pendingSave && pendingSave.project.id === id) { clearTimeout(saveT); pendingSave = null; } IEDB.delProj(id).catch(function () {}); gravaIndice(IE.indice().filter(function (x) { return x.id !== id; })); };
+  IE.removerProjeto = function (id) { IE.sync?.ocultar(id); if (pendingSave && pendingSave.project.id === id) { clearTimeout(saveT); pendingSave = null; } IEDB.delProj(id).catch(function () {}); if (IE.fotosRemoverProjeto) IE.fotosRemoverProjeto(id); gravaIndice(IE.indice().filter(function (x) { return x.id !== id; })); };
   IE.arquivar = function (id, v) { flushSave(); var p = lerProj(id); if (!p) return; p.arquivado = v; gravaProj(p).catch(function () {}); gravaIndice(IE.indice().map(function (x) { if (x.id === id) x.arquivado = v; return x; })); };
   /* Backup portátil (formato documentado em docs/formato-backup.md). Difere da exportação da matriz estatística. */
   IE.backup = {
@@ -240,7 +240,8 @@ window.IE = window.IE || {};
     return IE.backup.validar(txt).then(function (r) {
       var p = r.p; p.id = uid(); p.nome = (p.nome || "Projeto") + " (importado)"; p.atualizado = agora();
       p.historico_projeto = (p.historico_projeto || []).concat([{ t: agora(), tipo: "importacao", nota: "Importado de backup (" + r.info.integridade + ")" }]);
-      return gravaProj(p).then(function () { var idx = IE.indice(); idx.unshift({ id: p.id, nome: p.nome, atualizado: p.atualizado, n: p.amostras.length }); gravaIndice(idx);
+      var fotosP = IE.fotosImportar ? IE.fotosImportar(p, r.anexos && r.anexos.fotos_avaliando) : Promise.resolve(null);
+      return fotosP.then(function (fr) { IE.ultimaRestauracaoFotos = fr; return gravaProj(p); }).then(function () { var idx = IE.indice(); idx.unshift({ id: p.id, nome: p.nome, atualizado: p.atualizado, n: p.amostras.length }); gravaIndice(idx);
         return IE.backup.restaurarCub(r.anexos && r.anexos.cub_historico).then(function (c) { IE.ultimaRestauracaoCub = c; return p.id; }); });
     });
   };
@@ -347,13 +348,17 @@ window.IE = window.IE || {};
     geografia: "M8 14s4.5-4 4.5-7.5a4.5 4.5 0 10-9 0C3.5 10 8 14 8 14zM8 8a1.5 1.5 0 100-3 1.5 1.5 0 000 3z", exportar: "M8 2v8M5 7l3 3 3-3M3 13h10", banco: "M3 4c0-1 2.2-2 5-2s5 1 5 2-2.2 2-5 2-5-1-5-2zM3 4v8c0 1 2.2 2 5 2s5-1 5-2V4M3 8c0 1 2.2 2 5 2s5-1 5-2",
     nuvem: "M4.5 12.5a3 3 0 010-6 4 4 0 017.6 1A2.5 2.5 0 0111.5 12.5z", ia: "M8 2l1.3 3.7L13 7l-3.7 1.3L8 12 6.7 8.3 3 7l3.7-1.3z" };
   IE.registrar = function (id, titulo, render, opts) { IE.modulos.push({ id: id, titulo: titulo, opts: opts || {} }); IE.mod[id] = render; };
+  /* Rotas amigáveis. Os identificadores internos (diagnostico, nuvem) continuam válidos para links e favoritos antigos. */
+  IE.ALIAS = { vistoria: "diagnostico", configuracoes: "nuvem" };
+  IE.GLOBAIS = ["projetos", "banco", "academia", "licitacoes", "ia", "nuvem", "recuperar"];
+  IE.rotaId = function (hash) { var id = String(hash == null ? location.hash : hash).replace(/^#/, "").split("/")[0] || "base"; return IE.ALIAS[id] || id; };
   IE.atual = null;
   IE.ir = function (id) { if (location.hash !== "#" + id) location.hash = id; else IE.render(); };
   IE.render = function () {
-    var id = (location.hash || "#base").slice(1).split("/")[0]; if (!IE.mod[id]) id = "base";
+    var id = IE.rotaId(location.hash || "#base"); if (!IE.mod[id]) id = "base";
     if (IE.atual && IE.sair) { try { IE.sair(); } catch (e) {} } IE.sair = null; IE.atual = id;
     var nav = $("#mods"), ic = function (k) { return '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="' + (IE.ICONES[k] || "M3 8h10") + '"/></svg>'; }, tit = function (k) { var m = IE.modulos.filter(function (x) { return x.id === k; })[0]; return m ? m.titulo : k; };
-    nav.innerHTML = IE.RAIL.map(function (k) { return '<button data-m="' + k + '" title="' + esc(tit(k)) + '"' + (k === id ? ' aria-current="page"' : "") + ">" + ic(k) + '<span class="tx">' + esc(tit(k)) + "</span></button>"; }).join("") + '<button class="recolhe" data-rail title="Recolher/expandir menu"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M9.5 4 5.5 8l4 4"/></svg><span class="tx">Recolher</span></button>';
+    nav.innerHTML = IE.RAIL.map(function (k) { return '<button data-m="' + k + '" title="' + esc(tit(k)) + '" aria-label="' + esc(tit(k)) + '"' + (k === id ? ' aria-current="page"' : "") + ">" + ic(k) + '<span class="tx">' + esc(tit(k)) + "</span></button>"; }).join("") + '<button class="recolhe" data-rail title="Recolher/expandir menu" aria-label="Recolher ou expandir o menu lateral"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M9.5 4 5.5 8l4 4"/></svg><span class="tx">Recolher</span></button>';
     document.body.classList.toggle("rail-o", !!IE.prefs.railOpen);
     var tb = $("#tabs"), emSub = IE.SUB.indexOf(id) >= 0; if (emSub) IE.subUlt = id;
     tb.innerHTML = IE.P ? '<div class="t1">' + IE.TABS.map(function (t) { var on = t[0] === "analise" ? emSub : t[0] === id; return '<button data-m="' + (t[0] === "analise" ? (IE.subUlt || "exploratoria") : t[0]) + '"' + (on ? ' aria-current="page"' : "") + ">" + esc(t[1]) + "</button>"; }).join("") + "</div>" + (emSub ? '<div class="t2">' + IE.SUB.map(function (k) { return '<button data-m="' + k + '"' + (k === id ? ' aria-current="page"' : "") + ">" + esc(IE.SUBN[k]) + "</button>"; }).join("") + "</div>" : "") : "";
@@ -385,6 +390,10 @@ window.IE = window.IE || {};
     if (!$("#toast").classList.contains("err")) $("#toast").classList.remove("on");
     nav.classList.remove("on"); var v = $("#view"); v.innerHTML = ""; IE.barra();
     if (!IE.P) $("#projNome").value = "";
+    var fora = ["academia", "licitacoes", "ia", "nuvem", "recuperar", "banco"].indexOf(id) >= 0, tp = !!IE.P && !fora, nomeMod = (IE.modulos.filter(function (x) { return x.id === id; })[0] || {}).titulo || id;
+    $("#projNome").hidden = !tp; $("#sepB").hidden = !tp; $("#sepC").hidden = !tp || id === "projetos";
+    $("#crA").innerHTML = tp ? (id === "projetos" ? '<span aria-current="page">Projetos</span>' : '<a href="#projetos">Projetos</a>') : '<span aria-current="page">' + esc(id === "projetos" || !fora ? "Projetos" : nomeMod) + "</span>";
+    $("#crC").textContent = tp && id !== "projetos" ? (IE.SUBN[id] || nomeMod) : "";
     if (!IE.P && id !== "academia" && id !== "licitacoes" && id !== "projetos" && id !== "banco" && id !== "recuperar") { IE.mod.projetos(v); return; }
     IE.mod[id](v);
   };

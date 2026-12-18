@@ -28,7 +28,7 @@ O ID une a seleção, os diagnósticos e a ficha. O clique fora da área de tole
 
 ## Estatística
 
-A leitura conjunta de resíduos, influência e previsão evita resumir o ajuste pelo R². A saída pública do SisDEA é um exemplo parcial e não permite inferir seu inventário atual.
+A leitura conjunta de resíduos, influência e previsão evita resumir o ajuste pelo R².
 
 - [JMP linked selection graphs](https://www.jmp.com/en/support/jmp-documentation)
 - [Minitab residual plots](https://support.minitab.com/en-us/minitab/help-and-how-to/statistical-modeling/regression/supporting-topics/residuals-and-residual-plots/residual-plots-in-minitab/)
@@ -36,7 +36,6 @@ A leitura conjunta de resíduos, influência e previsão evita resumir o ajuste 
 - [jamovi linear regression plots](https://jamovi.readthedocs.io/en/latest/analyses/jg_42_regression-linear/)
 - [JASP regression plots](https://jasp-stats.org/wp-content/uploads/2025/07/Statistical-Analysis-in-JASP-A-guide-for-students-2025.pdf#page=28)
 - [RStudio panes](https://github.com/rstudio/rstudio/blob/main/docs/user/rstudio/ide/guide/ui/ui-panes.qmd)
-- [SisDEA gráficos aderência resíduos](https://transparencia.cremeb.org.br/images/CH/0040--ANEXO-I---REFA-Laudo-de-Avaliao.-Valle-Consult.pdf#page=30)
 
 ## Mercado e território
 

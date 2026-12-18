@@ -197,11 +197,9 @@
     money = (n) =>
       n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   const modes = [
-    ["diagnostico", "Diagnóstico"],
+    ["diagnostico", "Vistoria"],
     ["orca", "Orçamentos"],
     ["referencias", "Custos"],
-    ["academia", "Academia"],
-    ["licitacoes", "Licitações"],
   ];
   IE.TABS.splice(-1, 0, ...modes);
   const fields = (names, data = {}) =>
@@ -306,7 +304,7 @@
       x.toString(16).padStart(2, "0"),
     ).join("");
   }
-  IE.registrar("diagnostico", "Diagnóstico", (v) => {
+  IE.registrar("diagnostico", "Vistoria", (v) => {
     const d = data(),
       labels = {
         date: "Data da inspeção",
@@ -321,8 +319,8 @@
       };
     const root = page(
       v,
-      "Registro de inspeção",
-      "<p>Separe o que foi observado das causas ainda em investigação.</p><form>" +
+      "Vistoria e diagnóstico construtivo",
+      "<p>Registro de inspeção. Separe o que foi observado das causas ainda em investigação.</p><form>" +
         fields(labels) +
         '<label class="wide">Fotografia opcional · somente prévia e hash no projeto. Guarde o original.<input type="file" accept="image/jpeg,image/png,image/webp"></label>' +
         "<button>Registrar ocorrência</button></form>" +

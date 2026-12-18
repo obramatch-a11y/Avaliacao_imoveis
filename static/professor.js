@@ -450,7 +450,7 @@
       cloud = null;
       id = key = salt = record = state = null;
       host.innerHTML = `
-        <nav class="atalhos-professor"><strong>Professor V7</strong><a href="/static/professor.html">Regressão e R² · aula livre</a><a href="/static/professor.html#experimentos">Abrir os 20 experimentos</a></nav>
+        <nav class="atalhos-professor"><strong>Professor ObraMatch</strong><a href="/static/professor.html">Regressão e R² · aula livre</a><a href="/static/professor.html#experimentos">Abrir os 20 experimentos</a></nav>
         <div class="study-banner"><p>Etapa 1 de 4 · Fundamentos e vistoria</p><strong>01 · Data-base</strong><p>Abra seu caderno para começar ou recuperar o progresso nas 32 aulas.</p></div>
         <p data-login-dica>Para sincronizar entre aparelhos, entre com Google pelo botão “Fazer login” no topo da página. Sem login, crie um caderno local abaixo.</p>
         <button data-google>Continuar com a conta conectada</button>

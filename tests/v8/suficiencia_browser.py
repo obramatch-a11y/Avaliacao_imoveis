@@ -1,0 +1,37 @@
+"""V8 · estados vazios, bloqueios e suficiência amostral. Dados SINTÉTICOS de teste. Requer servidor em 127.0.0.1:8765 e Chrome."""
+from playwright.sync_api import sync_playwright
+erros = []
+def ok(c, m):
+    print(("OK  " if c else "FALHA ") + m)
+    if not c: erros.append(m)
+CSV = "preco;area;bairro;quartos\n" + "\n".join(f"{(300+i*17)*1000};{50+i*4};Teste;{2+i%2}" for i in range(10))
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+    for w, h in [(1366, 800), (390, 844)]:
+        pg = b.new_context(viewport={"width": w, "height": h}).new_page()
+        js = []; pg.on("pageerror", lambda e: js.append(str(e)))
+        pg.goto("http://127.0.0.1:8765/base#projetos"); pg.wait_for_timeout(1200)
+        pg.click("#pNovo"); pg.wait_for_timeout(400)
+        pg.evaluate("location.hash='modelo'"); pg.wait_for_timeout(700)
+        ok("Sua base amostral ainda está vazia." in pg.inner_text(".vazio-v8"), "[%d] modelo vazio: mensagem educativa" % w)
+        ok(pg.locator(".vazio-v8 >> text=Adicionar amostra").count() == 1 and pg.locator(".vazio-v8 >> text=Importar planilha").count() == 1 and pg.locator(".vazio-v8 >> text=Pesquisar imóveis").count() == 1 and pg.locator(".vazio-v8 >> text=Entender a suficiência amostral").count() == 1, "[%d] quatro ações oferecidas" % w)
+        ok(pg.locator("#moGo").is_disabled() and pg.locator("#moMotivo").is_visible(), "[%d] Ajustar modelo bloqueado com motivo" % w)
+        pg.click(".vazio-v8 >> text=Entender a suficiência amostral"); pg.wait_for_timeout(200)
+        ok(pg.evaluate("document.getElementById('sufExplica').open") and "6(k+1)" in pg.inner_text("#sufExplica"), "[%d] explicação com critérios abre" % w)
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(150)
+        ok(not pg.evaluate("document.getElementById('sufExplica').open"), "[%d] Escape fecha a explicação" % w)
+        pg.screenshot(path="/tmp/shots/modelo_vazio_%d.png" % w)
+        pg.click(".vazio-v8 >> text=Importar planilha"); pg.wait_for_timeout(600)
+        ok(pg.evaluate("location.hash") == "#pesquisa" and pg.locator("#iArq").count() == 1, "[%d] Importar planilha leva ao importador" % w)
+        pg.fill("#iTxt", CSV); pg.click("#iGo"); pg.wait_for_timeout(800)
+        n = pg.evaluate("IE.P.amostras.length"); ok(n == 10, "[%d] 10 amostras sintéticas importadas (%s)" % (w, n))
+        pg.evaluate("IE.definirUsar(IE.P.amostras.map(a=>a.id), false, 'teste sintético'); location.hash='modelo'; IE.render()"); pg.wait_for_timeout(700)
+        ok("Nenhuma amostra está marcada" in pg.inner_text(".vazio-v8") and pg.locator("#moGo").is_disabled(), "[%d] sem amostras marcadas: orientação e bloqueio" % w)
+        pg.evaluate("IE.definirUsar(IE.P.amostras.map(a=>a.id), true); location.hash='modelo'; IE.render()"); pg.wait_for_timeout(700)
+        ok(pg.locator(".vazio-v8").count() == 0 and not pg.locator("#moGo").is_disabled(), "[%d] com amostras marcadas: sem cartão e botão liberado" % w)
+        ok("Marcadas para uso" in pg.inner_text("#moSuf") and "Válidas" in pg.inner_text("#moSuf"), "[%d] prévia separa cadastradas/válidas/usadas" % w)
+        pg.click("#moGo"); pg.wait_for_timeout(2500)
+        ok(pg.locator("#moRes").inner_text().strip() != "" and not js, "[%d] ajuste executa sem erro JS %s" % (w, js))
+        ok(pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), "[%d] sem rolagem horizontal da página" % w)
+    b.close()
+raise SystemExit(1 if erros else 0)

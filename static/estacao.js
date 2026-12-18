@@ -28,8 +28,8 @@ function show(index){
   if(!term&&index!=null&&i!==index)return;
   const area=document.createElement("div");
   for(const id of keys){
-   const name=({estudo:"Biblioteca · NBR 14653",residencia:"Residência prática",modelo:i===3?"Estimativa e revisão normativa":"Modelagem e gráficos",ia:"Assistente técnico"})[id]||IE.modulos.find(m=>m.id===id)?.titulo;
-   if(!name||!clean(title+" "+name+" "+id+(id==="licitacoes"?" CNPJ SINAPI PNCP edital":id==="academia"?" curso treinamento professor aulas":"")).includes(term))continue;
+   const name=({estudo:"Biblioteca · NBR 14653",residencia:"Residência prática",modelo:i===3?"Estimativa e revisão normativa":"Modelagem e gráficos",ia:"Assistente técnico",diagnostico:"Vistoria",nuvem:"Configurações"})[id]||IE.modulos.find(m=>m.id===id)?.titulo;
+   if(!name||!clean(title+" "+name+" "+id+(id==="licitacoes"?" CNPJ SINAPI PNCP edital":id==="academia"?" curso treinamento professor aulas":id==="diagnostico"?" vistoria diagnostico construtivo patologia inspecao":id==="nuvem"?" configuracoes ajustes preferencias":"")).includes(term))continue;
    const link=document.createElement("a");
    link.textContent=name;
    link.href=["estudo","residencia"].includes(id)?"/static/"+id+".html":"#"+id;
@@ -63,7 +63,7 @@ groups.forEach(([,label],i)=>{
  b.innerHTML=svg(paths[i])+label;b.onclick=()=>i===0?IE.ir("projetos"):open(i);dock.append(b);
 });
 function active(){
- const id=location.hash.slice(1)||"projetos";
+ const id=IE.rotaId(location.hash||"#projetos");
  const index=groups.findIndex(g=>g[2].includes(id));
  Array.from(dock.children).forEach((b,i)=>b.setAttribute("aria-current",i===index?"page":"false"));
 }
