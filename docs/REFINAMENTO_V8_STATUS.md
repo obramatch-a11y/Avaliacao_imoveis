@@ -73,3 +73,6 @@ Todas as demais fases (navegação, ficha do imóvel, fotos, layout, PT-BR, aces
 - Screenshots antes (commit 3ee3520) × depois, em 8 rotas (projetos, base, variáveis, modelo, avaliando, banco, ia, nuvem) × 5 larguras (320, 390, 768, 1366, 1920) × 2 temas = 160 imagens, com 32 comparativos lado a lado (390 e 1366 px). Entregues em `screenshots_v8.zip` (não versionado no repositório).
 - Achado na comparação: vão entre o nome do projeto e o módulo atual na trilha de navegação; corrigido (campo com largura do texto).
 - Cobertura parcial: ficaram de fora as rotas de métodos (fatores, geografia, laboratório), Academia e Licitações e as larguras 430 e 1024; a auditoria automática de layout (320 combinações) cobre estouro horizontal nelas.
+
+## Lote 8 — Integrações
+- Revisão em `docs/INTEGRACOES_V8.md`: separa o que foi verificado em produção (somente leitura), o que é simulado em pytest e o que não foi testado por exigir conta, custo ou consentimento. SINAPI e CUB fora do escopo.
