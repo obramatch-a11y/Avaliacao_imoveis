@@ -80,3 +80,7 @@ details.aj>summary:focus-visible{outline:3px solid var(--accent);outline-offset:
 
 /* Ilustrações: proporção reservada antes do carregamento (evita deslocamento de layout). */
 .portfolio img{max-width:100%;height:auto;aspect-ratio:580/270}
+
+/* Trilha: o campo do nome do projeto ocupa só o tamanho do texto (sem vão antes do módulo atual). */
+.top .crumb #projNome{width:auto;min-width:9ch;max-width:26vw;flex:0 1 auto;field-sizing:content;text-overflow:ellipsis}
+@supports not (field-sizing:content){.top .crumb #projNome{width:16ch}}
