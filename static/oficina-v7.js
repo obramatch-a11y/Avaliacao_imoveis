@@ -61,6 +61,7 @@ function scenario(i){
  return {before,rows,key,A:model(before),B:model(rows,target,extra)};
 }
 if(typeof module==='object'){module.exports={model,experiments,scenario,base};return}
+window.OFICINA_V7_N=experiments.length;
 const names={m:'Média',median:'Mediana',range:'Amplitude',sd:'Desvio padrão',corr:'Correlação',a:'Intercepto',b:'Inclinação',c:'Coeficiente Z',e:'Último resíduo',r2:'R²',adj:'R² ajustado',t:'t da área',vif:'VIF entre área e Z',H:'Última alavancagem',cook:'Cook do último',fan:'Razão de dispersão',skew:'Assimetria',se:'Erro padrão da média estimada',rmse:'RMSE de validação',ss:'SQ total',rss:'SQ residual'};
 function graph(f,log=false){
  const X=x=>36+(x-50)*2.3,Y=y=>185-160*(y-lo)/(hi-lo);

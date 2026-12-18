@@ -12,13 +12,13 @@ nav{display:flex;flex-wrap:wrap;gap:12px}nav a{background:#0a3d91;color:white;pa
 .om7 .record{display:none}.om7 .lab7{scroll-margin-top:16px}
 </style></head><body>
 <header><div><a href="/base#academia">‹ Academia</a> · Professor ObraMatch<h1>Regressão e R²</h1>Como interpretar os preços de 12 apartamentos em Boa Viagem</div></header>
-<main><nav><a href="#experimentos">Ir aos 20 experimentos</a><a href="/base#academia">Abrir meu caderno</a></nav>
+<main><nav><a href="#experimentos" id="irExp">Ir aos experimentos</a><a href="/base#academia">Abrir meu caderno</a></nav>
 <p>Aula livre com dados simulados. Suas respostas aqui são temporárias. Para registrar conclusões, abra o caderno e escolha “Regressão e R²”.</p>
 <article><h2 hidden>Aula livre</h2></article>
-<script src="motor-v6.js"></script><script src="oficina-v7.js"></script><script src="professor-v7.js?v=3"></script>
+<script src="motor-v6.js"></script><script src="oficina-v7.js"></script><script src="professor-v7.js?v=4"></script>
 <script>
 ProfessorV7(document.querySelector('article'),null,'',{},()=>false);
 const lab=document.querySelector('.lab7');
-lab.id='experimentos';
+lab.id='experimentos';{const l=document.getElementById('irExp');if(l&&window.OFICINA_V7_N)l.textContent='Ir aos '+window.OFICINA_V7_N+' experimentos'}
 if(location.hash==='#experimentos') requestAnimationFrame(()=>lab.scrollIntoView());
 </script></main></body></html>
