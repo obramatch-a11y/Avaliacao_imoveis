@@ -91,6 +91,8 @@ window.ProfessorV7=(article,l,id,mem,write)=>{
      panel.querySelector('summary').focus({preventScroll:true});
      panel.scrollIntoView({block:'start'});
    });
+   const tema=({m01:'vistoria',m02:'norma',m03:'amostra',m04:'vistoria',m05:'amostra',m06:'inferencia',m07:'regressao',m08:'diagnostico',m09:'fatores',m10:'custos',m11:'renda',m12:'vistoria',m13:'custos',m14:'custos',m15:'intervalos',m16:'defesa'})[id.slice(0,3)]||'amostra';
+   const practiceLink=document.createElement('a');practiceLink.href='/static/competencias.html?tema='+(id==='m08b'?'validacao':tema);practiceLink.textContent='Prática de competências e defesa técnica';nav.append(practiceLink);
    article.closest('.omprof')?.querySelector('.journey')?.prepend(nav);
  }
 };

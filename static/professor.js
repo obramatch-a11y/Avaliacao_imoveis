@@ -450,7 +450,7 @@
       cloud = null;
       id = key = salt = record = state = null;
       host.innerHTML = `
-        <nav class="atalhos-professor"><strong>Professor ObraMatch</strong><a href="/static/professor.html">Abrir aulas práticas do Professor</a><a href="/static/professor.html#experimentos">Abrir ${window.OFICINA_V7_N?'os '+window.OFICINA_V7_N+' experimentos':'os experimentos'}</a></nav>
+        <nav class="atalhos-professor"><strong>Professor ObraMatch</strong><a href="/static/professor.html">Abrir aulas práticas do Professor</a><a href="/static/competencias.html">Prática de competências</a><a href="/static/professor.html#experimentos">Abrir ${window.OFICINA_V7_N?'os '+window.OFICINA_V7_N+' experimentos':'os experimentos'}</a></nav>
         <div class="study-banner"><p>Etapa 1 de 4 · Fundamentos e vistoria</p><strong>01 · Data-base</strong><p>Abra seu caderno para começar ou recuperar o progresso nas 32 aulas.</p></div>
         <p data-login-dica>Para sincronizar entre aparelhos, entre com Google pelo botão “Fazer login” no topo da página. Sem login, crie um caderno local abaixo.</p>
         <button data-google>Continuar com a conta conectada</button>

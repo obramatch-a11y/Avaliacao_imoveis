@@ -1343,7 +1343,7 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Página pública, título, canal e duração conferidos. A consulta das legendas retornou vazia. Revisão audiovisual e definição de trecho pendentes.",
+  "evidence": "Página pública, título, canal e duração conferidos. A consulta das legendas retornou vazia. Revisão audiovisual e definição de trecho pendentes. Descrição oficial do vídeo reconsultada; capítulos do autor localizados.",
   "group": "Excel e duplicatas",
   "internalId": "yt-39WzfSxVP7A",
   "keywords": [
@@ -1353,7 +1353,12 @@
   "duration": 901,
   "metadataChecked": "2026-12-17",
   "beforeDraft": "Dois endereços idênticos garantem duplicidade?",
-  "afterDraft": "Marque candidatos em uma cópia e preserve a base bruta."
+  "afterDraft": "Marque candidatos em uma cópia e preserve a base bruta.",
+  "authorChapter": {
+   "start": 501,
+   "end": 830,
+   "note": "Limites dos capítulos publicados pelo canal: duas colunas e exercícios; conteúdo audiovisual não revisado."
+  }
  },
  {
   "id": "jFr7MHC80ZQ",
@@ -2378,7 +2383,7 @@
   "module": 12,
   "links": [],
   "status": "pendente",
-  "reviewed": "2026-12-17",
+  "reviewed": null,
   "checked": "2026-12-17",
   "chapters": [],
   "scores": [],
@@ -3520,7 +3525,7 @@
   "chapters": [],
   "scores": [],
   "flags": [],
-  "evidence": "Página pública, título, canal e duração conferidos. A consulta das legendas retornou vazia. Revisão audiovisual e definição de trecho pendentes.",
+  "evidence": "Página pública, título, canal e duração conferidos. A consulta das legendas retornou vazia. Revisão audiovisual e definição de trecho pendentes. Descrição oficial reconsultada; sem capítulo confirmado.",
   "group": "Defesa e revisão",
   "internalId": "yt-eB10F7-myYI",
   "keywords": [
@@ -3643,5 +3648,37 @@
    "Defesa",
    "revisão"
   ]
+ },
+ {
+  "id": "nk2CQITm_eo",
+  "title": "Linear Regression, Clearly Explained!!!",
+  "channel": "StatQuest with Josh Starmer",
+  "date": "2017-07-24",
+  "url": "https://www.youtube.com/watch?v=nk2CQITm_eo",
+  "topic": "R² e regressão",
+  "module": 6,
+  "links": [],
+  "status": "pendente",
+  "reviewed": null,
+  "checked": null,
+  "chapters": [],
+  "scores": [],
+  "flags": [],
+  "evidence": "Descrição do canal e capítulos do autor reconsultados. Class Central informa duração aproximada de 27 minutos. Sem inspeção audiovisual. O autor declara correção em 25:39; não recomendar essa passagem sem contextualização.",
+  "group": "R² e regressão",
+  "internalId": "yt-nk2CQITm_eo",
+  "keywords": [
+   "R²",
+   "regressão"
+  ],
+  "metadataChecked": "2026-12-17",
+  "durationApproxMinutes": 27,
+  "authorChapter": {
+   "start": 240,
+   "end": 733,
+   "note": "Capítulos publicados pelo canal; revisão audiovisual pendente."
+  },
+  "beforeDraft": "O que o R² mede, e o que não mede?",
+  "afterDraft": "Calcule R² com SQres=50 e SQtotal=200 e interprete em uma frase."
  }
 ]
