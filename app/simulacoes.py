@@ -217,7 +217,8 @@ def simular(registros: list[dict], variaveis: list[dict], ids_usados: list[Any] 
         extra = {"muda_dependente_para": usa}
         if bc:
             extra["box_cox"] = {"lambda": round(bc["lambda"], 2), "intervalo95": bc["intervalo95"], "sugerida": bc["sugerida"]}
-        add("dep_transf", tit, f"usa {usa} do valor unitário" + (f" (Box–Cox: λ ≈ {bc['lambda']:.2f})" if bc else ""), _roda(registros, vs, ids_usados), extra=extra)
+        lam_txt = ("%.2f" % bc["lambda"]).replace(".", ",") if bc else ""
+        add("dep_transf", tit, f"usa {usa} do valor unitário" + (f" (Box–Cox: λ ≈ {lam_txt})" if bc else ""), _roda(registros, vs, ids_usados), extra=extra)
 
     # 4b) valores atípicos da dependente (Chauvenet)
     ych = [(r["id"], float(r.get(dep.get("campo") or dep.get("tecnico") or dep["nome"]))) for r in selec if isinstance(r.get(dep.get("campo") or dep.get("tecnico") or dep["nome"]), (int, float))]

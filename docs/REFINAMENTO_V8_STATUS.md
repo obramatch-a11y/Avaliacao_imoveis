@@ -76,3 +76,8 @@ Todas as demais fases (navegação, ficha do imóvel, fotos, layout, PT-BR, aces
 
 ## Lote 8 — Integrações
 - Revisão em `docs/INTEGRACOES_V8.md`: separa o que foi verificado em produção (somente leitura), o que é simulado em pytest e o que não foi testado por exigir conta, custo ou consentimento. SINAPI e CUB fora do escopo.
+
+## Lote 8 (complemento) — relatório completo em pt-BR
+- Relatório completo capturado de verdade (link Blob gerado pelo botão, projeto sintético com modelo ajustado) e varrido: encontradas e corrigidas três falhas: data de referência em ISO (agora dd/mm/aaaa), "λ ≈ 0.60" (agora 0,60; texto vindo de `app/simulacoes.py`) e número de condição "1.19e+1" (agora 11,9; notação científica só a partir de 1e6, com vírgula).
+- Cuidado de compatibilidade: o Dockerfile usa Python 3.11; o ajuste em `app/simulacoes.py` evita f-string aninhado com as mesmas aspas (só válido no 3.12+).
+- Reverificado: sem data ISO, sem decimal com ponto, sem "NaN/undefined" e sem a marca proibida no relatório.
