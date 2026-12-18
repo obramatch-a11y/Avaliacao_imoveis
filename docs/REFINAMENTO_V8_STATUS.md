@@ -37,3 +37,10 @@ Todas as demais fases (navegação, ficha do imóvel, fotos, layout, PT-BR, aces
 - Testes: `tests/fotos_v8.cjs` (4), `tests/v8/fotos_browser.py` (21 OK).
 - Fase 9: aria-label no menu lateral recolhido, metadados (description, Open Graph, theme-color), foco visível, alvos de 44 px em ponteiro grosso, movimento reduzido; correção de estouro horizontal causado pelo input de arquivo.
 - Limitação: o relatório completo (não o fotográfico) ainda não embute as fotos do avaliando.
+
+## Lote 2 — Fases 10, 11 e parte da 7
+- Fase 10: `tests/test_v8_validacao_estatistica.py` (5 testes, dados sintéticos com semente fixa): recuperação exata de coeficientes, comparação com statsmodels (coeficientes, erros-padrão, p, R², R² ajustado, F, AIC, IC 80%, Durbin-Watson) com e sem ln(y), colinearidade perfeita e limiares da NBR 14653-2 Tabela 1. A base original da referência anterior (p=0,9198; MAE 140,1903; RMSE 154,8392) não foi recuperada: nada foi forçado.
+- Observação: o Durbin-Watson do motor usa resíduos ordenados pelo valor ajustado (decisão documentada no código); o teste compara nessa mesma ordenação.
+- Fase 11: `tests/test_v8_exportacoes.py`: XLSX e PDF do Orça gerados pelos endpoints, abertos com openpyxl/pypdf, valores em formato brasileiro, sem a marca proibida; entrada inválida recusada. A recalculação em LibreOffice já era coberta por `test_auditoria_independente.py`. O relatório de avaliação em HTML (impressão pelo navegador) não foi validado como PDF.
+- Fase 7: data de referência do modelo exibida e digitada em dd/mm/aaaa (armazenada em ISO; data inválida não substitui o valor anterior).
+- Testes: pytest 1703 ok / 5 skipped; node sem falhas; testes de navegador v8 sem falhas.

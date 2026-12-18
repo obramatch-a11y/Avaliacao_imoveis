@@ -674,7 +674,7 @@
     var bairros = {}; P.amostras.filter(function (a) { return a.usar; }).forEach(function (a) { var r = (IE.registrosAnalise(false).filter(function (x) { return x.id === a.id; })[0]) || {}; if (r.bairro) bairros[r.bairro] = 1; }); if (av.bairro) bairros[av.bairro] = 1;
     var lista = Object.keys(bairros).sort(); var ind = C.indices || {};
     pagina(v, '<h2>Tratamento por fatores</h2><div class="warnbox">Alternativa à regressão (útil com poucas amostras). Todos os fatores são decisão sua, com justificativa/fonte; o app não sugere números nem declara grau de fundamentação.' + ajuda("fatores") + '</div>' +
-      '<div class="card"><div class="grid2">' + inp("fA", "Área do avaliando (m²)", C.area || av.area_privativa) + inp("fB", "Bairro do avaliando", C.bairro || av.bairro) + inp("fD", "Data de referência (AAAA-MM-DD)", C.data_ref || new Date().toISOString().slice(0, 10)) + "</div></div>" +
+      '<div class="card"><div class="grid2">' + inp("fA", "Área do avaliando (m²)", C.area || av.area_privativa) + inp("fB", "Bairro do avaliando", C.bairro || av.bairro) + inp("fD", "Data de referência (dd/mm/aaaa)", (window.FichaV8 ? window.FichaV8.isoParaBR(C.data_ref || new Date().toISOString().slice(0, 10)) : (C.data_ref || new Date().toISOString().slice(0, 10))), "dd/mm/aaaa") + "</div></div>" +
       '<div class="card"><h3 style="margin-top:0">Fator de oferta</h3><div class="grid2">' + inp("fOv", "Fator (ex.: 0,90)", C.ov, "vazio = não aplicar") + inp("fOj", "Justificativa / fonte", C.oj) + "</div></div>" +
       '<div class="card"><h3 style="margin-top:0">Atualização de mercado' + ajuda("fat_atual") + '</h3><div class="grid2">' + inp("fTv", "Taxa mensal (%)", C.tv, "vazio = não aplicar") + inp("fTj", "Justificativa / fonte (ex.: índice)", C.tj) + "</div></div>" +
       '<div class="card"><h3 style="margin-top:0">Fator de área (transposição)' + ajuda("fat_area") + '</h3><div class="grid2">' + inp("fEv", "Expoente (amostra/avaliando)^expoente", C.ev, "vazio = não aplicar") + inp("fEj", "Justificativa / fonte", C.ej) + "</div></div>" +
@@ -682,7 +682,7 @@
       '<p><button class="btn pri" id="fGo">Calcular</button></p><div id="fRes"></div>');
     $("#fGo", v).addEventListener("click", function () {
       var g = function (id) { return $("#" + id, v).value.trim(); };
-      C.area = g("fA"); C.bairro = g("fB"); C.data_ref = g("fD"); C.ov = g("fOv"); C.oj = g("fOj"); C.tv = g("fTv"); C.tj = g("fTj"); C.ev = g("fEv"); C.ej = g("fEj"); C.lj = g("fLj");
+      C.area = g("fA"); C.bairro = g("fB"); C.data_ref = (function (x) { var F = window.FichaV8, iso = F && /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(x) ? F.brParaISO(x) : x; return iso || (/^\d{4}-\d\d-\d\d$/.test(x) ? x : C.data_ref); })(g("fD")); C.ov = g("fOv"); C.oj = g("fOj"); C.tv = g("fTv"); C.tj = g("fTj"); C.ev = g("fEv"); C.ej = g("fEj"); C.lj = g("fLj");
       var indices = {}; $$("input[data-b]", v).forEach(function (i) { var n = num(i.value); if (n != null) indices[i.dataset.b] = n; }); C.indices = {}; Object.keys(indices).forEach(function (k) { C.indices[k] = indices[k]; }); IE.salvar();
       var cfg = { area_avaliando: num(C.area), bairro_avaliando: C.bairro, data_ref: C.data_ref };
       if (num(C.ov) != null) cfg.oferta = { valor: num(C.ov), justificativa: C.oj };
