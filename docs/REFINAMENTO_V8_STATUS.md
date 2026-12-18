@@ -44,3 +44,8 @@ Todas as demais fases (navegação, ficha do imóvel, fotos, layout, PT-BR, aces
 - Fase 11: `tests/test_v8_exportacoes.py`: XLSX e PDF do Orça gerados pelos endpoints, abertos com openpyxl/pypdf, valores em formato brasileiro, sem a marca proibida; entrada inválida recusada. A recalculação em LibreOffice já era coberta por `test_auditoria_independente.py`. O relatório de avaliação em HTML (impressão pelo navegador) não foi validado como PDF.
 - Fase 7: data de referência do modelo exibida e digitada em dd/mm/aaaa (armazenada em ISO; data inválida não substitui o valor anterior).
 - Testes: pytest 1703 ok / 5 skipped; node sem falhas; testes de navegador v8 sem falhas.
+
+## Lote 3 — Fase 13 (offline, backup e restauração)
+- `tests/v8/offline_backup_browser.py` (16 OK): edição, leitura e geração de backup com a rede desligada depois do carregamento; migração da ficha idempotente e sem reescrever strings legadas; restauração cria novo projeto sem sobrescrever; aceita backup legado v2 e v3 sem anexos; recusa backup adulterado (SHA-256), JSON truncado e versão futura; `__proto__` não polui objetos; projetos persistem após recarregar. O IndexedDB nunca é apagado.
+- Limitação: não há service worker, então recarregar a página sem rede não funciona; o uso offline vale para a página já carregada.
+- Sem mudança de código da aplicação neste lote.
