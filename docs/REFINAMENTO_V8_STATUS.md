@@ -55,3 +55,9 @@ Todas as demais fases (navegação, ficha do imóvel, fotos, layout, PT-BR, aces
 - Botão do Google: já usa o componente oficial (`google.accounts.id.renderButton`, tema outline, pt-BR); nenhum botão desenhado à mão.
 - Atrasos de banner: deslocamento de layout (CLS) medido em 10 rotas, todas abaixo de 0,05; a única ilustração sem dimensões (`obramatch-avalia-city.svg` em Projetos) passou a declarar width/height e proporção.
 - Integrações: SINAPI e CUB já estão resolvidos (informação do responsável) e ficam fora desta revisão; resta Google, IA e Licitações.
+
+## Lote 5 — Fase 7 (verificação de datas e números pt-BR)
+- Varredura em 17 rotas com projeto sintético preenchido e modelo ajustado (R² 0,8464): nenhuma data ISO visível ao usuário (os dois campos `type=date` guardam ISO e o navegador em pt-BR os mostra dd/mm/aaaa) e nenhum número com ponto decimal; milhares e decimais saem no padrão brasileiro (ex.: 4.363,54 R$/m²). O "10.1" encontrado é referência de seção da norma, não número.
+- Sem mudança de código neste lote.
+- Não verificado: o texto do relatório completo (a janela do relatório não pôde ser capturada pelo script); permanece pendente.
+- Observação de teste: `IE.amostraDeRegistro` não aceita `idade`; com idade como variável do modelo todas as linhas ficam incompletas e o motor recusa com "n=0" (comportamento correto).
