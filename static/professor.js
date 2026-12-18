@@ -450,7 +450,7 @@
       cloud = null;
       id = key = salt = record = state = null;
       host.innerHTML = `
-        <nav class="atalhos-professor"><strong>Professor ObraMatch</strong><a href="/static/professor.html">Regressão e R² · aula livre</a><a href="/static/professor.html#experimentos">Abrir ${window.OFICINA_V7_N?'os '+window.OFICINA_V7_N+' experimentos':'os experimentos'}</a></nav>
+        <nav class="atalhos-professor"><strong>Professor ObraMatch</strong><a href="/static/professor.html">Abrir aulas práticas do Professor</a><a href="/static/professor.html#experimentos">Abrir ${window.OFICINA_V7_N?'os '+window.OFICINA_V7_N+' experimentos':'os experimentos'}</a></nav>
         <div class="study-banner"><p>Etapa 1 de 4 · Fundamentos e vistoria</p><strong>01 · Data-base</strong><p>Abra seu caderno para começar ou recuperar o progresso nas 32 aulas.</p></div>
         <p data-login-dica>Para sincronizar entre aparelhos, entre com Google pelo botão “Fazer login” no topo da página. Sem login, crie um caderno local abaixo.</p>
         <button data-google>Continuar com a conta conectada</button>
@@ -709,7 +709,14 @@
       try {
         const xp = window.ExcelPassos, dados = l.excelPassos || (window.ExcelProfessor || {})[current];
         const ex = Array.from(host.querySelectorAll("article p")).find((p) => p.textContent === l.excel);
-        if (xp && dados && ex) ex.after(xp.bloco(dados));
+        if (xp && dados && ex) {
+          const bloco=xp.bloco(dados);
+          for(const [txt,resolvida] of [["Baixar planilha inicial (.xlsx)",false],["Baixar planilha resolvida (.xlsx)",true]]){
+            const p=document.createElement("p"),a=document.createElement("a");
+            a.textContent=txt;a.href="/api/academia/professor/"+current+"/planilha?resolvida="+resolvida;p.append(a);bloco.append(p);
+          }
+          ex.after(bloco);
+        }
       } catch {}
       const AP = window.AvaliacaoPratica;
       if (AP && AP.carregarLicoes && AP.registrarLicao) {

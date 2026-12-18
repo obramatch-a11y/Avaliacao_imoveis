@@ -47,11 +47,16 @@ window.ProfessorV7=(article,l,id,mem,write)=>{
  <h4>Laboratório · dados simulados</h4><div class="lab7"></div>
  <p>Para o laudo · “Na amostra simulada de 12 vendas, a área explica ${n(100*f.r2)}% da variação observada no preço total. A análise fica restrita ao segmento estudado e requer exame dos resíduos e da capacidade preditiva.”</p>
  <a href="https://online.stat.psu.edu/stat501/Lesson01" target="_blank" rel="noopener">Penn State · regressão simples</a> · <a href="https://itl.nist.gov/div898/handbook/pmd/section4/pmd44.htm" target="_blank" rel="noopener">NIST · diagnóstico</a></details>`;
- const steps=!l?[]:[['Demanda',l.context,l.aim],['Intuição',l.simple,...l.theory],['Cálculo',l.formula,l.example],['Faça comigo',l.guided,l.excel,l.app],['Revisão técnica',l.pitfall,l.remedy,l.report],['Síntese',l.summary,l.source]];
+ const extra=window.ProfessorRoteiros?.[id]||[];
+ const steps=!l?[]:[['Demanda',l.context,l.aim],['Intuição',l.simple,extra[0],...l.theory],['Cálculo',l.formula,l.example],['Faça comigo',l.guided,l.excel,l.app],['Revisão técnica',l.pitfall,l.remedy,l.report,extra[1]],['Síntese',l.summary,l.source]];
  let at=mem.at||0;
  function paint(){
  const el=q('.step');el.replaceChildren();
  steps[at].filter(Boolean).forEach((v,i)=>{const p=document.createElement(i?'p':'h3');p.textContent=i?v:(at+1)+' de 6 · '+v;el.append(p)});
+ if(at===4&&extra[2]){
+ const d=document.createElement('details'),s=document.createElement('summary'),p=document.createElement('p');
+ s.textContent='Compare sua decisão com a do professor';p.textContent=extra[2];d.append(s,p);el.append(d);
+ }
  q('.back').disabled=!at;q('.next').textContent=at===5?'Praticar na aula':'Continuar';
  }
  q('.focus').ontoggle=()=>{if(q('.focus').open)paint()};
