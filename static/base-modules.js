@@ -463,7 +463,7 @@
     var P = IE.P, V = P.variaveis;
     var cab = ["Nome", "Nome técnico", "Tipo", "Papel", "Unidade", "Origem / regra", "Codificação", "Transformação", "Ausentes", "Validação"];
     var h = '<h2>Variáveis</h2><p class="note">Papel de cada variável no modelo. Nominais: variáveis indicadoras com categoria de referência. Derivadas, proxy e geográficas: registrar regra e fonte. <b>Bairro:</b> pela NBR 14653-2 (8.2.1.2.2), com muitos bairros use <b>proxy</b> (índice externo publicado por bairro, ex.: renda média) ou <b>códigos alocados</b> (tipo ordinal, escala 1, 2, 3… com critério explícito); indicadoras só quando há dados de sobra. O assistente do relatório propõe os códigos.</p>' +
-      '<div class="card" style="overflow:auto"><table class="t" id="tVar"><thead><tr>' + cab.map(function (c) { return "<th>" + c + "</th>"; }).join("") + "<th></th></tr></thead><tbody>" + V.map(function (x, i) { return linhaVar(x, i); }).join("") + '</tbody></table><p style="margin-top:8px"><button class="btn" id="vNova">+ Nova variável</button></p></div><div id="vDet"></div>';
+      '<div class="card" style="overflow:auto"><table class="t t-cards" id="tVar"><thead><tr>' + cab.map(function (c) { return "<th>" + c + "</th>"; }).join("") + "<th></th></tr></thead><tbody>" + V.map(function (x, i) { return linhaVar(x, i); }).join("") + '</tbody></table><p style="margin-top:8px"><button class="btn" id="vNova">+ Nova variável</button></p></div><div id="vDet"></div>';
     pagina(v, h);
     function linhaVar(x, i) {
       var tipos = ["continua", "discreta", "dicotomica", "nominal", "ordinal", "derivada", "proxy", "geografica"], tr = ["nenhuma", "ln", "raiz", "inversa", "quadrado"];

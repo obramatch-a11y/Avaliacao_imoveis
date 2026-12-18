@@ -1,0 +1,38 @@
+/* V8 — correções estruturais de layout. Carregado por último. Não esconde conteúdo: reorganiza. */
+
+/* Faixas de resumo e ferramentas quebram linha em vez de criar rolagem horizontal própria. */
+.wsmain .sumario{flex-wrap:wrap!important;overflow:visible!important;white-space:normal!important;row-gap:6px;min-height:0}
+.wsmain .sumario>*{flex:0 1 auto!important;min-width:0}
+.wsmain .sumario .kpis{flex-wrap:wrap!important;min-width:0}
+
+/* Abas do projeto: quebram em duas linhas entre 721 e 1100 px (abaixo disso o seletor do celular assume). */
+@media(min-width:721px){.tabs .t1,.tabs .t2{flex-wrap:wrap;overflow-x:visible!important}}
+
+/* Variáveis do modelo e matriz: rolagem natural da página, sem contêiner vertical próprio. */
+#moEsp,#mEsp{max-height:none!important;overflow-y:visible!important}
+
+/* Tabelas textuais da página (ex.: Fontes de coleta) quebram o texto em vez de cortar colunas. */
+#view .page>table.t.t-cards td,#view .page>table.t.t-cards th{white-space:normal;vertical-align:top;overflow-wrap:anywhere}
+
+/* Tabelas editáveis: cartões quando o contêiner é estreito. */
+.card:has(>table.t-cards),.page:has(>table.t-cards){container-type:inline-size}
+@container (max-width:1180px){
+  table.t-cards#tVar{display:block}
+  table.t-cards#tVar thead{display:none}
+  table.t-cards#tVar tbody{display:grid;gap:10px}
+  table.t-cards#tVar tr{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 12px;border:1px solid var(--line-2);border-radius:10px;padding:10px;background:var(--surface)}
+  table.t-cards#tVar td{display:block;border:0;padding:0;white-space:normal;min-width:0}
+  table.t-cards#tVar td::before{content:attr(data-th);display:block;font-size:11px;color:var(--muted);margin-bottom:2px}
+  table.t-cards#tVar td:empty,table.t-cards#tVar td[data-th=""]::before{display:none}
+  table.t-cards#tVar input,table.t-cards#tVar select{width:100%!important;max-width:100%;min-height:40px}
+}
+@container (max-width:640px){
+  #view .page>table.t.t-cards:not(#tVar){display:block}
+  #view .page>table.t.t-cards:not(#tVar) thead{display:none}
+  #view .page>table.t.t-cards:not(#tVar) tr{display:block;border:1px solid var(--line-2);border-radius:10px;padding:8px 10px;margin-bottom:8px;background:var(--surface)}
+  #view .page>table.t.t-cards:not(#tVar) td{display:block;border:0;padding:2px 0}
+  #view .page>table.t.t-cards:not(#tVar) td::before{content:attr(data-th);display:block;font-size:11px;color:var(--muted)}
+}
+
+/* Trilha do cabeçalho: o rótulo curto nunca é cortado. */
+.top .crumb #crA{max-width:none;overflow:visible}
