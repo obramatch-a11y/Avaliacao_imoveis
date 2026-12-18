@@ -969,9 +969,11 @@
     c += "<h2>5. Limitações</h2><ul><li>Preços de anúncios são ofertas, não transações; podem conter margem de negociação.</li><li>Áreas e características são as informadas nos anúncios; o avaliador deve conferir o que for relevante.</li><li>Valores de R$/m² são calculados (preço total ÷ área privativa).</li></ul>" + anexoFontes(us);
     abreHtml("Relatório da pesquisa de mercado — " + P.nome, c, "Pesquisa de mercado");
   }
-  function fichas(fotografica) {
+  function fichas(fotografica, extra) {
+    if (fotografica && extra === undefined && IE.fotosAvaliandoHtml) { return IE.fotosAvaliandoHtml().then(function (h) { fichas(true, h || ""); }, function () { fichas(true, ""); }); }
     var P = IE.P, us = amostrasUsadas(), img = function (f) { return '<img referrerpolicy="no-referrer" loading="lazy" src="' + esc(f) + '" alt="foto do anúncio" onerror="this.style.display=\'none\'">'; };
     var c = capaDoc(fotografica ? "Documentação fotográfica" : "Fichas individuais dos imóveis", us.length + " amostra(s) utilizada(s) na análise");
+    if (fotografica && extra) c += extra;
     var CAMPOS = ["fonte", "data_coleta", "natureza", "bairro", "endereco", "area_privativa", "area_construida", "valor_total", "valor_unitario", "quartos", "suites", "banheiros", "vagas", "andar", "idade", "padrao", "conservacao", "condominio", "iptu", "obs"];
     us.forEach(function (a) {
       var e = IE.estado(a), fotos = a.fotos || [];

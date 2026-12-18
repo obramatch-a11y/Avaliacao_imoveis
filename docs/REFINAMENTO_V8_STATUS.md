@@ -27,3 +27,13 @@ Todas as demais fases (navegação, ficha do imóvel, fotos, layout, PT-BR, aces
 - Seletor de arquivo em português (botão + texto de situação), mantendo o input nativo.
 - Testes: pytest 1695 ok / 5 skipped; testes node sem falhas; navegador v8 (navegação, ficha, suficiência) sem FALHA.
 - Pendente: fase 3 (fotos), 6, 8, 9, 10–13, integrações, publicação.
+
+## Atualização — Fase 3 (fotos offline) e Fase 9 (parcial)
+- Fotos do avaliando: `static/fotos-v8.js`, banco IndexedDB próprio `ie2-fotos` (não altera o esquema de `ie2-db`). Redução a 1600 px (JPEG 0,82), miniatura 240 px, orientação EXIF corrigida, legenda, categoria, reordenação, exclusão confirmada, seleção para o relatório, opção de guardar o original.
+- Metadados em `avaliando.fotos_v8` (projeto); links externos antigos preservados em seção recolhida.
+- Backup: anexo `fotos_avaliando` (apenas otimizadas, com SHA-256 próprio, limite de 30 MB); importação gera novos ids, recusa anexo adulterado e não mistura arquivos entre projetos. Originais não entram no backup.
+- Documentação fotográfica: inclui as fotos selecionadas do avaliando (imagens embutidas, sem rede).
+- Nenhuma fotografia é enviada a serviço externo (teste verifica zero requisições externas).
+- Testes: `tests/fotos_v8.cjs` (4), `tests/v8/fotos_browser.py` (21 OK).
+- Fase 9: aria-label no menu lateral recolhido, metadados (description, Open Graph, theme-color), foco visível, alvos de 44 px em ponteiro grosso, movimento reduzido; correção de estouro horizontal causado pelo input de arquivo.
+- Limitação: o relatório completo (não o fotográfico) ainda não embute as fotos do avaliando.

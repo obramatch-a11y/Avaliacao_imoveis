@@ -177,7 +177,7 @@ window.IE = window.IE || {};
     p.historico_projeto = (p.historico_projeto || []).concat([{ t: agora(), tipo: "duplicacao", nota: "Duplicado de " + id }]);
     gravaProj(p).catch(function () {}); var idx = IE.indice(); idx.unshift({ id: p.id, nome: p.nome, atualizado: agora(), n: (p.amostras || []).length }); gravaIndice(idx); return p.id;
   };
-  IE.removerProjeto = function (id) { IE.sync?.ocultar(id); if (pendingSave && pendingSave.project.id === id) { clearTimeout(saveT); pendingSave = null; } IEDB.delProj(id).catch(function () {}); gravaIndice(IE.indice().filter(function (x) { return x.id !== id; })); };
+  IE.removerProjeto = function (id) { IE.sync?.ocultar(id); if (pendingSave && pendingSave.project.id === id) { clearTimeout(saveT); pendingSave = null; } IEDB.delProj(id).catch(function () {}); if (IE.fotosRemoverProjeto) IE.fotosRemoverProjeto(id); gravaIndice(IE.indice().filter(function (x) { return x.id !== id; })); };
   IE.arquivar = function (id, v) { flushSave(); var p = lerProj(id); if (!p) return; p.arquivado = v; gravaProj(p).catch(function () {}); gravaIndice(IE.indice().map(function (x) { if (x.id === id) x.arquivado = v; return x; })); };
   /* Backup portátil (formato documentado em docs/formato-backup.md). Difere da exportação da matriz estatística. */
   IE.backup = {
@@ -240,7 +240,8 @@ window.IE = window.IE || {};
     return IE.backup.validar(txt).then(function (r) {
       var p = r.p; p.id = uid(); p.nome = (p.nome || "Projeto") + " (importado)"; p.atualizado = agora();
       p.historico_projeto = (p.historico_projeto || []).concat([{ t: agora(), tipo: "importacao", nota: "Importado de backup (" + r.info.integridade + ")" }]);
-      return gravaProj(p).then(function () { var idx = IE.indice(); idx.unshift({ id: p.id, nome: p.nome, atualizado: p.atualizado, n: p.amostras.length }); gravaIndice(idx);
+      var fotosP = IE.fotosImportar ? IE.fotosImportar(p, r.anexos && r.anexos.fotos_avaliando) : Promise.resolve(null);
+      return fotosP.then(function (fr) { IE.ultimaRestauracaoFotos = fr; return gravaProj(p); }).then(function () { var idx = IE.indice(); idx.unshift({ id: p.id, nome: p.nome, atualizado: p.atualizado, n: p.amostras.length }); gravaIndice(idx);
         return IE.backup.restaurarCub(r.anexos && r.anexos.cub_historico).then(function (c) { IE.ultimaRestauracaoCub = c; return p.id; }); });
     });
   };

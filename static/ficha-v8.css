@@ -27,3 +27,15 @@ fieldset.tri .cod{flex-basis:100%;color:var(--muted);font-size:12px;padding:0 4p
 #moGo:disabled{opacity:.55;cursor:not-allowed}
 #sufExplica{max-width:min(560px,92vw);border:1px solid var(--line-2);border-radius:12px;padding:18px;background:var(--surface);color:var(--text)}
 #sufExplica::backdrop{background:rgba(0,0,0,.45)}
+
+/* Fotografias do avaliando */
+.fv-bar{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.fv-ck{display:inline-flex;gap:6px;align-items:center;font-size:13px;min-height:32px}
+.fv-lista{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+.fv-item{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px;border:1px solid var(--line-2);border-radius:8px;background:var(--surface)}
+.fv-mini{width:120px;height:90px;object-fit:cover;border-radius:6px;background:var(--surface-3)}
+.fv-campos{display:grid;gap:6px;min-width:0}
+.fv-acoes{display:flex;flex-direction:column;gap:6px}
+.fv-msg.bad{color:var(--bad)}
+.fv-links{margin-top:10px}
+@media(max-width:560px){.fv-item{grid-template-columns:1fr}.fv-mini{width:100%;height:160px}.fv-acoes{flex-direction:row;flex-wrap:wrap}}

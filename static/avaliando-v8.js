@@ -101,9 +101,10 @@
 
     var extras = P.variaveis.filter(function (x) { return x.origem !== "coleta" && x.tipo !== "derivada"; });
     if (extras.length) h += '<section class="card ficha"><h3>Variáveis personalizadas</h3><div class="grid2">' + extras.map(function (x) { return '<label class="f">' + esc(x.nome) + (x.unidade ? " (" + esc(x.unidade) + ")" : "") + '<input data-x="' + esc(x.campo) + '" value="' + esc(A.extras[x.campo] == null ? "" : A.extras[x.campo]) + '"></label>'; }).join("") + "</div></section>";
-    h += '<section class="card ficha" id="fi-foto"><h3>Fotografias do avaliando</h3><div id="fotosV8"><p class="note">Registre links (um por linha) de fotografias do imóvel avaliando feitas na vistoria. Elas ficam neste projeto e entram nas fichas e na documentação fotográfica.</p><textarea rows="3" data-k="fotos_txt" style="width:100%;border:1px solid var(--line-2);border-radius:7px;background:var(--surface);padding:6px">' + esc((A.fotos || []).join("\n")) + "</textarea></div></section>";
+    h += '<section class="card ficha" id="fi-foto"><h3>Fotografias do avaliando</h3><div id="fotosV8"></div><details class="fv-links"><summary>Links externos de fotografias (opcional)</summary><p class="note">Um link por linha. Os arquivos acima são preferíveis: funcionam sem internet.</p><textarea rows="3" data-k="fotos_txt" style="width:100%;border:1px solid var(--line-2);border-radius:7px;background:var(--surface);padding:6px">' + esc((A.fotos || []).join("\n")) + "</textarea></details></section>";
     v.innerHTML = '<div class="page">' + h + "</div>";
 
+    var fv = $$("#fotosV8", v)[0]; if (window.FotosV8 && fv) window.FotosV8.montar(fv, A, function () { IE.salvar(); }, function (k) { P.historico_projeto.push({ t: u.agora(), tipo: "avaliando", nota: k }); }, u.toast);
     function registrar(k) { P.historico_projeto.push({ t: u.agora(), tipo: "avaliando", nota: k }); IE.salvar(); }
     function erro(el, msg) { var s = el.parentNode.querySelector(".erro"); if (!s) return; s.hidden = !msg; s.textContent = msg || ""; el.setAttribute("aria-invalid", msg ? "true" : "false"); }
     function aplicarTipologia() {
