@@ -18,7 +18,8 @@ from cryptography.fernet import Fernet, InvalidToken
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding
 
-COOKIE = "ie_sessao"
+# Firebase Hosting repassa apenas __session; Render continua com a chave histórica.
+COOKIE = "__session" if os.getenv("OBRAMATCH_FIREBASE_HOSTING") == "1" else "ie_sessao"
 DURACAO = 30 * 24 * 3600
 
 
