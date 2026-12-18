@@ -79,7 +79,7 @@ window.ProfessorV7=(article,l,id,mem,write)=>{
  }else{
    const nav=document.createElement('nav');
    nav.className='atalhos-professor';
-   nav.innerHTML='<strong>Professor V7</strong><button type="button">Estudar por etapas</button><button type="button">Regressão e R² · 20 experimentos</button>';
+   nav.innerHTML='<strong>Professor ObraMatch</strong><button type="button">Estudar por etapas</button><button type="button">Regressão e R² · 20 experimentos</button>';
    nav.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
      const panel=q(i?'.r2':'.focus');
      panel.open=true;
