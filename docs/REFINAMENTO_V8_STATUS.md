@@ -61,3 +61,10 @@ Todas as demais fases (navegação, ficha do imóvel, fotos, layout, PT-BR, aces
 - Sem mudança de código neste lote.
 - Não verificado: o texto do relatório completo (a janela do relatório não pôde ser capturada pelo script); permanece pendente.
 - Observação de teste: `IE.amostraDeRegistro` não aceita `idade`; com idade como variável do modelo todas as linhas ficam incompletas e o motor recusa com "n=0" (comportamento correto).
+
+## Lote 6 — Fase 8 (Academia)
+- Contagens deixaram de ser texto fixo: módulos vêm de `Curriculo.modulos.length` (14) e experimentos de `experiments.length` em `oficina-v7.js`, exposto como `window.OFICINA_V7_N` (20). Sem a fonte carregada o texto cai para a forma genérica ("experimentos"). Lições (32) não aparecem na interface; só em comentários.
+- Verificado no navegador: "Ir aos 20 experimentos", "aula e 20 experimentos", "Abrir os 20 experimentos"; sem erros de JS.
+- `/static/estudo.html#practice`: investigado; o alvo existe ("Laboratório de avaliação", simulador multivariado) e abre sem erro. Nenhuma correção necessária.
+- Rótulo "Professor V7" já substituído no lote anterior. Não foi reconstruída a Academia nem declarado título acadêmico.
+- Testes: pytest 1703 ok / 5 skipped; node sem falhas.

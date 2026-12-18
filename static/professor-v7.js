@@ -22,7 +22,7 @@ window.ProfessorV7=(article,l,id,mem,write)=>{
  const csv='Área (m²);Preço simulado (R$ mil);Z\r\n'+r.map(x=>[x.area,x.total,x.z].join(';')).join('\r\n');
  root.innerHTML=`<details class="focus"><summary>Estudar por etapas · ${id.toUpperCase()}</summary>
  <div tabindex="-1" class="step"></div><button type="button" class="back">Voltar</button> <button type="button" class="next">Continuar</button></details>
- <details class="r2"><summary>Regressão e R² · aula e 20 experimentos</summary>
+ <details class="r2"><summary>Regressão e R² · aula e ${window.OFICINA_V7_N?window.OFICINA_V7_N+' experimentos':'experimentos'}</summary>
  <h3>Quanto a área ajuda a explicar?</h3>
  <p>Em Boa Viagem, seu cliente quer avaliar 85 m². Doze vendas simuladas variam de R$ 291 mil a R$ 575 mil. Antes de calcular, pense em duas diferenças além da área que poderiam alterar o preço.</p>
  <details><summary>Não entendi · o que comparar?</summary><p>Imagine dar o mesmo palpite para todos. A média é a melhor constante se erros grandes custam quadraticamente mais. Agora permita um palpite por área. Quanto do erro inicial desaparece? Andar e conservação ainda podem importar.</p></details>
@@ -79,7 +79,7 @@ window.ProfessorV7=(article,l,id,mem,write)=>{
  }else{
    const nav=document.createElement('nav');
    nav.className='atalhos-professor';
-   nav.innerHTML='<strong>Professor ObraMatch</strong><button type="button">Estudar por etapas</button><button type="button">Regressão e R² · 20 experimentos</button>';
+   nav.innerHTML='<strong>Professor ObraMatch</strong><button type="button">Estudar por etapas</button><button type="button">Regressão e R² · '+(window.OFICINA_V7_N?window.OFICINA_V7_N+' experimentos':'experimentos')+'</button>';
    nav.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
      const panel=q(i?'.r2':'.focus');
      panel.open=true;
