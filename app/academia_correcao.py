@@ -187,3 +187,13 @@ def planilha_caso(i: int, nivel: str = "supervisionado", semente: int = Query(0,
     from .academia_planilhas import gerar
     return Response(gerar(i, nivel, semente), media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     headers={"Content-Disposition": f'attachment; filename="caso-{i + 1}-{nivel}-ficticio.xlsx"'})
+
+
+@router.get("/api/academia/professor/{aula}/planilha")
+def planilha_professor(aula: str, resolvida: bool = False):
+    from .professor_planilhas import MODELOS, gerar
+    if aula not in MODELOS:
+        raise HTTPException(404, "Aula inexistente.")
+    estado = "resolvida" if resolvida else "inicial"
+    return Response(gerar(aula, resolvida), media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    headers={"Content-Disposition": f'attachment; filename="professor-{aula}-{estado}-simulado.xlsx"'})

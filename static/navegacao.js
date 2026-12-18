@@ -36,7 +36,7 @@ main.prepend(topo);
 for(const k in paineis)main.append(paineis[k]);
 /* Aulas: caso guiado e estatística com seletor */
 const seg=el("div","segmento",'<button type="button" data-seg="guiado">Caso guiado · 10 aulas</button><button type="button" data-seg="estat">Estatística · 10 aulas</button><button type="button" data-seg="norma">Normas e ética · 6 aulas</button><button type="button" data-seg="livre">Dados livres · laboratório</button>');
-paineis.aulas.append(el("div","atalhos-professor",'<strong>Professor ObraMatch</strong><a href="/static/professor.html">Regressão e R² · '+(window.OFICINA_V7_N?window.OFICINA_V7_N+' experimentos':'experimentos')+'</a><a href="/base#academia">Abrir meu caderno</a>'),seg,$(".layout"),$("#statsLab"),$("#normasEtica"),$("#labLivre"));
+paineis.aulas.append(el("div","atalhos-professor",'<strong>Professor ObraMatch</strong><a href="/static/professor.html">Abrir aulas práticas do Professor</a><a href="/base#academia">Abrir meu caderno</a>'),seg,$(".layout"),$("#statsLab"),$("#normasEtica"),$("#labLivre"));
 function segmento(s){
   $(".layout").hidden=s!=="guiado";$("#statsLab").hidden=s!=="estat";$("#normasEtica").hidden=s!=="norma";$("#labLivre").hidden=s!=="livre";
   seg.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.seg===s));
