@@ -18,3 +18,12 @@ fieldset.tri .opt:has(input:checked){background:var(--accent-soft);font-weight:6
 fieldset.tri .opt:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:1px}
 fieldset.tri .cod{flex-basis:100%;color:var(--muted);font-size:12px;padding:0 4px}
 .ficha input,.ficha select{min-height:44px}
+/* Estados vazios e bloqueios (V8) */
+.vazio-v8{border-left:4px solid var(--accent);margin-bottom:14px}
+.vazio-v8 h3{margin:0 0 6px}
+.vazio-v8 .acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.vazio-v8 .btn,#moMotivo .btn{min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
+#moMotivo{margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#moGo:disabled{opacity:.55;cursor:not-allowed}
+#sufExplica{max-width:min(560px,92vw);border:1px solid var(--line-2);border-radius:12px;padding:18px;background:var(--surface);color:var(--text)}
+#sufExplica::backdrop{background:rgba(0,0,0,.45)}
