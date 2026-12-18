@@ -242,19 +242,37 @@ def test_planilhas_guiadas_recalculadas_no_libreoffice_batem_com_o_gabarito():
         for i in range(10):
             for s in (0, 1, 5):
                 (ent / f"c{i}_s{s}.xlsx").write_bytes(gerar(i, "guiado", s))
-        # Limitar o consumo por processo em máquinas modestas. Mesmos 30 arquivos e asserções.
+        # Reunir as células dos 30 arquivos realmente gerados em um workbook.
+        # Só a referência à aba Base é renomeada para isolar cada cenário.
+        # Mantém todas as fórmulas e as mesmas 60 verificações numéricas.
+        from openpyxl import Workbook
         arquivos = sorted(ent.glob("*.xlsx"))
         assert len(arquivos) == 30
-        for inicio in range(0, len(arquivos), 6):
-            lote = arquivos[inicio:inicio + 6]
-            sp.run(["soffice", "--headless", "--calc", "--convert-to", "xlsx", "--outdir", str(sai), *map(str, lote)],
-                   check=True, capture_output=True, timeout=240)
+        wb = Workbook()
+        wb.remove(wb.active)
+        for arq in arquivos:
+            src = load_workbook(arq)
+            for nome, destino in [("Base", arq.stem + "_base"), ("Cálculo", arq.stem + "_calc")]:
+                out = wb.create_sheet(destino)
+                for linha in src[nome].iter_rows():
+                    for cel in linha:
+                        valor = cel.value
+                        if valor is not None:
+                            if cel.data_type == "f":
+                                valor = valor.replace("Base!", arq.stem + "_base!")
+                            out[cel.coordinate] = valor
+        origem = ent / "todos.xlsx"
+        wb.save(origem)
+        sp.run(["soffice", "--headless", "--calc", "--convert-to", "xlsx", "--outdir", str(sai), str(origem)],
+               check=True, capture_output=True, timeout=240)
+        recalculada = load_workbook(sai / origem.name, data_only=True)
         for i in range(10):
             for s in (0, 1, 5):
-                ws = load_workbook(sai / f"c{i}_s{s}.xlsx", data_only=True)["Cálculo"]
+                ws = recalculada[f"c{i}_s{s}_calc"]
                 f = ac.fator(s)
                 for k, n in enumerate(ac.CASOS[i]["numeros"]):
                     assert ws.cell(2 + k, 2).value == pytest.approx(n["esperado"] * (f if n.get("escala") else 1), abs=0.05), (i + 1, s, k)
+
 
 
 def test_producao_nao_depende_de_openpyxl():
