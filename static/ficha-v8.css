@@ -1,0 +1,20 @@
+/* Ficha do imóvel avaliando (V8) */
+.ficha-nav{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.ficha-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface);color:var(--text);text-decoration:none;font-size:13px}
+.ficha-nav a:hover{background:var(--surface-2)}
+.ficha-nav a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ficha{scroll-margin-top:12px}
+.ficha h3{margin-top:0}
+.ficha .dica{display:block;margin-top:3px;color:var(--muted);font-size:12px;font-weight:400;line-height:1.35}
+.ficha .erro{display:block;margin-top:3px;color:var(--bad);font-size:12px}
+.ficha [aria-invalid=true]{border-color:var(--bad)!important}
+.ficha [hidden]{display:none!important}
+.tri-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}
+fieldset.tri{margin:0;padding:8px 10px 6px;border:1px solid var(--line-2);border-radius:10px;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;min-width:0}
+fieldset.tri legend{font-weight:600;padding:0 4px}
+fieldset.tri .opt{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border-radius:8px;cursor:pointer}
+fieldset.tri .opt:hover{background:var(--surface-2)}
+fieldset.tri .opt:has(input:checked){background:var(--accent-soft);font-weight:600}
+fieldset.tri .opt:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:1px}
+fieldset.tri .cod{flex-basis:100%;color:var(--muted);font-size:12px;padding:0 4px}
+.ficha input,.ficha select{min-height:44px}
