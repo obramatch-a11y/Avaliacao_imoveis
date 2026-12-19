@@ -57,6 +57,22 @@ async def coletar_fontes(params, fontes, ao_progredir=None, cancelado=None, chav
     return brutos, diag
 
 app = FastAPI(title="Inferência Estatística", version="0.2.0")
+
+# No proxy/CDN do Firebase, conteúdo dinâmico pode conter dados de um usuário.
+# Não alteramos o comportamento de cache da instalação existente no Render.
+if os.getenv("OBRAMATCH_FIREBASE_HOSTING") == "1":
+    @app.middleware("http")
+    async def sem_cache_dinamico(request: Request, call_next):
+        response = await call_next(request)
+        if not request.url.path.startswith("/static/"):
+            response.headers["Cache-Control"] = "private, no-store"
+        return response
+
+
+@app.get("/healthz", include_in_schema=False)
+async def healthz():
+    return {"ok": True}
+
 app.include_router(boletins_router)
 app.include_router(caixa_router)
 app.include_router(sinapi_router)
@@ -195,7 +211,7 @@ def _ia_erro(e: Exception):
 async def versao():
     """Commit em execução (o Render define RENDER_GIT_COMMIT): confirma que o site publicado corresponde ao código."""
     import os as _os
-    return {"commit": (_os.getenv("RENDER_GIT_COMMIT") or "desconhecido")[:40], "servico": _os.getenv("RENDER_SERVICE_NAME") or ""}
+    return {"commit": (_os.getenv("RENDER_GIT_COMMIT") or _os.getenv("APP_GIT_COMMIT") or "desconhecido")[:40], "servico": _os.getenv("RENDER_SERVICE_NAME") or _os.getenv("K_SERVICE") or ""}
 
 
 @app.post("/api/ia/fotos")
