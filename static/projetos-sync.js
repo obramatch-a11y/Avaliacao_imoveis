@@ -227,9 +227,9 @@
       const panel = document.createElement("section");
       panel.className = "card";
       panel.id = "syncProjetos";
-      panel.innerHTML = '<strong>Projetos e amostras</strong> <output role="status"></output> ' +
+      panel.innerHTML = '<strong>Nuvem</strong> <output role="status"></output> ' +
         '<button class="btn" data-sync>Sincronizar agora</button> <button class="btn" data-recover hidden>Recuperar cópias da nuvem</button><div data-erros></div>';
-      v.querySelector(".project-tools").after(panel);
+      (v.querySelector(".project-list") || v.querySelector(".project-tools")).after(panel);
       panel.querySelector("[data-sync]").onclick = () => ready ? refresh() : location.reload();
       panel.querySelector("[data-recover]").onclick = () => {
         for (const id of hidden) { localStorage.removeItem(storage(id)); bases.delete(id); }

@@ -358,17 +358,26 @@
   function normalizarProjeto(s) {
     return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   }
+  function resumoProjetos(idx) {
+    const ativos = idx.filter(x => !x.arquivado);
+    const n = ativos.reduce((total,x)=>total+(Number(x.n)||0),0);
+    if(!ativos.length) return idx.length ? 'Consulte os arquivados ou crie uma avaliação.' : 'Crie uma avaliação ou importe um projeto salvo.';
+    return ativos.length + (ativos.length === 1 ? ' avaliação ativa' : ' avaliações ativas') +
+      ' · ' + n.toLocaleString('pt-BR') + (n === 1 ? ' amostra' : ' amostras');
+  }
   function linhasProjetos() {
     const query = normalizarProjeto(IE._filtroProjetos);
     const P = IE.P, lista = IE.indice().filter(x => (IE._arq || !x.arquivado) &&
       normalizarProjeto([x.nome, x.cidade].join(" ")).includes(query));
     if (query && !lista.length) return '<tr><td colspan="5" class="av-none">Nenhuma avaliação encontrada. Tente outro nome ou cidade. <button type="button" class="btn" data-a="limpar">Limpar busca</button></td></tr>';
-    return (lista.length ? lista.map(function (x) { return "<tr><td><b>" + esc(x.nome) + "</b>" + (P && P.id === x.id ? ' <span class="chip ok">aberto</span>' : "") + (x.arquivado ? ' <span class="chip">arquivado</span>' : "") + "</td><td>" + esc(x.cidade || "") + '</td><td class="n">' + (x.n || 0) + "</td><td>" + u.dataBR(x.atualizado) + '</td><td style="text-align:right"><button class="btn sm" data-a="abrir" data-id="' + esc(x.id) + '">Abrir</button> <button class="btn sm" data-a="dup" data-id="' + esc(x.id) + '">Duplicar</button> <button class="btn sm" data-a="arq" data-id="' + esc(x.id) + '">' + (x.arquivado ? "Restaurar" : "Arquivar") + '</button> <button class="btn sm" data-a="del" data-id="' + esc(x.id) + '">Remover local</button></td></tr>'; }).join("") : '<tr><td colspan="5" class="note"><div class="vm-empty"><img src="/static/obramatch-avalia-project.svg" width="64" height="64" alt="" loading="lazy"><strong>Nenhum projeto nesta lista</strong><span>Crie uma avaliação ou marque “mostrar arquivados” para consultar o histórico.</span></div></td></tr>');
+    return (lista.length ? lista.map(function (x) { return "<tr><td><b>" + esc(x.nome) + "</b>" + (P && P.id === x.id ? ' <span class="chip ok">aberto</span>' : "") + (x.arquivado ? ' <span class="chip">arquivado</span>' : "") + "</td><td>" + esc(x.cidade || "") + '</td><td class="n">' + (x.n || 0) + "</td><td>" + u.dataBR(x.atualizado) + '</td><td style="text-align:right"><button class="btn sm" data-a="abrir" data-id="' + esc(x.id) + '">Abrir</button> <button class="btn sm" data-a="dup" data-id="' + esc(x.id) + '">Duplicar</button> <button class="btn sm" data-a="arq" data-id="' + esc(x.id) + '">' + (x.arquivado ? "Restaurar" : "Arquivar") + '</button> <button class="btn sm" data-a="del" data-id="' + esc(x.id) + '">Remover local</button></td></tr>'; }).join("") : '<tr><td colspan="5" class="note"><div class="vm-empty"><img src="/static/obramatch-avalia-project.svg" width="64" height="64" alt="" loading="lazy"><strong>Nenhuma avaliação nesta lista</strong><span>Use “Novo projeto” para começar ou consulte os arquivados.</span></div></td></tr>');
   }
   IE.on("projetoSalvo", function (id) {
     const body = document.querySelector("#view .project-list tbody");
     if (!body) return;
     body.innerHTML = linhasProjetos();
+    const resumo = document.querySelector("#view .av-home p");
+    if(resumo) resumo.textContent = resumoProjetos(IE.indice());
     const nome = document.querySelector('#view input[data-k="nome"]');
     if (nome && IE.P?.id === id && document.activeElement !== nome) nome.value = IE.P.nome;
   });
@@ -378,7 +387,10 @@
     var iniciarPesquisa = IE.atual === "pesquisa" && !P;
     var h = iniciarPesquisa ? '<h2>Pesquisa de mercado</h2><p class="note">Crie ou abra um projeto para iniciar a pesquisa.</p>' : '<h2>Projetos</h2><p class="note">Armazenados neste navegador. Use Exportar para backup.</p>';
     var actions = '<button class="btn pri" id="pNovo">' + (iniciarPesquisa ? "Iniciar pesquisa" : "+ Novo projeto") + '</button><button type="button" class="btn" id="importarArquivo">Importar projeto</button><input type="file" id="pImp" accept=".json,application/json" hidden>';
-    if (!iniciarPesquisa) h = '<section class="av-home"><div><small>Engenharia de avaliações</small><h1>Meus projetos</h1><p>' + (idx.some(x => !x.arquivado) ? 'Retome uma avaliação ou comece outra.' : 'Comece uma avaliação ou importe um arquivo JSON.') + '</p><div class="av-actions">'+actions+'</div></div><img src="/static/edificio.webp" alt="" fetchpriority="high"></section>';
+    if (!iniciarPesquisa) {
+      const resumo = resumoProjetos(idx);
+      h = '<section class="av-home"><div><small>Engenharia de avaliações</small><h1>Meus projetos</h1><p>'+resumo+'</p><div class="av-actions">'+actions+'</div></div><img src="/static/prancha.webp" alt="" fetchpriority="high"></section>';
+    }
     if(!iniciarPesquisa){
       var all=P?P.amostras:[], enabled=all.filter(a=>a.usar), target=!P?"":!all.length?"pesquisa":!enabled.length?"base":!P.avaliando.area_privativa?"avaliando":"modelo";
       var task=!P?"Crie ou importe sua primeira avaliação":({pesquisa:"Pesquise imóveis comparáveis",base:"Confira os dados e habilite os comparáveis",avaliando:"Revise a caracterização do imóvel",modelo:"Confira as variáveis e ajuste o modelo"})[target];
@@ -390,14 +402,14 @@
         if(estimate)info+=" · Ajuste central "+nf2.format(estimate.estimativa)+" "+esc(latest.unidade_y||"")+" · IC "+Math.round(100*latest.modelo.nivel_confianca)+"% de "+estimate.ic.map(x=>x==null?"—":nf2.format(x)).join(" a ");
         task="Revise o ajuste e as pendências normativas";target="modelo";
       }
-      if (P) h+='<section class="next-step"><div><small>Próxima ação recomendada</small><strong>'+task+'</strong>'+info+'</div>'+'<a class="btn pri" href="#'+target+'">Continuar avaliação →</a>'+'</section>';
+      if (P) h+='<section class="next-step"><div><small>Projeto em andamento</small><strong>'+task+'</strong>'+info+'</div>'+'<a class="btn pri" href="#'+target+'">Continuar avaliação →</a>'+'</section>';
     }
 
-    h += '<div class="card project-tools">' + (iniciarPesquisa ? actions : '<strong>Avaliações</strong><input id="avBusca" type="search" placeholder="Buscar por projeto ou cidade" aria-label="Buscar por projeto ou cidade" autocomplete="off">') + '<label><input type="checkbox" id="pArq"' + (mostrarArq ? " checked" : "") + '> Mostrar arquivados</label></div>';
+    h += '<div class="card project-tools">' + (iniciarPesquisa ? actions : '<strong>Avaliações</strong><input id="avBusca" type="search" placeholder="Buscar por projeto ou cidade" aria-label="Buscar por projeto ou cidade" autocomplete="off">') + '<label><input type="checkbox" id="pArq"' + (mostrarArq ? " checked" : "") + '> Incluir arquivados</label></div>';
     h += '<div class="card project-list"><table class="t"><thead><tr><th>Projeto</th><th>Cidade</th><th class="n">Amostras</th><th>Atualizado</th><th></th></tr></thead><tbody>' + linhasProjetos() + "</tbody></table></div>";
-    h += '<div class="start-paths"><a href="#academia" aria-label="Academia"><strong>Academia →</strong><span>Começar ou retomar a trilha de ' + (window.Curriculo ? window.Curriculo.modulos.length + ' módulos' : 'módulos') + '</span></a><a href="#licitacoes"><strong>Licitações · PNCP →</strong><span>Consultar órgãos por CNPJ e uso do SINAPI</span></a></div>';
-    if (!iniciarPesquisa && !P) h += '<p class="av-demo">Quer praticar primeiro? <a href="/static/estudo.html#practice">Abrir demonstração →</a></p>';
-    h += '<p class="note">Use Exportação para guardar uma cópia independente.</p>';
+    h += '<div class="start-paths"><a href="#academia" aria-label="Academia"><strong>Academia</strong><span>Trilha de ' + (window.Curriculo ? window.Curriculo.modulos.length + ' módulos' : 'módulos') + '</span></a><a href="#licitacoes"><strong>Licitações · PNCP</strong><span>Órgãos, contratos e serviços SINAPI</span></a></div>';
+    if (!iniciarPesquisa && !P) h += '<p class="av-demo"><a href="/static/estudo.html#casos">Praticar com um caso fictício →</a></p>';
+    h += '<p class="note">Para guardar uma cópia, use Exportação dentro do projeto.</p>';
     if (P) {
       h += '<div class="card"><h3 style="margin-top:0">Identificação do trabalho — ' + esc(P.nome) + '</h3><div class="grid2"><label class="f">Nome do trabalho<input data-k="nome" value="' + esc(P.nome) + '"></label><label class="f">Contratante<input data-k="contratante" value="' + esc(P.contratante) + '"></label><label class="f">Finalidade da avaliação<input data-k="finalidade_trabalho" placeholder="ex.: garantia, partilha, compra e venda" value="' + esc(P.finalidade_trabalho) + '"></label><label class="f">Data de referência dos dados<input type="date" data-k="data_ref" value="' + esc(P.data_ref) + '"></label></div><label class="f" style="margin-top:8px">Observações<textarea rows="2" data-k="observacoes">' + esc(P.observacoes) + "</textarea></label>" +
         '<h3>Parâmetros originais da coleta (imutáveis)</h3>' + (P.params_originais ? '<pre style="margin:0;font:12px var(--mono);background:var(--surface-2);padding:8px;border-radius:8px;overflow:auto">' + esc(JSON.stringify(P.params_originais, null, 1)) + "</pre><p class='note'>Registrados no momento da coleta" + (P.meta ? " (" + esc(P.meta.quando) + ", " + esc(P.meta.fontes) + ")" : "") + ". Filtros de <b>coleta</b> são estes; os filtros da planilha são apenas de <b>visualização</b> e não apagam dados.</p>" : '<p class="note">Projeto sem coleta automatizada vinculada.</p>') +

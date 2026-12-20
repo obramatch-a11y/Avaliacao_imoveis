@@ -1,0 +1,175 @@
+@font-face{font-family:DM;src:url(dm-sans.woff2) format('woff2');font-weight:100 1000;font-display:swap}
+@font-face{font-family:Prancha;src:url(source-serif-4.woff2) format('woff2');font-weight:200 900;font-display:swap}
+@media screen {
+  html:root {--font:DM,system-ui,sans-serif;--display:Prancha,Georgia,serif;--av-shadow:none;--orange:#ee681e}
+  html:root[data-theme=light],body.av-study {
+    --bg:#f8f7f3;--surface:#fff;--surface-2:#f1f2ee;--surface-3:#e8ecee;
+    --text:#102b47;--muted:#52606a;--line:#d6dad9;--line-2:#b5bfc5;
+    --accent:#0a3d91;--accent-soft:#e6edf6;--av-edge:var(--line);--paper:#fff;
+  }
+  #view .page,#view .oficina,.av-study,.om7,#top,#mods,#tabs {font-family:var(--font)}
+  #view .page :is(button,textarea,select,input),.av-study :is(button,input,select,textarea) {font-family:inherit}
+  body:not(.vm-legacy) #top,body.av-study>header {background:#102b47;box-shadow:none}
+  #top .vm-brand b {font-weight:680;letter-spacing:-.035em}
+  #mods button[aria-current=page],#tabs button[aria-current=page] {background:var(--surface-2);font-weight:700}
+  #mods button[aria-current=page] {border-color:transparent;box-shadow:inset 3px 0 var(--orange)}
+  #mods button[data-m] {border-radius:3px}
+  #view .page>.card:not(.project-tools,.project-list),#view .oficina>article,
+  #view .oficina>form,#view .pncp article,#view .lab-v5>details,.av-study main section:not(.banner) {border-radius:6px;box-shadow:none}
+  #view .page>h2:first-child,#view .oficina>h1,.av-study main h1,.av-study main h2,.av-study>header h1 {
+    font:550 clamp(28px,3vw,42px)/1.12 var(--display);letter-spacing:-.035em;border:0;padding-left:0;
+  }
+  #view .page>.card h3,#view .page h3 {letter-spacing:-.015em}
+  #view .page .btn:not(.sm),#view .page :is(input:not([type=radio],[type=checkbox]),select,textarea),#view #avBusca {border-radius:6px}
+  #view .page table.t th {font-weight:650;font-size:13px;letter-spacing:.01em}
+  #view .page table.t td {font-variant-numeric:tabular-nums}
+  #view .page table.t tbody tr:hover {background-color:var(--surface-2)}
+  #view .base-title {background:#102b47;border-radius:4px}
+  #view .page:has(>.av-home) {max-width:1220px;margin:auto;padding:0 clamp(20px,4vw,64px) 38px}
+  #view .av-home {background:none;color:var(--text);border-radius:0;display:grid;grid-template-columns:54% 46%;align-items:center;
+    border-bottom:1px solid var(--line-2);margin:0 0 24px;min-height:248px}
+  #view .av-home>div {padding:32px 0;background:none;z-index:1}
+  #view .av-home img {position:static;display:block;justify-self:end;object-fit:cover;object-position:50% 48%;
+    width:100%;max-width:500px;height:clamp(245px,21vw,310px);opacity:1;mask-image:linear-gradient(90deg,transparent,#000 12%);mix-blend-mode:multiply;z-index:0}
+  [data-theme=dark] #view .av-home img {mix-blend-mode:screen;filter:invert(1) grayscale(1);opacity:.85}
+  #view .av-home small,#view .oficina>small {
+    color:var(--muted);font:700 11px/1.5 var(--font);letter-spacing:.15em;text-transform:uppercase;border:0;padding:0}
+  #view .av-home small:before {background:var(--orange);height:2px;width:26px}
+  #view .av-home h1 {font:540 clamp(42px,5vw,73px)/1.06 var(--display);letter-spacing:-.055em;color:var(--text);margin:12px 0}
+  #view .av-home p {color:var(--muted);font-size:16px;max-width:42ch}
+  #view .av-actions {margin-top:22px}
+  #view .av-actions .btn,#view .project-list button.btn {background:transparent;color:var(--text);border:1px solid var(--line-2);border-radius:5px;font-weight:600}
+  #view .av-actions #pNovo.btn.pri,#view .project-list button[data-a=abrir],#view .next-step .btn.pri {
+    background:#0a3d91;color:#fff;border:1px solid #0a3d91;border-radius:5px}
+  #view .av-actions #pNovo.btn.pri:hover,#view .project-list button[data-a=abrir]:hover {background:#092f70}
+  #view .av-actions .btn:hover,#view .project-list button.btn:not([data-a=abrir]):hover {background:var(--surface-3)}
+  #view .av-home~.project-tools {background:none;padding:0 0 14px;border:0}
+  #view .project-tools strong {margin-right:auto}
+  #view .av-home~.project-tools label {margin-left:0;font-size:14px}
+  #view #avBusca {background-color:var(--surface);width:min(32vw,340px)}
+  #view .av-home~.project-list {border:1px solid var(--line);border-radius:6px;padding:0;margin:0;background:var(--surface);overflow-x:auto}
+  #view .project-list .vm-empty {display:grid;grid-template-columns:auto 1fr;text-align:left;align-items:center;justify-content:start;justify-items:start;padding:14px 12px;gap:3px 18px}
+  #view .project-list .vm-empty img {grid-row:1/3;width:48px;height:48px}
+  #view .project-list .vm-empty strong {font-size:16px;color:var(--text)}
+  #view .project-list .vm-empty span {font-size:14px;max-width:none}
+  #view .project-list table.t :is(td,th) {padding:12px 14px}
+  #view .project-list table.t td:not([colspan]) {white-space:normal}
+  #view .project-list td:last-child:not([colspan]) {min-width:210px}
+  #view .project-list button.btn {margin:2px 0;padding:6px 10px}
+  #view .page>.av-home~#syncProjetos.card {background:none;padding:10px 0;border:0;font-size:13px}
+  #view #syncProjetos .btn {background:transparent;color:var(--accent);font-weight:600;border-color:var(--line-2)}
+  #view .next-step {border-left:3px solid var(--orange);background:var(--surface);border-radius:0;padding:16px 20px;margin:0 0 22px}
+  #view .av-home~.start-paths {margin:24px 0 12px;gap:28px}
+  #view .av-home~.start-paths a {border:0;border-top:1px solid var(--line-2);border-radius:0;background:transparent;padding:18px 36px 18px 0;gap:5px}
+  #view .av-home~.start-paths a:before {display:none}
+  #view .av-home~.start-paths a:after {content:"";width:14px;height:14px;background:currentColor;clip-path:polygon(0 42%,73% 42%,42% 12%,54% 0,100% 50%,54% 100%,42% 88%,73% 58%,0 58%);position:absolute;right:6px;top:16px;font-size:21px;color:var(--accent)}
+  #view .start-paths a strong {font:550 24px/1.2 var(--display);letter-spacing:-.035em}
+  #view .start-paths a:hover strong {text-decoration:underline;text-underline-offset:4px}
+  .av-demo {text-align:left;margin:12px 0}
+  #view .oficina,#view .academy {background:var(--bg);color:var(--text);max-width:1060px}
+  #view .academy .av-library {border-block:1px solid var(--line-2);padding:0;margin:0 0 12px}
+  .av-library>summary {padding:12px 0;min-height:46px}
+  #view .academy .learning-nav {background:none;border:0;border-bottom:1px solid var(--line-2);border-radius:0;padding:0;margin:0 0 20px}
+  #view .academy .learning-nav button {border-radius:0;color:var(--muted);background:none;font-size:15px}
+  #view .academy .learning-nav button[aria-pressed=true] {background:none;color:var(--text);box-shadow:inset 0 -3px var(--orange)}
+  #view .academy .journey {display:flex;flex-direction:column}
+  #view .academy .journey .atalhos-professor {order:2}
+  #view .academy .journey .study-banner,#view .academy .study-banner,#view .pncp .study-banner,.av-study main .banner {
+    background:#102b47;border-radius:5px;border:0;padding:clamp(18px,3vw,36px);margin:0 0 10px;color:white}
+  #view .study-banner strong,#view .journey .study-banner strong {font:520 clamp(25px,2.8vw,38px)/1.17 var(--display);letter-spacing:-.03em;max-width:100%}
+  #view .journey .meter span {padding:0;background:none}
+  #view .journey .study-banner :is(p,.study-stage) {max-width:100%;line-height:1.5}
+  #view .study-banner progress {height:5px;border-radius:0}
+  #view .study-banner button {border-radius:5px;background:#ffac63;color:#102b47}
+  #view .academy .atalhos-professor {padding:12px 0;gap:8px 16px;background:none;border:0;display:flex;flex-wrap:wrap}
+  #view .academy .atalhos-professor strong {display:none}
+  #view .academy .atalhos-professor :is(a,button) {color:var(--accent);background:none;min-height:40px;border:0;padding:6px 0;font:600 14px/1.4 var(--font);text-align:left;text-decoration:underline;text-underline-offset:4px}
+  #view .academy :is(.study-help,.study-map,.study-tools) {border-radius:5px;margin:6px 0}
+  .av-study {background:var(--bg);color:var(--text)}
+  .av-study main .banner {background:linear-gradient(90deg,#102b47 30%,#102b47bb 72%,#102b4766),url(edificio.webp) center 50%/cover}
+  .av-study main .banner h1 {color:white}
+  .av-study #casosIntegrais,.av-study #jornada,.av-study .topo-continuar {border-radius:5px;border-top-width:2px}
+  .av-study #casosIntegrais h2 {color:var(--text)}
+  .av-study #casosIntegrais .rolar tr:has(td) {border-radius:4px}
+  @media(max-width:900px) {
+    #view .av-home~.start-paths {gap:0}
+    #view .av-home~.project-list {padding:12px}
+    #view .project-list table.t td {padding:6px 0}
+    #view .project-list table.t td:last-child:not([colspan]) {min-width:0}
+    #view .project-list .vm-empty {padding:8px 0;gap:5px 12px}
+    #view .av-home~.project-tools {gap:8px}
+  }
+  @media(max-width:760px) {
+    #view .page:has(>.av-home) {padding:0 16px 30px}
+    #view .av-home {grid-template-columns:1fr;min-height:0;margin-bottom:18px}
+    #view .av-home>div {padding:26px 0 18px}
+    #view .av-home h1 {font-size:clamp(36px,9.6vw,52px);margin:10px 0}
+    #view .av-home img {position:absolute;right:0;top:0;width:48%;height:132px;opacity:.45;mask-image:linear-gradient(90deg,transparent,#000),linear-gradient(0deg,transparent,#000 45%);mask-composite:intersect}
+    #view .av-home p {font-size:15px;max-width:75%}
+    #view .av-actions {margin-top:16px}
+    #view .av-actions .btn {flex:1 1 122px;padding:9px 5px;white-space:normal}
+    #view #avBusca {width:100%}
+    #view .av-home~.project-tools label {font-size:13px}
+    #view .av-home~.project-tools strong {font-size:18px}
+    #view .av-home~.start-paths a {min-height:0;padding-block:14px}
+    #view .academy .learning-nav button {font-size:14px;line-height:1.25;padding:6px 3px}
+    #view .academy .atalhos-professor {display:grid;grid-template-columns:1fr;gap:0}
+    #view .page .next-step .btn {width:100%;justify-content:center}
+    #view .next-step {padding:14px}
+    #view .project-list .vm-empty img {display:none}
+    #view .project-list .vm-empty {display:block}
+    #view .project-list .vm-empty strong {display:block;margin-bottom:4px}
+  }
+}
+@media screen {
+  #view .av-home~.start-paths a:after {top:26px}
+  #view #syncProjetos button[hidden] {display:none!important}
+  #view .starting .vazio.note {box-shadow:none;border:0;border-radius:0;background:none}
+  #view .starting .vm-empty strong {font:550 clamp(29px,3vw,41px)/1.1 var(--display);letter-spacing:-.04em}
+  #view .starting .vm-empty img {display:none}
+  #view .starting .vm-empty:before {content:'';display:block;width:100%;height:clamp(85px,18vh,170px);background:url(prancha.webp) center 55%/cover;mix-blend-mode:multiply}
+  [data-theme=dark] #view .starting .vm-empty:before {filter:invert(1) grayscale(1);mix-blend-mode:screen}
+  #view .starting .vm-empty .btn {font:600 15px var(--font);min-height:44px;border-radius:5px}
+  #view .wsmain .tool,#view .wsmain .sumario {background:var(--surface);border-color:var(--line)}
+  #view .wsmain .gh {font-weight:650}
+  #view .omprof>div:has(>.atalhos-professor) {display:flex;flex-direction:column}
+  #view .omprof>div>.atalhos-professor {order:3}
+  #view .academy .av-library>a,.av-study .av-provas-link {display:inline-block;min-height:44px;padding:10px 0;font-weight:650}
+  .av-study #provasFinais {scroll-margin-top:96px}
+  .av-study .topo-continuar {background:none;box-shadow:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0 18px}
+  .av-study .topo-continuar :is(button,a) {background:#0a3d91;color:#fff;border-radius:5px}
+  .av-study .barra-app a {border-radius:4px}
+  .av-study .cartao-ferramenta {box-shadow:none;border-radius:5px}
+  #view .pncp .learning-nav button,#view .oficina :is(article,form,aside),#view .lab-v5 :is(input,select) {border-radius:5px}
+  #view .pncp .pn-body article {border:0;border-bottom:1px solid var(--line);border-radius:0;padding-inline:0;background:none}
+  #view .page .card .grid2 {gap:16px}
+}
+@media screen and (max-width:760px) {
+  #view .av-home img {width:36%;height:138px;opacity:1;mask-image:linear-gradient(90deg,transparent,#000 26%),linear-gradient(0deg,transparent,#000 25%);mask-composite:intersect;object-position:18% center}
+  #view .av-home h1 {font-size:clamp(30px,9.2vw,52px)}
+  #view .av-home p {max-width:65%;font-size:14px}
+  #view .av-home small {letter-spacing:.1em;font-size:10px;gap:7px}
+  #view .av-home small:before {width:16px}
+  #view .av-home>div {padding-top:20px}
+  #view .av-home~.project-tools {grid-template-columns:minmax(0,1fr) auto}
+  #view .av-home~.project-tools label {font-size:12.5px}
+}
+@media screen {
+  #view .page>.vm-band {background:none;border:0;border-bottom:1px solid var(--line);padding:0 0 16px;border-radius:0}
+  #view .page>.vm-band img {display:none}
+  #view .page>.vm-band p {font-size:14px}
+  #view .page>.cols2>.card {border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:clamp(14px,2vw,24px);min-width:0}
+  #view .page label.f {font-size:14px;font-weight:550;gap:6px;color:var(--text)}
+  #view .page label.f :is(input,textarea,select) {font-weight:400;color:var(--text)}
+  #view #fColeta .grid2 {gap:14px;align-items:end}
+  #view #fColeta label.f:has(>.aj) {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  #view #fColeta label.f:has(>.aj)>:is(input,select),#view #fColeta .aj[open] {grid-column:1/-1}
+  #view #fColeta .aj summary {font-size:17px}
+  #view #fColeta label.f :is(input,select) {min-width:0;width:100%;min-height:44px}
+  #view .page .infobox,#view .page .warnbox {line-height:1.55;border-radius:4px}
+  @media(max-width:760px){
+    #view .page>.cols2 {grid-template-columns:minmax(0,1fr)}
+    #view .page>.cols2>.card {padding:14px}
+    #view .page label.f :is(input,textarea,select) {font-size:16px}
+  }
+}
