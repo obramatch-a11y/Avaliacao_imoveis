@@ -19,3 +19,34 @@
 #casosIntegrais .niveis button{overflow-wrap:normal;word-break:normal;hyphens:none}
 #casosIntegrais .niveis+small{display:block;margin:6px 0 8px}
 @media (max-width:480px){#casosIntegrais .niveis{flex-direction:column}#casosIntegrais .niveis button{flex:none;width:100%}}
+
+#casosIntegrais .acoes-base {
+  display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 24px;
+}
+#casosIntegrais .acoes-base :is(button,a.botao) {
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  margin:0;min-height:46px;line-height:1.4;padding:11px 14px;
+  color:#0a3d91;border:1px solid #afc2da;background:white;
+  border-radius:10px;font-size:15px;font-weight:650;text-wrap:balance;
+}
+#casosIntegrais .acoes-base button:first-child {background:#0a3d91;border-color:#0a3d91;color:white}
+#casosIntegrais .acoes-base :is(button,a.botao):hover {box-shadow:0 0 0 2px #8bb1e4}
+@media screen and (max-width:720px) {
+  html:has(body.app) {scroll-padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+  body.app {padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+  #casosIntegrais .acoes-base {display:grid;grid-template-columns:minmax(0,1fr)}
+  #casosIntegrais .acoes-base :is(button,a.botao) {width:100%;white-space:normal;overflow-wrap:normal}
+  #casosIntegrais .rolar table,#casosIntegrais .rolar tbody {display:block;min-width:0;width:100%}
+  #casosIntegrais .rolar tr:has(th) {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #casosIntegrais .rolar tr:has(td) {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+    border:1px solid #d8e2ef;border-radius:12px;padding:12px;margin:0 0 10px;background:#f6f9fe;
+  }
+  #casosIntegrais .rolar td {display:block;min-width:0;white-space:normal;border:0;padding:0;
+    font-size:15px;line-height:1.4;font-weight:650;font-variant-numeric:tabular-nums}
+  #casosIntegrais .rolar td:last-child:nth-child(odd) {grid-column:1/-1}
+  #casosIntegrais .rolar td::before {content:attr(data-campo);display:block;font-size:12px;font-weight:500;color:#435b79}
+  #casosIntegrais .opcao {display:flex;align-items:flex-start;gap:8px}
+  #casosIntegrais .opcao input[type=radio] {flex:none;margin:3px 0 0}
+  #casosIntegrais legend {max-width:100%;font-weight:600;line-height:1.4}
+}
