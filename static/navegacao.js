@@ -70,6 +70,12 @@ cardapio(paineis.praticar,"Praticar","Escolha uma ferramenta. Ela abre sozinha, 
 paineis.casos.append($("#casosIntegrais"));
 cardapio(paineis.casos,"Mais prática de escritório","Exercícios curtos de atendimento, complementares aos 10 casos.");
 paineis.progresso.append($("#jornada"));
+const provas=$("#provasFinais");
+if(provas){
+  paineis.progresso.prepend(el("a","av-provas-link",'<span>Provas finais por módulo</span>'));
+  paineis.progresso.firstElementChild.href="#provasFinais";
+  paineis.progresso.append(provas);
+}
 cardapio(paineis.progresso,"Seu material","");
 /* Ferramenta aberta */
 const voltar=el("button","voltar");voltar.type="button";
@@ -149,6 +155,7 @@ desenharTopo();
 const legado={"":"aulas",formacao:"formacao",norma:"norma",grau:"grau",intervalos:"intervalos",clinica:"clinica",escritorio:"escritorio",revisao:"revisao",portfolio:"portfolio"};
 const h=location.hash.slice(1);
 if(!ir(legado[h]??h,false))mostrar("aulas");
+if(h==="provasFinais")requestAnimationFrame(()=>document.getElementById(h)?.scrollIntoView());
 if(h==="videos")avancado.open=true; // link antigo direto para a biblioteca completa
 window.Academia={ir,segmento};
 })();

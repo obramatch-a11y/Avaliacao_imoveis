@@ -1284,11 +1284,11 @@
       nav.append(btn);
     });
     root.classList.add("academy");
-    root.querySelector("small").textContent="OBRAMATCH  /  FORMAÇÃO";
+    root.querySelector("small").textContent="Academia ObraMatch";
     root.querySelector("h1").textContent="Minha trilha";
     const help=document.createElement("details");
     help.className="study-help";
-    help.innerHTML=`<summary>Como estudar · guia rápido e materiais</summary>
+    help.innerHTML=`<summary>Como estudar</summary>
       <ol><li>Abra o caderno no Professor. Comece por Data-base e siga a indicação de próxima aula.</li>
       <li>Leia o exemplo, pratique o cálculo e responda à avaliação. Acerte o cálculo e a decisão para avançar. Se errar, consulte a correção e tente de novo.</li>
       <li>Depois das duas aulas, abra o trabalho do módulo e resolva o caso indicado no Escritório virtual. Baixe o parecer antes de sair.</li>
@@ -1300,7 +1300,12 @@
     links.innerHTML=[["aulas","Aulas"],["videos","Vídeos"],["praticar","Praticar"],["casos","Casos"],["labLivre","Laboratório"],["progresso","Progresso"]]
       .map(([h,t])=>'<a href="/static/estudo.html#'+h+'">'+t+'</a>').join("");
     help.insertAdjacentHTML("beforeend",'<p>Atalhos antigos: <a href="/static/estudo.html#norma">Norma na prática</a> · <a href="/static/estudo.html#grau">Enquadramento</a> · <a href="/static/estudo.html#clinica">Clínica de gráficos</a> · <a href="/static/estudo.html#portfolio">Portfólio de oficinas</a></p>');
-    root.querySelector("h1").after(links,help);
+    const library=document.createElement("details");
+    library.className="av-library";
+    library.innerHTML="<summary>Biblioteca e atividades</summary>";
+    library.append(links,help);
+    const provas=document.createElement("a");provas.href="/static/estudo.html#provasFinais";provas.textContent="Provas finais por módulo";library.append(provas);
+    root.querySelector("h1").after(library);
     const bar=root.querySelector(".office-mode");
     help.append(bar,root.querySelector(".mode-guide"));
     nav.prepend(nav.children[1]);
