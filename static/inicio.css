@@ -39,3 +39,52 @@
  .project-tools label {margin-left:0}
  #view .project-tools {justify-content:space-between}
 }
+
+@media screen {
+  #view .av-home>div {padding:clamp(24px,2.5vw,38px)}
+  #view .av-home h1 {font-size:clamp(32px,3.4vw,46px);margin:12px 0 8px}
+  #view .av-actions {margin-top:20px}
+  #view .av-actions #pNovo.btn.pri {background:#ff861f;color:#10213b;border-color:transparent}
+  #view .av-actions #pNovo.btn.pri:hover {background:#ffab60}
+  #view .av-home~.project-tools {margin:0;gap:14px;padding:16px 20px;border-radius:16px 16px 0 0;border-bottom:0}
+  .av-home~.project-tools strong {font-size:20px;letter-spacing:-.03em}
+  #view #avBusca {width:min(36vw,380px);min-height:44px;font-size:15px;padding:9px 12px 9px 40px;
+    background:var(--surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237589a4' stroke-width='2'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='m15 15 6 6'/%3E%3C/svg%3E") 12px center/19px no-repeat;
+    color:var(--text);border:1px solid var(--line-2);border-radius:10px}
+  #avBusca::placeholder {color:var(--muted)}
+  #view .av-home~#syncProjetos.card {display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;
+    margin:0;border-radius:0;padding:8px 20px;background:var(--surface-2);box-shadow:none;color:var(--muted)}
+  #syncProjetos output {margin-right:auto;overflow-wrap:anywhere}
+  #syncProjetos [data-erros]:empty {display:none}
+  #syncProjetos [data-erros]:not(:empty) {width:100%;color:var(--bad)}
+  #view .av-home~.project-list {border-radius:0 0 16px 16px;padding:8px 18px 14px;box-shadow:var(--av-shadow)}
+  #view .project-list td:first-child {overflow-wrap:anywhere;white-space:normal}
+  #view .project-list .btn[data-a=abrir] {background:var(--accent);color:var(--accent-ink);border:0;font-weight:700}
+  #view .project-list .btn[data-a=del]:hover {color:var(--bad);background:var(--bad-bg)}
+  #view .project-list .av-none {padding:24px;text-align:center;white-space:normal}
+  #view .project-list:has(td[colspan]) thead {display:none}
+  .av-home~.start-paths a {border-radius:16px;box-shadow:var(--av-shadow)}
+  .av-home~.start-paths a:hover {border-color:var(--accent);background:var(--surface-2)}
+  #view .academy .journey .study-banner {background-image:linear-gradient(100deg,#082957 32%,#082957e8 61%,#08295745),url(edificio.webp)}
+  #view .journey .meter b {font-size:26px;letter-spacing:-.04em}
+  #view .journey .meter span {background:#082957;color:white;padding:6px 12px;border-radius:20px}
+  #view .journey .study-banner :is(strong,p,.study-stage) {max-width:68%}
+  #view .academy .learning-nav {gap:6px;background:var(--surface);padding:6px;border-radius:14px;border:1px solid var(--line)}
+  #view .academy .learning-nav button {border:0;border-radius:9px}
+  #view .academy .learning-nav button[aria-pressed=true] {background:#0a3d91;color:white}
+  @media(max-width:760px) {
+    #view .av-home>div {padding:18px}
+    #view .av-home~.project-tools {display:grid;grid-template-columns:1fr auto;gap:6px;padding:10px 12px}
+    #view .av-home~.project-tools strong {font-size:17px}
+    #view #avBusca {grid-column:1/-1;grid-row:2;width:100%;min-width:0;font-size:16px}
+    #view .av-home~.project-tools label {font-size:13px;min-height:44px}
+    #view .av-home~#syncProjetos.card {padding:10px 12px;font-size:13px}
+    #syncProjetos strong {display:none}
+    #view #syncProjetos button {min-height:44px;flex:1;white-space:normal}
+    #view .project-list button.btn {min-height:44px;white-space:normal}
+    #view .academy .learning-nav {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+    #view .academy .learning-nav button {min-width:0;overflow-wrap:anywhere;white-space:normal}
+    #view .journey .study-banner :is(strong,p,.study-stage) {max-width:100%}
+    #view .academy .journey .study-banner {background-image:linear-gradient(#082957db,#082957ed),url(edificio.webp)}
+  }
+}
