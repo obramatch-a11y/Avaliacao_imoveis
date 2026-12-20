@@ -75,3 +75,15 @@
     .om7 {padding:12px}
   }
 }
+
+@media screen {
+  .av-study>header h1,.av-lab>h2 {letter-spacing:-.035em;line-height:1.18}
+  .av-study>header:has(h1) {background:linear-gradient(105deg,#082957 35%,#082957c9),url(/static/edificio.webp) center 48%/cover}
+  .av-study>header h1 {color:white}
+  .av-study>header h1:before,.av-lab>h2:before {content:"";display:block;width:36px;height:4px;background:#ff801b;margin-bottom:12px}
+  .av-study>header:has(h1)+main {border-radius:0 0 18px 18px;box-shadow:var(--av-shadow)}
+  .av-study>main select,.av-lab select {border-radius:9px;min-height:44px;max-width:100%}
+  .av-lab {margin:0;padding:16px;background:#f3f6fb}
+  .av-lab>h2 {margin-top:0;color:#082957}
+  .av-lab table {font-variant-numeric:tabular-nums}
+}
