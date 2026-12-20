@@ -355,8 +355,14 @@
     }
     root.addEventListener("comparavel",e=>select(e.detail));
   }
+  function normalizarProjeto(s) {
+    return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  }
   function linhasProjetos() {
-    const P = IE.P, lista = IE.indice().filter(x => IE._arq || !x.arquivado);
+    const query = normalizarProjeto(IE._filtroProjetos);
+    const P = IE.P, lista = IE.indice().filter(x => (IE._arq || !x.arquivado) &&
+      normalizarProjeto([x.nome, x.cidade].join(" ")).includes(query));
+    if (query && !lista.length) return '<tr><td colspan="5" class="av-none">Nenhuma avaliação encontrada. Tente outro nome ou cidade. <button type="button" class="btn" data-a="limpar">Limpar busca</button></td></tr>';
     return (lista.length ? lista.map(function (x) { return "<tr><td><b>" + esc(x.nome) + "</b>" + (P && P.id === x.id ? ' <span class="chip ok">aberto</span>' : "") + (x.arquivado ? ' <span class="chip">arquivado</span>' : "") + "</td><td>" + esc(x.cidade || "") + '</td><td class="n">' + (x.n || 0) + "</td><td>" + u.dataBR(x.atualizado) + '</td><td style="text-align:right"><button class="btn sm" data-a="abrir" data-id="' + esc(x.id) + '">Abrir</button> <button class="btn sm" data-a="dup" data-id="' + esc(x.id) + '">Duplicar</button> <button class="btn sm" data-a="arq" data-id="' + esc(x.id) + '">' + (x.arquivado ? "Restaurar" : "Arquivar") + '</button> <button class="btn sm" data-a="del" data-id="' + esc(x.id) + '">Remover local</button></td></tr>'; }).join("") : '<tr><td colspan="5" class="note"><div class="vm-empty"><img src="/static/obramatch-avalia-project.svg" width="64" height="64" alt="" loading="lazy"><strong>Nenhum projeto nesta lista</strong><span>Crie uma avaliação ou marque “mostrar arquivados” para consultar o histórico.</span></div></td></tr>');
   }
   IE.on("projetoSalvo", function (id) {
@@ -367,11 +373,12 @@
     if (nome && IE.P?.id === id && document.activeElement !== nome) nome.value = IE.P.nome;
   });
   IE.mod.projetos = function (v) {
+    if (IE.atual !== "projetos") IE._filtroProjetos = "";
     var P = IE.P, idx = IE.indice(), mostrarArq = !!IE._arq;
     var iniciarPesquisa = IE.atual === "pesquisa" && !P;
     var h = iniciarPesquisa ? '<h2>Pesquisa de mercado</h2><p class="note">Crie ou abra um projeto para iniciar a pesquisa.</p>' : '<h2>Projetos</h2><p class="note">Armazenados neste navegador. Use Exportar para backup.</p>';
     var actions = '<button class="btn pri" id="pNovo">' + (iniciarPesquisa ? "Iniciar pesquisa" : "+ Novo projeto") + '</button><button type="button" class="btn" id="importarArquivo">Importar projeto</button><input type="file" id="pImp" accept=".json,application/json" hidden>';
-    if (!iniciarPesquisa) h = '<section class="av-home"><div><small>Engenharia de avaliações</small><h1>Meus projetos</h1><p>' + (idx.length ? 'Abra uma avaliação da lista ou inicie um novo trabalho.' : 'Comece uma avaliação ou importe um arquivo JSON.') + '</p><div class="av-actions">'+actions+'</div></div><img src="/static/edificio.webp" alt="" fetchpriority="high"></section>';
+    if (!iniciarPesquisa) h = '<section class="av-home"><div><small>Engenharia de avaliações</small><h1>Meus projetos</h1><p>' + (idx.some(x => !x.arquivado) ? 'Retome uma avaliação ou comece outra.' : 'Comece uma avaliação ou importe um arquivo JSON.') + '</p><div class="av-actions">'+actions+'</div></div><img src="/static/edificio.webp" alt="" fetchpriority="high"></section>';
     if(!iniciarPesquisa){
       var all=P?P.amostras:[], enabled=all.filter(a=>a.usar), target=!P?"":!all.length?"pesquisa":!enabled.length?"base":!P.avaliando.area_privativa?"avaliando":"modelo";
       var task=!P?"Crie ou importe sua primeira avaliação":({pesquisa:"Pesquise imóveis comparáveis",base:"Confira os dados e habilite os comparáveis",avaliando:"Revise a caracterização do imóvel",modelo:"Confira as variáveis e ajuste o modelo"})[target];
@@ -385,9 +392,10 @@
       }
       if (P) h+='<section class="next-step"><div><small>Próxima ação recomendada</small><strong>'+task+'</strong>'+info+'</div>'+'<a class="btn pri" href="#'+target+'">Continuar avaliação →</a>'+'</section>';
     }
-    h += '<div class="start-paths"><a href="#academia" aria-label="Academia"><strong>Academia →</strong><span>Começar ou retomar a trilha de ' + (window.Curriculo ? window.Curriculo.modulos.length + ' módulos' : 'módulos') + '</span></a><a href="#licitacoes"><strong>Licitações · PNCP →</strong><span>Consultar órgãos por CNPJ e uso do SINAPI</span></a></div>';
-    h += '<div class="card project-tools">' + (iniciarPesquisa ? actions : '<strong>Avaliações</strong>') + '<label><input type="checkbox" id="pArq"' + (mostrarArq ? " checked" : "") + '> Mostrar arquivados</label></div>';
+
+    h += '<div class="card project-tools">' + (iniciarPesquisa ? actions : '<strong>Avaliações</strong><input id="avBusca" type="search" placeholder="Buscar por projeto ou cidade" aria-label="Buscar por projeto ou cidade" autocomplete="off">') + '<label><input type="checkbox" id="pArq"' + (mostrarArq ? " checked" : "") + '> Mostrar arquivados</label></div>';
     h += '<div class="card project-list"><table class="t"><thead><tr><th>Projeto</th><th>Cidade</th><th class="n">Amostras</th><th>Atualizado</th><th></th></tr></thead><tbody>' + linhasProjetos() + "</tbody></table></div>";
+    h += '<div class="start-paths"><a href="#academia" aria-label="Academia"><strong>Academia →</strong><span>Começar ou retomar a trilha de ' + (window.Curriculo ? window.Curriculo.modulos.length + ' módulos' : 'módulos') + '</span></a><a href="#licitacoes"><strong>Licitações · PNCP →</strong><span>Consultar órgãos por CNPJ e uso do SINAPI</span></a></div>';
     if (!iniciarPesquisa && !P) h += '<p class="av-demo">Quer praticar primeiro? <a href="/static/estudo.html#practice">Abrir demonstração →</a></p>';
     h += '<p class="note">Use Exportação para guardar uma cópia independente.</p>';
     if (P) {
@@ -397,13 +405,22 @@
     }
     v.innerHTML = '<div class="page">' + h + "</div>";
     IE.sync?.painel(v);
+    const busca = v.querySelector("#avBusca");
+    if (busca) {
+      busca.value = IE._filtroProjetos || "";
+      busca.oninput = function () {
+        IE._filtroProjetos = busca.value;
+        v.querySelector(".project-list tbody").innerHTML = linhasProjetos();
+      };
+    }
     $(".project-list",v).addEventListener("click", function (e) { var b = e.target.closest("button[data-a]"); if (!b) return; var id = b.dataset.id, a = b.dataset.a;
+      if (a === "limpar" && busca) { busca.value = ""; busca.oninput(); busca.focus(); return; }
       if (a === "abrir") { IE.abrir(id); location.hash = "base"; IE.render(); } else if (a === "dup") { var n = IE.duplicar(id); u.toast(n ? "Projeto duplicado" : "Falha ao duplicar", !n); IE.render(); } else if (a === "arq") { var x = IE.indice().filter(function (i) { return i.id === id; })[0]; IE.arquivar(id, !x.arquivado); if (IE.P && IE.P.id === id) IE.P.arquivado = !x.arquivado; IE.render(); }
       else if (a === "del") { if (confirm("Remover deste navegador? Alterações não sincronizadas serão perdidas. Uma cópia já sincronizada continuará na nuvem.")) { IE.removerProjeto(id); if (IE.P && IE.P.id === id) { IE.P = null; IE.prefs.ultimo = null; IE.savePrefs(); } IE.render(); } } });
     $("#importarArquivo",v).addEventListener("click", function () { $("#pImp",v).click(); });
-    $("#pNovo", v).addEventListener("click", function () { var destino = ["pesquisa", "base"].includes(IE.atual) ? IE.atual : "projetos"; var p = IE.novoProjeto("Novo projeto"); IEDB.setProj(p.id, JSON.stringify(p)).catch(function () {}); IE.abrir(p.id); IE.salvar(true); location.hash = destino; IE.render(); if (destino === "projetos") { $("#projNome").focus(); $("#projNome").select(); } });
+    $("#pNovo", v).addEventListener("click", function () { var destino = ["pesquisa", "base"].includes(IE.atual) ? IE.atual : "projetos"; IE._filtroProjetos = ""; var p = IE.novoProjeto("Novo projeto"); IEDB.setProj(p.id, JSON.stringify(p)).catch(function () {}); IE.abrir(p.id); IE.salvar(true); location.hash = destino; IE.render(); if (destino === "projetos") { $("#projNome").focus(); $("#projNome").select(); } });
     $("#pArq", v).addEventListener("change", function () { IE._arq = this.checked; IE.render(); });
-    $("#pImp", v).addEventListener("change", function () { var f = this.files[0]; if (!f) return; f.text().then(IE.importarProjeto).then(function (id) { IE.abrir(id); IE.origemMsg = "Importado de backup"; var c = IE.ultimaRestauracaoCub; u.toast("Projeto importado" + (c ? (c.erro ? ". " + c.erro : ". Histórico CUB: " + c.salvos + " novos, " + c.ja_existiam + " já existiam, " + c.conflitos + " em conflito (não sobrescritos)") : "")); location.hash = "base"; IE.render(); }, function (e) { u.toast(e.message, true); }); this.value = ""; });
+    $("#pImp", v).addEventListener("change", function () { var f = this.files[0]; if (!f) return; f.text().then(IE.importarProjeto).then(function (id) { IE._filtroProjetos = ""; IE.abrir(id); IE.origemMsg = "Importado de backup"; var c = IE.ultimaRestauracaoCub; u.toast("Projeto importado" + (c ? (c.erro ? ". " + c.erro : ". Histórico CUB: " + c.salvos + " novos, " + c.ja_existiam + " já existiam, " + c.conflitos + " em conflito (não sobrescritos)") : "")); location.hash = "base"; IE.render(); }, function (e) { u.toast(e.message, true); }); this.value = ""; });
     $$("input[data-k],textarea[data-k]", v).forEach(function (i) { i.addEventListener("change", function () { P[i.dataset.k] = i.value; if (i.dataset.k === "nome") $("#projNome").value = i.value; P.historico_projeto.push({ t: u.agora(), tipo: "edicao", nota: i.dataset.k }); IE.salvar(); }); });
   };
   IE.registrar("projetos", "Projetos", IE.mod.projetos);

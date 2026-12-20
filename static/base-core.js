@@ -359,7 +359,7 @@ window.IE = window.IE || {};
     if (IE.atual && IE.sair) { try { IE.sair(); } catch (e) {} } IE.sair = null; IE.atual = id;
     var nav = $("#mods"), ic = function (k) { return '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="' + (IE.ICONES[k] || "M3 8h10") + '"/></svg>'; }, tit = function (k) { var m = IE.modulos.filter(function (x) { return x.id === k; })[0]; return m ? m.titulo : k; };
     nav.innerHTML = IE.RAIL.map(function (k) { return '<button data-m="' + k + '" title="' + esc(tit(k)) + '" aria-label="' + esc(tit(k)) + '"' + (k === id ? ' aria-current="page"' : "") + ">" + ic(k) + '<span class="tx">' + esc(tit(k)) + "</span></button>"; }).join("") + '<button class="recolhe" data-rail title="Recolher/expandir menu" aria-label="Recolher ou expandir o menu lateral"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M9.5 4 5.5 8l4 4"/></svg><span class="tx">Recolher</span></button>';
-    document.body.classList.toggle("rail-o", !!IE.prefs.railOpen);
+    document.body.classList.toggle("rail-o", IE.prefs.railOpen ?? window.innerWidth >= 1180);
     var tb = $("#tabs"), emSub = IE.SUB.indexOf(id) >= 0; if (emSub) IE.subUlt = id;
     tb.innerHTML = IE.P ? '<div class="t1">' + IE.TABS.map(function (t) { var on = t[0] === "analise" ? emSub : t[0] === id; return '<button data-m="' + (t[0] === "analise" ? (IE.subUlt || "exploratoria") : t[0]) + '"' + (on ? ' aria-current="page"' : "") + ">" + esc(t[1]) + "</button>"; }).join("") + "</div>" + (emSub ? '<div class="t2">' + IE.SUB.map(function (k) { return '<button data-m="' + k + '"' + (k === id ? ' aria-current="page"' : "") + ">" + esc(IE.SUBN[k]) + "</button>"; }).join("") + "</div>" : "") : "";
     if (IE.P) {
@@ -438,7 +438,7 @@ window.IE = window.IE || {};
     var tema = IE.prefs.tema; $("#bTema").addEventListener("click", function () { var t = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"; document.documentElement.setAttribute("data-theme", t); IE.prefs.tema = t; IE.savePrefs(); });
     $("#bMenu").addEventListener("click", function () { $("#mods").classList.toggle("on"); });
     $("#tabs").addEventListener("click", function (e) { var b = e.target.closest("button[data-m]"); if (b) IE.ir(b.dataset.m); });
-    $("#mods").addEventListener("click", function (e) { if (e.target.closest("button[data-rail]")) { IE.prefs.railOpen = !IE.prefs.railOpen; IE.savePrefs(); document.body.classList.toggle("rail-o", !!IE.prefs.railOpen); return; } var b = e.target.closest("button[data-m]"); if (b) IE.ir(b.dataset.m); });
+    $("#mods").addEventListener("click", function (e) { if (e.target.closest("button[data-rail]")) { IE.prefs.railOpen = !document.body.classList.contains("rail-o"); IE.savePrefs(); document.body.classList.toggle("rail-o", !!IE.prefs.railOpen); return; } var b = e.target.closest("button[data-m]"); if (b) IE.ir(b.dataset.m); });
     $("#projNome").addEventListener("change", function () { if (!IE.P) return; var v = this.value.trim() || "Projeto sem nome"; IE.P.nome = v; IE.P.historico_projeto.push({ t: agora(), tipo: "renomear", nota: v }); IE.salvar(); });
     window.addEventListener("hashchange", IE.render);
     var boot = window.IE_BOOT || {}, abrirFinal = function () { if (!location.hash) location.hash = IE.P && !IE.sync?.autenticado() ? "base" : "projetos"; IE.render(); };
