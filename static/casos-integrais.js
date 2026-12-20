@@ -137,17 +137,23 @@ function render(aviso){
   for(const [t,v] of [["Solicitação",c.request],["Finalidade",c.purpose],["Documentação",c.docs],["Imóvel",c.property],["Restrições",c.restrictions],["Fundamentação de referência",c.norm+". Confira o texto vigente."],["Problema a resolver",c.problem]])dl.append(el("dt",t),el("dd",v));
   root.append(dl,sketch(c,i),el("small","Ilustração esquemática, sem escala. Não é fotografia."));
   const wrap=el("div",null,"rolar"),table=el("table");
-  [c.columns,...c.rows].forEach((r,k)=>{const tr=el("tr");r.forEach(v=>tr.append(el(k?"td":"th",typeof v==="number"?v.toLocaleString("pt-BR"):v)));table.append(tr)});
+  [c.columns,...c.rows].forEach((r,k)=>{const tr=el("tr");r.forEach((v,j)=>{
+    const cell=el(k?"td":"th",typeof v==="number"?v.toLocaleString("pt-BR"):v);
+    if(k) cell.dataset.campo=c.columns[j]; else cell.scope="col";
+    tr.append(cell);
+  });table.append(tr)});
   wrap.append(table);
   const get=el("button","Baixar base (CSV para Excel)");get.type="button";get.onclick=()=>download("caso-"+(i+1)+"-ficticio.csv","text/csv;charset=utf-8",csv(i,c));
   const xl=el("a","Baixar planilha Excel"+(nivel==="guiado"?" com o passo a passo":""),"botao");
   xl.href="/api/academia/casos/"+i+"/planilha?nivel="+nivel+(nivel==="independente"?"&semente="+rec.seed:"");xl.download="caso-"+(i+1)+"-"+nivel+"-ficticio.xlsx";
-  root.append(wrap,get,xl);
+  const actions=el("div",null,"acoes-base");
+  actions.append(xl,get);
+  root.append(wrap,actions);
   const ac=avaliaCsv(i,c);
   if(ac){const av=el("button","Abrir esta base no Avalia");av.type="button";
     av.title="Cria um projeto novo e fictício no Avalia com estes dados. Seus projetos existentes não são alterados.";
     av.onclick=()=>{try{localStorage.setItem("obramatch.avalia.handoff.v1",JSON.stringify({nome:"Caso "+(i+1)+" · "+c.title+" (fictício)",csv:ac,origem:"Academia, caso "+(i+1)+(nivel==="independente"?", versão "+rec.seed:""),t:Date.now()}));location.href="/base#base"}catch(e){av.textContent="Sem gravação neste navegador. Baixe o CSV e use Importar planilha no Avalia."}};
-    root.append(av)}
+    actions.prepend(av)}
   const form=el("form"),out=el("div",null,"resultado");out.setAttribute("role","status");
   const d=nivel==='independente'?rec.draftInd:rec.draft;
   const changed=()=>{out.textContent=save()?"Rascunho salvo. Corrija para atualizar a nota.":"Sem gravação neste navegador. Baixe o laudo antes de sair."};

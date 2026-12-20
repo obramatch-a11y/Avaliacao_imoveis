@@ -78,7 +78,27 @@
     #view .av-home~.project-tools strong {font-size:17px}
     #view #avBusca {grid-column:1/-1;grid-row:2;width:100%;min-width:0;font-size:16px}
     #view .av-home~.project-tools label {font-size:13px;min-height:44px}
-    #view .av-home~#syncProjetos.card {padding:10px 12px;font-size:13px}
+    #view .page>#syncProjetos.card {
+      display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+      gap:10px;padding:12px;font-size:13px;align-items:stretch
+    }
+    #syncProjetos :is(output,[data-erros]) {grid-column:1/-1;margin:0;line-height:1.5}
+    #syncProjetos [hidden] {display:none!important}
+    #syncProjetos [data-sync]:has(+[hidden]) {grid-column:1/-1}
+    #view .page #syncProjetos button.btn {
+      min-width:0;min-height:44px;padding:9px 6px;line-height:1.35;
+      overflow-wrap:normal;word-break:normal;hyphens:none;text-wrap:balance
+    }
+    #bar span[title^="Versão publicada"] {display:none}
+    body:has(#bar .sp) {--bar:42px}
+    #bar:has(.sp) {display:flex;flex-wrap:wrap;align-content:center;gap:1px 10px;line-height:1.4;padding:2px 8px;overflow:auto}
+    #bar .sp {display:none}
+    #bar .sp+span {flex-basis:100%;white-space:normal}
+    @media(max-width:370px) {
+      #view .page>#syncProjetos.card {grid-template-columns:minmax(0,1fr)}
+      #view .av-home~.project-tools {grid-template-columns:1fr;gap:2px}
+      #view .av-home~.project-tools label {justify-self:start}
+    }
     #syncProjetos strong {display:none}
     #view #syncProjetos button {min-height:44px;flex:1;white-space:normal}
     #view .project-list button.btn {min-height:44px;white-space:normal}
