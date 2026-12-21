@@ -26,7 +26,7 @@ function gerador(mid){
   const fs=fontes(mid);
   return r=>{
     const sementes=fs.map(()=>AP.H.int(r,1,999999));
-    const provas=fs.map((f,k)=>AP.prova(f[1],sementes[k],f[0]));
+    const provas=fs.map((f,k)=>AP.prova(f[1],sementes[k],f[0],r.legado));
     const ordem=emb(r,fs.map((_,k)=>k));
     const pega=(tipo,n)=>{const out=[];
       for(let volta=0;out.length<n&&volta<2;volta++)

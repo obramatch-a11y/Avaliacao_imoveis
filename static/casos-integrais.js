@@ -106,6 +106,81 @@ function sketch(c,i){
     const tx=document.createElementNS(ns,"text");tx.setAttribute("x",x+76);tx.setAttribute("y",y+39);tx.setAttribute("text-anchor","middle");tx.setAttribute("font-size","13");tx.textContent=t;svg.append(r,tx)});
   return svg;
 }
+/* Cada alternativa mantém o índice da decisão original no servidor.
+   Revisão editorial dos casos fictícios, sem expor a chave de correção. */
+const campo=[
+[
+["A imobiliária enviou duas fichas B. Fotos e preço coincidem, mas os códigos são diferentes. Como fechar a planilha?","Manter as duas linhas, pois cada imobiliária confirmou o preço.","Conferir unidade e matrícula, consolidando as fontes se for o mesmo bem.","Retirar as duas fichas para evitar que uma venda tenha peso duplicado."],
+["O corretor de E diz que tem proposta firme. Você precisa entregar hoje a mediana das vendas. Onde fica E?","Usar o valor da proposta como fechamento na data da ligação.","Remover a ficha do arquivo para separar as negociações em andamento.","Guardar E como oferta e registrar por que ficou fora da mediana."],
+["Lia ainda não encontrou o habite-se e quer divulgar o resultado. Como apresentar a pendência?","Considerar a planta entregue como confirmação da situação documental.","Indicar o que falta confirmar e como isso limita o uso do resultado.","Substituir a ressalva por uma redução de valor por risco documental."],
+"Lia pergunta por que a sua conta tem menos imóveis que a planilha. Mostre o que aconteceu com B e E e explique o efeito na referência.",
+"O corretor envia um comprovante de venda de E. O que você confere antes de refazer a conta?",
+"Se B for outra unidade, qual característica permitiria distingui-la?"],
+[
+["Ao revisar a planilha, o banco percebe que o fator do exercício mudou alguns preços e outros não. Qual fórmula você mantém?","Aplicar o fator à coluna inteira para colocar tudo na mesma base.","Ajustar os pedidos e manter o preço das vendas confirmadas.","Usar os preços originais e deixar que a mediana absorva a negociação."],
+["O gerente quer repetir o desconto no próximo bairro. Que levantamento daria suporte à decisão?","Recuperar a taxa usada nos últimos laudos do escritório, por tipologia.","Parear anúncios e fechamentos locais de imóveis semelhantes no período.","Comparar os anúncios de hoje com a média de vendas da cidade no ano passado."],
+["Nos fundos há uma edícula usada como quarto. Ela não aparece na matrícula. Como fechar a ficha de vistoria?","Somar a área medida à da casa e atribuir o mesmo preço unitário.","Medir, fotografar e separar a divergência documental e seu tratamento.","Usar só a metragem registrada e encerrar o levantamento na casa principal."],
+"O gerente pergunta por que duas casas parecidas tiveram tratamentos diferentes. Escolha uma oferta e uma venda e mostre a diferença na sua planilha.",
+"Chegou o contrato de uma das ofertas. Que informação mudaria o preço usado? E se a edícula continuar sem documentação?",
+"Seu texto distingue o desconto dado no exercício de uma taxa pesquisada no mercado?"],
+[
+["O proprietário aponta o lote T na esquina e pede o mesmo unitário. O que entra na memória de cálculo residencial?","Incluir T e deixar que a mediana reduza o peso do preço alto.","Separar T pelo uso permitido e pela posição, documentando a diferença.","Excluir T pelo desvio em relação à média dos demais lotes."],
+["As fotos do comparável não mostram o fundo do terreno. O vendedor garante que é plano. Qual é o próximo passo?","Usar a cota da calçada como referência para toda a superfície.","Pedir levantamento ou vistoriar e registrar a incerteza se persistir.","Aplicar o redutor usado na rua vizinha, que tem desnível semelhante na frente."],
+["O corretor envia a notícia de uma votação sobre o plano diretor. A data de referência é anterior. Como tratar o potencial construtivo?","Adotar o índice discutido na audiência por refletir expectativa local.","Conferir o regime vigente na data e distinguir a proposta ainda em discussão.","Usar a classificação fiscal do cadastro como prova suficiente de uso permitido."],
+"Responda ao proprietário que quer o preço da esquina. Que diferença entre os lotes pesa mais na sua decisão?",
+"Qual documento faria você rever o potencial considerado na data da avaliação?",
+"Uma esquina cara e uma esquina com outro uso permitido são a mesma evidência?"],
+[
+["A sobreloja tem a mesma metragem da loja térrea. Por que você a deixou fora da média?","Seu unitário fica abaixo da faixa central das lojas da rua.","Acesso e exposição são diferentes e faltam pares para estimar o ajuste.","A convenção do escritório separa pavimentos mesmo quando o acesso é equivalente."],
+["O sócio mostra o faturamento de dezembro e diz que o ponto vale mais. O contrato trata apenas do imóvel. O que responder?","Capitalizar as vendas da operação com a taxa de imóveis comerciais.","Separar o imóvel da operação e propor outro escopo para avaliar o negócio.","Usar o desempenho de dezembro como prêmio de localização no unitário."],
+["Os três comparáveis térreos estão próximos entre si. Como descrever a segurança da estimativa ao sócio?","Tratar a pequena dispersão como garantia de alta precisão.","Mostrar a cobertura restrita dos dados e indicar onde ampliaria a busca.","Usar a proximidade física como evidência suficiente da cobertura do mercado."],
+"O sócio contesta a retirada da sobreloja. Explique como um cliente chega a cada loja e por que isso afeta a comparação.",
+"Se um novo acesso direto à rua fosse comprovado, que pares você buscaria?",
+"Você separou vantagem do imóvel de resultado obtido pela empresa?"],
+[
+["A casa é antiga e o anexo foi reformado. A planilha tem uma taxa de depreciação para todo o conjunto. O que revisar?","Usar a idade da construção principal por concentrar a maior área.","Conferir condição e vida útil por componente antes de somar custos depreciados.","Usar o desgaste da parte mais antiga como margem para reparos ocultos."],
+["O proprietário quer anunciar pelo total das benfeitorias depreciadas. O que representa essa soma?","O preço de venda provável, pois já considera a idade aparente.","O custo depreciado das obras, sem terreno e sem ajuste de mercado.","O preço de venda após acrescentar a margem habitual do construtor."],
+["O empreiteiro questiona a quantidade de serviço. Qual anexo permite conferir a medição?","Estimativa por área do projeto original, com o custo por metro quadrado.","Croqui cotado, registros de campo e fotos vinculadas aos itens medidos.","Planilha de quantidades declaradas pelo proprietário e recibos de compra."],
+"Explique ao cliente qual componente mais pesou no custo e por que não aplicou o mesmo desgaste a tudo.",
+"Que evidência de reforma mudaria a depreciação de um componente específico?",
+"Uma nota de compra prova que todo o material foi aplicado?"],
+[
+["Na planilha recebida, a idade da casa reduziu também o valor do terreno. O que você confere?","Manter a redução porque o comprador recebe um conjunto antigo.","Separar a parcela do terreno e depreciar as benfeitorias pertinentes.","Distribuir o desgaste entre terreno e obra conforme o peso de cada parcela."],
+["O incorporador enviou um fator de comercialização sem memória de pesquisa. Como apresentar o cálculo?","Aceitar o fator porque veio de quem comercializa empreendimentos na região.","Levantar evidências locais ou mostrar apenas uma simulação condicionada.","Calibrar o fator até que a soma coincida com o último anúncio do imóvel."],
+["Na reunião, o cliente pergunta quanto do resultado depende do fator. O que você mostra?","Uma tabela com a mesma base de custo e diferentes fatores justificados como cenários.","Uma planilha com maior precisão decimal no fator informado.","Uma comparação dos totais de duas obras com áreas e fatores diferentes."],
+"O cliente quer saber quanto está pagando pelo terreno e quanto depende da comercialização. Abra essa conta em parcelas.",
+"Que venda local seria útil para revisar o fator e quais custos você precisaria conhecer?",
+"Para testar só o efeito do fator, que parcelas precisam ficar constantes?"],
+[
+["A ficha 4 tem área total e privativa. Como obter um unitário comparável ao restante da base?","Dividir pela área total que consta no anúncio comercial.","Usar a área privativa, conforme a base das outras observações.","Adotar a média das áreas para conciliar anúncio e matrícula."],
+["O anunciante do dado 5 não atende. Você só tem a área total. O que fica na base tratada?","Converter a área usando a proporção observada na ficha 4.","Buscar confirmação e manter o registro fora do cálculo enquanto faltar a medida.","Usar o total no denominador e marcar que a área veio do anúncio."],
+["O preço da ficha 6 parece estar expresso em milhares. Como deixar a correção auditável?","Padronizar pela escala mais frequente e sobrescrever o campo recebido.","Confirmar a unidade e guardar valor original, fonte e alteração.","Retirar a ficha como extrema antes de entrar em contato com a fonte."],
+"Outro engenheiro vai refazer sua planilha. Descreva uma alteração de área e outra de preço que ele precisa conseguir rastrear.",
+"Se a imobiliária enviar a área privativa que faltava, como você decide se o registro volta?",
+"Quem recebeu só a planilha consegue localizar o dado original?"],
+[
+["Na revisão do banco, o ajuste quase perfeito chama atenção. Qual problema impede prever um imóvel cujo preço ainda é desconhecido?","A equação não reproduz exatamente todos os preços observados.","Uma explicativa depende do próprio preço que se quer estimar.","Os valores estão em milhares, o que por si só eleva o ajuste."],
+["O gerente pede uma previsão para 130 m², além da faixa observada. O que registrar?","Usar a reta ajustada e adotar o erro médio dentro da amostra.","Identificar a extrapolação e procurar imóveis próximos da área solicitada.","Aplicar uma margem fixa de segurança sobre a previsão da reta."],
+["Após retirar a informação indevida, qual revisão ajuda a decidir se o modelo serve ao banco?","Comparar resíduos, influência, faixa de uso e erro em vendas reservadas.","Comparar apenas o ajuste e a significância global das duas versões.","Retirar as maiores diferenças até recuperar o ajuste da versão anterior."],
+"Explique ao gerente como a planilha conseguia adivinhar os próprios preços e por que isso falha no próximo imóvel.",
+"Que teste com vendas ainda não usadas mudaria sua confiança na previsão para 130 m²?",
+"No dia da vistoria você já conheceria cada informação usada na previsão?"],
+[
+["O administrador usou aluguel líquido mensal e taxa anual na mesma divisão. Como revisar o cálculo?","Manter a divisão se o contrato prevê reajuste a cada doze meses.","Compatibilizar os períodos da renda e da taxa antes de capitalizar.","Manter os períodos se a apresentação final for em reais por imóvel."],
+["O locatário confirmou saída ao fim do contrato. Faltam seis meses. O que apresentar ao investidor?","Projetar o aluguel atual em perpetuidade com o reajuste contratado.","Separar renda contratada e cenários de vacância e nova locação.","Encerrar o valor do ativo na última parcela do contrato atual."],
+["A taxa veio de uma reunião com a administradora. Qual evidência permite ao revisor examiná-la?","O percentual usado pela empresa no orçamento anual.","A origem, data, risco dos imóveis e base líquida ou bruta das rendas.","O percentual implícito no preço que o proprietário deseja obter."],
+"O investidor pergunta quanto sobra depois das despesas. Mostre a passagem da renda mensal ao período usado na sua conta.",
+"Se a loja ficar vazia após o vencimento, o que muda na projeção e de que informação você precisa?",
+"A renda usada para obter a taxa desconta as mesmas despesas que a sua?"],
+[
+["Dois métodos entregam resultados próximos, mas diferentes. Qual valor você defenderia na reunião?","A média simples, para distribuir o risco igualmente entre métodos.","O resultado com melhor evidência, explicando a diferença e a conferência cruzada.","O maior dos dois, porque protege o proprietário na negociação."],
+["O assistente técnico questiona o maior unitário. Qual resposta permite reproduzir sua decisão?","Retirar o dado e encaminhar somente a nova estimativa.","Apresentar a fonte, discutir comparabilidade e mostrar o efeito da retirada.","Mostrar que a mediana é robusta e dispensar a conferência daquele registro."],
+["Depois da entrega surge uma planta com área menor. Qual encaminhamento preserva a rastreabilidade?","Manter o cálculo por ter usado os documentos disponíveis no início.","Verificar o documento e seu impacto, comunicar e identificar eventual revisão.","Substituir a planilha no arquivo original mantendo a identificação da entrega."],
+"O contratante quer a média dos dois métodos. Mostre qual evidência pesou na escolha e o que explica parte da diferença.",
+"Se a planta nova for confirmada, quais parcelas devem ser recalculadas e como o cliente saberá qual versão usar?",
+"O outro avaliador consegue reproduzir o efeito do maior unitário?"]
+];
+
 function render(aviso){
   const i=state.i,base=cases[i];
   const rec=state.cases[i]||={draft:{numbers:[],decisions:[],justification:"",defense:"",laudo:[]},history:[]};
@@ -159,21 +234,44 @@ function render(aviso){
   const changed=()=>{out.textContent=save()?"Rascunho salvo. Corrija para atualizar a nota.":"Sem gravação neste navegador. Baixe o laudo antes de sair."};
   const field=(label,node,value,set)=>{const l=el("label",label);node.value=value??"";node.oninput=()=>{set(node.value);changed()};l.append(node);form.append(l);return node};
   c.numbers.forEach(([label,hint],k)=>{const n=field(label,el("input"),d.numbers[k],v=>d.numbers[k]=v);n.name="n"+k;n.inputMode="decimal";if(nivel==="guiado")n.parentElement.append(el("small","Dica: "+hint))});
-  c.decisions.forEach((q,k)=>{const f=el("fieldset");f.append(el("legend",q.q));
+  const roteiro=campo[i];
+  c.decisions.forEach((original,k)=>{
+    const [q,...options]=roteiro[k];
+    const f=el("fieldset");f.append(el("legend",q));
     /* ordem exibida varia por caso, para a posição não entregar a resposta */
-    q.options.map((_,n)=>(n+i+2*k)%3).forEach(j=>{const text=q.options[j],l=el("label",null,"opcao"),r=el("input");r.type="radio";r.name="d"+k;r.value=j;r.checked=d.decisions[k]===j;r.onchange=()=>{d.decisions[k]=j;changed()};l.append(r,document.createTextNode(" "+text));f.append(l)});form.append(f)});
-  field("Justificativa técnica",el("textarea"),d.justification,v=>d.justification=v).name="justification";
-  field("Defesa da conclusão: o que faria você mudar de opinião?",el("textarea"),d.defense,v=>d.defense=v).name="defense";
+    original.options.map((_,n)=>(n+i+2*k)%3).forEach(j=>{const text=options[j],l=el("label",null,"opcao"),r=el("input");r.type="radio";r.name="d"+k;r.value=j;r.checked=d.decisions[k]===j;r.onchange=()=>{d.decisions[k]=j;changed()};l.append(r,document.createTextNode(" "+text));f.append(l)});form.append(f)});
+  field(roteiro[3],el("textarea"),d.justification,v=>d.justification=v).name="justification";
+  field(roteiro[4],el("textarea"),d.defense,v=>d.defense=v).name="defense";
+  const review=el("details");review.append(el("summary","Revisar meu argumento antes de enviar"));
+  review.addEventListener("toggle",()=>{
+    if(!review.open)return;
+    review.querySelector("div")?.remove();
+    const body=el("div");
+    body.append(el("p",d.justification||"Que dado da ficha sustenta sua decisão?"),el("p",d.defense||"Indique o que mudaria com a nova evidência."));
+    for(const text of ["Citei uma medida, documento ou registro que outro profissional consegue localizar?","Expliquei a consequência de escolher outro caminho?",roteiro[5]]){
+      const label=el("label",null,"opcao"),input=el("input");input.type="checkbox";
+      label.append(input,document.createTextNode(" "+text));body.append(label);
+    }
+    body.append(el("small","Use estas perguntas para revisar o texto. As marcações são opcionais e não alteram a nota."));
+    review.append(body);
+  });
+  form.append(review);
+  form.querySelectorAll("textarea").forEach(t=>{t.rows=4;t.addEventListener("input",()=>review.open=false)});
   const model=el("details");model.append(el("summary","Modelo de laudo do caso"));
   laudo.forEach((t,k)=>{const l=el("label",t),a=el("textarea");a.value=d.laudo[k]??"";a.oninput=()=>{d.laudo[k]=a.value;changed()};l.append(a);model.append(l)});
   const exp=el("button","Baixar laudo simulado (.txt)");exp.type="button";
   exp.onclick=()=>download("laudo-simulado-caso-"+(i+1)+".txt","text/plain;charset=utf-8",["LAUDO SIMULADO · DADOS FICTÍCIOS · SEM VALIDADE PROFISSIONAL","Caso "+(i+1)+" · "+c.title,"",...laudo.flatMap((t,k)=>[t,d.laudo[k]||"(não preenchido)",""]),"Justificativa",d.justification,"","Defesa",d.defense].join("\n"));
   model.append(exp);
   const send=el("button","Corrigir e ver minha nota","primary");
-  form.append(model,el("p","5 itens de 2 pontos. Aprovação com mais de 7 e sem erro crítico. Justificativa e defesa são obrigatórias, mas seu mérito não é corrigido automaticamente."),send,out);
+  form.append(model,el("p","A nota considera dois cálculos e três decisões. Para passar, acerte pelo menos quatro itens e evite erros críticos. Responda às duas perguntas abertas com suas palavras. A avaliação do argumento cabe ao revisor humano."),send,out);
   function report(h){
     out.replaceChildren(el("strong","Nota "+h.points+"/10 · "+(h.pass?(h.nivel==="guiado"?"correto no guiado, ainda sem aprovação":"aprovado"):h.critical?"reprovado por erro crítico":"refaça")));
     h.errors.forEach(e=>out.append(el("p",e)));
+    if(h.justification){
+      const compare=el("details");compare.append(el("summary","Rever o que respondi nesta tentativa"),
+        el("p",h.justification),el("p",h.defense),el("strong",roteiro[5]));
+      out.append(compare);
+    }
     if(h.pass){
       if(h.reference)out.append(el("p","Resultados de referência: "+h.reference.map(n=>n[0]+" = "+Number(n[1]).toLocaleString("pt-BR")).join(" · ")));
       if(h.nivel==="guiado"){const t=el("button","Tentar no nível supervisionado");t.type="button";t.onclick=()=>{rec.nivel="supervisionado";save();render();root.scrollIntoView()};out.append(el("p","O nível guiado treina com a solução à vista. A aprovação vem do supervisionado ou do independente."),t)}
@@ -184,10 +282,11 @@ function render(aviso){
   let busy=false;
   form.onsubmit=async ev=>{ev.preventDefault();
     if(busy)return;busy=true;send.disabled=true;out.textContent="Corrigindo no servidor…";
-    let g;try{g=await corrigir(i,d,undefined,{level:nivel,seed:nivel==="independente"?rec.seed:0})}finally{busy=false;send.disabled=false}
+    const sent=JSON.parse(JSON.stringify(d));
+    let g;try{g=await corrigir(i,sent,undefined,{level:nivel,seed:nivel==="independente"?rec.seed:0})}finally{busy=false;send.disabled=false}
     if(g.offline){out.textContent=g.message+" A correção precisa de internet; o rascunho continua salvo neste navegador.";return}
     if(!g.complete){out.textContent=g.message;return}
-    rec.history.push({at:Date.now(),nivel,seed:nivel==="independente"?rec.seed:undefined,points:g.points,critical:g.critical,pass:g.pass,errors:g.errors,reference:g.pass?g.reference:undefined});
+    rec.history.push({at:Date.now(),nivel,justification:sent.justification,defense:sent.defense,seed:nivel==="independente"?rec.seed:undefined,points:g.points,critical:g.critical,pass:g.pass,errors:g.errors,reference:g.pass?g.reference:undefined});
     const ok=save();report(rec.history.at(-1));
     if(!ok)out.append(el("p","Não foi possível salvar a tentativa neste navegador."));
     if(g.pass&&nivel!=="guiado")select.options[i].textContent="✓ "+(i+1)+" · "+base.title;
