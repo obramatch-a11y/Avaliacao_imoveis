@@ -62,3 +62,25 @@
 #view .w9-guide {margin:10px 0}
 #view .w9-guide summary {padding:10px 0}
 #view .w9-map {overflow:hidden}
+.var-tools{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+#tVar td:first-child{min-width:165px}
+#view .gc .negocio{width:100%;min-width:0;padding:2px 4px;height:100%;border:0;background:var(--surface);color:var(--text);font-size:14px}
+#view .gc .negocio:focus{outline:2px solid #296ac0;outline-offset:-2px}
+body .pop{z-index:1100;overscroll-behavior:contain}
+@media(max-width:900px){
+ body .pop{top:50%!important;left:50%!important;transform:translate(-50%,-50%);max-height:80dvh}
+ body .pop .r,body .pop button,#tVar button{min-height:42px}
+ body .pop .r span{min-width:0;overflow-wrap:anywhere}
+ body .pop input:not([type=checkbox]),body .pop select{font-size:16px}
+ #view .gc input.cell{font-size:16px}
+}
+@media(max-width:650px){
+ #view .wsmain .tool{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #view .wsmain .tool #gBusca{grid-column:1/3;grid-row:1}
+ #view .wsmain .tool #gEst{grid-column:3;grid-row:1;min-width:0}
+ #view .wsmain .tool :is(#gMore,#gAdd,#gCols){padding:5px 2px;min-height:40px;justify-content:center}
+}
+#view .grow.ex .gc{opacity:1;color:var(--muted)}
+#view .grow.ex .gc select{color:var(--text)}
+#view .gridwrap .gc.fix{background-color:var(--surface)}
+#view .gridwrap .gh{background-color:var(--surface-2)}

@@ -12,11 +12,36 @@
     var t = v.tipo === "nominal" || v.tipo === "ordinal" ? "cat" : v.tipo === "dicotomica" ? "bool" : "num";
     return { k: k, label: v.nome + (v.unidade ? " (" + v.unidade + ")" : ""), tipo: t, w: 110, grupo: "Variáveis", editavel: v.tipo !== "derivada", calc: v.tipo === "derivada", dec: 2, custom: true };
   };
-  /* Celular: visão enxuta própria (não altera a visão salva do computador) */
-  function mob() { return window.matchMedia && window.matchMedia("(max-width:900px)").matches; }
-  var COLS_MOB = ["_usar", "id", "foto", "area_privativa", "valor_total", "valor_unitario", "quartos", "vagas", "estado", "bairro"], LARG_MOB = { _usar: 40, id: 42, foto: 58, area_privativa: 78, valor_total: 110, valor_unitario: 88, quartos: 66, vagas: 58, estado: 132, bairro: 130 };
-  function fix() { return mob() ? 2 : IE.P.fixas; }
-  function ordenadas() { var P = IE.P; if (JSON.stringify(P.colunas) === JSON.stringify(IE.COLS_ANTIGO)) P.colunas = IE.COLS_PADRAO.slice(); if (mob()) return COLS_MOB.filter(function (k) { return IE.COLS_MAP[k]; }); var base = P.colunas.filter(function (k) { return k && (IE.COLS_MAP[k] || P.variaveis.some(function (v) { return v.campo === k; })); }); return base; }
+  function mob() { return window.matchMedia("(max-width:900px)").matches; }
+  var LARG_MOB={_usar:40,id:52,foto:58,area_privativa:90,valor_total:110,valor_unitario:100,quartos:66,vagas:58,estado:158,bairro:130};
+  function fix(){
+    const p=IE.P;
+    let n=Math.min(p.fixas||0,Math.max(0,p.colunas.length-1));
+    if(mob()) n=Math.min(n,p.colunas[0]==="_usar"&&p.colunas[1]==="id"?2:0);
+    const available=G.raiz?.querySelector(".gscroll")?.clientWidth||innerWidth;
+    while(n && p.colunas.slice(0,n).reduce((sum,k)=>sum+largura(k),0)>available-160)n--;
+    return n;
+  }
+  function ordenadas(){
+    const p=IE.P;
+    const cols=[...new Set(p.colunas.filter(k=>IE.COLS_MAP[k]||p.variaveis.some(v=>v.campo===k)))];
+    return cols.length?cols:["id"];
+  }
+  function natureza(value){
+    const key=IE.slug(value||"");
+    if(key==="oferta"||key==="venda")return key;
+    return String(value||"").trim();
+  }
+  function opcoes(value){
+    const current=natureza(value);
+    return ["","oferta","venda",...(!current||["oferta","venda"].includes(current)?[]:[current])].map(k=>
+      '<option value="'+esc(k)+'"'+(k===current?" selected":"")+'>'+esc(k==="oferta"?"Oferta":k==="venda"?"Venda":k||"A definir")+"</option>").join("");
+  }
+  function revelar(k){
+    G.cards=false;G.render();
+    const c=G.cols.indexOf(k);
+    if(c>=0)ativa(G.act.r,c);
+  }
   function largura(k) { if (mob() && LARG_MOB[k]) return LARG_MOB[k]; return (IE.P.larguras && IE.P.larguras[k]) || IE.colDef(k).w || 100; }
   function altura() { return mob() ? 54 : (ALT[IE.P.densidade] || 40); }
 
@@ -30,7 +55,7 @@
     var P = IE.P, b = G.busca.trim().toLowerCase(), cols = ordenadas();
     var out = P.amostras.filter(function (a) {
       if (G.filtroEstado) { var e = IE.estado(a).estado; if (G.filtroEstado === "__usar") { if (!a.usar) return false; } else if (G.filtroEstado === "__fora") { if (a.usar) return false; } else if (e !== G.filtroEstado) return false; }
-      if (b) { var hay = [a.id, a.bairro, a.fonte, a.titulo, a.endereco, a.cidade, IE.estado(a).estado, a.obs].join(" ").toLowerCase(); if (hay.indexOf(b) < 0) return false; }
+      if (b) { var hay = [a.id, a.bairro, a.fonte, a.titulo, a.endereco, a.cidade, a.natureza, IE.estado(a).estado, a.obs].join(" ").toLowerCase(); if (hay.indexOf(b) < 0) return false; }
       for (var k in P.filtros) { var f = P.filtros[k]; if (!f) continue; var d = IE.colDef(k), v = IE.valor(a, k);
         if (f.min != null || f.max != null) { var n = num(v); if (n == null || (f.min != null && n < f.min) || (f.max != null && n > f.max)) return false; }
         if (f.txt) { if (texto(a, k).toLowerCase().indexOf(f.txt.toLowerCase()) < 0) return false; }
@@ -41,11 +66,16 @@
       out.sort(function (x, y) { var vx = d2.tipo === "num" || d2.tipo === "bool" ? num(IE.valor(x, o.k)) : texto(x, o.k).toLowerCase(), vy = d2.tipo === "num" || d2.tipo === "bool" ? num(IE.valor(y, o.k)) : texto(y, o.k).toLowerCase();
         if (vx == null && vy == null) return 0; if (vx == null) return 1; if (vy == null) return -1; return (vx < vy ? -1 : vx > vy ? 1 : 0) * dir; }); }
     G.rows = out; G.cols = cols;
+    if(G.act.c>=cols.length || G.act.r>=out.length || G.sel && Math.max(G.sel.c1,G.sel.c2)>=cols.length){
+      G.act={r:Math.max(0,Math.min(G.act.r,out.length-1)),c:Math.min(G.act.c,cols.length-1)};
+      G.sel={r1:G.act.r,r2:G.act.r,c1:G.act.c,c2:G.act.c};
+    }
   };
 
   /* ---------------- renderização ---------------- */
   function fmtCel(a, k, d) {
     var v = IE.valor(a, k);
+    if(k==="natureza")return '<select class="negocio" aria-label="Situação da amostra '+esc(a.id)+'">'+opcoes(v)+'</select>';
     if (d.tipo === "usar") return '<input type="checkbox" data-act="usar" aria-label="Usar amostra ' + a.id + ' na análise"' + (a.usar ? " checked" : "") + ">";
     if (d.tipo === "foto") { var f = a.fotos || []; if (f.length && IEDB.fotoEstado(f[0]) === "falha") return '<span class="note" title="Fotografia indisponível na fonte (URL expirada ou removida)">indisp.</span>'; return f.length ? '<button class="th" data-act="foto" aria-label="Ver fotos"><img loading="lazy" decoding="async" referrerpolicy="no-referrer" alt="" src="' + esc(f[0]) + '">' + (f.length > 1 ? '<span class="cn">' + f.length + "</span>" : "") + "</button>" : '<span class="note" title="Sem foto disponível na fonte">—</span>'; }
     if (d.tipo === "estado") { var e = IE.estado(a); return '<span class="stt ' + (IE.ESTADO_CLASSE[e.estado] || "") + '" title="' + esc(e.razoes.join(" ")) + '">' + esc(e.estado) + (e.manual ? " ✎" : "") + "</span>"; }
@@ -110,6 +140,10 @@
     var vazio = $(".vazio", root); vazio.style.display = total ? "none" : "block";
     $(".wsmain", root).classList.toggle("starting", !P.amostras.length);
     vazio.innerHTML = P.amostras.length ? "Nenhuma amostra corresponde à busca ou aos filtros. <button class='btn sm' data-act='limpar'>Limpar filtros</button>" : "<div class='vm-empty'><img src='/static/obramatch-avalia-data.svg' width='64' height='64' alt=''><strong>Monte sua base amostral</strong><span>Pesquise ou importe imóveis comparáveis, ou cadastre o primeiro imóvel manualmente.</span><div class='start-actions'><a class='btn pri' href='#pesquisa'>Pesquisar ou importar</a><button class='btn' id='firstSample'>+ Cadastrar amostra</button></div></div>";
+    if (!P.amostras.length){
+      const v=document.createElement("a");v.href="#variaveis";v.className="btn";v.textContent="Configurar variáveis";
+      $(".start-actions",root).append(v);
+    }
     if (!P.amostras.length) $("#firstSample", root).onclick = function () { $("#gAdd", root).click(); };
     IE.barraExtra = function () { return "<span><b>" + G.rows.length + "</b> exibidos</span>" + (selecao().length ? "<span><b>" + selecao().length + "</b> linha(s) marcada(s)</span>" : ""); }; IE.barra(); resumo();
   };
@@ -119,12 +153,12 @@
     // Horizontal scrolling uses CSS sticky columns. Keep the current DOM until the row window changes.
     if (scrollOnly === true && G.firstRow === i0 && G.lastRow === i1) return;
     G.firstRow = i0; G.lastRow = i1;
-    var inner = $(".gin", sc), html = "", S = G.sel, ar = G.act;
+    var fixedCount=fix(), inner = $(".gin", sc), html = "", S = G.sel, ar = G.act;
     var offs = [], off = 0; G.cols.forEach(function (k, i) { offs.push(off); off += largura(k); });
     for (var r = i0; r < i1; r++) {
       var a = G.rows[r], cls = "grow" + (a.usar ? "" : " ex") + (G.inspId === a.id ? " rowsel" : "");
       html += '<div class="' + cls + '" data-r="' + r + '" data-id="' + a.id + '" style="top:' + (30 + r * rh) + "px;height:" + rh + "px;width:" + G.W + 'px">';
-      for (var c = 0; c < G.cols.length; c++) { var k = G.cols[c], d = IE.colDef(k), w = largura(k), fixa = c < fix();
+      for (var c = 0; c < G.cols.length; c++) { var k = G.cols[c], d = IE.colDef(k), w = largura(k), fixa = c < fixedCount;
         var inSel = S && r >= Math.min(S.r1, S.r2) && r <= Math.max(S.r1, S.r2) && c >= Math.min(S.c1, S.c2) && c <= Math.max(S.c1, S.c2);
         var corr = d.tipo !== "usar" && a._orig && (k in a._orig);
         var cl = "gc" + (d.tipo === "num" ? " n" : "") + (inSel ? " sel" : "") + (ar.r === r && ar.c === c ? " act" : "") + (corr ? " ed" : "") + (d.calc ? " calc" : "") + (fixa ? " fix" : "");
@@ -161,11 +195,13 @@
   function celEl(r, c) { return $('.grow[data-r="' + r + '"] .gc[data-c="' + c + '"]', G.raiz); }
   function coage(d, txt) {
     if (txt == null) return null; txt = String(txt).trim(); if (txt === "") return null;
+    if(d.k==="natureza")return natureza(txt);
     if (d.tipo === "num") { var n = u.parseNum(txt); return n; }
     if (d.tipo === "bool") return /^(1|sim|s|true|x|✓|yes)$/i.test(txt) ? 1 : 0; return txt;
   }
   function abreEdicao(r, c, inicial, mantem) {
     var a = G.rows[r], k = G.cols[c], d = IE.colDef(k);
+    if(k==="natureza"){celEl(r,c)?.querySelector("select")?.focus();return;}
     if (d.tipo === "estado") { popEstado([a.id], celEl(r, c)); return; }
     if (d.tipo === "usar") { IE.definirUsar([a.id], !a.usar); return; }
     if (d.tipo === "bool" && inicial == null) { var l = []; IE.setVal(a, k, num(a[k]) ? 0 : 1, l); IE.commit(l); return; }
@@ -206,7 +242,7 @@
     var lote = []; for (var c = c0; c <= c1; c++) { var d = IE.colDef(G.cols[c]); if (!d.editavel) continue; var v = G.rows[r0][G.cols[c]]; for (var r = r0 + 1; r <= r1; r++) IE.setVal(G.rows[r], G.cols[c], v === undefined ? null : v, lote); } IE.commit(lote); G.render(); u.toast("Preenchido para baixo"); }
 
   function teclado(e) {
-    if (G.edit) return; var ctrl = e.ctrlKey || e.metaKey, k = e.key, S = e.shiftKey;
+    if (G.edit || e.target.matches("select")) return; var ctrl = e.ctrlKey || e.metaKey, k = e.key, S = e.shiftKey;
     if (ctrl && k.toLowerCase() === "z") { e.preventDefault(); return S ? IE.refazer() : IE.desfazer(); } if (ctrl && k.toLowerCase() === "y") { e.preventDefault(); return IE.refazer(); }
     if (ctrl && k.toLowerCase() === "c") { e.preventDefault(); return copiar(false); } if (ctrl && k.toLowerCase() === "x") { e.preventDefault(); return copiar(true); }
     if (ctrl && k.toLowerCase() === "d") { e.preventDefault(); return preencherAbaixo(); }
@@ -230,7 +266,7 @@
   function pop(ancora, html, larg) {
     fechaPop(); var p = document.createElement("div"); p.className = "pop"; p.innerHTML = html; document.body.appendChild(p); popAtual = p;
     var r = ancora ? ancora.getBoundingClientRect() : { left: 20, bottom: 60, top: 60 }; var w = larg || 300; p.style.width = Math.min(w, innerWidth - 16) + "px";
-    p.style.left = Math.max(8, Math.min(innerWidth - Math.min(w, innerWidth - 16) - 8, r.left)) + "px"; p.style.top = Math.min(innerHeight - 100, r.bottom + 4) + "px"; return p;
+    p.style.left = Math.max(8, Math.min(innerWidth - Math.min(w, innerWidth - 16) - 8, r.left)) + "px"; p.style.top=Math.max(8,Math.min(innerHeight-p.offsetHeight-12,r.bottom+4))+"px"; return p;
   }
   document.addEventListener("mousedown", function (e) { if (popAtual && !popAtual.contains(e.target) && !(e.target.closest && e.target.closest("[data-pop]"))) fechaPop(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && popAtual) { fechaPop(); } });
@@ -238,7 +274,7 @@
 
   function popEstado(ids, ancora) {
     var a = IE.porId(ids[0]); var atual = ids.length === 1 ? a.estado_manual : null;
-    var p = pop(ancora, '<h5>Situação da amostra' + (ids.length > 1 ? " (" + ids.length + " linhas)" : " #" + ids[0]) + '</h5>' +
+    var p = pop(ancora, '<h5>Estado da análise' + (ids.length > 1 ? " (" + ids.length + " linhas)" : " #" + ids[0]) + '</h5>' +
       '<label class="r"><input type="radio" name="es" value="" ' + (!atual ? "checked" : "") + '> Automática (' + esc(ids.length === 1 ? IE.auto(a).estado : "pelas regras") + ')</label>' +
       IE.MANUAIS.map(function (s) { return '<label class="r"><input type="radio" name="es" value="' + s + '" ' + (atual === s ? "checked" : "") + "> " + s + "</label>"; }).join("") +
       '<label class="f" style="margin-top:6px">Justificativa (fica no histórico)<textarea rows="2" id="esj">' + esc(ids.length === 1 ? a.justificativa : "") + '</textarea></label>' +
@@ -255,18 +291,20 @@
     var p = pop(ancora, h, 280);
     $("#fOk", p).addEventListener("click", function () { var nf = {}; if (d.tipo === "num") { var a = u.parseNum($("#fmin", p).value), b = u.parseNum($("#fmax", p).value); if (a != null) nf.min = a; if (b != null) nf.max = b; }
       else { var t = $("#ftxt", p).value.trim(); if (t) nf.txt = t; var s = $$(".fset:checked", p).map(function (x) { return x.value; }); if (s.length) nf.set = s; }
-      if (Object.keys(nf).length) P.filtros[k] = nf; else delete P.filtros[k]; fechaPop(); IE.salvar(); G.render(); });
-    $("#fLimpa", p).addEventListener("click", function () { delete P.filtros[k]; fechaPop(); IE.salvar(); G.render(); });
+      if (Object.keys(nf).length) P.filtros[k] = nf; else delete P.filtros[k]; fechaPop(); IE.salvar(true,true); G.render(); });
+    $("#fLimpa", p).addEventListener("click", function () { delete P.filtros[k]; fechaPop(); IE.salvar(true,true); G.render(); });
   }
   function popColunas(ancora) {
     var P = IE.P, ativas = ordenadas(), todas = IE.COLS.map(function (c) { return c.k; }).concat(P.variaveis.filter(function (v) { return !IE.COLS_MAP[v.campo] && v.origem !== "coleta"; }).map(function (v) { return v.campo; }));
-    var h = '<h5>Colunas visíveis (ordem de exibição)</h5><div style="max-height:46vh;overflow:auto">' + ativas.map(function (k, i) { return '<div class="r" style="display:flex;gap:4px;align-items:center"><span style="flex:1">' + esc(IE.colDef(k).label) + '</span><button class="btn sm" data-mv="' + i + '|-1" aria-label="Mover para cima">↑</button><button class="btn sm" data-mv="' + i + '|1" aria-label="Mover para baixo">↓</button><button class="btn sm" data-hide="' + esc(k) + '">ocultar</button></div>'; }).join("") + "</div>";
+    var h = '<button class="btn" data-close style="float:right">Concluir</button><h5>Colunas visíveis (ordem de exibição)</h5><div style="max-height:46vh;overflow:auto">' + ativas.map(function (k, i) { return '<div class="r" style="display:flex;gap:4px;align-items:center"><span style="flex:1">' + esc(IE.colDef(k).label) + '</span><button class="btn sm" data-mv="' + i + '|-1" aria-label="Mover para cima">↑</button><button class="btn sm" data-mv="' + i + '|1" aria-label="Mover para baixo">↓</button><button class="btn sm" data-hide="' + esc(k) + '">ocultar</button></div>'; }).join("") + "</div>";
     var ocultas = todas.filter(function (k) { return ativas.indexOf(k) < 0; });
     h += '<h5 style="margin-top:10px">Disponíveis</h5><div style="max-height:30vh;overflow:auto">' + (ocultas.length ? ocultas.map(function (k) { return '<label class="r"><input type="checkbox" data-show="' + esc(k) + '"> ' + esc(IE.colDef(k).label) + ' <span class="note">' + esc(IE.colDef(k).grupo || "") + "</span></label>"; }).join("") : '<span class="note">Todas visíveis.</span>') + "</div>";
     h += '<label class="f" style="margin-top:8px">Colunas fixas à esquerda<input type="number" id="nfix" min="0" max="6" value="' + P.fixas + '"></label>';
     var p = pop(ancora, h, 340);
-    p.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; if (b.dataset.mv) { var s = b.dataset.mv.split("|"), i = +s[0], j = i + +s[1]; if (j < 0 || j >= ativas.length) return; var t = ativas[i]; ativas[i] = ativas[j]; ativas[j] = t; P.colunas = ativas; } else if (b.dataset.hide) { P.colunas = ativas.filter(function (k) { return k !== b.dataset.hide; }); } else return; IE.salvar(); G.render(); popColunas(ancora); });
-    p.addEventListener("change", function (e) { if (e.target.dataset && e.target.dataset.show) { ativas.push(e.target.dataset.show); P.colunas = ativas; IE.salvar(); G.render(); popColunas(ancora); } else if (e.target.id === "nfix") { P.fixas = Math.max(0, Math.min(6, +e.target.value || 0)); IE.salvar(); G.render(); } });
+    p.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; if(b.hasAttribute("data-close"))return fechaPop();
+      if(b.dataset.hide&&ativas.length===1)return u.toast("Mantenha ao menos uma coluna.",true);
+      if (b.dataset.mv) { var s = b.dataset.mv.split("|"), i = +s[0], j = i + +s[1]; if (j < 0 || j >= ativas.length) return; var t = ativas[i]; ativas[i] = ativas[j]; ativas[j] = t; P.colunas = ativas; } else if (b.dataset.hide) { P.colunas = ativas.filter(function (k) { return k !== b.dataset.hide; }); } else return; IE.salvar(true,true); G.cards=false; G.render(); popColunas(ancora); });
+    p.addEventListener("change", function (e) { if (e.target.dataset && e.target.dataset.show) { ativas.push(e.target.dataset.show); P.colunas = ativas; IE.salvar(true,true); revelar(e.target.dataset.show); popColunas(ancora); } else if (e.target.id === "nfix") { P.fixas = Math.max(0, Math.min(6, +e.target.value || 0)); IE.salvar(true,true); G.render(); } });
   }
   function popVisoes(ancora) {
     var P = IE.P, nomes = Object.keys(P.visoes);
@@ -274,19 +312,25 @@
       '<label class="f" style="margin-top:8px">Salvar visão atual como<input id="vNome" placeholder="ex.: Matriz compacta"></label><button class="btn pri" id="vSalva" style="margin-top:6px">Salvar visão</button><p class="note">Guarda colunas, ordem, larguras, filtros, ordenação e densidade.</p>';
     var p = pop(ancora, h, 300);
     p.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return;
-      if (b.id === "vSalva") { var n = $("#vNome", p).value.trim(); if (!n) return; P.visoes[n] = JSON.parse(JSON.stringify({ colunas: P.colunas, larguras: P.larguras, ordenacao: P.ordenacao, filtros: P.filtros, densidade: P.densidade, fixas: P.fixas })); IE.salvar(); u.toast("Visão salva"); popVisoes(ancora); }
-      else if (b.dataset.ap) { var v = P.visoes[b.dataset.ap]; Object.assign(P, JSON.parse(JSON.stringify(v))); IE.salvar(); fechaPop(); aplicaDens(); G.render(); } else if (b.dataset.del) { delete P.visoes[b.dataset.del]; IE.salvar(); popVisoes(ancora); } });
+      if (b.id === "vSalva") { var n = $("#vNome", p).value.trim(); if (!n) return; P.visoes[n] = JSON.parse(JSON.stringify({ colunas: P.colunas, larguras: P.larguras, ordenacao: P.ordenacao, filtros: P.filtros, densidade: P.densidade, fixas: P.fixas })); IE.salvar(true,true); u.toast("Visão salva"); popVisoes(ancora); }
+      else if (b.dataset.ap) { var v = P.visoes[b.dataset.ap]; Object.assign(P, JSON.parse(JSON.stringify(v))); IE.salvar(true,true); fechaPop(); aplicaDens(); G.render(); } else if (b.dataset.del) { delete P.visoes[b.dataset.del]; IE.salvar(true,true); popVisoes(ancora); } });
   }
-  function popNovaVar(ancora) {
+  function popNovaVar(ancora,callback) {
     var cols = IE.COLS.filter(function (c) { return c.tipo === "num"; }).map(function (c) { return c.k; });
     var p = pop(ancora, '<h5>Nova variável (coluna)</h5><label class="f">Nome<input id="nvN"></label><label class="f" style="margin-top:6px">Tipo<select id="nvT"><option value="continua">Quantitativa contínua</option><option value="discreta">Quantitativa discreta</option><option value="dicotomica">Dicotômica (0/1)</option><option value="nominal">Qualitativa nominal</option><option value="ordinal">Qualitativa ordinal</option><option value="proxy">Proxy</option><option value="geografica">Geográfica</option><option value="derivada">Derivada (a ○ b)</option></select></label>' +
       '<label class="f" style="margin-top:6px">Unidade<input id="nvU"></label><div id="nvD" style="display:none"><div class="grid2"><label class="f">Campo a<select id="nvA">' + cols.map(function (k) { return '<option value="' + k + '">' + esc(IE.colDef(k).label) + "</option>"; }).join("") + '</select></label><label class="f">Operação<select id="nvO"><option>+</option><option>-</option><option>*</option><option>/</option></select></label></div><label class="f" style="margin-top:6px">Campo b<select id="nvB">' + cols.map(function (k) { return '<option value="' + k + '">' + esc(IE.colDef(k).label) + "</option>"; }).join("") + '</select></label></div><button class="btn pri" id="nvOk" style="margin-top:8px">Criar variável</button><p class="note">Definição completa (papel, codificação, transformação…) no módulo Variáveis.</p>', 320);
     $("#nvT", p).addEventListener("change", function () { $("#nvD", p).style.display = this.value === "derivada" ? "block" : "none"; });
     $("#nvOk", p).addEventListener("click", function () { var n = $("#nvN", p).value.trim(); if (!n) return u.toast("Informe o nome.", true); var t = $("#nvT", p).value, cam = "v_" + IE.slug(n);
-      if (IE.P.variaveis.some(function (v) { return v.campo === cam || v.nome === n; })) return u.toast("Já existe variável com esse nome.", true);
+      if(["v_situacao","v_natureza"].includes(cam)){
+        if(!IE.P.colunas.includes("natureza")) IE.P.colunas.splice(2,0,"natureza");
+        IE.salvar(true,true);fechaPop();
+        return callback?callback("natureza"):revelar("natureza");
+      }
+      if (IE.P.variaveis.some(function (v) { return v.campo === cam || IE.slug(v.nome) === IE.slug(n); })) return u.toast("Já existe variável com esse nome.", true);
       var v = IE.novaVariavel(n, t, $("#nvU", p).value.trim()); if (t === "derivada") v.derivada = { a: $("#nvA", p).value, op: $("#nvO", p).value, b: $("#nvB", p).value };
-      IE.P.variaveis.push(v); IE.P.colunas.push(v.campo); IE.salvar(); fechaPop(); G.render(); u.toast("Variável criada e adicionada às colunas"); });
+      IE.P.variaveis.push(v); IE.P.colunas.push(v.campo); IE.salvar(true); fechaPop(); if(callback) callback(v.campo);else revelar(v.campo); u.toast("Variável criada e adicionada às colunas"); });
   }
+  IE.novaColuna=popNovaVar;
   IE.slug = function (s) { return String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, ""); };
   IE.novaVariavel = function (nome, tipo, un) { return { nome: nome, tecnico: IE.slug(nome), campo: "v_" + IE.slug(nome), descricao: "", unidade: un || "", tipo: tipo, papel: "ignorar", origem: tipo === "derivada" ? "derivada" : "manual", regra: "", codificacao: tipo === "nominal" ? "indicadoras" : "nenhuma", transformacao: "nenhuma", ausentes: "excluir", validacao: "", referencia: "", mapa: null, justificativa: "" }; };
 
@@ -304,12 +348,12 @@
     var pend = []; IE.faltas(a).forEach(function (x) { pend.push("Informar " + x); }); if (!f.length) pend.push("Sem fotografia disponível na fonte"); if (a.latitude == null || a.longitude == null) pend.push("Sem coordenadas (necessárias para variáveis geográficas)");
     el.innerHTML = '<div class="hd"><b style="flex:1">Amostra #' + a.id + '</b><button class="btn sm" data-n="-1" aria-label="Anterior" title="Anterior (K)">↑</button><button class="btn sm" data-n="1" aria-label="Próxima" title="Próxima (J)">↓</button><button class="btn sm" data-x aria-label="Fechar painel">✕</button></div><div class="bd">' +
       (f.length ? '<img class="bigph" referrerpolicy="no-referrer" alt="Foto principal do anúncio" src="' + esc(f[0]) + '" data-big>' + (f.length > 1 ? '<div class="gal">' + f.map(function (u2, i) { return '<img referrerpolicy="no-referrer" loading="lazy" alt="" src="' + esc(u2) + '" data-i="' + i + '">'; }).join("") + "</div>" : "") : '<div class="semfoto">Sem fotografia disponível</div>') +
-      '<p style="margin:8px 0 2px"><span class="stt ' + (IE.ESTADO_CLASSE[e.estado] || "") + '">' + esc(e.estado) + (e.manual ? " ✎" : "") + '</span> <button class="btn sm" data-st>Alterar situação</button></p>' +
+      '<p style="margin:8px 0 2px"><span class="stt ' + (IE.ESTADO_CLASSE[e.estado] || "") + '">' + esc(e.estado) + (e.manual ? " ✎" : "") + '</span> <button class="btn sm" data-st>Alterar estado da análise</button></p>' +
       '<p class="note">Cadastral: <b>' + e.cadastral + "</b> · Informação: <b>" + e.informacao + "</b></p>" +
       (e.razoes.length ? '<ul class="hist" style="max-height:none">' + e.razoes.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "") +
       '<h4>Origem</h4><dl><dt>Fonte</dt><dd>' + esc(a.fonte) + "</dd><dt>Data da coleta</dt><dd>" + esc((a.data_coleta || "").replace(/^(\d{4})-(\d{2})-(\d{2})/, "$3/$2/$1") || "–") + "</dd><dt>Natureza</dt><dd>" + (/ofert/i.test(a.natureza || "") ? "Oferta (não é transação)" : esc(a.natureza || "–")) + "</dd><dt>Link</dt><dd>" + (a.url ? '<a href="' + esc(a.url) + '" target="_blank" rel="noopener noreferrer">anúncio original ↗</a>' : "–") + "</dd></dl>" +
       (a.bruto ? '<details class="bruto"><summary>Dados brutos da fonte</summary><pre style="white-space:pre-wrap;font-size:11.5px;margin:6px 0">' + esc(JSON.stringify(a.bruto, null, 1)) + "</pre></details>" : "") + '<h4>Descrição original</h4><p style="margin:0;font-size:12.5px;white-space:pre-wrap">' + esc(a.descricao || a.titulo || "–") + "</p>" +
-      '<h4 title="O valor original de cada campo editado é preservado no histórico">Dados editáveis</h4><div class="ed">' + ["valor_total", "area_privativa", "area_construida", "area_territorial", "quartos", "suites", "banheiros", "vagas", "andar", "idade", "condominio", "iptu", "bairro", "endereco", "latitude", "longitude", "padrao", "conservacao"].map(campo).join("") + "</div>" +
+      '<h4 title="O valor original de cada campo editado é preservado no histórico">Dados editáveis</h4><label class="f">Situação do negócio<select data-k="natureza">'+opcoes(a.natureza)+'</select></label><div class="ed">' + ["valor_total", "area_privativa", "area_construida", "area_territorial", "quartos", "suites", "banheiros", "vagas", "andar", "idade", "condominio", "iptu", "bairro", "endereco", "latitude", "longitude", "padrao", "conservacao"].map(campo).join("") + "</div>" +
       '<p class="note" style="margin:6px 0 0">Preço unitário (calculado, não observado): <b>' + (IE.valor(a, "valor_unitario") != null ? "R$ " + u.nf0.format(IE.valor(a, "valor_unitario")) + "/m²" : "–") + "</b></p>" +
       '<h4>Pendências identificadas</h4>' + (pend.length ? '<ul class="hist" style="max-height:none">' + pend.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : '<p class="note">Nenhuma.</p>') +
       '<h4>Observações técnicas</h4><textarea data-k="obs" rows="3" style="width:100%;border:1px solid var(--line-2);border-radius:7px;background:var(--surface);padding:6px">' + esc(a.obs || "") + "</textarea>" +
@@ -317,7 +361,7 @@
     el.onclick = function (ev) { var t = ev.target; if (t.matches("[data-x]")) { G.inspOn = false; G.inspId = null; el.classList.remove("on"); G.pinta(); return; }
       if (t.dataset.n) { var j = idx + +t.dataset.n; if (G.rows[j]) { ativa(j, G.act.c); G.inspId = G.rows[j].id; painelInspecao(); } return; } if (t.matches("[data-st]")) return popEstado([a.id], t);
       if (t.matches("[data-big]")) return abreLb(f, 0, "Amostra #" + a.id); if (t.dataset.i != null) return abreLb(f, +t.dataset.i, "Amostra #" + a.id); };
-    $$("input[data-k],textarea[data-k]", el).forEach(function (inp) { inp.addEventListener("change", function () { var k = inp.dataset.k, d = IE.colDef(k), v = d.tipo === "num" ? u.parseNum(inp.value) : (inp.value.trim() || null); if (d.tipo === "num" && inp.value.trim() !== "" && v == null) return u.toast("Valor numérico inválido.", true);
+    $$("input[data-k],textarea[data-k],select[data-k]", el).forEach(function (inp) { inp.addEventListener("change", function () { var k = inp.dataset.k, d = IE.colDef(k), v = d.tipo === "num" ? u.parseNum(inp.value) : (inp.value.trim() || null); if (d.tipo === "num" && inp.value.trim() !== "" && v == null) return u.toast("Valor numérico inválido.", true);
       var l = []; if (k === "obs") { var antes = a.obs; a.obs = inp.value; a.hist.push({ t: u.agora(), tipo: "observacao", nota: "Observação técnica atualizada" }); if (antes !== a.obs) { IE.salvar(); } return; } if (IE.setVal(a, k, v, l)) { IE.commit(l); G.render(); painelInspecao(); } }); });
   }
   G.abrirInsp = function (id) { G.inspOn = true; G.inspId = id; painelInspecao(); G.pinta(); };
@@ -331,10 +375,10 @@
       if (par.area_min || par.area_max) pills += '<span class="chip">' + (par.area_min || 0) + "–" + (par.area_max || "∞") + " m²</span>"; if (par.preco_min || par.preco_max) pills += '<span class="chip">R$ ' + u.nf0.format(par.preco_min || 0) + " – " + (par.preco_max ? u.nf0.format(par.preco_max) : "∞") + "</span>"; if (par.quartos_min) pills += '<span class="chip">≥ ' + par.quartos_min + " quartos</span>";
       if (P.meta) pills += '<span class="chip" title="Coleta registrada">' + esc(P.meta.quando) + " · " + esc(P.meta.fontes) + "</span>"; } else pills = '<span class="chip">Base manual/importada</span>';
     v.innerHTML = '<div class="ws"><div class="wsmain"><header class="base-title"><div><small>BASE AMOSTRAL</small><strong>' + esc(P.nome) + '</strong></div><a href="#pesquisa">Pesquisar imóveis</a></header><div class="sumario"><span class="rot">Coleta</span> ' + pills + '<span class="kpis" style="margin-left:auto"></span></div>' +
-      '<div class="tool"><input type="search" id="gBusca" placeholder="Buscar imóvel" aria-label="Buscar na base"><select id="gEst" aria-label="Filtrar por situação"><option value="">Todas as situações</option><option value="__usar">Na análise</option><option value="__fora">Fora da análise</option>' + IE.ESTADOS.map(function (s) { return "<option>" + s + "</option>"; }).join("") + '</select>' +
-      '<button class="btn" id="gCards">Cartões</button><button class="btn pri" id="gAdd">+ Amostra</button><button class="btn" id="gMore" aria-expanded="false" aria-controls="gridActions">Opções ▾</button><div id="gridActions"><button class="btn" id="gCols"  data-pop>Colunas</button><button class="btn" id="gVis" data-pop>Visões</button><select id="gDens" aria-label="Densidade"><option value="compacto">Compacta</option><option value="confortavel">Normal</option><option value="fotografico">Com fotos</option></select>' +
+      '<div class="tool"><input type="search" id="gBusca" placeholder="Buscar imóvel" aria-label="Buscar na base"><select id="gEst" aria-label="Filtrar por estado da análise"><option value="">Estado</option><option value="__usar">Na análise</option><option value="__fora">Fora da análise</option>' + IE.ESTADOS.map(function (s) { return "<option>" + s + "</option>"; }).join("") + '</select>' +
+      '<button class="btn" id="gCols" data-pop>Colunas</button><button class="btn pri" id="gAdd">+ Amostra</button><button class="btn" id="gMore" aria-expanded="false" aria-controls="gridActions">Opções ▾</button><div id="gridActions"><button class="btn" id="gCards">Cartões</button><a class="btn" href="#variaveis">Variáveis</a><a class="btn" href="#painel">Roteiro</a><a class="btn" href="#geografia">Mapa</a><a class="btn" href="#minuta">Minuta</a><button class="btn" id="gVis" data-pop>Visões</button><select id="gDens" aria-label="Densidade"><option value="compacto">Compacta</option><option value="confortavel">Normal</option><option value="fotografico">Com fotos</option></select>' +
       '<button class="btn" id="gUndo" title="Desfazer (Ctrl+Z)">↶</button><button class="btn" id="gRedo" title="Refazer (Ctrl+Y)">↷</button><button class="btn" id="gNova" data-pop>+ Variável</button><span class="vsep"></span>' +
-      '<button class="btn" id="gUsar">Incluir</button><button class="btn" id="gTirar">Retirar</button><button class="btn" id="gEstM" data-pop>Situação</button><button class="btn" id="gInsp">Painel</button><button class="btn" id="gAj" title="Atalhos">?</button></div></div>' +
+      '<button class="btn" id="gUsar">Incluir</button><button class="btn" id="gTirar">Retirar</button><button class="btn" id="gEstM" data-pop>Estado da análise</button><button class="btn" id="gInsp">Painel</button><button class="btn" id="gAj" title="Atalhos">?</button></div></div>' +
       '<div class="gridwrap"><div hidden tabindex="-1" id="samples"></div><div class="gscroll" tabindex="0" role="grid" aria-label="Planilha de amostras (setas navegam, Enter edita, Ctrl+C/V copia e cola)"><div class="ghead"></div><div class="gin"></div></div><div class="vazio note" style="display:none;padding:20px"></div></div></div><aside class="insp" aria-label="Painel de inspeção do imóvel"></aside></div>';
     $("#gMore", v).onclick = function () {
       this.setAttribute("aria-expanded", String($("#gridActions", v).classList.toggle("expanded")));
@@ -344,39 +388,60 @@
     $("#gCards",v).onclick=()=>{G.cards=!G.cards;G.render()};
     G.raiz = v; $("#gDens", v).value = P.densidade;
     var sc = $(".gscroll", v); sc.addEventListener("scroll", function () { if (!G._raf) G._raf = requestAnimationFrame(function () { G._raf = 0; G.pinta(true); }); }); const observer=new ResizeObserver(function () { if(sc.isConnected)G.pinta(); });observer.observe(sc);
-    sc.addEventListener("keydown", teclado); sc.addEventListener("paste", function (e) { if (G.edit) return; e.preventDefault(); colar((e.clipboardData || window.clipboardData).getData("text")); });
-    var down = false;
-    sc.addEventListener("mousedown", function (e) { var c = e.target.closest(".gc"); if (!c || e.target.matches("input,a,button")) return; var row = c.closest(".grow"), r = +row.dataset.r, ci = +c.dataset.c; if (G.edit) fechaEdicao(true); down = true;
-      if (e.shiftKey && G.sel) { ativa(r, ci, true); } else if (G.cols[ci] === "id") { G.sel = { r1: r, c1: 0, r2: r, c2: G.cols.length - 1 }; G.act = { r: r, c: ci }; G.pinta(); } else ativa(r, ci); });
-    sc.addEventListener("mouseover", function (e) { if (!down) return; var c = e.target.closest(".gc"); if (!c) return; var r = +c.closest(".grow").dataset.r; G.sel.r2 = r; G.sel.c2 = +c.dataset.c; G.pinta(); });
-    const release=()=>{down=false};document.addEventListener("mouseup",release);
-    sc.addEventListener("dblclick", function (e) { var c = e.target.closest(".gc"); if (!c || e.target.matches("input,a")) return; abreEdicao(+c.closest(".grow").dataset.r, +c.dataset.c, null); });
+    sc.addEventListener("keydown", teclado); sc.addEventListener("paste", function (e) { if (G.edit || e.target.matches("select")) return; e.preventDefault(); colar((e.clipboardData || window.clipboardData).getData("text")); });
+    sc.addEventListener("change",e=>{
+      if(!e.target.matches(".negocio"))return;
+      const row=G.rows[+e.target.closest(".grow").dataset.r],lote=[];
+      if(IE.setVal(row,"natureza",e.target.value,lote)){IE.commit(lote);IE.flush();}
+    });
+
+    var down = false,pressed=null;
+    sc.addEventListener("mousedown", function (e) { var c = e.target.closest(".gc"); if (!c || e.target.closest("input,a,button,select")) return; var row = c.closest(".grow"), r = +row.dataset.r, ci = +c.dataset.c; if (G.edit) fechaEdicao(true); down = true; pressed={r,c:ci,extend:e.shiftKey}; if(!mob())sc.focus({preventScroll:true});
+      if (e.shiftKey && G.sel) { ativa(r, ci, true); } else if (G.cols[ci] === "id") { G.sel = { r1: r, c1: 0, r2: r, c2: G.cols.length - 1 }; G.act = { r: r, c: ci }; G.pinta(); } else {G.act={r,c:ci};G.sel={r1:r,r2:r,c1:ci,c2:ci};} });
+    sc.addEventListener("mouseover", function (e) { if (!down) return; var c = e.target.closest(".gc"); if (!c) return; var r = +c.closest(".grow").dataset.r; if(!pressed||!G.sel)return; if(r===G.sel.r2&&+c.dataset.c===G.sel.c2)return; pressed.drag=true;G.sel.r2 = r; G.sel.c2 = +c.dataset.c; G.pinta(); });
+    let last=null;
+    const release=ev=>{
+      down=false;const hit=pressed;pressed=null;
+      if(!hit||hit.drag||hit.extend||G.cols[hit.c]==="id"||!sc.contains(ev.target))return;
+      const {r,c}=hit, now=Date.now(),d=IE.colDef(G.cols[c]);
+      const edit=mob()||(last&&last.r===r&&last.c===c&&now-last.time<500);
+      last={r,c,time:now};
+      ativa(r,c);
+      if(edit&&(d.editavel||d.tipo==="estado")&&d.tipo!=="usar"&&d.k!=="natureza")abreEdicao(r,c,null);
+    };
+    document.addEventListener("mouseup",release);
     sc.addEventListener("click", function (e) { var t = e.target;
       if (t.matches('input[data-act="usar"]')) { var id = +t.closest(".grow").dataset.id, ids = selecao(); var alvo = ids.indexOf(id) >= 0 && ids.length > 1 ? ids : [id]; IE.definirUsar(alvo, t.checked); G.render(); return; }
       if (t.closest('[data-act="foto"]')) { var a = IE.porId(+t.closest(".grow").dataset.id); abreLb(a.fotos, 0, "Amostra #" + a.id); return; }
-      var g = t.closest(".gh"); if (g && !t.matches(".rs")) { var k = g.dataset.k; if (t.dataset.act === "filtro") { popFiltro(k, t); return; } var o = IE.P.ordenacao; IE.P.ordenacao = !o || o.k !== k ? { k: k, dir: "asc" } : (o.dir === "asc" ? { k: k, dir: "desc" } : null); IE.salvar(); G.render(); } });
+      var g = t.closest(".gh"); if (g && !t.matches(".rs")) { var k = g.dataset.k; if (t.dataset.act === "filtro") { popFiltro(k, t); return; } var o = IE.P.ordenacao; IE.P.ordenacao = !o || o.k !== k ? { k: k, dir: "asc" } : (o.dir === "asc" ? { k: k, dir: "desc" } : null); IE.salvar(true,true); G.render(); } });
     // redimensionar e reordenar colunas
     sc.addEventListener("mousedown", function (e) { if (!e.target.matches(".rs")) return; e.preventDefault(); e.stopPropagation(); var g = e.target.closest(".gh"), k = g.dataset.k, x0 = e.clientX, w0 = largura(k);
-      var mv = function (ev) { IE.P.larguras[k] = Math.max(40, w0 + ev.clientX - x0); G.render(); }, up = function () { document.removeEventListener("mousemove", mv); document.removeEventListener("mouseup", up); IE.salvar(); }; document.addEventListener("mousemove", mv); document.addEventListener("mouseup", up); }, true);
+      var mv = function (ev) { IE.P.larguras[k] = Math.max(40, w0 + ev.clientX - x0); G.render(); }, up = function () { document.removeEventListener("mousemove", mv); document.removeEventListener("mouseup", up); IE.salvar(true,true); }; document.addEventListener("mousemove", mv); document.addEventListener("mouseup", up); }, true);
     var arrasta = null;
     sc.addEventListener("dragstart", function (e) { var g = e.target.closest(".gh"); if (!g) return; arrasta = g.dataset.k; e.dataTransfer.setData("text/plain", arrasta); e.dataTransfer.effectAllowed = "move"; });
     sc.addEventListener("dragover", function (e) { if (arrasta && e.target.closest(".gh")) e.preventDefault(); });
-    sc.addEventListener("drop", function (e) { var g = e.target.closest(".gh"); if (!g || !arrasta || g.dataset.k === arrasta) return; e.preventDefault(); var cols = ordenadas(), i = cols.indexOf(arrasta), j = cols.indexOf(g.dataset.k); if (j < fix()) return u.toast("Não é possível soltar sobre colunas fixas."); cols.splice(i, 1); cols.splice(j, 0, arrasta); IE.P.colunas = cols; arrasta = null; IE.salvar(); G.render(); });
-    $(".ws",v).addEventListener("click", function (e) { var b = e.target.closest("[data-act='limpar']"); if (b) { IE.P.filtros = {}; G.busca = ""; G.filtroEstado = ""; $("#gBusca", v).value = ""; $("#gEst", v).value = ""; IE.salvar(); G.render(); } });
+    sc.addEventListener("drop", function (e) { var g = e.target.closest(".gh"); if (!g || !arrasta || g.dataset.k === arrasta) return; e.preventDefault(); var cols = ordenadas(), i = cols.indexOf(arrasta), j = cols.indexOf(g.dataset.k); if (j < fix()) return u.toast("Não é possível soltar sobre colunas fixas."); cols.splice(i, 1); cols.splice(j, 0, arrasta); IE.P.colunas = cols; arrasta = null; IE.salvar(true,true); G.render(); });
+    $(".ws",v).addEventListener("click", function (e) { var b = e.target.closest("[data-act='limpar']"); if (b) { IE.P.filtros = {}; G.busca = ""; G.filtroEstado = ""; $("#gBusca", v).value = ""; $("#gEst", v).value = ""; IE.salvar(true,true); G.render(); } });
     $("#gBusca", v).addEventListener("input", function () { G.busca = this.value; G.render(); }); $("#gEst", v).addEventListener("change", function () { G.filtroEstado = this.value; G.render(); });
-    $("#gDens", v).addEventListener("change", function () { P.densidade = this.value; aplicaDens(); IE.salvar(); G.render(); });
+    $("#gDens", v).addEventListener("change", function () { P.densidade = this.value; aplicaDens(); IE.salvar(true,true); G.render(); });
     $("#gCols", v).addEventListener("click", function () { popColunas(this); }); $("#gVis", v).addEventListener("click", function () { popVisoes(this); }); $("#gNova", v).addEventListener("click", function () { popNovaVar(this); });
     $("#gUndo", v).addEventListener("click", IE.desfazer); $("#gRedo", v).addEventListener("click", IE.refazer);
     $("#gAdd", v).addEventListener("click", function () { var id = P.amostras.reduce(function (m, a) { return Math.max(m, a.id || 0); }, 0) + 1; var a = IE.amostraDeRegistro({ id: id, fonte: "Manual", data_coleta: new Date().toISOString().slice(0, 10), natureza: "oferta", uf: par ? par.uf : "", cidade: par ? par.cidade : "", tipo: par ? par.tipo_imovel : "", finalidade: par ? par.finalidade : "VENDA", alerta: "OK", fora_filtros: false, motivos: [], fotos: [] });
-      a.hist = [{ t: u.agora(), tipo: "cadastro", nota: "Cadastro manual" }]; a.usar = false; P.amostras.push(a); IE.commit([]); G.render(); ativa(G.rows.indexOf(a), G.cols.indexOf("area_privativa") >= 0 ? G.cols.indexOf("area_privativa") : 0); G.focoGrade(); u.toast("Amostra #" + id + " criada (preencha os dados e marque para usar)"); });
+      a.hist = [{ t: u.agora(), tipo: "cadastro", nota: "Cadastro manual" }]; a.usar = false; a.natureza=null; P.amostras.push(a);G.cards=false;
+      IE.calcVisao();if(!G.rows.includes(a)){
+        G.busca=G.filtroEstado=$("#gBusca",v).value=$("#gEst",v).value=""; P.filtros={};
+        u.toast("Filtros removidos para mostrar a nova amostra.");
+      }
+      IE.commit([]); G.render(); ativa(G.rows.indexOf(a), G.cols.indexOf("area_privativa") >= 0 ? G.cols.indexOf("area_privativa") : 0); G.focoGrade(); u.toast("Amostra #" + id + " criada (preencha os dados e marque para usar)"); });
     $("#gUsar", v).addEventListener("click", function () { var ids = selecao(); if (!ids.length) return u.toast("Selecione linhas na planilha."); IE.definirUsar(ids, true); G.render(); });
     $("#gTirar", v).addEventListener("click", function () { var ids = selecao(); if (!ids.length) return u.toast("Selecione linhas na planilha."); IE.definirUsar(ids, false); G.render(); });
     $("#gEstM", v).addEventListener("click", function () { var ids = selecao(); if (!ids.length) return u.toast("Selecione linhas na planilha."); popEstado(ids, this); });
     $("#gInsp", v).addEventListener("click", function () { if (G.inspOn) { G.inspOn = false; G.inspId = null; $(".insp", v).classList.remove("on"); G.pinta(); } else { var r = G.rows[G.act.r]; if (r) G.abrirInsp(r.id); } });
     $("#gAj", v).addEventListener("click", function () { var p = pop(this, '<h5>Atalhos da planilha</h5><p class="note" style="line-height:1.9"><span class="kbd">↑↓←→</span> navegar · <span class="kbd">Shift</span>+setas selecionar intervalo<br><span class="kbd">Enter</span>/<span class="kbd">F2</span> ou digitar: editar · <span class="kbd">Esc</span> cancelar<br><span class="kbd">Ctrl+C</span>/<span class="kbd">V</span>/<span class="kbd">X</span>: copiar, colar (do Excel), recortar<br><span class="kbd">Ctrl+D</span> preencher para baixo · <span class="kbd">Del</span> limpar<br><span class="kbd">Ctrl+Z</span>/<span class="kbd">Y</span> desfazer/refazer · <span class="kbd">Espaço</span> incluir/retirar da análise<br><span class="kbd">J</span>/<span class="kbd">K</span> próxima/anterior com painel aberto · <span class="kbd">/</span> buscar · <span class="kbd">I</span> painel<br>Clique no cabeçalho: ordenar · ▾ filtrar · arraste para reordenar · borda para redimensionar</p>', 380); });
     $(".ws",v).addEventListener("keydown", function (e) { if (G.edit || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === "/") { e.preventDefault(); $("#gBusca", v).focus(); } else if (e.key.toLowerCase() === "i" && !e.ctrlKey) { $("#gInsp", v).click(); } else if (G.inspOn && (e.key.toLowerCase() === "j" || e.key.toLowerCase() === "k")) { var j = G.act.r + (e.key.toLowerCase() === "j" ? 1 : -1); ativa(j, G.act.c); } });
-    if(!G.dados) IE.on("dados", dadosHandler); G.dados = true; if (!G._rs) { G._rs = true; var _m = mob(); window.addEventListener("resize", function () { if (G.raiz && mob() !== _m) { _m = mob(); aplicaDens(); G.render(); } }); } IE.sair = function () { observer.disconnect();document.removeEventListener("mouseup",release);G.raiz = null; document.body.removeAttribute("data-dens"); fechaPop(); };
+    if(!G.dados) IE.on("dados", dadosHandler); G.dados = true; if (!G._rs) { G._rs = true; var _m = mob(); window.addEventListener("resize", function () { if (G.raiz && mob() !== _m) { _m = mob(); aplicaDens(); G.render(); } }); } IE.sair = function () { if(G.edit)fechaEdicao(true); observer.disconnect();document.removeEventListener("mouseup",release);G.raiz = null; document.body.removeAttribute("data-dens"); fechaPop(); };
     G.render();
+    if(IE.mostrarCampo){revelar(IE.mostrarCampo);IE.mostrarCampo=null;}
     if(IE.point?.project===P.id && IE.porId(IE.point.id)){
       const i=G.rows.findIndex(a=>a.id===IE.point.id);
       if(i>=0)ativa(i,1);
@@ -393,7 +458,7 @@
   function parseCSV(txt, s) { var rows = [], row = [], cur = "", q = false; for (var i = 0; i < txt.length; i++) { var ch = txt[i];
     if (q) { if (ch === '"') { if (txt[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; } else if (ch === '"') q = true; else if (ch === s) { row.push(cur); cur = ""; } else if (ch === "\n") { row.push(cur.replace(/\r$/, "")); rows.push(row); row = []; cur = ""; } else cur += ch; }
     if (cur !== "" || row.length) { row.push(cur.replace(/\r$/, "")); rows.push(row); } return rows.filter(function (r) { return r.some(function (x) { return x.trim() !== ""; }); }); }
-  var ALIAS = { preco: "valor_total", preco_total: "valor_total", valor: "valor_total", valor_total: "valor_total", valor_oferta: "valor_total", area: "area_privativa", area_privativa: "area_privativa", area_m2: "area_privativa", area_util: "area_privativa", preco_unitario: "valor_unitario", dormitorios: "quartos", garagens: "vagas", vagas_na_garagem: "vagas", link: "url", link_original: "url", fonte: "fonte", bairro: "bairro", endereco: "endereco", latitude: "latitude", lat: "latitude", longitude: "longitude", lon: "longitude", lng: "longitude", idade: "idade", quartos: "quartos", suites: "suites", banheiros: "banheiros", andar: "andar", condominio: "condominio", iptu: "iptu", cidade: "cidade", uf: "uf", padrao: "padrao", padrao_construtivo: "padrao", conservacao: "conservacao", estado_de_conservacao: "conservacao", area_construida: "area_construida", area_territorial: "area_territorial", observacoes: "obs", descricao: "titulo", titulo: "titulo", id: "_ignorar", data_da_coleta: "data_coleta", data_coleta: "data_coleta", natureza: "natureza" };
+  var ALIAS = { preco: "valor_total", preco_total: "valor_total", valor: "valor_total", valor_total: "valor_total", valor_oferta: "valor_total", area: "area_privativa", area_privativa: "area_privativa", area_m2: "area_privativa", area_util: "area_privativa", preco_unitario: "valor_unitario", dormitorios: "quartos", garagens: "vagas", vagas_na_garagem: "vagas", link: "url", link_original: "url", fonte: "fonte", bairro: "bairro", endereco: "endereco", latitude: "latitude", lat: "latitude", longitude: "longitude", lon: "longitude", lng: "longitude", idade: "idade", quartos: "quartos", suites: "suites", banheiros: "banheiros", andar: "andar", condominio: "condominio", iptu: "iptu", cidade: "cidade", uf: "uf", padrao: "padrao", padrao_construtivo: "padrao", conservacao: "conservacao", estado_de_conservacao: "conservacao", area_construida: "area_construida", area_territorial: "area_territorial", observacoes: "obs", descricao: "titulo", titulo: "titulo", id: "_ignorar", data_da_coleta: "data_coleta", data_coleta: "data_coleta", natureza: "natureza", situacao:"natureza", situacao_do_negocio:"natureza",estado_da_analise:"_ignorar" };
   IE.importarCSV = function (txt, nomeFonte) {
     var P = IE.P, s = sep(txt), tab = parseCSV(txt, s); if (tab.length < 2) throw new Error("O arquivo precisa de uma linha de cabeçalho e ao menos uma linha de dados.");
     var cab = tab[0].map(function (h) { return h.trim(); }), mapa = cab.map(function (h) { var sl = IE.slug(h); if (ALIAS[sl]) return ALIAS[sl]; var d = IE.COLS.filter(function (c) { return IE.slug(c.label) === sl; })[0]; return d ? d.k : null; });
@@ -402,7 +467,8 @@
     var n = 0, lote = [];
     tab.slice(1).forEach(function (lin) { id0++; var a = IE.amostraDeRegistro({ id: id0, fonte: nomeFonte || "Importado", data_coleta: new Date().toISOString().slice(0, 10), natureza: "oferta", uf: P.params_originais ? P.params_originais.uf : "", cidade: P.params_originais ? P.params_originais.cidade : "", tipo: P.params_originais ? P.params_originais.tipo_imovel : "", finalidade: "VENDA", alerta: "OK", fora_filtros: false, motivos: [], fotos: [] });
       a.hist = [{ t: u.agora(), tipo: "importacao", nota: "Importado de planilha (" + (nomeFonte || "arquivo") + ")" }];
-      lin.forEach(function (cel, i) { var k = mapa[i]; if (!k || k === "_ignorar") return; var d = IE.colDef(k), v = cel.trim(); if (v === "") return; a[k] = d.tipo === "num" ? u.parseNum(v) : (d.tipo === "bool" ? (/^(1|sim|s|true|x)$/i.test(v) ? 1 : 0) : v); });
+      a.natureza=null;
+      lin.forEach(function (cel, i) { var k = mapa[i]; if (!k || k === "_ignorar") return; var d = IE.colDef(k), v = cel.trim(); if (v === "") return; a[k] = k==="natureza"?natureza(v):d.tipo === "num" ? u.parseNum(v) : (d.tipo === "bool" ? (/^(1|sim|s|true|x)$/i.test(v) ? 1 : 0) : v); });
       if (a.valor_total == null && a.area_privativa == null) { id0--; return; } a._alerta = "OK"; a.usar = !IE.faltas(a).length; P.amostras.push(a); n++; });
     P.historico_projeto.push({ t: u.agora(), tipo: "importacao", nota: n + " amostras importadas" + (novasVars.length ? "; novas variáveis: " + novasVars.join(", ") : "") }); IE.commit([]); return { n: n, novasVars: novasVars };
   };
