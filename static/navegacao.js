@@ -99,6 +99,7 @@ function mostrar(painel,aba=painel){
 }
 function abrirFerramenta(k){
   const [titulo,,origem,seletor]=ferramentas[k];
+  palco.querySelector(".titulo-ferramenta")?.remove();
   palco.querySelectorAll(":scope > *").forEach(n=>guarda.append(n));
   if(seletor)palco.append($(seletor));
   else{palco.append(v6);const i=v6tabs.indexOf(k);v6.querySelectorAll(".strip button")[i]?.click()}
@@ -141,7 +142,7 @@ function desenharTopo(){
   const aula=$("#choose")?.selectedOptions[0]?.textContent?.replace(/^✓ /,"")||"";
   let txt,acao;
   if(feitas<10){txt="Aula "+aula;acao=()=>{ir("aulas");segmento("guiado");$("#lesson")?.scrollIntoView()}}
-  else if(j?.passo){txt=j.passo.text+" · "+j.passo.skill;acao=()=>{ir(j.passo.hash);if(j.passo.caso!=null)document.dispatchEvent(new CustomEvent("academia:abrir-caso",{detail:j.passo.caso}))}}
+  else if(j?.passo){txt=j.passo.text+" · "+j.passo.skill;acao=()=>{ir(j.passo.hash);window.Jornada.retomar()}}
   else{txt="Todas as competências demonstradas. Revise seu portfólio.";acao=()=>ir("portfolio")}
   topo.innerHTML='<div><small>Continue de onde parou</small><b></b><span class="mini"></span></div><button type="button" class="primary">Continuar ›</button>';
   topo.querySelector("b").textContent=txt;

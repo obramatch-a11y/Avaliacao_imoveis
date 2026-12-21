@@ -218,7 +218,9 @@ const api={AULAS,T80,prova,corrigir,parse,confere,rng,br,mostra,bancos,H:{C,M,V,
 if(typeof module!=="undefined"){module.exports=api;return}
 /* ---------- tela ---------- */
 const h=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+let instance=0;
 function montar(alvo,i,est,salvar,aoAprovar,banco,opc){opc=opc||{};
+  const prefix="ap-"+(++instance)+"-";
   est.pratica||={};if(!est.pratica[i]){est.pratica[i]={seed:1,resp:{}};salvar()}const P=est.pratica[i];
   const qs=prova(i,P.seed,banco),box=h("section","ap-box");
   const NQ=qs.length,nc=qs.filter(q=>q.tipo==="calc").length,nm=qs.filter(q=>q.tipo==="mc").length,nv=NQ-nc-nm,min=Math.floor(NQ*0.7)+1;
@@ -229,14 +231,14 @@ function montar(alvo,i,est,salvar,aoAprovar,banco,opc){opc=opc||{};
     if(q.tipo==="calc"){f.append(h("p",null,q.enunciado),h("p","ap-pede",q.pede));const l=h("label",null,"Sua resposta ");const inp=h("input");inp.inputMode="decimal";inp.value=P.resp[k]??"";inp.name="q"+k;
       inp.oninput=()=>{P.resp[k]=inp.value;salvar()};l.append(inp);f.append(l);
       if(q.formula){const b=h("button","ap-dica","Mostrar a fórmula");b.type="button";b.onclick=()=>b.replaceWith(h("p","ap-formula","Fórmula: "+q.formula));f.append(b)}}
-    else if(q.tipo==="mc"){f.append(h("p",null,q.enunciado));q.opcoes.forEach((o,j)=>{const l=h("label","ap-op");const inp=h("input");inp.type="radio";inp.name="q"+k;inp.value=j;inp.checked=P.resp[k]===j;inp.onchange=()=>{P.resp[k]=j;salvar()};l.append(inp," "+o[0]);f.append(l)})}
-    else{f.append(h("p",null,"“"+q.afirmacao+"”"));for(const v of ["V","F"]){const l=h("label","ap-op");const inp=h("input");inp.type="radio";inp.name="q"+k;inp.value=v;inp.checked=P.resp[k]===v;inp.onchange=()=>{P.resp[k]=v;salvar()};l.append(inp," "+(v==="V"?"Verdadeiro":"Falso"));f.append(l)}}
+    else if(q.tipo==="mc"){f.append(h("p",null,q.enunciado));q.opcoes.forEach((o,j)=>{const l=h("label","ap-op");const inp=h("input");inp.type="radio";inp.name=prefix+"q"+k;inp.value=j;inp.checked=P.resp[k]===j;inp.onchange=()=>{P.resp[k]=j;salvar()};l.append(inp," "+o[0]);f.append(l)})}
+    else{f.append(h("p",null,"“"+q.afirmacao+"”"));for(const v of ["V","F"]){const l=h("label","ap-op");const inp=h("input");inp.type="radio";inp.name=prefix+"q"+k;inp.value=v;inp.checked=P.resp[k]===v;inp.onchange=()=>{P.resp[k]=v;salvar()};l.append(inp," "+(v==="V"?"Verdadeiro":"Falso"));f.append(l)}}
     const o=h("div","ap-fb");o.hidden=true;fb.push(o);f.append(o);box.append(f)});
   const go=h("button","ap-corrigir","Corrigir e ver minha nota");go.type="button";
   const out=h("p","ap-nota");out.setAttribute("role","status");
   const nova=h("button","ap-nova","Refazer com outros números");nova.type="button";nova.hidden=true;
-  nova.onclick=()=>{est.pratica[i]={seed:(P.seed||1)+1,resp:{},hist:P.hist||[],aprovado:P.aprovado};salvar();const n=montar(alvo,i,est,salvar,aoAprovar,banco);box.replaceWith(n);n.querySelector("h3").scrollIntoView({block:"start"})};
-  const mostrar=c=>{qs.forEach((q,k)=>{const o=fb[k];o.replaceChildren();o.hidden=false;const ok=c.res[k];o.className="ap-fb "+(ok?"ok":"erro");
+  nova.onclick=()=>{est.pratica[i]={seed:(P.seed||1)+1,resp:{},hist:P.hist||[],aprovado:P.aprovado};salvar();const n=montar(alvo,i,est,salvar,aoAprovar,banco,opc);box.replaceWith(n);n.querySelector("h3").scrollIntoView({block:"start"})};
+  const mostrar=c=>{go.disabled=true;box.querySelectorAll("input").forEach(inp=>inp.disabled=true);qs.forEach((q,k)=>{const o=fb[k];o.replaceChildren();o.hidden=false;const ok=c.res[k];o.className="ap-fb "+(ok?"ok":"erro");
       o.append(h("b",null,ok?"Correto.":"Ainda não."));
       if(q.tipo==="calc"){o.append(h("p",null,"Resposta: "+mostra(q)+(P.resp[k]?" · você respondeu "+P.resp[k]:"")));const ol=h("ol");q.passos.forEach(p=>ol.append(h("li",null,p)));o.append(h("p",null,"Como resolver:"),ol)}
       else if(q.tipo==="mc"){q.opcoes.forEach((op,j)=>{const p=h("p","ap-exp"+(op[1]?" certa":"")+(P.resp[k]===j?" marcada":""));p.append(h("b",null,(op[1]?"✔ ":"✘ ")+(P.resp[k]===j?"(sua escolha) ":"")),op[0]+" — "+op[2]);o.append(p)})}

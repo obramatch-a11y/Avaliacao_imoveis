@@ -33,7 +33,7 @@ function lesson(){
  /* avaliação prática; aprovação registrada no mesmo campo que o currículo e a jornada já leem */
  if(window.AvaliacaoPratica){
    body.append(window.AvaliacaoPratica.montar(body,i,state,save,()=>{
-     state.answers[i]=1-i%2;state.attempts||=[];state.attempts.push({i,at:Date.now(),grade:10,pratica:true});
+     state.answers[i]=1-i%2;state.attempts||=[];state.attempts.push({i,at:Date.now(),grade:state.pratica[i].nota,pratica:true});
      window.OMVideos?.outcome("s"+i,true);save();conta()}));
  }
  body.append(next);

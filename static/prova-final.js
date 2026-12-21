@@ -46,7 +46,9 @@ const alvo=document.querySelector("#jornada");
 if(!alvo||!AP||!CUR)return;
 alvo.after(root);
 const ler=()=>{try{return JSON.parse(localStorage.getItem(CHAVE))||{}}catch{return {}}};
-const gravar=e=>{try{localStorage.setItem(CHAVE,JSON.stringify(e))}catch{}};
+const gravar=e=>{try{localStorage.setItem(CHAVE,JSON.stringify(e))}catch{
+  root.querySelector(".pf-resumo").textContent="Falha ao salvar a prova neste navegador. Não feche a página.";
+}};
 const h=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e};
 let carregou=false;
 async function preparar(){
@@ -78,7 +80,7 @@ function desenhar(){
         if(!est.pratica[0])delete est.pratica[0];
         const salvar=()=>{const e=ler();e[m.id]={pratica:est.pratica[0]};gravar(e)};
         const box=AP.montar(corpo,0,est,salvar,()=>{const q=ler();sm.textContent=m.id+" · "+m.nome+" · aprovada";root.querySelector(".pf-resumo").textContent=CUR.modulos.filter(x=>q[x.id]?.pratica?.aprovado).length+" de "+CUR.modulos.length+" provas finais aprovadas neste navegador."},nome,
-          {titulo:"Prova final · "+m.id+" · 12 questões",intro:"Reúne situações das aulas de "+m.nome+". 4 cálculos (os números mudam a cada tentativa), 4 de múltipla escolha e 4 de verdadeiro ou falso. Nota acima de 7 aprova."});
+          {titulo:"Prova final · "+m.id+" · 12 questões",intro:"Reúne situações das aulas de "+m.nome+". 4 cálculos (os números mudam a cada tentativa), 4 de múltipla escolha e 4 de verdadeiro ou falso. Aprovação com pelo menos 9 acertos em 12."});
         corpo.replaceChildren(box);
       }catch{corpo.textContent="Não foi possível carregar a prova agora. Recarregue a página e tente de novo.";corpo.dataset.ok=""}
     });
