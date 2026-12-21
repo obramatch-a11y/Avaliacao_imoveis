@@ -27,12 +27,12 @@ window.IE = window.IE || {};
     { k: "_usar", label: "Usar", tipo: "usar", w: 46, fixa: true, grupo: "Controle" },
     { k: "id", label: "ID", tipo: "num", w: 52, grupo: "Identificação", fixa: true },
     { k: "foto", label: "Foto", tipo: "foto", w: 96, grupo: "Identificação", fixa: true },
-    { k: "estado", label: "Situação", tipo: "estado", w: 200, grupo: "Qualificação" },
+    { k: "estado", label: "Estado da análise", tipo: "estado", w: 200, grupo: "Qualificação" },
     { k: "fonte", label: "Fonte", tipo: "cat", w: 110, grupo: "Origem" },
     { k: "url", label: "Link original", tipo: "link", w: 90, grupo: "Origem" },
     { k: "data_coleta", label: "Data da coleta", tipo: "text", w: 100, grupo: "Origem" },
     { k: "tipo", label: "Tipo de imóvel", tipo: "cat", w: 100, grupo: "Imóvel" },
-    { k: "natureza", label: "Natureza", tipo: "cat", w: 80, grupo: "Imóvel", editavel: true },
+    { k: "natureza", label: "Situação", tipo: "cat", w: 144, grupo: "Imóvel", editavel: true },
     { k: "uf", label: "UF", tipo: "cat", w: 44, grupo: "Localização" },
     { k: "cidade", label: "Cidade", tipo: "cat", w: 120, grupo: "Localização" },
     { k: "bairro", label: "Bairro", tipo: "cat", w: 130, grupo: "Localização", editavel: true },
@@ -65,7 +65,7 @@ window.IE = window.IE || {};
     { k: "titulo", label: "Descrição original", tipo: "text", w: 220, grupo: "Origem" }
   ];
   IE.COLS_ANTIGO = ["_usar", "id", "foto", "estado", "fonte", "bairro", "area_privativa", "valor_total", "valor_unitario", "quartos", "banheiros", "vagas", "url"];
-  IE.COLS_PADRAO = ["_usar", "id", "foto", "bairro", "area_privativa", "valor_total", "valor_unitario", "quartos", "banheiros", "vagas", "estado", "fonte", "url"];
+  IE.COLS_PADRAO = ["_usar", "id", "natureza", "foto", "bairro", "area_privativa", "valor_total", "valor_unitario", "quartos", "banheiros", "vagas", "estado", "fonte", "url"];
   IE.COLS_MAP = {}; IE.COLS.forEach(function (c) { IE.COLS_MAP[c.k] = c; });
   IE.ESTADOS = ["Coletado", "Compatível com os filtros", "Incompleto", "Suspeito", "Possível duplicidade", "Em revisão", "Selecionado", "Validado pelo avaliador", "Excluído da análise"];
   IE.ESTADO_CLASSE = { "Coletado": "", "Compatível com os filtros": "ok", "Incompleto": "warn", "Suspeito": "bad", "Possível duplicidade": "warn", "Em revisão": "info", "Selecionado": "ok", "Validado pelo avaliador": "ok", "Excluído da análise": "bad" };
@@ -90,7 +90,7 @@ window.IE = window.IE || {};
       v: 2, id: uid(), nome: nome || "Novo projeto", contratante: "", finalidade_trabalho: "", data_ref: new Date().toISOString().slice(0, 10), observacoes: "",
       criado: agora(), atualizado: agora(), arquivado: false, coleta_id: null, params_originais: null, meta: null,
       avaliando: { endereco: "", latitude: "", longitude: "", tipologia: "", area_privativa: "", area_construida: "", area_territorial: "", padrao: "", conservacao: "", idade: "", caracteristicas: "", quartos: "", suites: "", banheiros: "", vagas: "", andar: "", extras: {} },
-      amostras: [], variaveis: IE.variaveisPadrao(), colunas: IE.COLS_PADRAO.slice(), larguras: {}, ordem: null, ordenacao: null, filtros: {}, visoes: {}, densidade: "confortavel", fixas: 4,
+      amostras: [], variaveis: IE.variaveisPadrao(), colunas: IE.COLS_PADRAO.slice(), larguras: {}, ordem: null, ordenacao: null, filtros: {}, visoes: {}, densidade: "confortavel", fixas: 2,
       matrizes: [], modelo_cfg: { nivel: 0.80 }, colecoes: {}, historico_projeto: [{ t: agora(), tipo: "criacao", nota: "Projeto criado" }]
     }, extra || {});
     return p;
@@ -98,6 +98,7 @@ window.IE = window.IE || {};
   IE.variaveisPadrao = function () {
     function v(nome, campo, tipo, papel, un, desc) { return { nome: nome, tecnico: campo, campo: campo, descricao: desc || "", unidade: un || "", tipo: tipo, papel: papel, origem: "coleta", regra: "", codificacao: tipo === "nominal" ? "indicadoras" : "nenhuma", transformacao: "nenhuma", ausentes: "excluir", validacao: "", referencia: "", mapa: null, justificativa: "" }; }
     return [
+      v("Situação", "natureza", "nominal", "ignorar", "", "Oferta ou venda efetiva"),
       v("Preço unitário", "valor_unitario", "continua", "dependente", "R$/m²", "Preço total / área privativa (derivado)"),
       v("Preço total", "valor_total", "continua", "ignorar", "R$", "Preço de oferta"),
       v("Área privativa", "area_privativa", "continua", "independente", "m²"), v("Quartos", "quartos", "discreta", "ignorar", "un"),
@@ -112,6 +113,11 @@ window.IE = window.IE || {};
     var p = lerProj(id); if (!p) return false;
     IE.ultimoModelo = null;
     if (!p.variaveis) p.variaveis = IE.variaveisPadrao();
+    if(!Array.isArray(p.colunas))p.colunas=IE.COLS_PADRAO.slice();
+    if (!p.variaveis.some(x=>x.campo==="natureza")) {
+      p.variaveis.unshift(IE.variaveisPadrao().find(x=>x.campo==="natureza"));
+      if(!p.colunas.includes("natureza")) p.colunas.splice(2,0,"natureza");
+    }
     if (!p.matrizes) p.matrizes = []; if (!p.visoes) p.visoes = {}; if (!p.colecoes) p.colecoes = {};
     const voltar=document.getElementById("voltarAcademia");
     if(voltar){
