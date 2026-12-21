@@ -84,3 +84,40 @@ body .pop{z-index:1100;overscroll-behavior:contain}
 #view .grow.ex .gc select{color:var(--text)}
 #view .gridwrap .gc.fix{background-color:var(--surface)}
 #view .gridwrap .gh{background-color:var(--surface-2)}
+.summaryMobile,.mobileJob,.exerciseNote{display:none}
+.gridStats{display:grid;gap:8px;margin-bottom:12px}
+.gridStats span{display:flex;justify-content:space-between}
+@media(max-width:720px){
+ #view .ws .wsmain:not(.starting) .sumario{display:block;padding:10px 12px 6px;background:var(--surface);color:transparent;font-size:0;white-space:normal;overflow:visible}
+ #view .ws .sumario :is(.rot,.kpis,.chip){display:none}
+ #view .mobileJob,#view .summaryMobile{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:13px;gap:6px}
+ #view .mobileJob strong{font-size:16px;color:var(--text);line-height:1.25;overflow-wrap:anywhere}
+ #view .sumario button{border:none;background:none;color:var(--accent);font-size:13px;font-weight:600;padding:4px 0;min-height:34px;flex:none}
+ #view .exerciseNote{display:block;color:var(--muted);font-size:12px;line-height:1.4}
+ #view .ws .wsmain .tool{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 10px;gap:7px;background:var(--surface)}
+ #view .tool:not(.showSearch):not(.hasFilter) :is(#gBusca,#gEst){display:none}
+ #view .ws .wsmain .tool :is(#gCols,#gMore,#gAdd){font-size:13px;border:1px solid var(--line-2);min-height:42px;border-radius:8px;justify-content:center}
+ #view .ws .wsmain .tool #gAdd{border-color:var(--accent)}
+ #view .ws .gscroll{outline:none;background:var(--surface)}
+ #view .ws .gscroll:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
+ #view .ws .ghead{background:var(--surface-2);border-bottom:1px solid var(--line-2)}
+ #view .ws .gh,#view .ws .gc{border-right:none;padding:0 4px;justify-content:center;font-variant-numeric:tabular-nums}
+ #view .ws .gh{font-size:11px;gap:2px;color:var(--muted)}
+ #view .ws .gh .fl{margin-left:0}
+ #view .ws .gc{font-size:14px;color:var(--text)}
+ #view .ws .gc.n{justify-content:end;padding-right:10px}
+ #view .ws .gc select.negocio{border:1px solid var(--line)!important;border-radius:7px;font-size:14px;padding:0 3px;min-height:0;height:40px;color:var(--text)}
+ #view .ws .gc input[type=checkbox]{width:19px;height:19px;accent-color:var(--accent)}
+ #view .ws .gscroll:not(:focus-within) .gc.act{outline:none}
+ body:has(.ws) #bar>span:not(.sp+span){display:none}
+ body:has(.ws) #bar{height:28px;justify-content:center;font-size:12px;text-align:center;overflow:hidden}
+ body:has(.ws){--bar:28px}
+}
+@media(max-width:720px){
+ body:has(.ws) #top:has(#voltarAcademia:not([hidden])) .projnome{display:none}
+ #view .ws .gscroll:not(:focus-within) .gc.act{background:var(--surface)!important}
+ #view .ws .gh[data-k="valor_total"],#view .ws .gh[data-k="area_privativa"]{justify-content:end;padding-right:10px}
+ #view .ws .gc.n{font-weight:550}
+ #view .ws .grow:not(:hover) .gc:not(.sel){background:var(--surface)}
+ body:has(.ws) #bar{height:auto}
+}

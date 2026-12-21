@@ -49,6 +49,7 @@ with sync_playwright() as pw:
   assert p.evaluate("IE.P.amostras[0].v_distancia")==45
   p.evaluate("""IE.importarCSV("Área;Preço;Situação\\n80;350000;Oferta\\n60;320000;Venda","Exemplo")""")
   assert p.evaluate("IE.P.amostras.map(a=>a.natureza)")==["venda","oferta","venda"]
+  if w<=720:p.locator(".mobileJob button").click()
   p.locator("#gBusca").fill("inexistente")
   p.locator("#gAdd").click()
   assert p.evaluate("IE.grid.rows[IE.grid.act.r].id===IE.P.amostras.at(-1).id")
