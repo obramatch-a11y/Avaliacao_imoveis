@@ -25,6 +25,11 @@
   function ordenadas(){
     const p=IE.P;
     const cols=[...new Set(p.colunas.filter(k=>IE.COLS_MAP[k]||p.variaveis.some(v=>v.campo===k)))];
+    const order=["_usar","id","natureza","area_privativa","valor_total","valor_unitario"];
+    const stock=cols.filter(k=>IE.COLS_PADRAO.includes(k));
+    if(stock.length&&stock.join()===IE.COLS_PADRAO.filter(k=>stock.includes(k)).join()&&!p.ordemManual){
+      return order.filter(k=>cols.includes(k)).concat(cols.filter(k=>!order.includes(k)));
+    }
     return cols.length?cols:["id"];
   }
   function natureza(value){
@@ -42,7 +47,12 @@
     const c=G.cols.indexOf(k);
     if(c>=0)ativa(G.act.r,c);
   }
-  function largura(k) { if (mob() && LARG_MOB[k]) return LARG_MOB[k]; return (IE.P.larguras && IE.P.larguras[k]) || IE.colDef(k).w || 100; }
+  function largura(k) { if(mob()&&innerWidth<=720){
+      const compact=innerWidth<355;
+      const size={_usar:compact?36:42,id:compact?30:36,natureza:compact?84:99,area_privativa:compact?68:74,valor_total:compact?innerWidth-218:Math.min(146,innerWidth-251)}[k];
+      if(size)return size;
+    }
+    if (mob() && LARG_MOB[k]) return LARG_MOB[k]; return (IE.P.larguras && IE.P.larguras[k]) || IE.colDef(k).w || 100; }
   function altura() { return mob() ? 54 : (ALT[IE.P.densidade] || 40); }
 
   /* ---------------- visão (busca, filtros, ordenação) ---------------- */
@@ -82,6 +92,7 @@
     if (d.tipo === "link") return a.url ? '<a href="' + esc(a.url) + '" target="_blank" rel="noopener noreferrer" data-act="link">abrir ↗</a>' : "";
     if (v == null || v === "") return "";
     if (d.tipo === "bool") return num(v) ? "✓" : "–";
+    if(mob()&&k==="area_privativa"&&Number.isInteger(num(v)))return u.nf0.format(num(v));
     if (d.tipo === "num") { var n = num(v); if (n == null) return esc(v); return d.dec === 0 ? u.nf0.format(n) : (d.dec >= 4 ? u.nf4.format(n) : u.nf2.format(n)); }
     return esc(v);
   }
@@ -134,6 +145,7 @@
   }
   G.render = function () {
     var root = G.raiz; if (!root) return; var sc = $(".gscroll", root), P = IE.P; IE.calcVisao();
+    $(".tool",root).classList.toggle("hasFilter",!!(G.busca||G.filtroEstado));
     var rh = altura(), total = G.rows.length, W = G.cols.reduce(function (s, k) { return s + largura(k); }, 0);
     var inner = $(".gin", sc); inner.style.height = 30 + total * rh + "px"; inner.style.width = W + "px"; $(".ghead", sc).innerHTML = cabecalho(); $(".ghead", sc).style.width = W + "px";
     G.W = W; G.pinta(); cards();
@@ -174,6 +186,15 @@
     var P = IE.P, el = $(".sumario .kpis", G.raiz); if (!el) return; var cont = {}, comp = 0, nn = 0;
     P.amostras.forEach(function (a) { var e = IE.estado(a).estado; cont[e] = (cont[e] || 0) + 1; comp += (IE.faltas(a).length ? 0 : 1); nn++; });
     function k(l, v, cl) { var al = v > 0 && /Incompletas|Suspeitas|Duplicidades/.test(l); return '<span class="kpi ' + (al ? "al " : "") + (cl || "") + '">' + l + " <b>" + v + "</b></span>"; }
+    const missing=[...new Set(P.amostras.flatMap(a=>IE.faltas(a)))];
+    const details=$(".summaryMore",G.raiz);
+    $(".summaryLine",G.raiz).textContent=nn+" amostra"+(nn===1?"":"s")+"  ·  "+P.amostras.filter(a=>a.usar).length+" em análise";
+    details.textContent=nn>comp?(nn-comp)+" incompleta"+(nn-comp===1?"":"s")+" ⌄":"Indicadores ⌄";
+    details.onclick=()=>{
+      const note=missing.length?"Campos ausentes na base: "+missing.map(esc).join(", ")+".":"";
+      const panel=pop(details,'<h5>Qualidade da base</h5><div class="gridStats">'+el.innerHTML+'</div><p>'+note+'</p><button class="btn">Fechar</button>',340);
+      panel.querySelector("button").onclick=fechaPop;
+    };
     el.innerHTML = k("Coletadas", nn) + k("Compatíveis", cont["Compatível com os filtros"] || 0) + k("Incompletas", cont["Incompleto"] || 0) + k("Suspeitas", cont["Suspeito"] || 0) + k("Duplicidades", cont["Possível duplicidade"] || 0) +
       k("Em revisão", cont["Em revisão"] || 0) + k("Validadas", cont["Validado pelo avaliador"] || 0) + k("Na análise", P.amostras.filter(function (a) { return a.usar; }).length) + k("Completude", nn ? Math.round(100 * comp / nn) + "%" : "–");
   }
@@ -303,7 +324,7 @@
     var p = pop(ancora, h, 340);
     p.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; if(b.hasAttribute("data-close"))return fechaPop();
       if(b.dataset.hide&&ativas.length===1)return u.toast("Mantenha ao menos uma coluna.",true);
-      if (b.dataset.mv) { var s = b.dataset.mv.split("|"), i = +s[0], j = i + +s[1]; if (j < 0 || j >= ativas.length) return; var t = ativas[i]; ativas[i] = ativas[j]; ativas[j] = t; P.colunas = ativas; } else if (b.dataset.hide) { P.colunas = ativas.filter(function (k) { return k !== b.dataset.hide; }); } else return; IE.salvar(true,true); G.cards=false; G.render(); popColunas(ancora); });
+      if (b.dataset.mv) { var s = b.dataset.mv.split("|"), i = +s[0], j = i + +s[1]; if (j < 0 || j >= ativas.length) return; var t = ativas[i]; ativas[i] = ativas[j]; ativas[j] = t; P.colunas = ativas; P.ordemManual=true; } else if (b.dataset.hide) { P.colunas = ativas.filter(function (k) { return k !== b.dataset.hide; }); } else return; IE.salvar(true,true); G.cards=false; G.render(); popColunas(ancora); });
     p.addEventListener("change", function (e) { if (e.target.dataset && e.target.dataset.show) { ativas.push(e.target.dataset.show); P.colunas = ativas; IE.salvar(true,true); revelar(e.target.dataset.show); popColunas(ancora); } else if (e.target.id === "nfix") { P.fixas = Math.max(0, Math.min(6, +e.target.value || 0)); IE.salvar(true,true); G.render(); } });
   }
   function popVisoes(ancora) {
@@ -374,12 +395,27 @@
     if (par) { pills += '<span class="chip info" title="Parâmetros usados na coleta. Ficam registrados e não mudam.">' + esc((par.tipo_imovel || "").toLowerCase()) + " · " + (par.finalidade === "VENDA" ? "venda" : "locação") + " · " + esc(par.cidade) + (par.bairro ? " / " + esc(par.bairro) : "") + " · " + esc(par.uf) + "</span>";
       if (par.area_min || par.area_max) pills += '<span class="chip">' + (par.area_min || 0) + "–" + (par.area_max || "∞") + " m²</span>"; if (par.preco_min || par.preco_max) pills += '<span class="chip">R$ ' + u.nf0.format(par.preco_min || 0) + " – " + (par.preco_max ? u.nf0.format(par.preco_max) : "∞") + "</span>"; if (par.quartos_min) pills += '<span class="chip">≥ ' + par.quartos_min + " quartos</span>";
       if (P.meta) pills += '<span class="chip" title="Coleta registrada">' + esc(P.meta.quando) + " · " + esc(P.meta.fontes) + "</span>"; } else pills = '<span class="chip">Base manual/importada</span>';
-    v.innerHTML = '<div class="ws"><div class="wsmain"><header class="base-title"><div><small>BASE AMOSTRAL</small><strong>' + esc(P.nome) + '</strong></div><a href="#pesquisa">Pesquisar imóveis</a></header><div class="sumario"><span class="rot">Coleta</span> ' + pills + '<span class="kpis" style="margin-left:auto"></span></div>' +
+    v.innerHTML = '<div class="ws"><div class="wsmain"><header class="base-title"><div><small>BASE AMOSTRAL</small><strong>' + esc(P.nome) + '</strong></div><a href="#pesquisa">Pesquisar imóveis</a></header><div class="sumario"><div class="summaryMobile"><span class="summaryLine"></span><button class="summaryMore" type="button"></button></div><span class="rot">Coleta</span> ' + pills + '<span class="kpis" style="margin-left:auto"></span></div>' +
       '<div class="tool"><input type="search" id="gBusca" placeholder="Buscar imóvel" aria-label="Buscar na base"><select id="gEst" aria-label="Filtrar por estado da análise"><option value="">Estado</option><option value="__usar">Na análise</option><option value="__fora">Fora da análise</option>' + IE.ESTADOS.map(function (s) { return "<option>" + s + "</option>"; }).join("") + '</select>' +
       '<button class="btn" id="gCols" data-pop>Colunas</button><button class="btn pri" id="gAdd">+ Amostra</button><button class="btn" id="gMore" aria-expanded="false" aria-controls="gridActions">Opções ▾</button><div id="gridActions"><button class="btn" id="gCards">Cartões</button><a class="btn" href="#variaveis">Variáveis</a><a class="btn" href="#painel">Roteiro</a><a class="btn" href="#geografia">Mapa</a><a class="btn" href="#minuta">Minuta</a><button class="btn" id="gVis" data-pop>Visões</button><select id="gDens" aria-label="Densidade"><option value="compacto">Compacta</option><option value="confortavel">Normal</option><option value="fotografico">Com fotos</option></select>' +
       '<button class="btn" id="gUndo" title="Desfazer (Ctrl+Z)">↶</button><button class="btn" id="gRedo" title="Refazer (Ctrl+Y)">↷</button><button class="btn" id="gNova" data-pop>+ Variável</button><span class="vsep"></span>' +
       '<button class="btn" id="gUsar">Incluir</button><button class="btn" id="gTirar">Retirar</button><button class="btn" id="gEstM" data-pop>Estado da análise</button><button class="btn" id="gInsp">Painel</button><button class="btn" id="gAj" title="Atalhos">?</button></div></div>' +
       '<div class="gridwrap"><div hidden tabindex="-1" id="samples"></div><div class="gscroll" tabindex="0" role="grid" aria-label="Planilha de amostras (setas navegam, Enter edita, Ctrl+C/V copia e cola)"><div class="ghead"></div><div class="gin"></div></div><div class="vazio note" style="display:none;padding:20px"></div></div></div><aside class="insp" aria-label="Painel de inspeção do imóvel"></aside></div>';
+    const title=document.createElement("div");
+    title.className="mobileJob";
+    title.innerHTML='<strong>'+esc(P.nome)+'</strong><button type="button" aria-expanded="false">Buscar e filtrar</button>';
+    $(".sumario",v).prepend(title);
+    title.querySelector("button").onclick=function(){
+      const open=$(".tool",v).classList.toggle("showSearch");
+      this.setAttribute("aria-expanded",String(open));
+      this.textContent=open?"Fechar busca":"Buscar e filtrar";
+      if(open)$("#gBusca",v).focus();
+    };
+    if(P.treinoAcademia&&P.amostras.length){
+      const tip=document.createElement("div");tip.className="exerciseNote";
+      tip.textContent="Exercício fictício · "+(P.amostras.every(a=>!a.bairro&&a.quartos==null&&a.tipo!=="TERRENO")?"A base não informa bairro nem quartos.":"Verifique os dados disponíveis.");
+      $(".sumario",v).append(tip);
+    }
     $("#gMore", v).onclick = function () {
       this.setAttribute("aria-expanded", String($("#gridActions", v).classList.toggle("expanded")));
     };
@@ -420,7 +456,7 @@
     var arrasta = null;
     sc.addEventListener("dragstart", function (e) { var g = e.target.closest(".gh"); if (!g) return; arrasta = g.dataset.k; e.dataTransfer.setData("text/plain", arrasta); e.dataTransfer.effectAllowed = "move"; });
     sc.addEventListener("dragover", function (e) { if (arrasta && e.target.closest(".gh")) e.preventDefault(); });
-    sc.addEventListener("drop", function (e) { var g = e.target.closest(".gh"); if (!g || !arrasta || g.dataset.k === arrasta) return; e.preventDefault(); var cols = ordenadas(), i = cols.indexOf(arrasta), j = cols.indexOf(g.dataset.k); if (j < fix()) return u.toast("Não é possível soltar sobre colunas fixas."); cols.splice(i, 1); cols.splice(j, 0, arrasta); IE.P.colunas = cols; arrasta = null; IE.salvar(true,true); G.render(); });
+    sc.addEventListener("drop", function (e) { var g = e.target.closest(".gh"); if (!g || !arrasta || g.dataset.k === arrasta) return; e.preventDefault(); var cols = ordenadas(), i = cols.indexOf(arrasta), j = cols.indexOf(g.dataset.k); if (j < fix()) return u.toast("Não é possível soltar sobre colunas fixas."); cols.splice(i, 1); cols.splice(j, 0, arrasta); IE.P.colunas = cols; IE.P.ordemManual=true; arrasta = null; IE.salvar(true,true); G.render(); });
     $(".ws",v).addEventListener("click", function (e) { var b = e.target.closest("[data-act='limpar']"); if (b) { IE.P.filtros = {}; G.busca = ""; G.filtroEstado = ""; $("#gBusca", v).value = ""; $("#gEst", v).value = ""; IE.salvar(true,true); G.render(); } });
     $("#gBusca", v).addEventListener("input", function () { G.busca = this.value; G.render(); }); $("#gEst", v).addEventListener("change", function () { G.filtroEstado = this.value; G.render(); });
     $("#gDens", v).addEventListener("change", function () { P.densidade = this.value; aplicaDens(); IE.salvar(true,true); G.render(); });
@@ -448,7 +484,7 @@
       else u.toast("O comparável está fora do filtro atual.");
       G.abrirInsp(IE.point.id);
       IE.point=null;
-    }else setTimeout(G.focoGrade, 0);
+    }else if(!mob())setTimeout(G.focoGrade, 0);
   };
   function dadosHandler() { if (G.raiz && IE.atual === "base") { G.render(); if (G.inspOn) painelInspecao(); } }
   IE.registrar("base", "Base amostral", IE.mod.base);
