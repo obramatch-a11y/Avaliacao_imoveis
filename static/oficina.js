@@ -323,7 +323,7 @@
       "<p>Registro de inspeção. Separe o que foi observado das causas ainda em investigação.</p><form>" +
         fields(labels) +
         '<label class="wide">Fotografia opcional · somente prévia e hash no projeto. Guarde o original.<input type="file" accept="image/jpeg,image/png,image/webp"></label>' +
-        "<button>Registrar ocorrência</button></form>" +
+        '<label>Responsável pelo acompanhamento<input name="owner"></label><label>Prazo de revisão<input type="date" name="due"></label><button>Registrar ocorrência</button></form>' +
         d.reports
           .map(
             (x, i) =>
@@ -340,12 +340,17 @@
               Object.keys(labels)
                 .map((k) => "<p><b>" + labels[k] + "</b> · " + e(x[k]) + "</p>")
                 .join("") +
+              '<p>Responsável · '+e(x.owner||"Não definido")+' · Prazo · '+e(x.due||"Sem data")+'</p><label><input type="checkbox" data-done="'+i+'" '+(x.done?'checked':'')+'> Acompanhamento concluído</label>'+
               '<button data-index="' +
               i +
               '">Orçar recuperação</button></article>',
           )
           .join(""),
     );
+    root.querySelectorAll("[data-done]").forEach(el=>el.onchange=()=>{
+      d.reports[Number(el.dataset.done)].done=el.checked;
+      IE.salvar(true,true);
+    });
     root.querySelector("[name=date]").type = "date";
     root.querySelector("form").actionFn = async (x) => {
       const file = root.querySelector("[type=file]").files[0];
@@ -369,6 +374,7 @@
       }
       if (!root.isConnected || IE.P.oficina !== d) return;
       d.reports.push(x);
+      if(IE.P.cadernoV9)delete IE.P.cadernoV9.inspecao;
       save();
     };
     root.querySelectorAll("[data-index]").forEach(

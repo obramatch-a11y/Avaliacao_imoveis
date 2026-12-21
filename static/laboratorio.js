@@ -458,6 +458,7 @@
               '<p class="warnbox">' + esc(r.label + " · " + r.error) + "</p>",
           )
           .join("");
+      if (good.length) ie.compararV9?.(q(".lab-out"),good,focus,dep.unidade);
       root
         .querySelectorAll("[data-detail]")
         .forEach(

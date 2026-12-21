@@ -827,6 +827,20 @@
             }).join("");
         }).join("")}</details>`;
       host.prepend(journey);
+      const steps=document.createElement("nav");
+      steps.className="v9-lesson";
+      steps.setAttribute("aria-label","Etapas da aula");
+      for (const [txt,node] of [["Conceito",q("article")],["Exemplo",q("article h3")],["Prática",q(".lab")],["Avaliação",q(".exam")]]) {
+        if(!node)continue;
+        const button=document.createElement("button");
+        button.type="button";button.textContent=txt;
+        button.onclick=()=>{
+          for(let a=node.parentElement;a&&a!==host;a=a.parentElement)if(a.tagName==="DETAILS")a.open=true;
+          node.tabIndex=-1;node.focus({preventScroll:true});node.scrollIntoView({block:"start"});
+        };
+        steps.append(button);
+      }
+      journey.querySelector(".study-banner").after(steps);
       const jump=()=>{const article=q("article");article.tabIndex=-1;article.focus({preventScroll:true});article.scrollIntoView({block:"start"});};
       const openLesson=k=>{
         if(k===current)return jump();
