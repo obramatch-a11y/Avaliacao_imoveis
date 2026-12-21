@@ -44,7 +44,7 @@ function feedback(){
     b.setAttribute("aria-pressed",String(i===a));
   });
   $("feedback").className=ok?"good":"retry";
-  $("feedback").textContent=draft?"Resposta selecionada. Clique em Corrigir.":l.porque[a]?(ok?"Você foi aprovado nesta etapa. Nota 10/10. ":"Nota 0/10. Vamos reforçar os assuntos que precisam de mais atenção. ")+l.porque[a]:"";
+  $("feedback").textContent=draft?"Resposta selecionada. Clique em Corrigir.":l.porque[a]?(ok?(PRATICA?"Etapa aprovada. Confira a nota na avaliação prática. ":"Você foi aprovado nesta etapa. Nota 10/10. "):"Nota 0/10. Vamos reforçar os assuntos que precisam de mais atenção. ")+l.porque[a]:"";
   progress();
 }
 function go(i,scroll=true){
@@ -71,7 +71,7 @@ function go(i,scroll=true){
   });
   $("revise").onclick=()=>$("lesson").scrollIntoView();
   if(PRATICA)$("pg").append(window.AvaliacaoPratica.montar($("pg"),i,state,save,()=>{
-    state.answers[i]=l.certa;delete state.drafts[i];state.attempts.push({i,choice:l.certa,at:Date.now(),grade:10,pratica:true});
+    state.answers[i]=l.certa;delete state.drafts[i];state.attempts.push({i,choice:l.certa,at:Date.now(),grade:state.pratica[i].nota,pratica:true});
     window.OMVideos?.outcome("u"+i,true);feedback();save()},"guiado"));
   $("mark").onclick=()=>{
     if(!(i in state.drafts))return;
@@ -90,6 +90,7 @@ function go(i,scroll=true){
     if(missing<0)$("write").click();else go(missing);
   };
   if(l.acao)$("try").onclick=()=>{
+    window.Academia?.ir("simulador",false);
     if(l.acao==="tabela"){$("comparables").open=true;$("comparables").scrollIntoView();return}
     $("area").value=l.acao==="fora"?130:82;$("vagas").value=1;$("idade").value=8;$("omit").value=l.acao==="sem10"?"10":"";
     $("area").dispatchEvent(new Event("input",{bubbles:true}));
