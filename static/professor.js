@@ -643,7 +643,7 @@
         '<form class="exam"><label class="wide">' +
         e(task.prompt) +
         ' Use vírgula para decimais. Arredonde a duas casas ou informe mais dígitos.<input name="result" inputmode="decimal" required></label><fieldset class="wide"><legend>' +
-        e(task.critical) +
+        e((current.endsWith("b")?l.context+" ":"")+task.critical) +
         "</legend>" +
         choices
           .map(
@@ -655,7 +655,7 @@
               "</label>",
           )
           .join("") +
-        '</fieldset><label class="wide">Justifique sua decisão<textarea name="reason" required maxlength="1500"></textarea></label><button>Corrigir e ver minha nota</button></form>' +
+        '</fieldset><label class="wide">'+e(window.AvaliacaoPratica?.perguntaDeCampo?.(current)||"Como você explicaria a decisão ao revisor? Cite um dado desta ficha.")+'<textarea rows="4" placeholder="Escreva como responderia ao colega que vai conferir sua conta." name="reason" required maxlength="1500"></textarea></label><button>Corrigir e ver minha nota</button></form>' +
         '<h3>Ajuda e comandos opcionais</h3><p>Use /corrigir para enviar sua resposta ou rever a nota. Use /continuar para ir à avaliação ou avançar após a aprovação.</p><form class="ask"><label>Comando<input name="command" list="omprof-commands" value="/continuar" autocomplete="off"></label><datalist id="omprof-commands">' +
         commands.map((c) => '<option value="/' + c + '"></option>').join("") +
         '</datalist><button>Consultar</button><output class="wide"></output></form><details><summary>Comandos disponíveis</summary>' +
@@ -868,6 +868,12 @@
         const explanation=document.createElement("details");
         explanation.innerHTML="<summary>Ver correção da última tentativa</summary>";
         explanation.append(resultBox.textContent);
+        if(last.reason){
+          const original=document.createElement("p"),compare=document.createElement("p");
+          original.textContent="Sua justificativa na última tentativa — "+last.reason;
+          compare.textContent="Compare seu argumento com esta orientação da aula — "+l.report;
+          explanation.append(original,compare);
+        }
         explanation.open=true;
         const onward=document.createElement("button");
         onward.type="button";onward.className="onward";

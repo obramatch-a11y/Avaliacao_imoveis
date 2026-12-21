@@ -207,7 +207,7 @@ r=>{const n=int(r,8,25),s=int(r,40,90)*10,m=int(r,48,70)*100,ep=s/Math.sqrt(n),t
 ];
 function embaralhar(r,l){const a=l.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const bancos={estatistica:AULAS};
-function prova(i,seed,banco){const B=bancos[banco||"estatistica"],r=rng(seed*1009+i*7919+1);const qs=B[i](r);
+function prova(i,seed,banco,legado=false){const B=bancos[banco||"estatistica"],r=rng(seed*1009+i*7919+1);r.legado=legado;const qs=B[i](r);
   return qs.map(q=>q.tipo==="mc"?{...q,opcoes:embaralhar(r,q.opcoes)}:q)}
 function corrigir(qs,resp){const res=qs.map((q,k)=>{const a=resp[k];
     if(q.tipo==="calc")return confere(q,a);
@@ -221,8 +221,10 @@ const h=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=c
 let instance=0;
 function montar(alvo,i,est,salvar,aoAprovar,banco,opc){opc=opc||{};
   const prefix="ap-"+(++instance)+"-";
-  est.pratica||={};if(!est.pratica[i]){est.pratica[i]={seed:1,resp:{}};salvar()}const P=est.pratica[i];
-  const qs=prova(i,P.seed,banco),box=h("section","ap-box");
+  est.pratica||={};if(!est.pratica[i]){est.pratica[i]={seed:1,resp:{},edicao:2};salvar()}const P=est.pratica[i];
+  // Não reinterpretar respostas de uma tentativa iniciada com o banco anterior.
+  if(!P.corrigido&&!Object.keys(P.resp||{}).length)P.edicao=2;
+  const qs=prova(i,P.seed,banco,P.edicao!==2),box=h("section","ap-box");
   const NQ=qs.length,nc=qs.filter(q=>q.tipo==="calc").length,nm=qs.filter(q=>q.tipo==="mc").length,nv=NQ-nc-nm,min=Math.floor(NQ*0.7)+1;
   box.append(h("h3",null,opc.titulo||"Avaliação prática · "+NQ+" questões"),h("p","ap-intro",opc.intro||"Situações do dia a dia do avaliador. "+nc+" cálculos (os números mudam a cada tentativa), "+nm+" de múltipla escolha e "+nv+" de verdadeiro ou falso. Aprovação: "+min+" de "+NQ+" (nota acima de 7). A correção explica cada resposta."));
   const termo=id=>{const t=window.Glossario?.porId?.[id];if(!t)return null;const a=h("button","ap-termo","Revisar no dicionário: "+t.termo);a.type="button";a.onclick=()=>{const c=window.Glossario.cartao(t,true);a.replaceWith(c)};return a};
@@ -237,10 +239,15 @@ function montar(alvo,i,est,salvar,aoAprovar,banco,opc){opc=opc||{};
   const go=h("button","ap-corrigir","Corrigir e ver minha nota");go.type="button";
   const out=h("p","ap-nota");out.setAttribute("role","status");
   const nova=h("button","ap-nova","Refazer com outros números");nova.type="button";nova.hidden=true;
-  nova.onclick=()=>{est.pratica[i]={seed:(P.seed||1)+1,resp:{},hist:P.hist||[],aprovado:P.aprovado};salvar();const n=montar(alvo,i,est,salvar,aoAprovar,banco,opc);box.replaceWith(n);n.querySelector("h3").scrollIntoView({block:"start"})};
+  nova.onclick=()=>{est.pratica[i]={edicao:2,seed:(P.seed||1)+1,resp:{},hist:P.hist||[],aprovado:P.aprovado};salvar();const n=montar(alvo,i,est,salvar,aoAprovar,banco,opc);box.replaceWith(n);n.querySelector("h3").scrollIntoView({block:"start"})};
   const mostrar=c=>{go.disabled=true;box.querySelectorAll("input").forEach(inp=>inp.disabled=true);qs.forEach((q,k)=>{const o=fb[k];o.replaceChildren();o.hidden=false;const ok=c.res[k];o.className="ap-fb "+(ok?"ok":"erro");
       o.append(h("b",null,ok?"Correto.":"Ainda não."));
       if(q.tipo==="calc"){o.append(h("p",null,"Resposta: "+mostra(q)+(P.resp[k]?" · você respondeu "+P.resp[k]:"")));const ol=h("ol");q.passos.forEach(p=>ol.append(h("li",null,p)));o.append(h("p",null,"Como resolver:"),ol)}
+      else if(q.parecer){
+        const correta=q.opcoes.find(op=>op[1]);
+        if(!ok)o.append(h("p",null,"Confira a alternativa “"+correta[0]+"”"));
+        o.append(h("p",null,q.parecer));
+      }
       else if(q.tipo==="mc"){q.opcoes.forEach((op,j)=>{const p=h("p","ap-exp"+(op[1]?" certa":"")+(P.resp[k]===j?" marcada":""));p.append(h("b",null,(op[1]?"✔ ":"✘ ")+(P.resp[k]===j?"(sua escolha) ":"")),op[0]+" — "+op[2]);o.append(p)})}
       else o.append(h("p",null,"A afirmação é "+(q.certo?"VERDADEIRA":"FALSA")+". "+q.porque));
       const t=termo(q.termo);if(t&&!ok)o.append(t)});
