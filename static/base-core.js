@@ -141,6 +141,7 @@ window.IE = window.IE || {};
     var rev = (saveSequence.get(P)||0)+1;
     saveSequence.set(P,rev);
     if(!historico){
+      if(P.cadernoV9){P.cadernoV9.validado=false;P.cadernoV9.entregue=false;P.cadernoV9.base=false;}
       revisions.set(P,IE.revision(P)+1);
       IE.ultimoModelo = null;
     }
@@ -154,7 +155,7 @@ window.IE = window.IE || {};
       P.atualizado = agora();
       var snapshot;
       try { snapshot = JSON.stringify(P); } catch (e) { fail(); return; }
-      var item = { id:P.id, nome:P.nome, atualizado:P.atualizado, arquivado:P.arquivado,
+      var item = { id:P.id, nome:P.nome, prazoV9:P.cadernoV9?.entregue?"":P.cadernoV9?.prazo, atualizado:P.atualizado, arquivado:P.arquivado,
         coleta_id:P.coleta_id, n:P.amostras.length, cidade:P.params_originais ? P.params_originais.cidade : "" };
       IEDB.setProj(P.id, snapshot).then(function () {
         if (IEDB.proj(P.id) !== snapshot) return;
@@ -356,6 +357,7 @@ window.IE = window.IE || {};
   IE.ir = function (id) { if (location.hash !== "#" + id) location.hash = id; else IE.render(); };
   IE.render = function () {
     var id = IE.rotaId(location.hash || "#base"); if (!IE.mod[id]) id = "base";
+    if (IE.atual && IE.atual !== id) flushSave();
     if (IE.atual && IE.sair) { try { IE.sair(); } catch (e) {} } IE.sair = null; IE.atual = id;
     var nav = $("#mods"), ic = function (k) { return '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="' + (IE.ICONES[k] || "M3 8h10") + '"/></svg>'; }, tit = function (k) { var m = IE.modulos.filter(function (x) { return x.id === k; })[0]; return m ? m.titulo : k; };
     nav.innerHTML = IE.RAIL.map(function (k) { return '<button data-m="' + k + '" title="' + esc(tit(k)) + '" aria-label="' + esc(tit(k)) + '"' + (k === id ? ' aria-current="page"' : "") + ">" + ic(k) + '<span class="tx">' + esc(tit(k)) + "</span></button>"; }).join("") + '<button class="recolhe" data-rail title="Recolher/expandir menu" aria-label="Recolher ou expandir o menu lateral"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M9.5 4 5.5 8l4 4"/></svg><span class="tx">Recolher</span></button>';
@@ -396,6 +398,7 @@ window.IE = window.IE || {};
     $("#crC").textContent = tp && id !== "projetos" ? (IE.SUBN[id] || nomeMod) : "";
     if (!IE.P && id !== "academia" && id !== "licitacoes" && id !== "projetos" && id !== "banco" && id !== "recuperar") { IE.mod.projetos(v); return; }
     IE.mod[id](v);
+    IE.guiaV9?.(id,v);
   };
   IE.barra = function () {
     var b = $("#bar"); if (!b) return; var P = IE.P;

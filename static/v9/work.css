@@ -1,0 +1,64 @@
+#view .w9,.w9-guide,.v9-lesson {font:15px/1.5 var(--font);color:var(--text);min-width:0;overflow-wrap:anywhere}
+#view .page.w9 {max-width:1140px;margin:auto;padding:clamp(16px,3vw,36px)}
+#view .w9 h1 {font:550 clamp(30px,4vw,50px)/1.12 var(--display);letter-spacing:-.045em;margin:6px 0 16px}
+#view .w9 h2 {font:550 25px/1.2 var(--display);letter-spacing:-.025em;border:0;margin:22px 0 12px}
+#view .w9 small {display:block;font:500 13px/1.45 var(--font);letter-spacing:0;color:var(--muted);border:none;padding:0}
+.w9-head {display:flex;justify-content:space-between;align-items:center;gap:12px}
+.w9-head img {width:25%;max-height:140px;object-fit:cover;border-radius:5px}
+.w9-head progress {appearance:auto;accent-color:var(--accent);width:100%;height:10px}
+.w9-tip {border-left:3px solid #ff7917;padding:10px 14px;background:var(--surface)}
+.w9-actions,.v9-lesson {display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;min-width:0}
+#view .w9-actions a,#view .w9 button,#view .v9-lesson button {display:inline-flex;align-items:center;min-height:44px;justify-content:center;text-decoration:none;font:650 14px/1.32 var(--font);white-space:normal}
+#view .w9-actions a:not(.pri),.w9 a,#view .w9-tip a {color:var(--accent);font-weight:650}
+#view .w9-actions a:hover,.w9 a:hover {text-decoration:underline}
+.w9-grid {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+.w9-grid>* {min-width:0}
+.w9-path {list-style:none;padding:0;margin:0}
+.w9-path li {border-top:1px solid var(--line)}
+.w9-path a {padding:14px 8px;display:grid;grid-template-columns:28px 1fr auto;gap:8px;color:var(--text);text-decoration:none}
+.w9-path b,.w9-path em {color:var(--muted);font:550 12px/1.7 var(--font)}
+.w9-path li.current {background:var(--accent-soft);box-shadow:inset 3px 0 #ff7917}
+#view .w9 label {display:grid;min-width:0;gap:4px;color:var(--text);font:600 14px/1.45 var(--font)}
+#view .w9 form {display:grid;gap:13px}
+#view .w9 :is(input:not([type=checkbox]),textarea,select) {min-height:44px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);padding:8px 10px;min-width:0;width:100%;box-sizing:border-box;border-radius:5px;font:400 16px/1.4 var(--font)}
+#view .w9 label.w9-check {display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.w9-check input {width:19px;height:19px}
+.w9-paper {background:#fff;color:#102b47;padding:clamp(16px,3vw,32px);border:1px solid var(--line);align-self:start}
+#view .w9-paper :is(h2,h3,small,p,a) {color:#102b47;white-space:pre-line}
+.w9-paper img,.w9-preview {width:100%;max-height:245px;object-fit:contain}
+#view .w9-market {margin:16px 0;border-block:1px solid var(--line);padding-bottom:20px}
+.w9-map {isolation:isolate;height:clamp(250px,45vh,480px);background-color:#e5ecee;background-image:linear-gradient(#ccd8df 1px,transparent 1px),linear-gradient(90deg,#ccd8df 1px,transparent 1px);background-size:35px 35px}
+#view .w9-map .leaflet-control a {color:#102b47}
+.w9-market .w9-actions {align-items:flex-end}
+.w9-market .w9-actions label {flex:1 1 155px}
+.w9-results {max-height:240px;overflow:auto}
+#view .w9-results button,#view .v9-lesson button {border:0;background:var(--surface);border-bottom:1px solid var(--line);color:var(--accent);padding:9px 12px;text-align:left;width:100%;justify-content:flex-start}
+#view .w9-results button[aria-pressed=true],#view .v9-lesson button:hover {background:var(--accent-soft)}
+.w9-evidence form {max-width:680px}
+.w9-compare {padding:16px 0;border-block:1px solid var(--line)}
+.w9-metrics table {width:100%;font-variant-numeric:tabular-nums;margin:12px 0;table-layout:fixed}
+.w9-metrics :is(td,th) {padding:7px 2px;border-bottom:1px solid var(--line);text-align:right;overflow-wrap:anywhere;white-space:normal}
+.w9-metrics th:first-child {text-align:left;width:44%}
+.w9-metrics button {margin:0 6px 4px 0}
+.w9-guide {border-block:1px solid var(--line);margin:22px 0}
+.w9-guide summary {padding:14px 0;color:var(--accent);font-weight:650;cursor:pointer}
+#view .v9-lesson {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#view .v9-lesson button {justify-content:center;padding:6px 2px;border-radius:4px}
+@media(max-width:760px){
+ .w9-grid {grid-template-columns:minmax(0,1fr);gap:14px}
+ #view #w9-id {margin-bottom:12px}
+ .w9-path a {grid-template-columns:22px minmax(0,1fr);gap:3px 6px}
+ .w9-path em {grid-column:2}
+ #view .next-step .w9-actions {width:100%;gap:6px 12px}
+ #view .next-step .w9-actions a {font-size:13px}
+ #view .v9-lesson {grid-template-columns:repeat(2,minmax(0,1fr))}
+ #view .w9-actions {gap:6px 12px}
+ .w9-head img {display:none}
+}
+.w9-frame {width:min(100%,600px);margin:12px 0;user-select:none}
+#view .w9-frame svg {margin:0;width:100%;max-width:none;height:100%}
+.w9-frame img {pointer-events:none}
+.w9-sketch button[aria-pressed=true] {background:#0a3d91;color:white}
+#view .w9-guide {margin:10px 0}
+#view .w9-guide summary {padding:10px 0}
+#view .w9-map {overflow:hidden}
