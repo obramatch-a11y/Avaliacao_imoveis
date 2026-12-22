@@ -17,7 +17,7 @@ const stages=[
  ["diagnostico","Vistoria","Documente a inspeção e as limitações do trabalho."],
  ["pesquisa","Pesquisa de mercado","Reúna comparáveis e identifique suas fontes."],
  ["base","Saneamento","Confira duplicidades, atributos e justificativas de exclusão."],
- ["laboratorio","Modelagem","Compare especificações e ajuste o modelo escolhido."],
+ ["modelo","Modelagem","Salve um modelo ou registre a memória de cálculo de outro método na minuta."],
  ["modelo","Validação técnica","Examine resíduos, extrapolações e a adequação do método."],
  ["minuta","Valor adotado","Registre o valor, a unidade e a justificativa técnica."],
  ["exportar","Laudo e entrega","Revise a minuta, exporte e assine externamente quando aplicável."]
@@ -25,12 +25,26 @@ const stages=[
 function totalValido(v){
  return /^(?:R\$\s*)?(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d{1,2})?$/.test((v||"").trim())&&Number.isFinite(num(v))&&num(v)>0;
 }
+function vinculo(p){
+ const d=store(p),m=p.modelos?.find(x=>x.data===d.dataModelo&&x.nome===d.nomeModelo&&x.assinatura===d.assinaturaModelo);
+ return m&&m.data&&m.n>0?m:null;
+}
+function atual(p,m){
+ return !!m&&m.versaoBase!=null&&m.versaoBase===(p.revisaoTecnica||0)&&m.n===used(p).length;
+}
+IE.associarModelo=(p,m)=>{
+ Object.assign(store(p),{nomeModelo:m?.nome||"",dataModelo:m?.data||"",assinaturaModelo:m?.assinatura||"",validado:false,entregue:false});
+};
+function memoria(p){
+ const d=store(p);
+ return !vinculo(p)&&!!d.metodo?.trim()&&!!d.memoria?.trim()&&d.versaoMemoria===(p.revisaoTecnica||0);
+}
 function checklist(p){
- const d=p.cadernoV9||{},a=p.avaliando||{},r=reports(p),u=used(p);
+ const d=p.cadernoV9||{},a=p.avaliando||{},r=reports(p),u=used(p),evidence=atual(p,vinculo(p))||memoria(p);
  return [!!(p.contratante?.trim()&&p.finalidade_trabalho?.trim()&&p.data_ref),
  !!(a.endereco&&a.tipologia&&[a.area_privativa,a.area_territorial,a.area_construida].some(v=>num(v)>0)),
  r.length>0,!!p.amostras.length,!!u.length&&!!d.base,
- !!(p.modelos?.length||d.metodo?.trim()),!!d.validado,!!(totalValido(d.valor)&&d.fundamento?.trim()),!!d.entregue];
+ evidence,!!d.validado&&evidence,!!(totalValido(d.valor)&&d.fundamento?.trim()),!!d.entregue&&!!d.validado&&evidence];
 }
 const route=p=>{const done=checklist(p);return {done,next:done.indexOf(false),count:done.filter(Boolean).length}};
 function actions(p,onPanel=false){
@@ -42,16 +56,17 @@ function panel(v){
  const p=IE.P,d=store(p),r=reports(p),{done,count,next}=route(p);
  const reminders=r.filter(x=>!x.done).sort((a,b)=>(a.due||"9999").localeCompare(b.due||"9999"));
  const latest=p.labHistorico?.at(-1),photo=r.find(x=>/^data:image\/jpeg;base64,/.test(x.photo))?.photo;
- const html='<header class="w9-head"><div><small>PAINEL DO PROJETO</small><h1>'+e(p.nome)+'</h1><p>'+count+' de 9 marcos registrados · '+used(p).length+' de '+p.amostras.length+' amostras habilitadas</p><progress value="'+count+'" max="9" aria-label="Marcos registrados"></progress></div>'+
+ const m=vinculo(p);
+ const html='<header class="w9-head"><div><small>AVALIA   /   ROTEIRO DO PROJETO</small><h1>'+e(p.nome)+'</h1><p>'+count+' de 9 marcos registrados · '+used(p).length+' de '+p.amostras.length+' amostras habilitadas</p><progress value="'+count+'" max="9" aria-label="Marcos registrados"></progress></div>'+
  (photo?'<img alt="Registro de vistoria" src="'+e(photo)+'">':'')+'</header>'+
  '<p class="w9-tip">'+(next<0?'Roteiro preenchido. Confira a versão final.':e(stages[next][2]))+'</p>'+actions(p,true)+
  '<div class="w9-grid"><section><h2>Roteiro de avaliação</h2><ol class="w9-path">'+stages.map(([id,name,detail],i)=>
- '<li class="'+(i===next?'current':'')+'"><a href="#'+id+'"><b>'+String(i+1).padStart(2,"0")+'</b><span>'+name+'<small>'+detail+'</small></span><em>'+(done[i]?'Registrado':i===next?'Agora':'Pendente')+'</em></a></li>').join("")+
+ '<li class="'+(done[i]?'complete':i===next?'current':'')+'"><a href="#'+id+'"><b>'+String(i+1).padStart(2,"0")+'</b><span>'+name+'<small>'+detail+'</small></span><em>'+(done[i]?'Registrado':i===next?'Agora':'Pendente')+'</em></a></li>').join("")+
  '</ol><p>Indicadores de organização. O enquadramento e a conclusão técnica dependem do avaliador.</p></section>'+
  '<section><h2>Dados do trabalho</h2><form id="w9-id">'+field("nome","Projeto",p.nome)+field("contratante","Contratante",p.contratante)+field("finalidade_trabalho","Finalidade",p.finalidade_trabalho)+field("data_ref","Data de referência",p.data_ref,"date")+field("prazo","Entrega prevista",d.prazo,"date")+
  '<button class="btn pri">Salvar dados</button></form><h2>Agenda</h2><p>Entrega · '+day(d.prazo)+'</p>'+
  (reminders.map(x=>'<p>'+link("diagnostico",e(x.sign||"Vistoria"))+' · '+e(x.owner||"Sem responsável")+' · '+day(x.due)+'</p>').join("")||'<p>Sem acompanhamentos abertos.</p>')+
- '<h2>Análises</h2><p>'+ (p.modelos?.length||0)+' modelos salvos · '+link("modelo","Comparar")+'</p>'+
+ '<h2>Análises</h2><p class="v10-note">'+(m?e(m.nome)+(atual(p,m)?" · base atual":" · refaça o ajuste para a base atual"):"Sem modelo vinculado. "+link("minuta",memoria(p)?"Ver memória de cálculo":"Vincular modelo ou registrar memória"))+'</p><p>'+link("laboratorio","Laboratório")+' · '+ (p.modelos?.length||0)+' modelos salvos · '+link("modelo","Comparar")+'</p>'+
  (latest?'<p>Última rodada · '+e(latest.response)+' · '+latest.models.length+' candidatos</p>':'')+
  '<p>'+link("variaveis","Variáveis")+' · '+link("fatores","Fatores")+' · '+link("custos","Evolutivo")+' · '+link("orca","Orçamentos")+'</p>'+
  '<h2>Revisões pessoais</h2>'+[["base","Revisei a base e as exclusões"],["validado","Revisei o método e os resultados"],["entregue","Concluí a entrega"]].map(([k,t])=>'<label class="w9-check"><input type="checkbox" data-review="'+k+'" '+(d[k]?'checked':'')+'> '+t+'</label>').join("")+
@@ -66,10 +81,17 @@ function panel(v){
  root.querySelectorAll('a[href="#painel"]').forEach(a=>a.onclick=ev=>{ev.preventDefault();focusId()});
  form.onsubmit=ev=>{ev.preventDefault();let values=Object.fromEntries(new FormData(form));
  if(!values.nome.trim())return IE.u.toast("Informe o nome do projeto.",true);
- d.prazo=values.prazo;delete values.prazo;Object.assign(p,values);
- document.querySelector("#projNome").value=p.nome;IE.salvar(true);panel(v);v.scrollTop=0;IE.u.toast("Dados registrados.")};
+ d.prazo=values.prazo;delete values.prazo;
+ const mudou=p.data_ref!==values.data_ref;
+ if(p.contratante!==values.contratante||p.finalidade_trabalho!==values.finalidade_trabalho)d.entregue=false;
+ Object.assign(p,values);
+ document.querySelector("#projNome").value=p.nome;IE.salvar(true,!mudou);panel(v);v.scrollTop=0;IE.u.toast("Dados registrados.")};
  root.querySelectorAll("[data-review]").forEach(x=>x.onchange=()=>{
- d[x.dataset.review]=x.checked;save();
+ const k=x.dataset.review;
+ if(x.checked&&((k==="base"&&!used(p).length)||(k==="validado"&&!done[5])||(k==="entregue"&&!done.slice(0,8).every(Boolean)))){
+   x.checked=false;IE.u.toast(k==="base"?"Selecione as amostras da análise.":k==="validado"?"Vincule um modelo atual ou registre o cálculo de outro método.":"Revise as etapas pendentes antes de concluir.",true);return;
+ }
+ d[k]=x.checked;if(!x.checked){d.entregue=false;if(k==="base")d.validado=false}save();
  const values=Object.fromEntries(new FormData(form));panel(v);
  for(const [k,val] of Object.entries(values))v.querySelector("form").elements.namedItem(k).value=val;
  });
@@ -77,22 +99,39 @@ function panel(v){
 function draft(v){
  const p=IE.P,d=store(p),a=p.avaliando||{};
  const root=node("div","page w9",'<small>DOCUMENTOS</small><h1>Minuta de avaliação</h1><p>Prévia de trabalho. Revise os anexos, os limites e os resultados antes da emissão.</p><div class="w9-grid"><form>'+
- field("metodo","Método e justificativa",d.metodo,"memo")+field("valor","Valor total adotado (R$)",d.valor)+field("fundamento","Fundamentação do valor",d.fundamento,"memo")+field("limites","Ressalvas e limitações",d.limites,"memo")+field("autor","Responsável e registro",d.autor)+
+ field("metodo","Método e justificativa",d.metodo,"memo")+'<details class="v10-memory"><summary>Outro método · memória de cálculo</summary><p>Para fatores, renda ou outro método, deixe o modelo sem vínculo. Informe fontes, operações e resultado.</p>'+field("memoria","Cálculo e fontes",d.memoria,"memo")+'<button class="btn" type="button" data-confirm>Registrar cálculo desta base</button></details>'+field("valor","Valor total adotado (R$)",d.valor)+field("fundamento","Fundamentação do valor",d.fundamento,"memo")+field("limites","Ressalvas e limitações",d.limites,"memo")+field("autor","Responsável e registro",d.autor)+
  '<p role="status"></p><button type="button" class="btn pri">Imprimir minuta / PDF</button> '+link("exportar","Exportar dados")+'</form><article class="w9-paper"></article></div>');
  v.replaceChildren(root);
  const form=root.querySelector("form"),paper=root.querySelector("article");
+ const preview=node("button","btn v10-preview","Ver prévia");preview.type="button";root.querySelector("h1").after(preview);
+ preview.onclick=()=>{paper.tabIndex=-1;paper.focus({preventScroll:true});paper.scrollIntoView({block:"start"})};
+ const pick=node("label","v10-model","Modelo de referência<select><option value=''>Sem vínculo</option></select>");
+ const sel=pick.querySelector("select");
+ (p.modelos||[]).forEach((m,i)=>{
+  const option=new Option(m.nome+" · "+day(String(m.data||"").slice(0,10))+(atual(p,m)?"":" · histórico"),String(i));
+  sel.add(option);if(vinculo(p)===m)option.selected=true;
+ });
+ form.prepend(pick);
+ form.querySelector("[data-confirm]").onclick=()=>{
+   if(vinculo(p)||!d.metodo?.trim()||!d.memoria?.trim())return IE.u.toast("Deixe o modelo sem vínculo e informe método e cálculo.",true);
+   d.versaoMemoria=p.revisaoTecnica||0;d.validado=d.entregue=false;save();render();IE.u.toast("Memória registrada para revisão.");
+ };
+ sel.onchange=()=>{IE.associarModelo(p,sel.value===""?null:p.modelos[+sel.value]);save();render()};
  function render(){
+ const m=vinculo(p);
+ const trace=m?'<h3>Memória do modelo</h3><p>'+e(m.nome)+' · '+day(String(m.data).slice(0,10))+' · '+e(m.scale||"")+'</p><p>'+e(m.n)+' observações · R² ajustado '+fmt(m.r2aj)+' · RMSE de validação '+fmt(m.rmse)+'</p><p>'+(atual(p,m)?"Vinculado à base atual.":"Histórico. Refaça o ajuste antes da validação.")+'</p>':d.memoria?'<h3>Memória de cálculo</h3><p>'+e(d.memoria)+'</p><p>'+(memoria(p)?"Registrada pelo avaliador.":"Rascunho. Confirme a memória para a base atual.")+'</p>':'<p>Sem modelo vinculado.</p>';
  const value=totalValido(d.valor)?num(d.valor):null,r=reports(p),u=used(p),pend=stages.filter((x,i)=>!checklist(p)[i]&&i<8);
  form.querySelector("p").textContent=d.valor&&!(value>0)?"Valor inválido. Use um total positivo, como 450000,00.":"";
  paper.innerHTML='<small>MINUTA · SEM ASSINATURA</small><h2>'+e(p.nome)+'</h2><p>'+e(p.contratante||"Contratante pendente")+' · '+day(p.data_ref)+'</p><p>'+e(p.finalidade_trabalho||"Finalidade pendente")+'</p><h3>Imóvel</h3><p>'+e(a.endereco||"Endereço pendente")+' · '+e(a.tipologia||"Tipologia pendente")+'</p>'+
  '<h3>Vistoria</h3>'+(r.map(x=>'<p>'+e([x.date,x.where,x.sign,x.proof,x.next].filter(Boolean).join(" · "))+'</p>'+((x.photo||x.tracos?.length)?drawing(x):"")).join("")||'<p>Sem ocorrência registrada.</p>')+
- '<h3>Método e dados</h3><p>'+e(d.metodo||"Método pendente")+'</p><p>'+u.length+' de '+p.amostras.length+' elementos habilitados na base.</p>'+
+ '<h3>Método e dados</h3><p>'+e(d.metodo||"Método pendente")+'</p><p>'+u.length+' de '+p.amostras.length+' elementos habilitados na base.</p>'+trace+
+ '<p>Registros habilitados · '+(u.map(x=>"#"+e(x.id)).join(", ")||"nenhum")+'</p>'+
  '<h3>Valor total adotado pelo avaliador</h3><strong>'+(value>0&&Number.isFinite(value)?value.toLocaleString("pt-BR",{style:"currency",currency:"BRL"}):"Pendente")+'</strong><p>'+e(d.fundamento||"Justificativa pendente")+'</p><h3>Limitações</h3><p>'+e(d.limites||"Revisar limitações")+'</p><p>'+e(d.autor||"Responsável pendente")+'</p>'+
  (pend.length?'<p>Revisar · '+pend.map(x=>link(x[0],x[1])).join(", ")+'</p>':'');
  }
- form.oninput=()=>{Object.assign(d,Object.fromEntries(new FormData(form)));d.entregue=false;IE.salvar(false,true);render()};
+ form.oninput=ev=>{if(ev.target===sel)return;if(["metodo","memoria","valor","fundamento"].includes(ev.target.name))d.validado=false;if(["metodo","memoria"].includes(ev.target.name))delete d.versaoMemoria;Object.assign(d,Object.fromEntries(new FormData(form)));d.entregue=false;IE.salvar(false,true);render()};
  form.onchange=()=>IE.flush();form.onsubmit=ev=>ev.preventDefault();render();
- form.querySelector("button").onclick=()=>{
+ form.querySelector("button.pri").onclick=()=>{
  const win=window.open("","_blank");if(!win)return IE.u.toast("Permita a abertura da janela de impressão.",true);
  win.opener=null;win.document.write('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Minuta de avaliação</title><style>body{font:12pt/1.55 Georgia;color:#123;overflow-wrap:anywhere}p{white-space:pre-line}img{max-width:80%;max-height:300px}h2,h3{break-after:avoid}</style><body>'+paper.innerHTML+'</body></html>');win.document.close();win.focus();win.print();
  };
@@ -133,6 +172,29 @@ function market(page,p){
  q(".radius").disabled=!a;
  let map,layer,points=[],drawing=false,focused=null;
  const list=q(".w9-results"),detail=q(".w9-evidence");
+ const compare=node("details","v10-pair","<summary>Comparar dois imóveis</summary><div></div>");
+ list.after(compare);
+ let pair=[],currentRows=[];
+ function updatePair(rows){
+  currentRows=rows;
+  compare.hidden=rows.length<2;
+  const area=compare.querySelector("div");area.replaceChildren();
+  if(compare.hidden)return;
+  const inputs=[0,1].map(j=>{
+   const control=document.createElement("select");control.setAttribute("aria-label","Imóvel "+(j?"B":"A"));
+   rows.forEach(x=>control.add(new Option("#"+x.row.id+" · "+(x.row.bairro||x.row.fonte||"Sem bairro"),String(x.i))));
+   control.value=String(rows.some(x=>x.i===pair[j])?pair[j]:rows[j].i);area.append(control);return control;
+  });
+  const result=node("div","v10-pair-result","");area.append(result);
+  function refresh(changed){
+   if(inputs[0].value===inputs[1].value)inputs[1-changed].value=String(rows.find(x=>x.i!==+inputs[changed].value).i);
+   pair=inputs.map(x=>+x.value);
+   const ab=pair.map(i=>p.amostras[i]);
+   result.innerHTML='<table><thead><tr><th>Característica</th>'+ab.map(r=>'<th>#'+e(r.id)+'</th>').join("")+'</tr></thead><tbody>'+
+   [["Situação",r=>r.natureza],["Área (m²)",r=>fmt(num(r.area_privativa))],["Preço (R$)",r=>fmt(num(r.valor_total))],["R$/m²",r=>fmt(IE.valor(r,"valor_unitario"))],["Bairro",r=>r.bairro],["Fonte",r=>r.fonte],["Data",r=>day(r.data_coleta)],["Uso",r=>r.usar?"Na análise":"Fora da análise"],["Verificações",r=>r.evidenciasV9?.length||0]].map(([t,get])=>'<tr><th>'+t+'</th>'+ab.map(r=>'<td>'+e(get(r)??"—")+'</td>').join("")+'</tr>').join("")+'</tbody></table>';
+  }
+  inputs.forEach((c,j)=>c.onchange=()=>refresh(j));refresh(0);
+ }
  function select(item){
   const {row:r,i,pt}=item;
   focused=i;
@@ -150,7 +212,7 @@ function market(page,p){
   const form=detail.querySelector("form");form.elements.ref.required=true;form.elements.nota.required=true;
   form.onsubmit=ev=>{ev.preventDefault();if(p!==IE.P||r!==p.amostras[i])return;
     r.evidenciasV9=logs.concat({data:new Date().toLocaleString("pt-BR"),...Object.fromEntries(new FormData(form))});
-    store(p).base=false;store(p).validado=false;store(p).entregue=false;save();select(item);IE.u.toast("Verificação registrada.")};
+    store(p).base=false;store(p).validado=false;store(p).entregue=false;save();updatePair(currentRows);select(item);IE.u.toast("Verificação registrada.")};
   detail.scrollIntoView({block:"nearest"});
  }
  function paint(){
@@ -159,7 +221,7 @@ function market(page,p){
    [r.bairro,r.fonte,r.titulo,r.id].join(" ").toLocaleLowerCase("pt-BR").includes(term)&&
    (!map||!(radius>0)||!a||(pt&&map.distance(a,pt)<=radius*1000))&&
    (drawing||points.length<3||(pt&&inside(pt,points))));
-  list.replaceChildren();layer?.clearLayers();
+  updatePair(rows);list.replaceChildren();layer?.clearLayers();
   if(!rows.some(x=>x.i===focused)){detail.replaceChildren();focused=null}
   q(".map-tip").textContent=rows.length+" resultados · "+rows.filter(x=>x.pt).length+" com coordenadas. "+(!a?"Preencha as coordenadas do avaliando para usar o raio. ":"")+(drawing?"Toque em pelo menos três pontos e conclua a área.":"Os filtros não alteram a seleção do modelo.");
   if(map){
@@ -206,10 +268,19 @@ IE.compararV9=(root,rows,focus,unit)=>{
  const box=node("section","w9 w9-compare",'<h3>Comparação direta</h3><div class="w9-grid"><label>A<select>'+opts+'</select></label><label>B<select>'+opts+'</select></label></div><div class="w9-metrics"></div><p>Compare os erros na mesma escala. Verifique influência, sinais e coerência econômica antes de adotar um modelo.</p>');
  root.prepend(box);
  const [a,b]=box.querySelectorAll("select");b.selectedIndex=1;
- function update(){
+ function update(event){
+ if(a.value===b.value){
+   const other=event?.target===a?b:a;
+   other.selectedIndex=(other.selectedIndex+1)%rows.length;
+ }
  const pair=[rows[a.value],rows[b.value]],out=box.querySelector(".w9-metrics");
  out.innerHTML='<table><thead><tr><th>Indicador</th><th>A</th><th>B</th></tr></thead><tbody>'+
- [["Variáveis",x=>x.k],["R² ajustado",x=>x.r2_ajustado],["RMSE (LOO)",x=>x.loo.rmse],["MAE (LOO)",x=>x.loo.mae],["Cook máximo",x=>x.max_cook],["Estimativa · "+unit,x=>x.estimativa]].map(([title,get])=>'<tr><th>'+e(title)+'</th>'+pair.map(r=>'<td>'+fmt(get(r.result))+'</td>').join("")+'</tr>').join("")+'</tbody></table>';
+ [["Variáveis",x=>x.k],["R² ajustado",x=>x.r2_ajustado],["RMSE (LOO)",x=>x.loo?.rmse],["MAE (LOO)",x=>x.loo?.mae],["Cook máximo",x=>x.max_cook],["Estimativa · "+unit,x=>x.estimativa]].map(([title,get])=>'<tr><th>'+e(title)+'</th>'+pair.map(r=>'<td>'+fmt(get(r.result))+'</td>').join("")+'</tr>').join("")+'</tbody></table>';
+ const errors=pair.map(r=>r.result.loo?.rmse);
+ if(errors.every(Number.isFinite)){
+   const msg=errors[0]===errors[1]?"Os dois modelos têm o mesmo RMSE.":"O modelo "+(errors[0]<errors[1]?"A":"B")+" tem menor RMSE na validação. Diferença de "+fmt(Math.abs(errors[0]-errors[1]))+".";
+   out.append(node("p","v10-note",e(msg)+" Confira se as amostras e a escala são as mesmas."));
+ }
  pair.forEach((r,i)=>{const btn=node("button","btn","Inspecionar "+(i?"B":"A"));btn.onclick=()=>{focus(r);root.parentElement.querySelector(".lab-focus")?.scrollIntoView()};out.append(btn)});
  }
  a.onchange=b.onchange=update;update();
@@ -257,6 +328,18 @@ function drawing(x){
 }
 function inspection(page,p){
  drawings(page,p);
+ const entries=reports(p);
+ if(entries.length){
+  const rooms=node("details","v10-rooms","<summary>Vistoria por ambiente · "+entries.length+" registros</summary>");
+  const groups=new Map();
+  for(const r of entries){const key=(r.where||"Sem ambiente").trim().toLocaleLowerCase("pt-BR");if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r)}
+  for(const group of groups.values()){
+    const part=node("section","","<h3>"+e(group[0].where||"Sem ambiente")+"</h3>");
+    for(const r of group)part.append(node("article","v10-proof",(r.photo||r.tracos?.length?drawing(r):"")+"<p><strong>"+e(r.sign)+"</strong><br>"+e(r.proof)+"<br>"+e(r.done?"Concluído":r.next||"Pendente")+"</p>"));
+    rooms.append(part);
+  }
+  page.querySelector("h2")?.after(rooms);
+ }
  const form=page.querySelector("form");if(!form)return;
  const file=form.querySelector("[type=file]"),camera=node("button","btn","Fotografar agora");
  camera.type="button";file.parentElement.after(camera);
@@ -297,8 +380,25 @@ function inspection(page,p){
    const release=IE.sair;IE.sair=()=>{rec?.abort();release()};
  }
 }
+IE.ligarMatriz=(heat,keys,name,paint)=>{
+ const card=heat.closest(".card");
+ const instruction=node("p","v10-note","Selecione um coeficiente para abrir a dispersão do par.");
+ heat.before(instruction);
+ [...heat.tBodies[0].rows].forEach((tr,i)=>[...tr.cells].slice(1).forEach((td,j)=>{
+  if(i===j||!/[0-9]/.test(td.textContent))return;
+  const b=node("button","v10-coef",e(td.textContent));b.type="button";
+  b.setAttribute("aria-label",name(keys[i])+" e "+name(keys[j])+" · "+td.textContent);
+  b.onclick=()=>{
+   const x=document.getElementById("dX"),y=document.getElementById("dY");
+   if(![...x.options].some(o=>o.value===keys[i])||![...y.options].some(o=>o.value===keys[j]))return IE.u.toast("Par indisponível para dispersão.");
+   x.value=keys[i];y.value=keys[j];paint();x.closest(".card").scrollIntoView({block:"start"});x.focus({preventScroll:true});
+  };
+  td.replaceChildren(b);
+ }));
+};
 IE.guiaV9=(id,v)=>{
  const p=IE.P,page=v.querySelector(".page");
+ if(id==="academia"&&page){const nav=node("div","v10-note",' <strong>Minha jornada</strong><p><a href="/static/estudo.html#progresso">Progresso e provas</a> · <a href="/static/estudo.html#casos">Casos de escritório</a> · <a href="/static/estudo.html#aulas">Continuar estudos</a></p>');page.querySelector("h2")?.after(nav)}
  if(!p||!page||["academia","licitacoes","nuvem","ia","banco","recuperar"].includes(id))return;
  if(id==="projetos"){
   portfolio(page,p);
@@ -309,6 +409,16 @@ IE.guiaV9=(id,v)=>{
     (p.cadernoV9?.prazo?" · Entrega em "+day(p.cadernoV9.prazo):"")+'</div>'+actions(p);
   }
   return;
+ }
+ if(id==="laboratorio"&&!used(p).length){
+  const empty=node("section","v10-empty",'<small>PREPARAR A ANÁLISE</small><h3>'+(p.amostras.length?"Selecione os imóveis da análise":"Comece pela pesquisa de mercado")+'</h3><p>'+(p.amostras.length?"Na tabela, marque Usar nos comparáveis revisados.":"Cadastre, importe ou pesquise imóveis para ajustar o modelo.")+'</p><a class="btn pri" href="#'+(p.amostras.length?"base":"pesquisa")+'">'+(p.amostras.length?"Selecionar na tabela":"Pesquisar imóveis")+'</a> '+link("variaveis","Revisar variáveis"));
+  page.querySelector("h2")?.after(empty);
+  const opts=page.querySelector("details:not(.lab-guia)");if(opts)opts.open=false;
+  const run=page.querySelector("#lab-run");if(run)run.disabled=true;
+ }
+ if(id==="orca"||id==="referencias"){
+   const budget=p.oficina?.budget;
+   page.querySelector("h2")?.after(node("div","v10-note","<strong>Custos e orçamento</strong><p>"+e([budget?.uf,budget?.month].filter(Boolean).join(" · ")||"Confira a UF e a competência antes de comparar preços.")+"</p>"+link("referencias","Consultar CUB e SINAPI")+" · "+link("orca","Orçamento")+" · "+link("diagnostico","Vistoria")));
  }
  if(id==="geografia")market(page,p);
  if(id==="diagnostico")inspection(page,p);

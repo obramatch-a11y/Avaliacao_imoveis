@@ -101,8 +101,8 @@
     G.cols.forEach(function (k, i) { var d = IE.colDef(k), w = largura(k), fixa = i < fix(), o = P.ordenacao, f = P.filtros[k] && (P.filtros[k].min != null || P.filtros[k].max != null || P.filtros[k].txt || (P.filtros[k].set && P.filtros[k].set.length));
       var st = "width:" + w + "px" + (fixa ? ";position:sticky;left:" + off + "px;z-index:6" : ""); if (fixa) off += w;
       h += '<div class="gh' + (f ? " filt" : "") + (d.calc ? " calc" : "") + '" data-k="' + esc(k) + '" style="' + st + '" draggable="' + (fixa ? "false" : "true") + '" title="' + esc(d.label) + '">' +
-        '<span>' + esc(mob() ? ({area_privativa:"Área m²",valor_total:"Preço R$",valor_unitario:"R$/m²",quartos:"Qtos."}[k] || d.label) : d.label) + "</span>" + (o && o.k === k ? '<span class="srt">' + (o.dir === "desc" ? "▼" : "▲") + "</span>" : "") +
-        (d.tipo !== "usar" && d.tipo !== "foto" ? '<span class="fl" data-act="filtro" title="Filtrar coluna">▾</span>' : "") + '<span class="rs" data-act="rs"></span></div>'; });
+        '<span>' + esc(mob() ? ({area_privativa:innerWidth<355?"m²":"Área m²",valor_total:"Preço R$",valor_unitario:"R$/m²",quartos:"Qtos."}[k] || d.label) : d.label) + "</span>" + (o && o.k === k ? '<span class="srt">' + (o.dir === "desc" ? "▼" : "▲") + "</span>" : "") +
+        (d.tipo !== "usar" && d.tipo !== "foto" ? '<button type="button" class="fl" data-act="filtro" aria-label="Filtrar '+esc(d.label)+'" title="Filtrar coluna">▾</button>' : "") + '<span class="rs" data-act="rs"></span></div>'; });
     return h;
   };
   function cards(){
@@ -246,8 +246,14 @@
   function copiar(cortar) {
     var S = G.sel; if (!S) return; var linhas = [], r0 = Math.min(S.r1, S.r2), r1 = Math.max(S.r1, S.r2), c0 = Math.min(S.c1, S.c2), c1 = Math.max(S.c1, S.c2);
     for (var r = r0; r <= r1; r++) { var cs = []; for (var c = c0; c <= c1; c++) { var k = G.cols[c], d = IE.colDef(k), a = G.rows[r]; var v = d.tipo === "estado" ? IE.estado(a).estado : d.tipo === "foto" ? (a.fotos || [])[0] || "" : d.tipo === "usar" ? (a.usar ? 1 : 0) : IE.valor(a, k); cs.push(v == null ? "" : (d.tipo === "num" ? String(v).replace(".", ",") : String(v))); } linhas.push(cs.join("\t")); }
-    var t = linhas.join("\n"); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { u.toast("Copiado: " + (r1 - r0 + 1) + "×" + (c1 - c0 + 1) + " células"); }, function () { u.toast("Seu navegador bloqueou a área de transferência; use Ctrl+C com a planilha em foco.", true); });
-    if (cortar) apagar();
+    const origem=IE.P,selecionada=G.sel,linhasBase=G.rows,cols=G.cols;
+    var t = linhas.join("\n"); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () {
+      if(cortar){
+        if(origem!==IE.P||G.sel!==selecionada||G.rows!==linhasBase||G.cols!==cols||IE.atual!=="base")return u.toast("Seleção alterada. Os dados foram apenas copiados.");
+        apagar();
+      }
+      u.toast("Copiado: " + (r1 - r0 + 1) + "×" + (c1 - c0 + 1) + " células"); }, function () { u.toast("Seu navegador bloqueou a área de transferência; use Ctrl+C com a planilha em foco.", true); });
+    
   }
   function colar(txt) {
     if (!txt || !G.rows.length) return; var lin = txt.replace(/\r/g, "").replace(/\n$/, "").split("\n").map(function (l) { return l.split("\t"); }), S = G.sel || { r1: G.act.r, c1: G.act.c, r2: G.act.r, c2: G.act.c };
@@ -263,7 +269,7 @@
     var lote = []; for (var c = c0; c <= c1; c++) { var d = IE.colDef(G.cols[c]); if (!d.editavel) continue; var v = G.rows[r0][G.cols[c]]; for (var r = r0 + 1; r <= r1; r++) IE.setVal(G.rows[r], G.cols[c], v === undefined ? null : v, lote); } IE.commit(lote); G.render(); u.toast("Preenchido para baixo"); }
 
   function teclado(e) {
-    if (G.edit || e.target.matches("select")) return; var ctrl = e.ctrlKey || e.metaKey, k = e.key, S = e.shiftKey;
+    if (G.edit || e.target.matches("select,button")) return; var ctrl = e.ctrlKey || e.metaKey, k = e.key, S = e.shiftKey;
     if (ctrl && k.toLowerCase() === "z") { e.preventDefault(); return S ? IE.refazer() : IE.desfazer(); } if (ctrl && k.toLowerCase() === "y") { e.preventDefault(); return IE.refazer(); }
     if (ctrl && k.toLowerCase() === "c") { e.preventDefault(); return copiar(false); } if (ctrl && k.toLowerCase() === "x") { e.preventDefault(); return copiar(true); }
     if (ctrl && k.toLowerCase() === "d") { e.preventDefault(); return preencherAbaixo(); }
@@ -310,6 +316,12 @@
       if (ks.length <= 40) h += '<div style="margin-top:6px;max-height:220px;overflow:auto">' + ks.map(function (t) { return '<label class="r"><input type="checkbox" class="fset" value="' + esc(t) + '"' + ((f.set || []).indexOf(t) >= 0 ? " checked" : "") + "> " + esc(t || "(vazio)") + ' <span class="note">' + cont[t] + "</span></label>"; }).join("") + "</div>"; }
     h += '<div style="display:flex;gap:6px;margin-top:8px"><button class="btn pri" id="fOk">Aplicar</button><button class="btn" id="fLimpa">Limpar</button></div>';
     var p = pop(ancora, h, 280);
+    p.setAttribute("role","dialog");p.setAttribute("aria-label","Filtro de "+d.label);
+    p.querySelector("input")?.focus({preventScroll:true});
+    p.addEventListener("keydown",ev=>{
+      if(ev.key==="Escape"){fechaPop();ancora.focus()}
+      if(ev.key==="Enter"&&ev.target.tagName==="INPUT"){ev.preventDefault();$("#fOk",p).click()}
+    });
     $("#fOk", p).addEventListener("click", function () { var nf = {}; if (d.tipo === "num") { var a = u.parseNum($("#fmin", p).value), b = u.parseNum($("#fmax", p).value); if (a != null) nf.min = a; if (b != null) nf.max = b; }
       else { var t = $("#ftxt", p).value.trim(); if (t) nf.txt = t; var s = $$(".fset:checked", p).map(function (x) { return x.value; }); if (s.length) nf.set = s; }
       if (Object.keys(nf).length) P.filtros[k] = nf; else delete P.filtros[k]; fechaPop(); IE.salvar(true,true); G.render(); });
@@ -424,7 +436,7 @@
     $("#gCards",v).onclick=()=>{G.cards=!G.cards;G.render()};
     G.raiz = v; $("#gDens", v).value = P.densidade;
     var sc = $(".gscroll", v); sc.addEventListener("scroll", function () { if (!G._raf) G._raf = requestAnimationFrame(function () { G._raf = 0; G.pinta(true); }); }); const observer=new ResizeObserver(function () { if(sc.isConnected)G.pinta(); });observer.observe(sc);
-    sc.addEventListener("keydown", teclado); sc.addEventListener("paste", function (e) { if (G.edit || e.target.matches("select")) return; e.preventDefault(); colar((e.clipboardData || window.clipboardData).getData("text")); });
+    sc.addEventListener("keydown", teclado); sc.addEventListener("paste", function (e) { if (G.edit || e.target.matches("select,button")) return; e.preventDefault(); colar((e.clipboardData || window.clipboardData).getData("text")); });
     sc.addEventListener("change",e=>{
       if(!e.target.matches(".negocio"))return;
       const row=G.rows[+e.target.closest(".grow").dataset.r],lote=[];
