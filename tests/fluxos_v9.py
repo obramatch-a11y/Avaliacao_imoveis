@@ -66,7 +66,7 @@ with sync_playwright() as pw:
   assert '450.000,00' in p.locator('.w9-paper').inner_text()
   assert p.locator('.w9-paper polyline').count()==2
   snap('minuta')
-  go('painel');p.reload();p.locator('#w9-id').wait_for()
+  go('painel');p.reload();p.click('.v11-id summary');p.locator('#w9-id').wait_for()
   assert p.evaluate('IE.P.amostras[0].evidenciasV9.length===1 && IE.P.cadernoV9.valor==="450000,00"')
   for n in ['projetos','base','pesquisa','laboratorio','modelo','exportar','academia','orca','avaliando']:
    go(n);snap(n)

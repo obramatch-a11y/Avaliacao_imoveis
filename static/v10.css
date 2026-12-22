@@ -74,3 +74,17 @@ button.v10-coef{color:inherit;background:none;border:0;cursor:pointer;font:inher
  #view .w9-head~.w9-actions a{justify-content:center}
  #view .v10-proof{grid-template-columns:1fr}
 }
+
+#view .v11-id{background:var(--surface);border-bottom:1px solid var(--line-2);padding:0 22px;margin:0 0 16px}
+#view .v11-id summary{font-weight:650;color:var(--accent);cursor:pointer;line-height:48px}
+#view .v11-id form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:12px 18px;padding-bottom:20px}
+#view .v11-id form label{margin:0;min-width:0}
+#view .v11-id form input{min-width:0;width:100%;height:44px}
+#view .v11-id form button{min-height:44px}
+#view .v11-hint:not(:empty),#view .v11-status:not(:empty){border-left:3px solid #ef7c16;padding:8px 12px;background:var(--surface-2);font-size:14px}
+@media(max-width:760px){
+ #view .v11-id{padding:0 14px}
+ #view .v11-id form{grid-template-columns:1fr;gap:8px}
+ #view .v11-id form input{font-size:16px}
+ #view .v11-id form label{font-size:14px}
+}
