@@ -84,6 +84,50 @@
   };
 
   /* ---------------- renderização ---------------- */
+  function ficha(a,root){
+    if(!a||!root)return;
+    const projeto=IE.P,dlg=document.createElement("dialog");
+    const area=["area_privativa","area_territorial","area_construida"].find(k=>num(a[k])>0)||"area_privativa";
+    const valor=k=>a[k]==null?"":String(a[k]).replace(".",",");
+    dlg.className="v12-edit";dlg.setAttribute("aria-labelledby","ficha-titulo");
+    dlg.innerHTML=`<form><header><small>BASE AMOSTRAL</small><h2 id="ficha-titulo">Amostra #${esc(a.id)}</h2></header>
+      <label>Situação<select name="natureza" required>${opcoes(a.natureza)}</select></label>
+      <label>${esc(IE.colDef(area).label)}<input name="${area}" required inputmode="decimal" value="${esc(valor(area))}"></label>
+      <label>Preço total (R$)<input name="valor_total" required inputmode="decimal" value="${esc(valor("valor_total"))}"></label>
+      <output></output>
+      <label>Fonte ou referência<input name="fonte" required placeholder="Ex. Ficha de visita 08" value="${esc(a.fonte==="Manual"?"":a.fonte)}"></label>
+      <div role="alert"></div><footer><button type="button" class="btn">Cancelar</button><button class="btn pri">Salvar ficha</button></footer></form>`;
+    root.append(dlg);
+    const form=dlg.querySelector("form"),msg=dlg.querySelector('[role=alert]');
+    const read=k=>form.elements.namedItem(k).value.trim();
+    const number=k=>/^(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d+)?$|^\d+\.\d{1,2}$/.test(read(k))?num(read(k)):null;
+    function update(){
+      msg.textContent="";
+      const m=number(area),v=number("valor_total"),unit=v/m;
+      dlg.querySelector("output").textContent=m>0&&v>0&&Number.isFinite(unit)?"R$ "+unit.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})+" / m²":"Informe área e preço para ver o valor por m².";
+    }
+    form.oninput=update;update();
+    form.querySelector("button").onclick=()=>dlg.close();
+    dlg.onclose=()=>dlg.remove();
+    form.onsubmit=ev=>{
+      ev.preventDefault();
+      if(IE.P!==projeto||!projeto.amostras.includes(a))return dlg.close();
+      for(const k of [area,"valor_total"]){
+        if(!(number(k)>0&&Number.isFinite(number(k)))){
+          msg.textContent="Use um número positivo. Exemplo: 82,50.";form.elements.namedItem(k).focus();return;
+        }
+      }
+      if(read("fonte").length<2||/^(manual|importado)$/i.test(read("fonte"))){
+        msg.textContent="Identifique a origem do dado.";form.elements.fonte.focus();return;
+      }
+      const lote=[];
+      for(const k of [area,"valor_total"])if(number(k)!==num(a[k]))IE.setVal(a,k,number(k),lote);
+      for(const k of ["natureza","fonte"])if(read(k)!==a[k])IE.setVal(a,k,read(k),lote);
+      dlg.close();
+      if(lote.length){IE.commit(lote);IE.flush();u.toast("Ficha atualizada. "+(a.usar?"":"Marque Usar para incluir na análise."))}
+    };
+    dlg.showModal();
+  }
   function fmtCel(a, k, d) {
     var v = IE.valor(a, k);
     if(k==="natureza")return '<select class="negocio" aria-label="Situação da amostra '+esc(a.id)+'">'+opcoes(v)+'</select>';
@@ -162,6 +206,15 @@
   };
   G.pinta = function (scrollOnly) {
     var root = G.raiz; if (!root) return; var sc = $(".gscroll", root), P = IE.P, rh = altura(), top = sc.scrollTop, vh = sc.clientHeight, left = sc.scrollLeft, vw = sc.clientWidth;
+    const row=G.rows[G.act.r],bar=$("#quickRow",root);
+    if(bar&&scrollOnly!==true){
+      bar.hidden=!row||G.cards;
+      if(row){
+        bar.querySelector("button").textContent="Editar ficha #"+row.id;
+        const price=IE.valor(row,"valor_unitario")||num(row.valor_total)/(num(row.area_territorial)||num(row.area_construida)||NaN);
+        bar.querySelector("span").textContent=price>0?"R$ "+u.nf2.format(price)+"/m²":"Valor/m² pendente";
+      }
+    }
     var i0 = Math.max(0, Math.floor((top - 30) / rh) - 3), i1 = Math.min(G.rows.length, Math.ceil((top + vh) / rh) + 3);
     // Horizontal scrolling uses CSS sticky columns. Keep the current DOM until the row window changes.
     if (scrollOnly === true && G.firstRow === i0 && G.lastRow === i1) return;
@@ -414,6 +467,10 @@
       '<button class="btn" id="gUndo" title="Desfazer (Ctrl+Z)">↶</button><button class="btn" id="gRedo" title="Refazer (Ctrl+Y)">↷</button><button class="btn" id="gNova" data-pop>+ Variável</button><span class="vsep"></span>' +
       '<button class="btn" id="gUsar">Incluir</button><button class="btn" id="gTirar">Retirar</button><button class="btn" id="gEstM" data-pop>Estado da análise</button><button class="btn" id="gInsp">Painel</button><button class="btn" id="gAj" title="Atalhos">?</button></div></div>' +
       '<div class="gridwrap"><div hidden tabindex="-1" id="samples"></div><div class="gscroll" tabindex="0" role="grid" aria-label="Planilha de amostras (setas navegam, Enter edita, Ctrl+C/V copia e cola)"><div class="ghead"></div><div class="gin"></div></div><div class="vazio note" style="display:none;padding:20px"></div></div></div><aside class="insp" aria-label="Painel de inspeção do imóvel"></aside></div>';
+    const quick=document.createElement("div");quick.id="quickRow";quick.hidden=true;
+    quick.innerHTML='<button type="button">Editar ficha</button><span></span>';
+    $(".gridwrap",v).append(quick);
+    quick.querySelector("button").onclick=()=>{if(G.edit)fechaEdicao(true);ficha(G.rows[G.act.r],v)};
     const title=document.createElement("div");
     title.className="mobileJob";
     title.innerHTML='<strong>'+esc(P.nome)+'</strong><button type="button" aria-expanded="false">Buscar e filtrar</button>';
@@ -441,7 +498,11 @@
     sc.addEventListener("change",e=>{
       if(!e.target.matches(".negocio"))return;
       const row=G.rows[+e.target.closest(".grow").dataset.r],lote=[];
-      if(IE.setVal(row,"natureza",e.target.value,lote)){IE.commit(lote);IE.flush();}
+      if(IE.setVal(row,"natureza",e.target.value,lote)){
+        IE.commit(lote);IE.flush();
+        const index=G.rows.indexOf(row);
+        if(index>=0)ativa(index,G.cols.indexOf("natureza"));
+      }
     });
 
     var down = false,pressed=null;
@@ -481,7 +542,7 @@
         G.busca=G.filtroEstado=$("#gBusca",v).value=$("#gEst",v).value=""; P.filtros={};
         u.toast("Filtros removidos para mostrar a nova amostra.");
       }
-      IE.commit([]); G.render(); ativa(G.rows.indexOf(a), G.cols.indexOf("area_privativa") >= 0 ? G.cols.indexOf("area_privativa") : 0); G.focoGrade(); u.toast("Amostra #" + id + " criada (preencha os dados e marque para usar)"); });
+      IE.commit([]); G.render(); ativa(G.rows.indexOf(a), G.cols.indexOf("area_privativa") >= 0 ? G.cols.indexOf("area_privativa") : 0); G.focoGrade(); u.toast("Amostra #" + id + " criada. Toque em Editar ficha."); });
     $("#gUsar", v).addEventListener("click", function () { var ids = selecao(); if (!ids.length) return u.toast("Selecione linhas na planilha."); IE.definirUsar(ids, true); G.render(); });
     $("#gTirar", v).addEventListener("click", function () { var ids = selecao(); if (!ids.length) return u.toast("Selecione linhas na planilha."); IE.definirUsar(ids, false); G.render(); });
     $("#gEstM", v).addEventListener("click", function () { var ids = selecao(); if (!ids.length) return u.toast("Selecione linhas na planilha."); popEstado(ids, this); });
