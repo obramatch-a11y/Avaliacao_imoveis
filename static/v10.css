@@ -88,3 +88,33 @@ button.v10-coef{color:inherit;background:none;border:0;cursor:pointer;font:inher
  #view .v11-id form input{font-size:16px}
  #view .v11-id form label{font-size:14px}
 }
+#quickRow:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--surface);border-top:1px solid var(--line-2);padding:0 12px;min-height:46px;font-size:13px;font-variant-numeric:tabular-nums}
+#quickRow button{border:0;background:none;color:var(--accent);font:650 14px var(--font);cursor:pointer;min-height:44px;padding:0 4px}
+#quickRow span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+dialog.v12-edit{position:fixed;inset:0;margin:auto;background:var(--surface);color:var(--text);border:1px solid var(--line-2);border-radius:16px;width:min(440px,94vw);max-height:92dvh;padding:clamp(16px,4vw,26px);box-shadow:0 20px 60px #0b254545}
+.v12-edit::backdrop{background:#061d38a6}
+.v12-edit form,.v12-edit label{display:grid;gap:12px;min-width:0}
+.v12-edit h2{margin:4px 0;font:700 24px var(--font)}
+.v12-edit small{color:var(--accent);font-weight:700;letter-spacing:.1em}
+.v12-edit label{gap:5px;font:600 14px var(--font)}
+.v12-edit :is(input,select){width:100%;min-width:0;font-size:16px;min-height:46px;padding:8px 12px;color:var(--text);background:var(--surface);border:1px solid var(--line-2);border-radius:7px}
+.v12-edit footer{display:flex;gap:12px;justify-content:flex-end}
+.v12-edit footer button{min-height:46px}
+.v12-edit output{color:var(--accent);font:650 15px var(--font)}
+.v12-edit [role=alert]:empty{display:none}
+#view .w9.v12-draft h2.v12-section{font-size:18px;padding-top:16px;border-top:1px solid var(--line-2);margin:6px 0;color:var(--accent)}
+#view .v12-draft .w9-paper+button{display:none}
+#view .v12-draft .w9-paper{scroll-margin-top:12px}
+#view .v11-id form button{width:100%}
+#view .w9-head progress{display:block;margin-top:14px;height:5px;appearance:none;border:0;background:var(--line-2)}
+#view .w9-head progress::-webkit-progress-bar{background:var(--line-2)}
+#view .w9-head progress::-webkit-progress-value{background:var(--accent)}
+@media(max-width:900px){
+ .top .crumb #projNome{max-width:42vw}
+ #view .v12-draft .w9-paper+button{display:flex}
+ #view .w9-head h1{margin-bottom:6px}
+ #view .w9-head p{margin:0;color:var(--muted);font-size:14px}
+ #view .v11-id form button{margin-top:4px}
+}
+body:has(#quickRow:not([hidden])) #toast{transition:opacity .15s;transform:translateX(-50%);bottom:112px;pointer-events:none}
+@media(max-width:900px){body:has(#quickRow:not([hidden])) #toast{bottom:calc(162px + env(safe-area-inset-bottom))}}

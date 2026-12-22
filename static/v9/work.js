@@ -98,6 +98,10 @@ function panel(v){
  const identity=node("details","v11-id","");
  identity.open=!done[0];
  identity.append(node("summary","",done[0]?"Editar identificação":"Identificar trabalho"));
+ for(const k of ["nome","contratante","finalidade_trabalho","data_ref"])form.elements.namedItem(k).required=true;
+ form.elements.contratante.placeholder="Pessoa ou empresa";
+ form.elements.finalidade_trabalho.placeholder="Ex. Compra e venda";
+ form.elements.prazo.parentNode.firstChild.textContent="Entrega prevista (opcional)";
  const heading=form.previousElementSibling;
  heading.remove();identity.append(form);
  root.querySelector(".w9-grid").before(identity);
@@ -107,8 +111,12 @@ function panel(v){
  }
  if(!done[3]&&p.amostras.length){
    const step=root.querySelector(".w9-path li:nth-child(4) a");
-   step.href="#base";step.querySelector("small").textContent="Complete área, preço, situação e fonte. Use Colunas para exibir a fonte.";
-   if(next===3)root.querySelector(".w9-actions .pri").href="#base";
+   step.href="#base";step.querySelector("small").textContent="Complete área, preço, situação e fonte. Selecione a linha e toque em Editar ficha.";
+   if(next===3){
+     const primary=root.querySelector(".w9-actions .pri");
+     primary.href="#base";primary.textContent="Completar ficha →";
+     root.querySelector(".w9-tip").textContent=step.querySelector("small").textContent;
+   }
  }
  function focusId(){
    identity.open=true;
@@ -118,7 +126,10 @@ function panel(v){
  }
  root.querySelectorAll('a[href="#painel"]').forEach(a=>a.onclick=ev=>{ev.preventDefault();focusId()});
  form.onsubmit=ev=>{ev.preventDefault();let values=Object.fromEntries(new FormData(form));
- if(!values.nome.trim())return IE.u.toast("Informe o nome do projeto.",true);
+ for(const k of ["nome","contratante","finalidade_trabalho","data_ref"]){
+   values[k]=values[k].trim();
+   if(!values[k]){form.elements.namedItem(k).focus();return IE.u.toast("Preencha o campo indicado.",true)}
+ }
  d.prazo=values.prazo;delete values.prazo;
  const mudou=p.data_ref!==values.data_ref;
  if(p.contratante!==values.contratante||p.finalidade_trabalho!==values.finalidade_trabalho)d.entregue=false;
@@ -141,6 +152,10 @@ function draft(v){
  '<p role="status"></p><button type="button" class="btn pri">Imprimir minuta / PDF</button> '+link("exportar","Exportar dados")+'</form><article class="w9-paper"></article></div>');
  v.replaceChildren(root);
  const form=root.querySelector("form"),paper=root.querySelector("article");
+ root.classList.add("v12-draft");
+ for(const key of ["valor","resultadoCalculo"])form.elements.namedItem(key).inputMode="decimal";
+ form.elements.memoria.placeholder="Ex. 82 m² × R$ 5.300/m² = R$ 434.600";
+ form.elements.fundamento.placeholder="Que evidências sustentam o valor adotado?";
  const preview=node("button","btn v10-preview","Ver prévia");preview.type="button";root.querySelector("h1").after(preview);
  preview.onclick=()=>{paper.tabIndex=-1;paper.focus({preventScroll:true});paper.scrollIntoView({block:"start"})};
  const pick=node("label","v10-model","Modelo de referência<select><option value=''>Sem vínculo</option></select>");
@@ -150,6 +165,9 @@ function draft(v){
   sel.add(option);if(vinculo(p)===m)option.selected=true;
  });
  form.prepend(pick);
+ for(const [el,title] of [[pick,"1. Método e cálculo"],[form.elements.valor.parentNode,"2. Valor adotado"],[form.elements.limites.parentNode,"3. Revisão e emissão"]])el.before(node("h2","v12-section",title));
+ const back=node("button","btn","Voltar à edição");back.type="button";back.onclick=()=>pick.querySelector("select").focus();
+ paper.after(back);
  form.querySelector("[data-confirm]").onclick=()=>{
    const msg=vinculo(p)?"Escolha Sem vínculo para usar outro método.":faltaMemoria(d);
    form.querySelector(".v11-hint").textContent=msg||"Memória registrada. Confira as operações antes de validar.";
@@ -166,8 +184,8 @@ function draft(v){
  function render(){
  const m=vinculo(p);
  const trace=m?'<h3>Memória do modelo</h3><p>'+e(m.nome)+' · '+day(String(m.data).slice(0,10))+' · '+e(m.scale||"")+'</p><p>'+e(m.n)+' observações · R² ajustado '+fmt(m.r2aj)+' · RMSE de validação '+fmt(m.rmse)+'</p><p>'+(atual(p,m)?"Vinculado à base atual.":"Histórico. Refaça o ajuste antes da validação.")+'</p>':d.memoria?'<h3>Memória de cálculo</h3><p>'+e(d.fonteCalculo||"Fonte pendente")+'</p><p>'+e(d.memoria)+'</p><p>Resultado (R$) · '+e(d.resultadoCalculo||"Pendente")+'</p><p>'+(memoria(p)?"Registrada pelo avaliador.":"Rascunho. Confirme a memória para a base atual.")+'</p>':'<p>Sem modelo vinculado.</p>';
- const value=totalValido(d.valor)?num(d.valor):null,r=reports(p),u=used(p),pend=stages.filter((x,i)=>!checklist(p)[i]&&i<8);
- const confirmed=checklist(p)[7];
+ const steps=checklist(p),value=totalValido(d.valor)?num(d.valor):null,r=reports(p),u=used(p),pend=stages.filter((x,i)=>!steps[i]&&i<8);
+ const confirmed=steps[7];
  form.querySelector(".v11-status").textContent=confirmed?"Valor confirmado para esta revisão.":d.valor?(pendenciaValor(p)||"Valor em rascunho. Confira e confirme para esta base."):"";
  form.querySelector("[data-value]").disabled=confirmed;
  paper.innerHTML='<small>MINUTA · SEM ASSINATURA</small><h2>'+e(p.nome)+'</h2><p>'+e(p.contratante||"Contratante pendente")+' · '+day(p.data_ref)+'</p><p>'+e(p.finalidade_trabalho||"Finalidade pendente")+'</p><h3>Imóvel</h3><p>'+e(a.endereco||"Endereço pendente")+' · '+e(a.tipologia||"Tipologia pendente")+'</p>'+
