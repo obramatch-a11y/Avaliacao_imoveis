@@ -52,7 +52,8 @@
       const size={_usar:compact?36:42,id:compact?30:36,natureza:compact?84:99,area_privativa:compact?68:74,valor_total:compact?innerWidth-218:Math.min(146,innerWidth-251)}[k];
       if(size)return size;
     }
-    if (mob() && LARG_MOB[k]) return LARG_MOB[k]; return (IE.P.larguras && IE.P.larguras[k]) || IE.colDef(k).w || 100; }
+    if (mob() && LARG_MOB[k]) return LARG_MOB[k]; const d=IE.colDef(k);
+    return Math.max(IE.P.larguras?.[k]||d.w||100,Math.ceil(d.label.length*7.8)+64); }
   function altura() { return mob() ? 54 : (ALT[IE.P.densidade] || 40); }
 
   /* ---------------- visão (busca, filtros, ordenação) ---------------- */
