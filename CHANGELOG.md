@@ -1,3 +1,7 @@
+# 23/12/2026 • Licitações dentro de Orçamentos
+- A tela saiu do menu lateral, do menu do celular e da tela inicial. O acesso fica em Orçamentos, no botão "Serviços mais usados em obras públicas", e na busca (Ctrl+K). O endereço `#licitacoes` continua funcionando.
+- Título e texto explicam a finalidade, e a tela abre na lista de serviços. Coleta do PNCP e ordenação da busca SINAPI não mudaram.
+
 # 23/12/2026 • V14 · Academia: área Decidir
 - Leitura de gráficos: 14 situações (9 com problema e 5 saudáveis), com dados sorteados e calculados a cada rodada. Diagnóstico, decisão, gráfico anotado e comparação. Domínio com duas leituras certas seguidas.
 - Mesa do avaliador: três encomendas (apartamento, casa, terreno) com armadilhas na base, modelo ao vivo, valor sob pressão do cliente, defesa e o efeito em R$ de cada decisão errada.

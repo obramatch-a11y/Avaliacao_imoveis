@@ -152,7 +152,7 @@ body:not(.vm-legacy) #mods button[aria-current=page]{background:var(--surface);c
 #view .project-list button[data-a=abrir]:hover{background:var(--accent);color:var(--accent-ink)}
 #view .project-list button[data-a=del]:hover{color:var(--bad);background:var(--bad-bg)}
 #view .project-list .vm-empty{padding:18px 0}
-#view .av-home~.start-paths{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:32px 0 12px}
+#view .av-home~.start-paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin:32px 0 12px}
 #view .av-home~.start-paths a{border:1px solid var(--line);border-radius:var(--r-box);padding:18px 48px 18px 20px;min-height:0;background:none}
 #view .av-home~.start-paths a:hover{border-color:var(--accent);background:var(--surface-2)}
 #view .start-paths a strong{font:620 17px/1.3 var(--font);letter-spacing:-.008em}
@@ -205,6 +205,9 @@ body:not(.vm-legacy) #mods button[aria-current=page]{background:var(--surface);c
 #view :is(.oficina,.pncp) .learning-nav{border:0;gap:6px}
 #view :is(.oficina,.pncp) .learning-nav button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent);border-color:transparent;box-shadow:none}
 #view .oficina details+:is(h1,h2){margin-top:28px}
+
+#view .orca-uso{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;color:var(--muted);max-width:none}
+#view .orca-uso .btn{color:var(--text)}
 
 /* ---------- roteiro ---------- */
 #view .w9-head{background:none;border:0;padding:0 0 18px}

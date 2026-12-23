@@ -479,7 +479,7 @@
     const root = page(
       v,
       "Pré-orçamento",
-      '<p><a href="#licitacoes">Adicionar serviço das licitações</a> · Importe os serviços e consulte a CAIXA ou forneça seu recorte de composições. O indicador IBGE e o CUB ficam em <a href="#referencias">Custos</a>.</p>' +
+      '<p class="orca-uso"><a class="btn" href="#licitacoes">Serviços mais usados em obras públicas</a><span>Ajuda a escolher o código SINAPI quando há vários parecidos.</span></p><p>Importe os serviços e consulte a CAIXA ou forneça seu recorte de composições. O indicador IBGE e o CUB ficam em <a href="#referencias">Custos</a>.</p>' +
         (report
           ? "<aside>Recuperação · " +
             e(report.where + " — " + report.sign) +

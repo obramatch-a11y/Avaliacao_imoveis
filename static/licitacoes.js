@@ -1,11 +1,11 @@
 (() => {
   const IE=window.IE;
   const clean=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
-  IE.registrar("licitacoes","Licitações · PNCP",async view=>{
+  IE.registrar("licitacoes","Serviços mais usados em obras públicas",async view=>{
     view.innerHTML=`<div class="page oficina pncp">
-      <a href="#projetos">← Projetos</a>
-      <h1>Licitações públicas</h1>
-      <p>Para montar um orçamento, abra Serviços SINAPI, procure o serviço e informe a quantidade da sua obra. O preço vem da CAIXA.</p>
+      ${IE.P?'<a href="#orca">← Orçamentos</a>':'<a href="#projetos">← Projetos</a>'}
+      <h1>Serviços mais usados em obras públicas</h1>
+      <p>Quando há vários códigos SINAPI parecidos, veja qual aparece mais em planilhas de obras públicas. Informe a quantidade da sua obra e envie para o orçamento. O preço vem da tabela da CAIXA.</p>
       <div class="pn-body" role="status">Carregando a amostra…</div>
       <details><summary>De onde vêm esses dados?</summary>
       <p>O coletor lê anexos de contratações públicas e procura referências ao SINAPI. Conta cada contratação uma vez por código. O Orça usa a frequência como ajuda para ordenar sugestões.</p>
@@ -19,7 +19,7 @@
       if(!box.isConnected)return;
       box.removeAttribute("role");
       box.innerHTML=`<div class="study-banner"><strong></strong><p></p></div>
-        <div class="learning-nav"><button>Órgãos e CNPJ</button><button>Serviços SINAPI</button></div>
+        <div class="learning-nav"><button>Serviços SINAPI</button><button>De onde vieram</button></div>
         <div class="pn-filters"><label>UF<select><option value="">Brasil</option></select></label>
         <label><span></span><input type="search"></label></div>
         <p class="pn-info"></p><strong role="status"></strong><section></section><button class="more">Mostrar mais</button>`;
@@ -121,7 +121,7 @@
       }
       q(".more").onclick=()=>{limit+=15;render(false)};
       search.oninput=uf.onchange=()=>render();
-      const tabs=box.querySelectorAll(".learning-nav button");
+      const tabs=[...box.querySelectorAll(".learning-nav button")].reverse();
       tabs.forEach((btn,i)=>btn.onclick=()=>{
         selected=null;byCode=!!i;
         tabs.forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));
@@ -129,7 +129,7 @@
         q(".pn-info").textContent=byCode?"A contagem indica uso nas planilhas da amostra. A UF da obra é escolhida na consulta de preço.":"O CNPJ identifica o órgão contratante. Confira o escopo e as quantidades nos documentos oficiais.";
         search.value="";render();
       });
-      tabs[0].click();
+      tabs[1].click();
     } catch {
       box.innerHTML='<p>A amostra está indisponível no momento.</p><button>Tentar novamente</button>';
       box.querySelector("button").onclick=()=>IE.render();
