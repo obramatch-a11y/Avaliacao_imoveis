@@ -9,7 +9,7 @@ with sync_playwright() as p:
     pg = b.new_context(viewport={"width": 1366, "height": 800}).new_page()
     js = []; pg.on("pageerror", lambda e: js.append(str(e)))
     pg.goto("http://127.0.0.1:8765/base#projetos"); pg.wait_for_timeout(1200)
-    ok(pg.inner_text("#top .crumb").replace("\n", " ").strip() == "/ Projetos", "sem projeto: trilha mostra apenas Projetos")
+    ok(pg.inner_text("#top .crumb").replace("\n", " ").strip() == "Projetos", "sem projeto: trilha mostra apenas Projetos")
     ok(not pg.locator("#projNome").is_visible(), "sem projeto: campo de nome oculto")
     pg.click("#pNovo"); pg.wait_for_timeout(500)
     pg.fill("#projNome", "Apartamento em Piedade"); pg.dispatch_event("#projNome", "change")

@@ -175,7 +175,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 /* ===== Controles de formulário — estilo explícito, independente do esquema de cores do sistema (corrige campos pretos no celular) ===== */
 :root{color-scheme:light;--field-bg:#fff;--field-fg:#20262e;--field-border:#cfd6dc;--field-placeholder:#6b7280;--field-disabled-bg:#eef1f4;--field-disabled-fg:#5f6873;--field-focus:#24546b}
 [data-theme=dark]{color-scheme:dark;--field-bg:#18212a;--field-fg:#f3f6f8;--field-border:#32404d;--field-placeholder:#93a0ad;--field-disabled-bg:#202a34;--field-disabled-fg:#b4bec8;--field-focus:#6fb3d2}
-input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=button]):not([type=submit]):not(.projnome),select,textarea{
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=button]):not([type=submit]):not(.projnome),select:not(.negocio),textarea{
   background-color:var(--field-bg)!important;color:var(--field-fg)!important;-webkit-text-fill-color:var(--field-fg)!important;border:1px solid var(--field-border)!important;opacity:1!important;border-radius:4px}
 input::placeholder,textarea::placeholder{color:var(--field-placeholder)!important;-webkit-text-fill-color:var(--field-placeholder)!important;opacity:1}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--field-focus);outline-offset:1px}
@@ -184,9 +184,9 @@ option,optgroup{background-color:var(--field-bg);color:var(--field-fg)}
 input:-webkit-autofill,select:-webkit-autofill{-webkit-box-shadow:0 0 0 100px var(--field-bg) inset!important;-webkit-text-fill-color:var(--field-fg)!important}
 input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 /* células editáveis da planilha: sem moldura dupla */
-.gc input,.gc select{border-color:var(--accent)!important}
-.top .projnome{background-color:transparent!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:1px solid transparent!important}
-.top .projnome:hover,.top .projnome:focus{background-color:#323b45!important;border-color:#4a5560!important;outline:none}
+.gc input,.gc select:not(.negocio){border-color:var(--accent)!important}
+.top .projnome{background-color:transparent!important;color:var(--text)!important;-webkit-text-fill-color:var(--text)!important;border:1px solid transparent!important}
+.top .projnome:hover,.top .projnome:focus{background-color:var(--surface)!important;border-color:var(--line-2)!important;outline:none}
 
 [data-theme=dark]{--ok-bg:#1c3a2f;--info-bg:#1b3442}
 .ch .lb{font-size:9px;fill:#c2410c;font-weight:600}
