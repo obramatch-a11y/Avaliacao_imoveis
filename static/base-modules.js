@@ -365,37 +365,17 @@
     return ativos.length + (ativos.length === 1 ? ' avaliação ativa' : ' avaliações ativas') +
       ' · ' + n.toLocaleString('pt-BR') + (n === 1 ? ' amostra' : ' amostras');
   }
-  /* Dispersão área × preço das amostras em uso. A reta é um ajuste simples para leitura rápida; não substitui o modelo. */
-  function plotInicio(P) {
-    const pts = P ? P.amostras.filter(a => a.usar && +a.area_privativa > 0 && +a.valor_total > 0).map(a => [+a.area_privativa, +a.valor_total]) : [];
-    const real = pts.length >= 3 && new Set(pts.map(p => p[0])).size > 1;
-    const d = real ? pts : [[42,318],[47,402],[51,371],[55,455],[58,418],[62,520],[66,474],[70,561],[73,528],[78,640],[82,597],[86,702],[91,655],[95,768],[99,711],[104,842],[110,790],[116,905],[121,968],[128,934]].map(p => [p[0], p[1] * 1e3]);
-    const W = 560, H = 300, L = 62, R = 18, T = 18, B = 40, n = d.length;
-    const mx = d.reduce((s,p) => s+p[0],0)/n, my = d.reduce((s,p) => s+p[1],0)/n;
-    const b = d.reduce((s,p) => s+(p[0]-mx)*(p[1]-my),0)/d.reduce((s,p) => s+(p[0]-mx)**2,0), a = my-b*mx;
-    const alvo = real && u.num ? u.num(P.avaliando && P.avaliando.area_privativa) : real ? parseFloat(String(P.avaliando?.area_privativa ?? "").replace(",", ".")) : 88;
-    const xs = d.map(p => p[0]), ys = d.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), folga = (x1-x0)*.05;
-    const dentro = alvo >= x0 && alvo <= x1, passo = m => { const e = 10**Math.floor(Math.log10(m/4)), f = m/4/e; return e*(f>5?10:f>2?5:f>1?2:1); };
-    const py = passo(Math.max(...ys)), y1 = Math.ceil(Math.max(...ys)/py)*py, px = passo(x1-x0), sx = x => L+(x-x0+folga)/(x1-x0+2*folga)*(W-L-R), sy = y => H-B-y/y1*(H-T-B);
-    let s = "";
-    for (let y = 0; y <= y1+1; y += py) s += '<path class="gr" d="M'+L+' '+sy(y)+'H'+(W-R)+'"/><text x="'+(L-8)+'" y="'+(sy(y)+4)+'" text-anchor="end">'+(!y ? "0" : y >= 1e6 ? (y/1e6).toLocaleString("pt-BR")+" mi" : (y/1e3).toLocaleString("pt-BR")+" mil")+'</text>';
-    for (let x = Math.ceil(x0/px)*px; x <= x1; x += px) s += '<text x="'+sx(x)+'" y="'+(H-B+19)+'" text-anchor="middle">'+x.toLocaleString("pt-BR")+' m²</text>';
-    s += d.map(p => '<circle class="am" cx="'+sx(p[0]).toFixed(1)+'" cy="'+sy(p[1]).toFixed(1)+'" r="4"/>').join("");
-    s += '<path class="reta" d="M'+sx(x0)+' '+sy(Math.max(0,a+b*x0))+'L'+sx(x1)+' '+sy(Math.max(0,a+b*x1))+'"/>';
-    if (dentro) { const cy = sy(a+b*alvo); s += '<path class="cota" d="M'+sx(alvo)+' '+cy+'V'+(H-B)+'"/><circle class="alvo" cx="'+sx(alvo)+'" cy="'+cy+'" r="7"/>'; }
-    const texto = real ? 'Área e preço das '+n+' amostras em uso. A reta é uma leitura rápida, não o modelo.' : 'Exemplo com dados fictícios: cada ponto é um imóvel pesquisado.';
-    return '<figure class="av-plot"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Dispersão de área privativa e preço total">'+s+'</svg><figcaption>'+(dentro ? '<b>Imóvel avaliando</b>' : '')+'<span>'+texto+'</span></figcaption></figure>';
-  }
   function linhasProjetos() {
     const query = normalizarProjeto(IE._filtroProjetos);
     const P = IE.P, lista = IE.indice().filter(x => (IE._arq || !x.arquivado) &&
       normalizarProjeto([x.nome, x.cidade].join(" ")).includes(query));
     if (query && !lista.length) return '<tr><td colspan="5" class="av-none">Nenhuma avaliação encontrada. Tente outro nome ou cidade. <button type="button" class="btn" data-a="limpar">Limpar busca</button></td></tr>';
-    return (lista.length ? lista.map(function (x) { return "<tr><td><b>" + esc(x.nome) + "</b>" + (P && P.id === x.id ? ' <span class="chip ok">aberto</span>' : "") + (x.arquivado ? ' <span class="chip">arquivado</span>' : "") + "</td><td>" + esc(x.cidade || "") + '</td><td class="n">' + (x.n || 0) + "</td><td>" + u.dataBR(x.atualizado) + '</td><td style="text-align:right"><button class="btn sm" data-a="abrir" data-id="' + esc(x.id) + '">Abrir</button> <button class="btn sm" data-a="dup" data-id="' + esc(x.id) + '">Duplicar</button> <button class="btn sm" data-a="arq" data-id="' + esc(x.id) + '">' + (x.arquivado ? "Restaurar" : "Arquivar") + '</button> <button class="btn sm" data-a="del" data-id="' + esc(x.id) + '">Remover local</button></td></tr>'; }).join("") : '<tr><td colspan="5" class="note"><div class="vm-empty"><img src="/static/obramatch-avalia-project.svg" width="64" height="64" alt="" loading="lazy"><strong>Nenhuma avaliação nesta lista</strong><span>Use “Novo projeto” para começar ou consulte os arquivados.</span></div></td></tr>');
+    return (lista.length ? lista.map(function (x) { return "<tr><td><b>" + esc(x.nome) + "</b>" + (P && P.id === x.id ? ' <span class="chip ok">aberto</span>' : "") + (x.arquivado ? ' <span class="chip">arquivado</span>' : "") + "</td><td>" + esc(x.cidade || "") + '</td><td class="n">' + (x.n || 0) + "</td><td>" + u.dataBR(x.atualizado) + '</td><td style="text-align:right"><button class="btn sm" data-a="abrir" data-id="' + esc(x.id) + '">Abrir</button> <details class="mais"><summary class="btn sm" aria-label="Mais ações de ' + esc(x.nome) + '">Mais</summary><div><button class="btn sm" data-a="dup" data-id="' + esc(x.id) + '">Duplicar</button> <button class="btn sm" data-a="arq" data-id="' + esc(x.id) + '">' + (x.arquivado ? "Restaurar" : "Arquivar") + '</button> <button class="btn sm" data-a="del" data-id="' + esc(x.id) + '">Remover deste aparelho</button></div></details></td></tr>'; }).join("") : '<tr><td colspan="5" class="note"><div class="vm-empty"><img src="/static/obramatch-avalia-project.svg" width="64" height="64" alt="" loading="lazy"><strong>Nenhuma avaliação nesta lista</strong><span>Use “Novo projeto” para começar ou consulte os arquivados.</span></div></td></tr>');
   }
   IE.on("projetoSalvo", function (id) {
     const body = document.querySelector("#view .project-list tbody");
     if (!body) return;
+    if (document.querySelector("#view .av-home.vazio") && IE.indice().length) { IE.render(); return; } // chegou um projeto (nuvem ou outra aba)
     body.innerHTML = linhasProjetos();
     const resumo = document.querySelector("#view .av-home p");
     if(resumo) resumo.textContent = resumoProjetos(IE.indice());
@@ -407,10 +387,12 @@
     var P = IE.P, idx = IE.indice(), mostrarArq = !!IE._arq;
     var iniciarPesquisa = IE.atual === "pesquisa" && !P;
     var h = iniciarPesquisa ? '<h2>Pesquisa de mercado</h2><p class="note">Crie ou abra um projeto para iniciar a pesquisa.</p>' : '<h2>Projetos</h2><p class="note">Armazenados neste navegador. Use Exportar para backup.</p>';
-    var actions = '<button class="btn pri" id="pNovo">' + (iniciarPesquisa ? "Iniciar pesquisa" : "+ Novo projeto") + '</button><button type="button" class="btn" id="importarArquivo">Importar projeto</button><input type="file" id="pImp" accept=".json,application/json" hidden>';
+    var actions = '<button class="btn pri" id="pNovo">' + (iniciarPesquisa ? "Iniciar pesquisa" : "Nova avaliação") + '</button><button type="button" class="btn" id="importarArquivo">Importar</button><input type="file" id="pImp" accept=".json,application/json" hidden>';
     if (!iniciarPesquisa) {
       const resumo = resumoProjetos(idx);
-      h = '<section class="av-home"><div><h1>Meus projetos</h1><p>'+resumo+'</p><div class="av-actions">'+actions+'</div></div>'+plotInicio(P)+'</section>';
+      h = idx.length ? '<section class="av-home"><div><h1>Avaliações</h1><p>'+resumo+'</p></div><div class="av-actions">'+actions+'</div></section>' :
+        '<section class="av-home vazio"><div><h1>Comece sua primeira avaliação</h1><p>Do cadastro do imóvel à minuta do laudo, etapa por etapa.</p><div class="av-actions">'+actions+'</div></div><img src="/static/edificio.webp" width="1100" height="733" alt="" fetchpriority="high"></section>'+
+        '<ol class="av-etapas"><li><b>Descreva o imóvel</b><span>Endereço, área, idade e estado de conservação.</span></li><li><b>Pesquise o mercado</b><span>Busque anúncios, importe uma planilha ou digite os dados.</span></li><li><b>Ajuste o modelo</b><span>O app calcula, mostra os gráficos e aponta o que conferir.</span></li><li><b>Entregue a minuta</b><span>Texto, tabelas e exportação para PDF e Excel.</span></li></ol>';
     }
     if(!iniciarPesquisa){
       var all=P?P.amostras:[], enabled=all.filter(a=>a.usar), target=!P?"":!all.length?"pesquisa":!enabled.length?"base":!P.avaliando.area_privativa?"avaliando":"modelo";
@@ -426,15 +408,13 @@
       if (P) h+='<section class="next-step"><div><small>Projeto em andamento</small><strong>'+task+'</strong>'+info+'</div>'+'<a class="btn pri" href="#'+target+'">Continuar avaliação →</a>'+'</section>';
     }
 
-    h += '<div class="card project-tools">' + (iniciarPesquisa ? actions : '<strong>Avaliações</strong><input id="avBusca" type="search" placeholder="Buscar por projeto ou cidade" aria-label="Buscar por projeto ou cidade" autocomplete="off">') + '<label><input type="checkbox" id="pArq"' + (mostrarArq ? " checked" : "") + '> Incluir arquivados</label></div>';
-    h += '<div class="card project-list"><table class="t"><thead><tr><th>Projeto</th><th>Cidade</th><th class="n">Amostras</th><th>Atualizado</th><th></th></tr></thead><tbody>' + linhasProjetos() + "</tbody></table></div>";
-    h += '<div class="start-paths"><a href="#academia" aria-label="Academia"><strong>Academia</strong><span>Trilha de ' + (window.Curriculo ? window.Curriculo.modulos.length + ' módulos' : 'módulos') + '</span></a></div>';
-    if (!iniciarPesquisa && !P) h += '<p class="av-demo"><a href="/static/estudo.html#casos">Praticar com um caso fictício →</a></p>';
-    h += '<p class="note">Para guardar uma cópia, use Exportação dentro do projeto.</p>';
+    h += '<div class="card project-tools"' + (!iniciarPesquisa && !idx.length ? " hidden" : "") + '>' + (iniciarPesquisa ? actions : '<input id="avBusca" type="search"' + (idx.length > 3 ? "" : " hidden") + ' placeholder="Buscar por projeto ou cidade" aria-label="Buscar por projeto ou cidade" autocomplete="off">') + '<label' + (idx.some(x => x.arquivado) ? "" : " hidden") + '><input type="checkbox" id="pArq"' + (mostrarArq ? " checked" : "") + '> Incluir arquivados</label></div>';
+    h += '<div class="card project-list"' + (!iniciarPesquisa && !idx.length ? " hidden" : "") + '><table class="t"><thead><tr><th>Projeto</th><th>Cidade</th><th class="n">Amostras</th><th>Atualizado</th><th></th></tr></thead><tbody>' + linhasProjetos() + "</tbody></table></div>";
+    h += '<div class="start-paths"><a href="#academia" aria-label="Academia"><strong>Academia</strong><span>Trilha de ' + (window.Curriculo ? window.Curriculo.modulos.length + ' módulos' : 'módulos') + '</span></a><a href="/static/estudo.html#decidir"><strong>Treinar decisões</strong><span>Leia gráficos e resolva encomendas simuladas</span></a></div>';
     if (P) {
-      h += '<div class="card"><h3 style="margin-top:0">Identificação do trabalho — ' + esc(P.nome) + '</h3><div class="grid2"><label class="f">Nome do trabalho<input data-k="nome" value="' + esc(P.nome) + '"></label><label class="f">Contratante<input data-k="contratante" value="' + esc(P.contratante) + '"></label><label class="f">Finalidade da avaliação<input data-k="finalidade_trabalho" placeholder="ex.: garantia, partilha, compra e venda" value="' + esc(P.finalidade_trabalho) + '"></label><label class="f">Data de referência dos dados<input type="date" data-k="data_ref" value="' + esc(P.data_ref) + '"></label></div><label class="f" style="margin-top:8px">Observações<textarea rows="2" data-k="observacoes">' + esc(P.observacoes) + "</textarea></label>" +
+      h += '<details class="card av-dados"><summary>Dados e histórico de ' + esc(P.nome) + '</summary><div class="grid2"><label class="f">Nome do trabalho<input data-k="nome" value="' + esc(P.nome) + '"></label><label class="f">Contratante<input data-k="contratante" value="' + esc(P.contratante) + '"></label><label class="f">Finalidade da avaliação<input data-k="finalidade_trabalho" placeholder="ex.: garantia, partilha, compra e venda" value="' + esc(P.finalidade_trabalho) + '"></label><label class="f">Data de referência dos dados<input type="date" data-k="data_ref" value="' + esc(P.data_ref) + '"></label></div><label class="f" style="margin-top:8px">Observações<textarea rows="2" data-k="observacoes">' + esc(P.observacoes) + "</textarea></label>" +
         '<h3>Parâmetros originais da coleta (imutáveis)</h3>' + (P.params_originais ? '<pre style="margin:0;font:12px var(--mono);background:var(--surface-2);padding:8px;border-radius:8px;overflow:auto">' + esc(JSON.stringify(P.params_originais, null, 1)) + "</pre><p class='note'>Registrados no momento da coleta" + (P.meta ? " (" + esc(P.meta.quando) + ", " + esc(P.meta.fontes) + ")" : "") + ". Filtros de <b>coleta</b> são estes; os filtros da planilha são apenas de <b>visualização</b> e não apagam dados.</p>" : '<p class="note">Projeto sem coleta automatizada vinculada.</p>') +
-        '<h3>Histórico do projeto</h3><ul class="hist" style="font-size:12px;max-height:160px;overflow:auto">' + P.historico_projeto.slice().reverse().slice(0, 40).map(function (e) { return "<li>" + u.dataBR(e.t) + " · " + esc(e.tipo) + (e.nota ? " — " + esc(e.nota) : "") + "</li>"; }).join("") + "</ul></div>";
+        '<h3>Histórico do projeto</h3><ul class="hist" style="font-size:12px;max-height:160px;overflow:auto">' + P.historico_projeto.slice().reverse().slice(0, 40).map(function (e) { return "<li>" + u.dataBR(e.t) + " · " + esc(e.tipo) + (e.nota ? " — " + esc(e.nota) : "") + "</li>"; }).join("") + "</ul></details>";
     }
     v.innerHTML = '<div class="page">' + h + "</div>";
     IE.sync?.painel(v);
@@ -450,6 +430,7 @@
       if (a === "limpar" && busca) { busca.value = ""; busca.oninput(); busca.focus(); return; }
       if (a === "abrir") { IE.abrir(id); location.hash = "base"; IE.render(); } else if (a === "dup") { var n = IE.duplicar(id); u.toast(n ? "Projeto duplicado" : "Falha ao duplicar", !n); IE.render(); } else if (a === "arq") { var x = IE.indice().filter(function (i) { return i.id === id; })[0]; IE.arquivar(id, !x.arquivado); if (IE.P && IE.P.id === id) IE.P.arquivado = !x.arquivado; IE.render(); }
       else if (a === "del") { if (confirm("Remover deste navegador? Alterações não sincronizadas serão perdidas. Uma cópia já sincronizada continuará na nuvem.")) { IE.removerProjeto(id); if (IE.P && IE.P.id === id) { IE.P = null; IE.prefs.ultimo = null; IE.savePrefs(); } IE.render(); } } });
+    $(".page",v).addEventListener("click", function (e) { v.querySelectorAll(".project-list .mais[open]").forEach(function (d) { if (!d.contains(e.target)) d.open = false; }); });
     $("#importarArquivo",v).addEventListener("click", function () { $("#pImp",v).click(); });
     $("#pNovo", v).addEventListener("click", function () { var destino = ["pesquisa", "base"].includes(IE.atual) ? IE.atual : "projetos"; IE._filtroProjetos = ""; var p = IE.novoProjeto("Novo projeto"); IEDB.setProj(p.id, JSON.stringify(p)).catch(function () {}); IE.abrir(p.id); IE.salvar(true); location.hash = destino; IE.render(); if (destino === "projetos") { $("#projNome").focus(); $("#projNome").select(); } });
     $("#pArq", v).addEventListener("change", function () { IE._arq = this.checked; IE.render(); });

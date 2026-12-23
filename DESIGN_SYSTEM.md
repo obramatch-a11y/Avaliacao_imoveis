@@ -6,7 +6,7 @@ Arquivo de design: https://www.figma.com/design/KXVYxIZ8VJFVWCrzlVyrWH
 - **Cor**: azul `#0A3D91` é ação e dado. Laranja `#FF6F00` marca só o imóvel avaliando (e a marca). Verde, âmbar e vermelho indicam situação.
 - **Tipografia**: Archivo variável (`static/archivo.woff2`, licença OFL). Títulos com largura 108 a 118%, cabeçalhos de tabela com 90%, numerais tabulares.
 - **Navegação**: `IE.ETAPAS` e `IE.etapas()` em `base-core.js` montam o menu lateral a partir de `IE.TABS` e `IE.SUB`. Módulo novo que não esteja em `ETAPAS` aparece em Entrega. Acima de 900 px as abas ficam ocultas; no celular valem o seletor e a barra inferior.
-- **Início**: `plotInicio()` em `base-modules.js` desenha área × preço das amostras em uso. A reta é um ajuste simples para leitura rápida, não o modelo.
+- **Início**: sem gráfico decorativo. Primeiro a ação (Nova avaliação), depois o projeto em andamento com progresso e a lista. Sem projeto, foto e as quatro etapas.
 - **Formas**: seções separadas por linha, sem caixa dentro de caixa. Raio 7 em controles e 12 em blocos.
 - Relatórios impressos não foram alterados: a V13 vale só em `@media screen`.
 
