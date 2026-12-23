@@ -1,3 +1,8 @@
+# 23/12/2026 • Decidir: selecionar o imóvel no gráfico do modelo
+- Na etapa Modelo, tocar numa bolinha identifica o imóvel, abre a ficha e permite manter, corrigir ou excluir ali mesmo. O toque vale para o ponto mais próximo. O que o aluno tirou fica listado e pode voltar.
+- O app não aponta quem destoa: descobrir é parte do exercício. A linha de Cook e a explicação dizem só como ler.
+- Corrige fichas incoerentes nas armadilhas: área total menor que a privativa e quartos incompatíveis com a área.
+
 # 23/12/2026 • Nova tela inicial
 - Sai o bloco azul com gráfico. Sem projeto: convite, foto e as quatro etapas. Com projeto: "Continue de onde parou" com progresso e próximo passo, e a lista logo abaixo.
 - Lista: Abrir em destaque; duplicar, arquivar e remover em "Mais". A busca aparece com mais de três projetos, e "Incluir arquivados" só quando há arquivados. Dados e histórico do projeto ficam recolhidos.
