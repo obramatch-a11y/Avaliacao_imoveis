@@ -428,7 +428,7 @@
 
     h += '<div class="card project-tools">' + (iniciarPesquisa ? actions : '<strong>Avaliações</strong><input id="avBusca" type="search" placeholder="Buscar por projeto ou cidade" aria-label="Buscar por projeto ou cidade" autocomplete="off">') + '<label><input type="checkbox" id="pArq"' + (mostrarArq ? " checked" : "") + '> Incluir arquivados</label></div>';
     h += '<div class="card project-list"><table class="t"><thead><tr><th>Projeto</th><th>Cidade</th><th class="n">Amostras</th><th>Atualizado</th><th></th></tr></thead><tbody>' + linhasProjetos() + "</tbody></table></div>";
-    h += '<div class="start-paths"><a href="#academia" aria-label="Academia"><strong>Academia</strong><span>Trilha de ' + (window.Curriculo ? window.Curriculo.modulos.length + ' módulos' : 'módulos') + '</span></a><a href="#licitacoes"><strong>Licitações · PNCP</strong><span>Órgãos, contratos e serviços SINAPI</span></a></div>';
+    h += '<div class="start-paths"><a href="#academia" aria-label="Academia"><strong>Academia</strong><span>Trilha de ' + (window.Curriculo ? window.Curriculo.modulos.length + ' módulos' : 'módulos') + '</span></a></div>';
     if (!iniciarPesquisa && !P) h += '<p class="av-demo"><a href="/static/estudo.html#casos">Praticar com um caso fictício →</a></p>';
     h += '<p class="note">Para guardar uma cópia, use Exportação dentro do projeto.</p>';
     if (P) {

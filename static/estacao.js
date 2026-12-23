@@ -1,11 +1,11 @@
 (()=>{
 "use strict";
 const groups=[
- ["Visão geral","Início",["projetos","painel","banco","licitacoes"]],
+ ["Visão geral","Início",["projetos","painel","banco"]],
  ["Dados de mercado","Dados",["avaliando","pesquisa","base","geografia","variaveis"]],
  ["Análise estatística","Análise",["exploratoria","matriz","laboratorio","modelo"]],
  ["Avaliação","Avaliação",["minuta","fatores","custos","exportar"]],
- ["Vistoria, orçamento e estudo","Mais",["diagnostico","orca","referencias","academia","estudo","residencia","ia","nuvem"]]
+ ["Vistoria, orçamento e estudo","Mais",["diagnostico","orca","licitacoes","referencias","academia","estudo","residencia","ia","nuvem"]]
 ];
 const paths=["M3 10 12 3l9 7v11h-6v-7H9v7H3Z","M3 4h18v16H3ZM3 10h18M3 15h18M9 10v10","M4 20V9m8 11V4m8 16v-7","M6 3h12v18H6ZM9 8h6M9 12h6M9 16h3","M3 6h18M3 12h18M3 18h18"];
 const svg=d=>'<svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
@@ -28,8 +28,9 @@ function show(index){
   if(!term&&index!=null&&i!==index)return;
   const area=document.createElement("div");
   for(const id of keys){
+   if(id==="licitacoes"&&!term)continue; // só aparece quando buscado; o acesso normal é por Orçamentos
    const name=({estudo:"Academia · aulas e progresso",residencia:"Residência prática",modelo:i===3?"Estimativa e revisão normativa":"Modelagem e gráficos",ia:"Assistente técnico",diagnostico:"Vistoria",nuvem:"Configurações"})[id]||IE.modulos.find(m=>m.id===id)?.titulo;
-   if(!name||!clean(title+" "+name+" "+id+(id==="licitacoes"?" CNPJ SINAPI PNCP edital":id==="academia"?" curso treinamento professor aulas":id==="diagnostico"?" vistoria diagnostico construtivo patologia inspecao":id==="nuvem"?" configuracoes ajustes preferencias":"")).includes(term))continue;
+   if(!name||!clean(title+" "+name+" "+id+(id==="licitacoes"?" licitacoes CNPJ SINAPI PNCP edital":id==="academia"?" curso treinamento professor aulas":id==="diagnostico"?" vistoria diagnostico construtivo patologia inspecao":id==="nuvem"?" configuracoes ajustes preferencias":"")).includes(term))continue;
    const link=document.createElement("a");
    link.textContent=name;
    link.href=["estudo","residencia"].includes(id)?"/static/"+id+".html":"#"+id;

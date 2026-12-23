@@ -30,6 +30,7 @@ with sync_playwright() as pw:
         p.wait_for_function("document.querySelector('.switch')?.value==='m01b'")
         p.goto("http://127.0.0.1:8836/#licitacoes")
         p.wait_for_selector(".pn-body article")
+        p.get_by_role("button",name="De onde vieram").click()
         if w==390:p.screenshot(path="/tmp/licitacoes.png")
         first=p.locator(".pn-body article div").first.inner_text().split()[1]
         p.fill(".pn-body input",first)
