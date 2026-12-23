@@ -1,6 +1,6 @@
 # 23/12/2026 • Decidir: selecionar o imóvel no gráfico do modelo
-- Na etapa Modelo, tocar num ponto (ou no número em "Para conferir") abre a ficha e permite manter, corrigir ou excluir ali mesmo. Os excluídos ficam listados e podem voltar.
-- Os gráficos numeram quem passa do limite (Cook acima de 4/n, resíduo acima de 2 desvios-padrão). O toque vale para o ponto mais próximo.
+- Na etapa Modelo, tocar numa bolinha identifica o imóvel, abre a ficha e permite manter, corrigir ou excluir ali mesmo. O toque vale para o ponto mais próximo. O que o aluno tirou fica listado e pode voltar.
+- O app não aponta quem destoa: descobrir é parte do exercício. A linha de Cook e a explicação dizem só como ler.
 - Corrige fichas incoerentes nas armadilhas: área total menor que a privativa e quartos incompatíveis com a área.
 
 # 23/12/2026 • Nova tela inicial
