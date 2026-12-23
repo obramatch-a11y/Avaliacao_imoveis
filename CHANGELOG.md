@@ -1,3 +1,9 @@
+# 23/12/2026 • V13 · redesenho da interface
+- Navegação única por etapas no menu lateral (Dados, Análise, Vistoria e custos, Entrega) no lugar das abas e subabas em telas acima de 900 px.
+- Início com a dispersão área × preço das amostras em uso. Planilha sem caixas, com cabeçalhos condensados e numerais tabulares.
+- Nova folha `static/avalia-v13.css` e fonte Archivo. Folhas anteriores em `@layer legado`. Ver DESIGN_SYSTEM.md.
+- Sem mudança em cálculos, dados salvos, rotas ou relatórios impressos.
+
 # 15/12/2026 • V5.1 · Entrega 1 · laboratório e auditoria
 - Novo: `validacao_cruzada` (k-fold repetido) e `bootstrap_coeficientes`, com rotas `POST /api/laboratorio/validacao-cruzada` e `/bootstrap`.
 - Auditoria matemática independente com `fractions.Fraction`: BDI, Ross/Heidecke, evolutivo e planilha do Orça.

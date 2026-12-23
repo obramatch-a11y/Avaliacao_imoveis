@@ -365,6 +365,27 @@
     return ativos.length + (ativos.length === 1 ? ' avaliação ativa' : ' avaliações ativas') +
       ' · ' + n.toLocaleString('pt-BR') + (n === 1 ? ' amostra' : ' amostras');
   }
+  /* Dispersão área × preço das amostras em uso. A reta é um ajuste simples para leitura rápida; não substitui o modelo. */
+  function plotInicio(P) {
+    const pts = P ? P.amostras.filter(a => a.usar && +a.area_privativa > 0 && +a.valor_total > 0).map(a => [+a.area_privativa, +a.valor_total]) : [];
+    const real = pts.length >= 3 && new Set(pts.map(p => p[0])).size > 1;
+    const d = real ? pts : [[42,318],[47,402],[51,371],[55,455],[58,418],[62,520],[66,474],[70,561],[73,528],[78,640],[82,597],[86,702],[91,655],[95,768],[99,711],[104,842],[110,790],[116,905],[121,968],[128,934]].map(p => [p[0], p[1] * 1e3]);
+    const W = 560, H = 300, L = 62, R = 18, T = 18, B = 40, n = d.length;
+    const mx = d.reduce((s,p) => s+p[0],0)/n, my = d.reduce((s,p) => s+p[1],0)/n;
+    const b = d.reduce((s,p) => s+(p[0]-mx)*(p[1]-my),0)/d.reduce((s,p) => s+(p[0]-mx)**2,0), a = my-b*mx;
+    const alvo = real && u.num ? u.num(P.avaliando && P.avaliando.area_privativa) : real ? parseFloat(String(P.avaliando?.area_privativa ?? "").replace(",", ".")) : 88;
+    const xs = d.map(p => p[0]), ys = d.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), folga = (x1-x0)*.05;
+    const dentro = alvo >= x0 && alvo <= x1, passo = m => { const e = 10**Math.floor(Math.log10(m/4)), f = m/4/e; return e*(f>5?10:f>2?5:f>1?2:1); };
+    const py = passo(Math.max(...ys)), y1 = Math.ceil(Math.max(...ys)/py)*py, px = passo(x1-x0), sx = x => L+(x-x0+folga)/(x1-x0+2*folga)*(W-L-R), sy = y => H-B-y/y1*(H-T-B);
+    let s = "";
+    for (let y = 0; y <= y1+1; y += py) s += '<path class="gr" d="M'+L+' '+sy(y)+'H'+(W-R)+'"/><text x="'+(L-8)+'" y="'+(sy(y)+4)+'" text-anchor="end">'+(!y ? "0" : y >= 1e6 ? (y/1e6).toLocaleString("pt-BR")+" mi" : (y/1e3).toLocaleString("pt-BR")+" mil")+'</text>';
+    for (let x = Math.ceil(x0/px)*px; x <= x1; x += px) s += '<text x="'+sx(x)+'" y="'+(H-B+19)+'" text-anchor="middle">'+x.toLocaleString("pt-BR")+' m²</text>';
+    s += d.map(p => '<circle class="am" cx="'+sx(p[0]).toFixed(1)+'" cy="'+sy(p[1]).toFixed(1)+'" r="4"/>').join("");
+    s += '<path class="reta" d="M'+sx(x0)+' '+sy(Math.max(0,a+b*x0))+'L'+sx(x1)+' '+sy(Math.max(0,a+b*x1))+'"/>';
+    if (dentro) { const cy = sy(a+b*alvo); s += '<path class="cota" d="M'+sx(alvo)+' '+cy+'V'+(H-B)+'"/><circle class="alvo" cx="'+sx(alvo)+'" cy="'+cy+'" r="7"/>'; }
+    const texto = real ? 'Área e preço das '+n+' amostras em uso. A reta é uma leitura rápida, não o modelo.' : 'Exemplo com dados fictícios: cada ponto é um imóvel pesquisado.';
+    return '<figure class="av-plot"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Dispersão de área privativa e preço total">'+s+'</svg><figcaption>'+(dentro ? '<b>Imóvel avaliando</b>' : '')+'<span>'+texto+'</span></figcaption></figure>';
+  }
   function linhasProjetos() {
     const query = normalizarProjeto(IE._filtroProjetos);
     const P = IE.P, lista = IE.indice().filter(x => (IE._arq || !x.arquivado) &&
@@ -389,7 +410,7 @@
     var actions = '<button class="btn pri" id="pNovo">' + (iniciarPesquisa ? "Iniciar pesquisa" : "+ Novo projeto") + '</button><button type="button" class="btn" id="importarArquivo">Importar projeto</button><input type="file" id="pImp" accept=".json,application/json" hidden>';
     if (!iniciarPesquisa) {
       const resumo = resumoProjetos(idx);
-      h = '<section class="av-home"><div><small>Engenharia de avaliações</small><h1>Meus projetos</h1><p>'+resumo+'</p><div class="av-actions">'+actions+'</div></div><img src="/static/prancha.webp" alt="" fetchpriority="high"></section>';
+      h = '<section class="av-home"><div><h1>Meus projetos</h1><p>'+resumo+'</p><div class="av-actions">'+actions+'</div></div>'+plotInicio(P)+'</section>';
     }
     if(!iniciarPesquisa){
       var all=P?P.amostras:[], enabled=all.filter(a=>a.usar), target=!P?"":!all.length?"pesquisa":!enabled.length?"base":!P.avaliando.area_privativa?"avaliando":"modelo";

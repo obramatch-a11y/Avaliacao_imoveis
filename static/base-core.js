@@ -355,6 +355,15 @@ window.IE = window.IE || {};
     variaveis: "M3 5h10M3 11h10M6 3v4M10 9v4", exploratoria: "M3 13V8M7 13V4M11 13V6M2 13.5h12", matriz: "M2.5 2.5h11v11h-11zM6.2 2.5v11M9.8 2.5v11M2.5 6.2h11M2.5 9.8h11", modelo: "M2 13h12M3 11l3-3 2.5 2L13 4",
     geografia: "M8 14s4.5-4 4.5-7.5a4.5 4.5 0 10-9 0C3.5 10 8 14 8 14zM8 8a1.5 1.5 0 100-3 1.5 1.5 0 000 3z", exportar: "M8 2v8M5 7l3 3 3-3M3 13h10", banco: "M3 4c0-1 2.2-2 5-2s5 1 5 2-2.2 2-5 2-5-1-5-2zM3 4v8c0 1 2.2 2 5 2s5-1 5-2V4M3 8c0 1 2.2 2 5 2s5-1 5-2",
     nuvem: "M4.5 12.5a3 3 0 010-6 4 4 0 017.6 1A2.5 2.5 0 0111.5 12.5z", ia: "M8 2l1.3 3.7L13 7l-3.7 1.3L8 12 6.7 8.3 3 7l3.7-1.3z" };
+  Object.assign(IE.ICONES, { painel: "M3 4h1M3 8h1M3 12h1M6.5 4H13M6.5 8H13M6.5 12H13", laboratorio: "M6 2.5h4M7 2.5v4L3 13h10L9 6.5v-4M5 10h6", fatores: "M4 12 12 4M5 5.5a1 1 0 100-2 1 1 0 000 2zM11 12.5a1 1 0 100-2 1 1 0 000 2z", custos: "M2.5 13.5h11M4 13.5V8h3.5v5.5M7.5 13.5v-10H12v10", diagnostico: "M5 3H3.5v10.5h9V3H11M5.5 2h5v2.5h-5zM5.5 9l1.8 1.8L10.5 7.5", orca: "M3.5 2.5h9v11h-9zM5.5 5h5M5.5 8h1M9.5 8h1M5.5 10.8h1M9.5 10.8h1", referencias: "M8 2.5v11M11 5C10 3.6 5.2 3.6 5.2 6S11 7.8 11 10.2 6 12.6 5 11", minuta: "M4 2h5.500L12.5 5v9H4zM6 7.5h4.5M6 10.5h4.5" });
+  /* Etapas da avaliação no menu lateral. Módulos registrados em TABS/SUB que não estejam aqui entram no último grupo. */
+  IE.ETAPAS = [["", ["painel"]], ["Dados", ["avaliando", "pesquisa", "base", "variaveis", "geografia"]], ["Análise", ["exploratoria", "matriz", "modelo", "laboratorio", "fatores", "custos"]], ["Vistoria e custos", ["diagnostico", "orca", "referencias"]], ["Entrega", ["minuta", "exportar"]]];
+  IE.etapas = function () {
+    var nomes = {}; IE.TABS.forEach(function (t) { if (t[0] !== "analise") nomes[t[0]] = t[1]; }); IE.SUB.forEach(function (k) { nomes[k] = IE.SUBN[k]; });
+    var vistos = {}, g = IE.ETAPAS.map(function (e) { return [e[0], e[1].filter(function (k) { vistos[k] = 1; return nomes[k]; }).map(function (k) { return [k, nomes[k]]; })]; });
+    Object.keys(nomes).forEach(function (k) { if (!vistos[k]) g[g.length - 1][1].push([k, nomes[k]]); });
+    return g;
+  };
   IE.registrar = function (id, titulo, render, opts) { IE.modulos.push({ id: id, titulo: titulo, opts: opts || {} }); IE.mod[id] = render; };
   /* Rotas amigáveis. Os identificadores internos (diagnostico, nuvem) continuam válidos para links e favoritos antigos. */
   IE.ALIAS = { vistoria: "diagnostico", configuracoes: "nuvem" };
@@ -367,8 +376,12 @@ window.IE = window.IE || {};
     if (IE.atual && IE.atual !== id) flushSave();
     if (IE.atual && IE.sair) { try { IE.sair(); } catch (e) {} } IE.sair = null; IE.barraExtra = null; IE.atual = id;
     var nav = $("#mods"), ic = function (k) { return '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="' + (IE.ICONES[k] || "M3 8h10") + '"/></svg>'; }, tit = function (k) { var m = IE.modulos.filter(function (x) { return x.id === k; })[0]; return m ? m.titulo : k; };
-    nav.innerHTML = IE.RAIL.map(function (k) { return '<button data-m="' + k + '" title="' + esc(tit(k)) + '" aria-label="' + esc(tit(k)) + '"' + (k === id ? ' aria-current="page"' : "") + ">" + ic(k) + '<span class="tx">' + esc(tit(k)) + "</span></button>"; }).join("") + '<button class="recolhe" data-rail title="Recolher/expandir menu" aria-label="Recolher ou expandir o menu lateral"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M9.5 4 5.5 8l4 4"/></svg><span class="tx">Recolher</span></button>';
+    var rolagem = nav.scrollTop, item = function (k, nome, extra) { return '<button data-m="' + k + '" title="' + esc(nome) + '" aria-label="' + esc(nome) + '"' + (k === id ? ' aria-current="page"' : "") + ">" + ic(k) + '<span class="tx">' + esc(nome) + "</span>" + (extra || "") + "</button>"; };
+    nav.innerHTML = item("projetos", tit("projetos")) +
+      (IE.P ? '<div class="etapas" role="group" aria-label="Etapas da avaliação">' + IE.etapas().map(function (g) { return (g[0] ? '<p class="grupo">' + esc(g[0]) + "</p>" : "") + g[1].map(function (m) { return item(m[0], m[1], m[0] === "base" && IE.P.amostras.length ? '<span class="qt" aria-hidden="true">' + IE.P.amostras.length + "</span>" : ""); }).join(""); }).join("") + "</div>" : "") +
+      '<p class="grupo">Ferramentas</p>' + IE.RAIL.filter(function (k) { return k !== "projetos"; }).map(function (k) { return item(k, tit(k)); }).join("") + '<button class="recolhe" data-rail title="Recolher/expandir menu" aria-label="Recolher ou expandir o menu lateral"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M9.5 4 5.5 8l4 4"/></svg><span class="tx">Recolher</span></button>';
     document.body.classList.toggle("rail-o", IE.prefs.railOpen ?? window.innerWidth >= 1180);
+    nav.scrollTop = rolagem; var ativo = nav.querySelector("[aria-current]"); if (ativo) ativo.scrollIntoView({ block: "nearest" });
     var tb = $("#tabs"), emSub = IE.SUB.indexOf(id) >= 0; if (emSub) IE.subUlt = id;
     tb.innerHTML = IE.P ? '<div class="t1">' + IE.TABS.map(function (t) { var on = t[0] === "analise" ? emSub : t[0] === id; return '<button data-m="' + (t[0] === "analise" ? (IE.subUlt || "exploratoria") : t[0]) + '"' + (on ? ' aria-current="page"' : "") + ">" + esc(t[1]) + "</button>"; }).join("") + "</div>" + (emSub ? '<div class="t2">' + IE.SUB.map(function (k) { return '<button data-m="' + k + '"' + (k === id ? ' aria-current="page"' : "") + ">" + esc(IE.SUBN[k]) + "</button>"; }).join("") + "</div>" : "") : "";
     if (IE.P) {
