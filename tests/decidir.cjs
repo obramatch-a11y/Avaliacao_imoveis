@@ -10,3 +10,4 @@ for(const c of M.CASOS){
 }
 test("terreno sem nova coleta é extrapolação e reprova",()=>{const c=M.CASOS[2];for(let s=1;s<=50;s++){const e=ideal(c,s,{dados:M.amostra("terreno",s)});const k=M.corrigir("terreno",e);assert.equal(k.R.checa.faixa,false);assert.ok(!k.aprovado)}});
 test("limites de grau da NBR 14653-2 (Tabelas 1 e 5)",()=>{assert.deepEqual([24,23,16,15,12,11].map(n=>M.grauDados(n,3)),[3,2,2,1,1,0]);assert.deepEqual([.1,.11,.2,.3,.31].map(M.grauP),[3,2,2,1,0]);assert.deepEqual([.01,.02,.05,.06].map(M.grauF),[3,2,1,0]);assert.deepEqual([30,40,50,50.1].map(M.grauPrec),[3,2,1,0])});
+test("fichas coerentes: área total acima da privativa e quartos compatíveis com a área",()=>{for(let s=1;s<=300;s++){assert.ok(M.amostra("apto",s).every(d=>d.areaTotal>d.area));assert.ok(M.alvoDe("apto",s).areaTotal>M.alvoDe("apto",s).area);assert.ok(M.amostra("casa",s).every(d=>Math.abs(d.quartos-d.area/52)<1.6))}});

@@ -1,3 +1,8 @@
+# 23/12/2026 • Decidir: selecionar o imóvel no gráfico do modelo
+- Na etapa Modelo, tocar num ponto (ou no número em "Para conferir") abre a ficha e permite manter, corrigir ou excluir ali mesmo. Os excluídos ficam listados e podem voltar.
+- Os gráficos numeram quem passa do limite (Cook acima de 4/n, resíduo acima de 2 desvios-padrão). O toque vale para o ponto mais próximo.
+- Corrige fichas incoerentes nas armadilhas: área total menor que a privativa e quartos incompatíveis com a área.
+
 # 23/12/2026 • Nova tela inicial
 - Sai o bloco azul com gráfico. Sem projeto: convite, foto e as quatro etapas. Com projeto: "Continue de onde parou" com progresso e próximo passo, e a lista logo abaixo.
 - Lista: Abrir em destaque; duplicar, arquivar e remover em "Mais". A busca aparece com mais de três projetos, e "Incluir arquivados" só quando há arquivados. Dados e histórico do projeto ficam recolhidos.
