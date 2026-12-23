@@ -472,8 +472,8 @@ IE.guiaV9=(id,v)=>{
   const banner=page.querySelector(".next-step");
   if(banner){
    const {count,next}=route(p);
-   banner.innerHTML='<div><small>Trabalho em andamento · '+count+'/9 marcos</small><strong>'+e(p.nome)+'</strong>'+(next<0?"Roteiro preenchido. Confira a entrega.":e(stages[next][2]))+
-    (p.cadernoV9?.prazo?" · Entrega em "+day(p.cadernoV9.prazo):"")+'</div>'+actions(p);
+   banner.innerHTML='<div><small>Continue de onde parou</small><strong>'+e(p.nome)+'</strong><progress max="9" value="'+count+'" aria-label="Etapas concluídas"></progress><p>'+count+' de 9 etapas. '+(next<0?"Roteiro preenchido. Confira a entrega.":"Agora: "+e(stages[next][2].charAt(0).toLowerCase()+stages[next][2].slice(1)))+
+    (p.cadernoV9?.prazo?" Entrega em "+day(p.cadernoV9.prazo)+".":"")+'</p></div>'+actions(p);
   }
   return;
  }

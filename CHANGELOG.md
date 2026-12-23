@@ -1,3 +1,8 @@
+# 23/12/2026 • Nova tela inicial
+- Sai o bloco azul com gráfico. Sem projeto: convite, foto e as quatro etapas. Com projeto: "Continue de onde parou" com progresso e próximo passo, e a lista logo abaixo.
+- Lista: Abrir em destaque; duplicar, arquivar e remover em "Mais". A busca aparece com mais de três projetos, e "Incluir arquivados" só quando há arquivados. Dados e histórico do projeto ficam recolhidos.
+- Cabeçalho com login: nome legível no computador e inicial no celular (antes ficava invisível no fundo claro).
+
 # 23/12/2026 • Licitações dentro de Orçamentos
 - A tela saiu do menu lateral, do menu do celular e da tela inicial. O acesso fica em Orçamentos, no botão "Serviços mais usados em obras públicas", e na busca (Ctrl+K). O endereço `#licitacoes` continua funcionando.
 - Título e texto explicam a finalidade, e a tela abre na lista de serviços. Coleta do PNCP e ordenação da busca SINAPI não mudaram.

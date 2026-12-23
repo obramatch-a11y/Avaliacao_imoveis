@@ -185,7 +185,7 @@
   }
   function pintaLogin() {
     var el = $("#bLogin"); if (!el) return;
-    if (C.usuario) { el.innerHTML = '<span class="note" style="color:#cfe">' + esc(C.usuario.nome.split(" ")[0]) + '</span><button class="btn sm" id="bSair">Sair</button>'; $("#bSair").addEventListener("click", function () { fetch("/auth/sair", { method: "POST" }).then(function () { C.usuario = null; avisarConta(); D.token = null; IE.prefs.drive_auto = false; IE.savePrefs(); A.cfg.chave = ""; A.salvarCfg(); pintaLogin(); if (IE.atual === "nuvem" || IE.atual === "ia") IE.render(); }); }); return; }
+    if (C.usuario) { el.innerHTML = '<span class="conta" title="' + esc(C.usuario.email || C.usuario.nome) + '"><i aria-hidden="true">' + esc(C.usuario.nome.trim().charAt(0).toUpperCase()) + '</i><span>' + esc(C.usuario.nome.split(" ")[0]) + '</span></span><button class="btn sm" id="bSair">Sair</button>'; $("#bSair").addEventListener("click", function () { fetch("/auth/sair", { method: "POST" }).then(function () { C.usuario = null; avisarConta(); D.token = null; IE.prefs.drive_auto = false; IE.savePrefs(); A.cfg.chave = ""; A.salvarCfg(); pintaLogin(); if (IE.atual === "nuvem" || IE.atual === "ia") IE.render(); }); }); return; }
     if (!C.clientId) { el.innerHTML = ""; return; }
     el.innerHTML = '<span id="gBtnBase"></span>';
     D.carregaGIS().then(function () { return new Promise(function (ok) { if (google.accounts.id) return ok(); var s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.onload = ok; document.head.appendChild(s); }); }).then(function () {
