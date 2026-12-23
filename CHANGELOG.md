@@ -1,3 +1,9 @@
+# 23/12/2026 • V14 · Academia: área Decidir
+- Leitura de gráficos: 14 situações (9 com problema e 5 saudáveis), com dados sorteados e calculados a cada rodada. Diagnóstico, decisão, gráfico anotado e comparação. Domínio com duas leituras certas seguidas.
+- Mesa do avaliador: três encomendas (apartamento, casa, terreno) com armadilhas na base, modelo ao vivo, valor sob pressão do cliente, defesa e o efeito em R$ de cada decisão errada.
+- Motor em `static/decidir-motor.js`, conferido com `app/estatistica.py` em `tests/test_decidir.py`; correção em `tests/decidir.cjs`. Progresso só no navegador (`obramatch.academia.decidir.v1`), incluído no portfólio.
+- Conteúdo e critérios ainda sem revisão de avaliador experiente e sem ensaio com alunos.
+
 # 23/12/2026 • V13 · redesenho da interface
 - Navegação única por etapas no menu lateral (Dados, Análise, Vistoria e custos, Entrega) no lugar das abas e subabas em telas acima de 900 px.
 - Início com a dispersão área × preço das amostras em uso. Planilha sem caixas, com cabeçalhos condensados e numerais tabulares.

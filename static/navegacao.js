@@ -21,12 +21,13 @@ const ferramentas={
 };
 const icones={
  aulas:'<path d="M3 6l9-4 9 4-9 4-9-4zm3 3v6c3 2 9 2 12 0V9"/>',
+ decidir:'<path d="M12 21v-7M12 14L5 7M12 14l7-7M5 12V7h5M14 7h5v5"/>',
  videos:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>',
  praticar:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/>',
  casos:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3"/>',
  progresso:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'
 };
-const nomes={aulas:"Aulas",videos:"Vídeos",praticar:"Praticar",casos:"Casos",progresso:"Progresso"};
+const nomes={aulas:"Aulas",decidir:"Decidir",videos:"Vídeos",praticar:"Praticar",casos:"Casos",progresso:"Progresso"};
 document.body.classList.add("app");
 /* Painéis */
 const paineis={};
@@ -36,7 +37,7 @@ main.prepend(topo);
 for(const k in paineis)main.append(paineis[k]);
 /* Aulas: caso guiado e estatística com seletor */
 const seg=el("div","segmento",'<button type="button" data-seg="guiado">Caso guiado · 10 aulas</button><button type="button" data-seg="estat">Estatística · 10 aulas</button><button type="button" data-seg="norma">Normas e ética · 6 aulas</button><button type="button" data-seg="livre">Dados livres · laboratório</button>');
-paineis.aulas.append(el("div","atalhos-professor",'<strong>Professor ObraMatch</strong><a href="/static/professor.html">Abrir aulas práticas do Professor</a><a href="/static/competencias.html">Praticar competências</a><a href="/base#academia">Abrir meu caderno</a>'),seg,$(".layout"),$("#statsLab"),$("#normasEtica"),$("#labLivre"));
+paineis.aulas.append(el("div","atalhos-professor",'<strong>Professor ObraMatch</strong><a href="/static/professor.html">Abrir aulas práticas do Professor</a><a href="#decidir">Treinar decisões</a><a href="/static/competencias.html">Praticar competências</a><a href="/base#academia">Abrir meu caderno</a>'),seg,$(".layout"),$("#statsLab"),$("#normasEtica"),$("#labLivre"));
 function segmento(s){
   $(".layout").hidden=s!=="guiado";$("#statsLab").hidden=s!=="estat";$("#normasEtica").hidden=s!=="norma";$("#labLivre").hidden=s!=="livre";
   seg.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.seg===s));
@@ -66,6 +67,7 @@ function cardapio(painel,titulo,texto){
   }
   painel.append(lista);
 }
+paineis.decidir.append($("#decidir"));
 cardapio(paineis.praticar,"Praticar","Escolha uma ferramenta. Ela abre sozinha, e você volta aqui quando terminar.");
 paineis.casos.append($("#casosIntegrais"));
 cardapio(paineis.casos,"Mais prática de escritório","Exercícios curtos de atendimento, complementares aos 10 casos.");
@@ -76,6 +78,9 @@ if(provas){
   paineis.progresso.firstElementChild.href="#provasFinais";
   paineis.progresso.append(provas);
 }
+const treino=el("p","dc-progresso");
+const contar=()=>{const r=window.Decidir?.resumo();if(r)treino.innerHTML='<b>Treino de decisão:</b> '+r.dominados+' de '+r.total+' leituras de gráfico dominadas e '+r.casos+' de '+r.nCasos+' encomendas aprovadas. <a href="#decidir">Treinar</a>'};
+paineis.progresso.append(treino);
 cardapio(paineis.progresso,"Seu material","");
 /* Ferramenta aberta */
 const voltar=el("button","voltar");voltar.type="button";
@@ -92,9 +97,10 @@ barra.innerHTML=Object.entries(nomes).map(([k,n])=>'<a href="#'+k+'" data-aba="'
 document.body.append(barra);
 let atual="aulas";
 function mostrar(painel,aba=painel){
+  if(painel==="progresso")contar();
   for(const k in paineis)paineis[k].hidden=k!==painel;
   barra.querySelectorAll("a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.aba===aba));
-  topo.hidden=painel==="ferramenta"||painel==="progresso";
+  topo.hidden=painel==="decidir"||painel==="ferramenta"||painel==="progresso";
   atual=aba;
 }
 function abrirFerramenta(k){
