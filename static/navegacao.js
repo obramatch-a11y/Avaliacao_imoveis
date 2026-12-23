@@ -79,7 +79,7 @@ if(provas){
   paineis.progresso.append(provas);
 }
 const treino=el("p","dc-progresso");
-const contar=()=>{const r=window.Decidir?.resumo();if(r)treino.innerHTML='<b>Treino de decisão:</b> '+r.dominados+' de '+r.total+' leituras de gráfico dominadas e '+r.casos+' de '+r.nCasos+' encomendas aprovadas. <a href="#decidir">Treinar</a>'};
+const contar=()=>{const r=window.Decidir?.resumo();if(r)treino.innerHTML='<b>Treino de decisão:</b> '+r.dominados+' de '+r.total+' leituras de gráfico dominadas, '+r.sit+' de '+r.nSit+' situações firmes e '+r.casos+' de '+r.nCasos+' encomendas aprovadas. <a href="#decidir">Treinar</a>'};
 paineis.progresso.append(treino);
 cardapio(paineis.progresso,"Seu material","");
 /* Ferramenta aberta */

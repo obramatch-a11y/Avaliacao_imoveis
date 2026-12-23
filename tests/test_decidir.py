@@ -20,7 +20,7 @@ console.log(JSON.stringify(out));
 @pytest.mark.skipif(not shutil.which("node"), reason="requer Node")
 def test_motor_js_igual_ao_do_app():
     casos = json.loads(subprocess.run(["node", "-e", JS], cwd=RAIZ, capture_output=True, text=True, check=True).stdout)
-    assert len(casos) == 9
+    assert len(casos) == 24
     for c in casos:
         r = estatistica.regressao(c["y"], c["cols"], 0.80)
         perto = lambda x: pytest.approx(x, rel=1e-6, abs=1e-9)  # noqa: E731

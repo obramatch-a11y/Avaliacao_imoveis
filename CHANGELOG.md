@@ -1,3 +1,9 @@
+# 23/12/2026 • Decidir: mais simulações
+- Cinco encomendas novas na Mesa do avaliador, oito no total: aluguel de sala (contrato anual misturado com mensal), divórcio (anúncio × venda), galpão (uso correto do campo de arbítrio), lote em desapropriação e loja com poucos dados para o grau II.
+- Situações do dia a dia: 24 decisões curtas (vistoria, pesquisa, modelo, valor e laudo, ética, audiência). Cada escolha mostra a consequência, inclusive a das outras opções.
+- Alternativas das defesas reescritas: a certa deixou de ser sempre a mais comprida, e um teste cobre isso nas situações.
+- Conteúdo ainda sem revisão de avaliador experiente e sem ensaio com alunos.
+
 # 23/12/2026 • Decidir: selecionar o imóvel no gráfico do modelo
 - Na etapa Modelo, tocar numa bolinha identifica o imóvel, abre a ficha e permite manter, corrigir ou excluir ali mesmo. O toque vale para o ponto mais próximo. O que o aluno tirou fica listado e pode voltar.
 - O app não aponta quem destoa: descobrir é parte do exercício. A linha de Cook e a explicação dizem só como ler.
