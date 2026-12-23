@@ -160,8 +160,8 @@ function grafMesa(R){const c=S.c,m=R.m,tit=d=>`#${d.id} · ${brl(d.total)}`,pt=(
  return[plot({nome:"Preço por área",ex:c.vars.area[0],ey:"Preço (R$)",alvo:S.alvo.area,xs:[S.alvo.area],pts:R.D.map(d=>({...pt(d),x:d.area,y:d.total}))}),"O avaliando tem vizinhos dos dois lados?"]}
 function alertas(R){const q=4/R.m.n,l=S.graf==="cook"?R.D.map((d,i)=>[d,R.m.cook[i]]).filter(x=>x[1]>q):S.graf==="res"?R.D.map((d,i)=>[d,Math.abs(R.m.pad[i])]).filter(x=>x[1]>2):[];
  const fora=S.dados.filter(d=>S.dec[d.id]==="excluir");
- const bt=(d)=>`<button type="button" data-id="${d.id}" aria-pressed="${S.sel===d.id}">#${d.id}</button>`;
- return(l.length?`<div class="dc-alerta"><span>Para conferir</span>${l.sort((a,b)=>b[1]-a[1]).map(x=>bt(x[0])).join("")}</div>`:"")+(fora.length?`<div class="dc-alerta"><span>Fora do modelo</span>${fora.map(bt).join("")}</div>`:"")}
+ const bt=(d)=>`<button type="button" data-id="${d.id}" aria-pressed="${S.sel===d.id}"><b>#${d.id}</b> ${n0(d.area)} m², ${brl(valorDe(d))}</button>`;
+ return(l.length?`<div class="dc-alerta"><span>${S.graf==="cook"?"Quem mais influencia o modelo":"Quem está mais longe do estimado"}</span>${l.sort((a,b)=>b[1]-a[1]).map(x=>bt(x[0])).join("")}</div>`:"")+(fora.length?`<div class="dc-alerta"><span>Fora do modelo</span>${fora.map(bt).join("")}</div>`:"")}
 function p2(){
  const c=S.c,R=est(),ok=R.m&&Object.keys(S.conferencia).length===4;
  const chk=[["faixa","O avaliando está dentro da faixa da amostra em todas as variáveis?"],["sinais","Os sinais fazem sentido no mercado (mais área, mais valor; mais idade, menos valor)?"],["dados",R.m?`Há dados para o grau II? São ${R.m.n} imóveis e ${R.m.k} variáveis (mínimo: 4 × (k + 1))`:""],["p","O maior p-valor é de até 20%, limite do grau II?"]];
