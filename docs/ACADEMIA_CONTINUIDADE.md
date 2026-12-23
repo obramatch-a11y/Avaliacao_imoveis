@@ -12,6 +12,9 @@ Validação pública (Chromium, 320/390/768/1366 px): sem erros de JS nem 404 em
 Não validado: login Google real, reprodução de vídeos do YouTube (a biblioteca carrega), aparelhos físicos.
 Ensaios e2e que já falhavam em `348dd15`: residencia, avanco_orca, professor_google, professor_sync.
 
+## Decidir (V14, 23/12/2026)
+Pedido do André: faltava prática de decisão e leitura de gráficos. Área `#decidir` em `estudo.html`. Novo padrão de gráfico: acrescentar em `PAD` (`static/decidir.js`), com `ok` para rejeitar sorteios pouco evidentes. Nova encomenda: `CASOS`, `ARM` e `PERGUNTAS` em `static/decidir-motor.js`. Não conta ainda para os 14 módulos nem para as 11 competências; aparece à parte em Progresso.
+
 ## Navegação V6.3 (17/12/2026)
 Pedido do André: plataforma pouco fluida e vídeo difícil de achar.
 `static/navegacao.js/.css`: barra fixa com 5 áreas (Aulas, Vídeos, Praticar, Casos, Progresso), cartão "Continue de onde parou" e ferramentas abertas uma por vez com botão de voltar. Âncoras antigas (#practice, #statsLab, #norma…) continuam funcionando. Altura da área Aulas no celular caiu de 14.306 px para cerca de 3.550 px.

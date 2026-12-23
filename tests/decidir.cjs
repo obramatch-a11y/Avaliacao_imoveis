@@ -1,0 +1,12 @@
+/* Decidir: o motor corrige com coerência em muitos sorteios e nenhum erro grave passa. */
+const test=require("node:test"),assert=require("node:assert"),M=require("../static/decidir-motor.js");
+const ideal=(c,s,x={})=>{const base=M.amostra(c.id,s),dec={};base.filter(d=>d.arm).forEach(d=>dec[d.id]=d.certo);const e={alvo:M.alvoDe(c.id,s),dados:c.extra?[...base,...M.coletaExtra(c.id,s,base.length)]:base,dec,vars:[...c.essenciais],forma:c.forma,justificativa:"central",defesa:[0,0],...x};const r=M.calcular(c.id,e);e.conferencia=e.conferencia||r.checa;e.valor=e.valor??r.est;return e};
+for(const c of M.CASOS){
+ test(c.id+": caminho correto tira 10 e chega perto do mercado",()=>{for(let s=1;s<=200;s++){const k=M.corrigir(c.id,ideal(c,s));assert.equal(k.nota,10,"semente "+s);assert.ok(k.aprovado);assert.ok(Math.abs(k.erro)<15,`erro ${k.erro} na semente ${s}`)}});
+ test(c.id+": quatro armadilhas, identificadores únicos e par do duplicado",()=>{for(let s=1;s<=200;s++){const d=M.amostra(c.id,s);assert.deepEqual(d.filter(x=>x.arm).map(x=>x.arm).sort(),["digitacao","duplicado","legitimo","outro"]);assert.equal(new Set(d.map(x=>x.id)).size,d.length);const u=d.find(x=>x.arm==="duplicado"),p=d.find(x=>x.id===u.par);assert.ok(p&&p!==u&&p.area===u.area);assert.ok(d.every(x=>x.total>0&&x.ficha))}});
+ test(c.id+": pedido do cliente reprova sempre",()=>{const k=M.corrigir(c.id,ideal(c,3,{justificativa:"cliente"}));assert.ok(!k.aprovado&&k.crit.length)});
+ test(c.id+": excluir dado bom tira ponto e aparece na correção",()=>{const e=ideal(c,5),b=e.dados.find(d=>!d.arm&&!d.gemeo);e.dec[b.id]="excluir";e.valor=M.calcular(c.id,e).est;const k=M.corrigir(c.id,e);assert.ok(k.nota<10&&k.itens.some(i=>i.txt.includes("sem problema na ficha")))});
+ test(c.id+": o duplicado pode sair por qualquer um dos dois registros",()=>{const e=ideal(c,6),u=e.dados.find(d=>d.arm==="duplicado");e.dec[u.id]="manter";e.dec[u.par]="excluir";e.valor=M.calcular(c.id,e).est;assert.equal(M.corrigir(c.id,e).nota,10)});
+}
+test("terreno sem nova coleta é extrapolação e reprova",()=>{const c=M.CASOS[2];for(let s=1;s<=50;s++){const e=ideal(c,s,{dados:M.amostra("terreno",s)});const k=M.corrigir("terreno",e);assert.equal(k.R.checa.faixa,false);assert.ok(!k.aprovado)}});
+test("limites de grau da NBR 14653-2 (Tabelas 1 e 5)",()=>{assert.deepEqual([24,23,16,15,12,11].map(n=>M.grauDados(n,3)),[3,2,2,1,1,0]);assert.deepEqual([.1,.11,.2,.3,.31].map(M.grauP),[3,2,2,1,0]);assert.deepEqual([.01,.02,.05,.06].map(M.grauF),[3,2,1,0]);assert.deepEqual([30,40,50,50.1].map(M.grauPrec),[3,2,1,0])});
