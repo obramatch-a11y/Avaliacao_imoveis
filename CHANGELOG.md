@@ -1,3 +1,11 @@
+# 24/12/2026 • Decidir: novos gráficos, números e laboratório
+- Leitura de gráficos: de 14 para 36 situações, em 14 tipos (histograma, caixas, Cook, efeito das variáveis, data da coleta, preço por m², correlação, R² × R² ajustado, observado × estimado). Filtro por tipo.
+- Depois da resposta, o gráfico volta com marcas numeradas do que perceber e, depois da decisão, com os passos para ajustar. As marcas nunca aparecem antes da resposta.
+- Olho nos números: 12 quadros de regressão e 11 planilhas. O aluno toca no número ou na linha suspeita (ou diz que está em ordem), decide e vê o antes e depois.
+- Laboratório: 8 simuladores (R², R² ajustado, t, p-valor, F, erro padrão e intervalo, VIF, Cook).
+- Alternativas de todos os treinos equilibradas em tamanho, com teste.
+- Conteúdo ainda sem revisão de avaliador experiente e sem ensaio com alunos.
+
 # 23/12/2026 • Decidir: mais simulações
 - Cinco encomendas novas na Mesa do avaliador, oito no total: aluguel de sala (contrato anual misturado com mensal), divórcio (anúncio × venda), galpão (uso correto do campo de arbítrio), lote em desapropriação e loja com poucos dados para o grau II.
 - Situações do dia a dia: 24 decisões curtas (vistoria, pesquisa, modelo, valor e laudo, ética, audiência). Cada escolha mostra a consequência, inclusive a das outras opções.
