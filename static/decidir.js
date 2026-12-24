@@ -1,29 +1,43 @@
 /* Decidir · interface. Leitura de gráficos (sorteados e calculados) e Mesa do avaliador. */
 (()=>{
 "use strict";
-const M=window.DecidirMotor,raiz=document.querySelector("#decidir");if(!M||!raiz)return;
+const M=window.DecidirMotor,G=window.DecidirGraficos,N=window.DecidirNumeros,raiz=document.querySelector("#decidir");if(!M||!G||!N||!raiz)return;
 const CH="obramatch.academia.decidir.v1";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const n0=v=>Math.round(v).toLocaleString("pt-BR"),nd=(v,d=1)=>Number(v).toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d}),brl=M.brl;
 const enx=v=>Number(v.toFixed(2)).toLocaleString("pt-BR"),curto=v=>Math.abs(v)>=1e6?enx(v/1e6)+" mi":Math.abs(v)>=1e3?(Math.abs(v)<2e4?Number((v/1e3).toFixed(1)).toLocaleString("pt-BR"):n0(v/1e3))+" mil":enx(v);
 let nClip=0;
 let guarda;try{guarda=JSON.parse(localStorage.getItem(CH))||{}}catch{guarda={}}
-guarda.graf=guarda.graf||{};guarda.mesa=guarda.mesa||{};guarda.sit=guarda.sit||{};
+guarda.graf=guarda.graf||{};guarda.mesa=guarda.mesa||{};guarda.sit=guarda.sit||{};guarda.num=guarda.num||{};
 const salvar=()=>{try{localStorage.setItem(CH,JSON.stringify(guarda))}catch{}};
 const semente=()=>Math.floor(Math.random()*2**31)+1;
 /* ================= gráfico genérico ================= */
+/* número de chamada com linha até o ponto; desvia para baixo quando não cabe em cima */
+const chamada=(x,y,n,topo,W)=>{const c=y-30<topo?1:-1,cx=Math.min(W-16,Math.max(16,x+(x>W*.8?-14:14))),cy=y+c*28;return`<g class="marc"><path d="M${x.toFixed(1)} ${y.toFixed(1)}L${cx.toFixed(1)} ${cy.toFixed(1)}"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="13"/><text x="${cx.toFixed(1)}" y="${(cy+5.5).toFixed(1)}" text-anchor="middle">${n}</text></g>`};
+function plotCorr(o){const K=o.corr.nomes,m=o.corr.m,k=K.length,W=560,L=92,q=(W-L-8)/k,h=58,H=k*h+38;let g="";
+ for(let i=0;i<k;i++){g+=`<text class="ex" x="${L-10}" y="${i*h+h/2+5}" text-anchor="end">${esc(K[i])}</text><text class="ex" x="${L+i*q+q/2}" y="${H-12}" text-anchor="middle">${esc(K[i])}</text>`;
+  for(let j=0;j<=i;j++){const v=m[i][j],d=i===j,f=o.celula&&o.celula[0]===i&&o.celula[1]===j;g+=`<rect class="cel${v<0?" neg":""}${d?" diag":""}${f?" foco":""}" x="${L+j*q+2}" y="${i*h+2}" width="${q-4}" height="${h-4}" rx="4" style="--f:${d?0:Math.abs(v).toFixed(2)}"/><text class="cv${!d&&Math.abs(v)>.62?" claro":""}" x="${L+j*q+q/2}" y="${i*h+h/2+6}" text-anchor="middle">${d?"1":nd(Math.abs(v)<.005?0:v,2).replace("-","−")}</text>`}}
+ (o.marc||[]).forEach(([i,j],n)=>g+=`<g class="marc"><circle cx="${L+j*q+q-16}" cy="${i*h+16}" r="12"/><text x="${L+j*q+q-16}" y="${i*h+21.5}" text-anchor="middle">${n+1}</text></g>`);
+ return`<svg class="dg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.nome)}">${g}</svg>`}
 function plot(o){
- const W=o.W||560,H=o.H||330,L=70,R=16,T=32,B=46,cid="dcl"+(++nClip),P=o.pts,xs=P.map(p=>p.x).concat(o.xs||[]),ys=P.map(p=>p.y).concat(o.ys||[]);
+ if(o.corr)return plotCorr(o);
+ const W=o.W||560,H=o.H||330,L=70,R=16,T=32,B=46,cid="dcl"+(++nClip),P=o.pts,xs=P.map(p=>p.x).concat(o.xs||[]),ys=P.map(p=>p.y).concat(o.ys||[],(o.barras||[]).map(b=>b.v),(o.segs||[]).flatMap(q=>[q.a,q.b]),(o.caixas||[]).flatMap(q=>[q.lo,q.hi]),o.zero?[0]:[]);
  let x0=Math.min(...xs),x1=Math.max(...xs),y0=o.zero?Math.min(0,...ys):Math.min(...ys),y1=Math.max(...ys);const fx=(x1-x0||1)*.05,fy=(y1-y0||1)*.07;x0-=fx;x1+=fx;y0-=o.zero&&y0>=0?0:fy;y1+=fy;
  const X=v=>L+(v-x0)/(x1-x0)*(W-L-R),Y=v=>H-B-(v-y0)/(y1-y0)*(H-T-B);
  const marcas=(a,b,n)=>{const q=(b-a)/n,e=10**Math.floor(Math.log10(q)),f=q/e,s=e*(f>5?10:f>2?5:f>1?2:1),l=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9;v+=s)l.push(Math.abs(v)<1e-9?0:v);return l};
  let g=`<clipPath id="${cid}"><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}"/></clipPath>`;
- marcas(y0,y1,4).forEach(v=>g+=`<path class="gr${v===0&&o.eixo0?" z":""}" d="M${L} ${Y(v)}H${W-R}"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${curto(v)}</text>`);
+ (o.semY?[]:marcas(y0,y1,4)).forEach(v=>g+=`<path class="gr${v===0&&o.eixo0?" z":""}" d="M${L} ${Y(v)}H${W-R}"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${curto(v)}</text>`);
  (o.xt||marcas(x0,x1,5).map(v=>[v,curto(v)])).forEach(([v,t])=>g+=`<text x="${X(v)}" y="${H-B+18}" text-anchor="middle">${esc(t)}</text>`);
  (o.faixas||[]).forEach(f=>{g+=`<rect class="faixa" x="${X(Math.max(x0,f[0]))}" y="${T}" width="${Math.max(0,X(Math.min(x1,f[1]))-X(Math.max(x0,f[0])))}" height="${H-B-T}"/>`});
+ (o.areas||[]).forEach(a=>{if(a.length>1)g+=`<path class="area" d="M${X(a[0][0]).toFixed(1)} ${Y(0)}${a.map(q=>"L"+X(q[0]).toFixed(1)+" "+Y(q[1]).toFixed(1)).join("")}L${X(a.at(-1)[0]).toFixed(1)} ${Y(0)}Z"/>`});
+ (o.barras||[]).forEach(b=>{const y=Math.min(Y(0),Y(b.v));g+=`<rect class="barra ${b.c||""}" x="${(X(b.a)+1).toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(1,X(b.b)-X(b.a)-2).toFixed(1)}" height="${Math.abs(Y(0)-Y(b.v)).toFixed(1)}"/>`});
+ (o.segs||[]).forEach(q=>g+=`<path class="${q.fino?"seg fino":"seg"}" d="M${X(q.x).toFixed(1)} ${Y(q.a).toFixed(1)}V${Y(q.b).toFixed(1)}"/>`+(q.fino?"":`<path class="seg" d="M${X(q.x)-9} ${Y(q.a).toFixed(1)}h18M${X(q.x)-9} ${Y(q.b).toFixed(1)}h18"/>`));
+ (o.caixas||[]).forEach(q=>{const c=X(q.x),l=(X(1)-X(0))*.27;g+=`<path class="seg" d="M${c} ${Y(q.lo)}V${Y(q.q1)}M${c} ${Y(q.q3)}V${Y(q.hi)}M${c-l/2} ${Y(q.lo)}h${l}M${c-l/2} ${Y(q.hi)}h${l}"/><rect class="caixa" x="${c-l}" y="${Y(q.q3)}" width="${2*l}" height="${Y(q.q1)-Y(q.q3)}"/><path class="mediana" d="M${c-l} ${Y(q.q2)}h${2*l}"/>`});
  (o.poli||[]).forEach(p=>g+=`<path clip-path="url(#${cid})" class="${p.c||"reta"}" d="${p.p.map((q,i)=>(i?"L":"M")+X(q[0]).toFixed(1)+" "+Y(q[1]).toFixed(1)).join("")}"/>`);
  P.forEach(p=>g+=`<circle class="pt ${p.c||""}"${p.id!=null?` data-id="${p.id}"`:""} cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${p.r||5}"><title>${esc(p.t||"")}</title></circle>${p.n?`<text class="num" x="${X(p.x).toFixed(1)}" y="${(Y(p.y)-11).toFixed(1)}" text-anchor="middle">${esc(p.n)}</text>`:""}`);
  if(o.alvo!=null)g+=`<path class="cota" d="M${X(o.alvo)} ${T}V${H-B}"/><text class="al" x="${X(o.alvo)+(X(o.alvo)>W*.7?-6:6)}" y="${T+14}" text-anchor="${X(o.alvo)>W*.7?"end":"start"}">avaliando</text>`;
+ if(o.leg)g+=`<text x="${W-R}" y="15" text-anchor="end">${o.leg.map(([c,t],i)=>`<tspan class="${c==="azul"?"ra":"rc"}">${i?"   ":""}● ${esc(t)}</tspan>`).join("")}</text>`;
+ (o.marc||[]).forEach(([x,y],i)=>g+=chamada(X(x),Math.min(H-B,Math.max(T,Y(y))),i+1,T-12,W));
  return`<svg class="dg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.nome)}">${g}<text class="ex" x="${(W+L)/2}" y="${H-6}" text-anchor="middle">${esc(o.ex)}</text><text class="ex" x="4" y="15">${esc(o.ey)}</text></svg>`}
 const reta=(m,a,b,k)=>[[a,m.intercepto+m.coef[0].b*a],[b,m.intercepto+m.coef[0].b*b]];
 /* ================= padrões de gráfico ================= */
@@ -40,17 +54,17 @@ const PAD={
   errado:[["Excluir os pontos mais distantes do zero para melhorar o R²","Todo modelo tem resíduos maiores e menores. Tirar os maiores sem motivo na ficha é maquiar o resultado."],["Trocar a variável dependente para logaritmo por garantia","Transformação resolve problema que existe. Aqui ela só complicaria a explicação no laudo."]],
   olhar:"Passe o olho da esquerda para a direita. A altura da nuvem muda? A nuvem faz curva? Se as duas respostas são não, está bom.",
   gera(r){const d=simples(r,44,()=>45000),m=aj(d);return{g:vRes(d,m),fato:`Os resíduos ficam em geral entre −${brl(m.s*1.28)} e +${brl(m.s*1.28)} em qualquer faixa de preço.`}}},
- funil:{fam:"residuos",tit:"Funil (variância não constante)",ve:"A nuvem começa estreita e vai abrindo conforme o preço aumenta",acao:"Testar o modelo com o logaritmo do preço e comparar os resíduos",
+ funil:{fam:"residuos",tit:"Funil (variância não constante)",ve:"A nuvem começa estreita e vai abrindo conforme o preço aumenta",acao:"Testar o modelo com o logaritmo do preço",
   errado:[["Seguir em frente, porque a média dos resíduos é zero","Em mínimos quadrados com intercepto a média é sempre zero. Ela não diz nada sobre o funil."],["Excluir os imóveis mais caros","O problema não está neles. O erro cresce com o preço, e é o modelo que precisa tratar isso."]],
   olhar:"Compare a altura da nuvem na ponta esquerda e na ponta direita. Se uma é bem maior, é funil.",
   gera(r){const e=amostra(r,46,()=>[M.int(r,45,140),M.normal(r)]),mk=f=>e.map(([a,z])=>({x:a,y:60000+6000*a+f(a)*z})),d=mk(a=>(a-32)*1050),m=aj(d),o=m.aj.map((v,i)=>[v,m.res[i]]).sort((a,b)=>a[0]-b[0]),t=Math.floor(o.length/3),a=disp(o.slice(0,t).map(q=>q[1])),b=disp(o.slice(-t).map(q=>q[1])),lim=[o[0][0],o.at(-1)[0]];
    const sa=mk(()=>45000);return{g:vRes(d,m),ok:b/a>2.6,anota:{poli:[{c:"guia",p:[[lim[0],a*1.5],[lim[1],b*1.7]]},{c:"guia",p:[[lim[0],-a*1.5],[lim[1],-b*1.7]]}]},sadio:vRes(sa,aj(sa)),fato:`Nos imóveis mais baratos o erro típico é ${brl(a)}. Nos mais caros, ${brl(b)}: ${nd(b/a)} vezes maior. O intervalo único do modelo engana nas duas pontas.`}}},
  curva:{fam:"residuos",tit:"Curva (forma errada)",ve:"Os pontos fazem um arco: abaixo do zero nas pontas e acima no meio",acao:"Mudar a forma da variável, como ln(área), e ajustar de novo",
-  errado:[["Excluir os pontos das duas pontas","Os dados estão certos. A reta é que não acompanha a curva do mercado."],["Coletar mais dados e manter a reta","Mais dados desenhariam a mesma curva, só que mais nítida."]],
+  errado:[["Excluir os pontos das duas pontas, que são os que estragam o ajuste da reta","Os dados estão certos. A reta é que não acompanha a curva do mercado."],["Coletar mais dados e manter a reta","Mais dados desenhariam a mesma curva, só que mais nítida."]],
   olhar:"Imagine uma linha passando pelo meio da nuvem. Se ela faz um U ou um arco, a relação não é uma reta.",
   gera(r){const e=amostra(r,46,()=>[M.int(r,60,420),M.normal(r)]),d=e.map(([a,z])=>({x:a,y:330000*Math.log(a/22)+30000*z})),m=aj(d),l=M.ajustar(d.map(p=>p.y),{x:d.map(p=>Math.log(p.x))}),lx=[...m.aj].sort((a,b)=>a-b),q=M.ajustar(m.res,{a:m.aj,b:m.aj.map(v=>v*v)}),f=v=>q.intercepto+q.coef[0].b*v+q.coef[1].b*v*v;
    return{g:vRes(d,m),ok:q.coef[1].p<1e-6,anota:{poli:[{c:"guia",p:Array.from({length:25},(_,i)=>{const v=lx[0]+(lx.at(-1)-lx[0])*i/24;return[v,f(v)]})}]},sadio:vRes(d,l),sadioTxt:"Os mesmos imóveis com ln(área)",fato:`Com a reta, o erro padrão é ${brl(m.s)}. Com ln(área), cai para ${brl(l.s)}, com os mesmos imóveis.`}}},
- omitida:{fam:"grupos",tit:"Variável esquecida",ve:"Um bairro fica quase todo acima do zero e outro quase todo abaixo",acao:"Incluir a localização no modelo e ajustar de novo",
+ omitida:{fam:"grupos",tit:"Variável esquecida",ve:"Um bairro fica quase todo acima do zero e outro quase todo abaixo",acao:"Incluir a localização no modelo",
   errado:[["Excluir o bairro que ficou acima do zero","O bairro é mercado de verdade. Falta contar ao modelo que ele existe."],["Aceitar, porque no total a soma dá zero","A soma dá zero porque um bairro compensa o outro. Quem avalia num deles erra sempre para o mesmo lado."]],
   olhar:"Separe os resíduos por grupo e veja se cada grupo fica dos dois lados do zero.",
   gera(r){const B=["Norte","Centro","Sul","Praia"],ef=[-85000,-15000,10000,95000],e=amostra(r,48,i=>[M.int(r,45,140),i%4,M.normal(r)]),mk=k=>e.map(([a,b,z])=>({x:a,b,y:60000+6000*a+ef[b]*k+32000*z})),v=(d,m)=>({nome:"Resíduos por bairro",ex:"Bairro",ey:"Resíduo: real − estimado (R$)",eixo0:1,xs:[-.4,3.4],xt:B.map((t,i)=>[i,t]),pts:d.map((p,i)=>({x:p.b+((i*7)%11-5)/22,y:m.res[i],c:""}))}),d=mk(1),m=aj(d),md=B.map((_,b)=>M.media(m.res.filter((_,i)=>d[i].b===b))),sa=mk(0);
@@ -61,39 +75,39 @@ const PAD={
   gera(r){const B=["Norte","Centro","Sul","Praia"],d=amostra(r,48,i=>{const a=M.int(r,45,140);return{x:a,b:i%4,y:60000+6000*a+45000*M.normal(r)}}),m=aj(d),md=B.map((_,b)=>M.media(m.res.filter((_,i)=>d[i].b===b)));
    return{ok:Math.max(...md.map(Math.abs))<m.s*.4,g:{nome:"Resíduos por bairro",ex:"Bairro",ey:"Resíduo: real − estimado (R$)",eixo0:1,xs:[-.4,3.4],xt:B.map((t,i)=>[i,t]),pts:d.map((p,i)=>({x:p.b+((i*7)%11-5)/22,y:m.res[i]}))},fato:`A maior diferença média de um bairro é ${brl(Math.max(...md.map(Math.abs)))}, pequena diante do erro típico de ${brl(m.s)}.`}}},
  bomDisp:{fam:"disp",tit:"Relação linear saudável",ve:"Os pontos acompanham a reta de perto, e o avaliando está no meio deles",acao:"Seguir com o modelo e conferir os resíduos",alvo:1,
-  errado:[["Excluir os pontos que não encostam na reta","Ponto fora da reta é o normal: há andar, vista e acabamento que a área não explica."],["Pedir nova coleta antes de continuar","A amostra cobre bem o avaliando. Mais prazo não traria ganho aqui."]],
+  errado:[["Excluir os pontos que não encostam na reta, para o modelo ficar mais preciso","Ponto fora da reta é o normal: há andar, vista e acabamento que a área não explica."],["Pedir nova coleta antes de continuar","A amostra cobre bem o avaliando. Mais prazo não traria ganho aqui."]],
   olhar:"Veja três coisas: os pontos seguem a reta, não há grupo separado e o avaliando tem vizinhos dos dois lados.",
   gera(r){const d=simples(r,36,()=>42000),m=aj(d),t=M.int(r,80,100),p=m.prever({x:t});return{g:vDisp(d,m,{alvo:t}),fato:`Para ${t} m², a estimativa é ${brl(p.est)}, com intervalo de 80% de ${brl(p.ic[0])} a ${brl(p.ic[1])}.`}}},
- influente:{fam:"disp",tit:"Ponto influente",ve:"Um imóvel muito maior que os outros, longe da nuvem, está puxando a reta",acao:"Abrir a ficha desse imóvel e comparar a estimativa com e sem ele",
+ influente:{fam:"disp",tit:"Ponto influente",ve:"Um imóvel muito maior que os outros, longe da nuvem, está puxando a reta",acao:"Abrir a ficha e comparar com e sem ele",
   errado:[["Excluir logo, porque ele está fora da nuvem","Primeiro a ficha. Se for comparável e verdadeiro, ele fica, e o laudo mostra o efeito."],["Manter sem comentar, porque um ponto só não muda nada","Muda. Longe do centro, um único ponto funciona como alavanca."]],
   olhar:"Tampe com o dedo o ponto isolado. A reta mudaria de inclinação? Então ele é influente.",
   gera(r){const d=amostra(r,28,()=>{const a=M.int(r,50,100);return{x:a,y:60000+6000*a+35000*M.normal(r)}}),l=[...d,{x:M.int(r,190,215),y:M.int(r,62,74)*10000,c:"alvo"}],m=aj(l),s=aj(d),t=M.int(r,88,96),a=m.prever({x:t}).est,b=s.prever({x:t}).est,lim=[50,l.at(-1).x];
    return{g:vDisp(l.map(p=>({...p,c:""})),m,{alvo:t,ys:[m.prever({x:lim[1]}).est]}),ok:Math.abs(b/a-1)>.04,anota:{marca:l.length-1,poli:[{c:"guia",p:reta(s,...lim)}]},sadio:vDisp(d,s,{alvo:t}),sadioTxt:"Sem o ponto isolado",fato:`Com ele, ${t} m² valem ${brl(a)}. Sem ele, ${brl(b)}. Um imóvel sozinho muda a avaliação em ${brl(Math.abs(b-a))}.`}}},
  digitacao:{fam:"disp",tit:"Erro de digitação",ve:"Um imóvel de tamanho comum aparece com um preço absurdo para a área dele",acao:"Conferir o anúncio original e corrigir o valor, registrando a mudança",
-  errado:[["Trocar pelo preço que a reta indica","Isso é inventar dado. O valor certo está na fonte."],["Deixar, porque pode ser uma pechincha","Cerca de 10% do preço dos vizinhos não é pechincha. É um zero a menos."]],
+  errado:[["Trocar pelo preço que a reta indica para essa área, que é o valor mais provável","Isso é inventar dado. O valor certo está na fonte."],["Deixar, porque pode ser uma pechincha","Cerca de 10% do preço dos vizinhos não é pechincha. É um zero a menos."]],
   olhar:"Compare o ponto com os vizinhos da mesma área. Diferença de 10 vezes quase sempre é digitação.",
   gera(r){const d=simples(r,34,()=>42000),i=d.map((p,j)=>[Math.abs(p.x-90),j]).sort((a,b)=>a[0]-b[0])[0][1],l=d.map((p,j)=>j===i?{...p,y:p.y/10}:p),m=aj(l),s=aj(d);return{g:vDisp(l,m),anota:{marca:i,poli:[]},sadio:vDisp(d,s),sadioTxt:"Com o valor corrigido",fato:`O imóvel de ${d[i].x} m² entrou por ${brl(l[i].y)}. Um zero perdido fez o erro padrão subir de ${brl(s.s)} para ${brl(m.s)}.`}}},
- submercados:{fam:"disp",tit:"Dois mercados misturados",ve:"Há duas nuvens paralelas, e a reta passa no vazio entre elas",acao:"Descobrir o que separa os grupos e incluir essa característica no modelo",
+ submercados:{fam:"disp",tit:"Dois mercados misturados",ve:"Há duas nuvens paralelas, e a reta passa no vazio entre elas",acao:"Descobrir o que separa os grupos",
   errado:[["Usar a reta do meio, que equilibra os dois grupos","Ela não representa nenhum dos dois. O avaliando pertence a um deles."],["Excluir a nuvem de cima, porque é a mais cara","Antes é preciso saber a qual grupo o avaliando pertence."]],
   olhar:"Se a reta passa por onde quase não há pontos, desconfie de dois mercados.",
   gera(r){const d=amostra(r,44,i=>{const a=M.int(r,55,140),g=i%2;return{x:a,g,y:40000+5200*a+(g?290000:0)+30000*M.normal(r)}}),m=aj(d),k=M.ajustar(d.map(p=>p.y),{x:d.map(p=>p.x),g:d.map(p=>p.g)}),L=[55,140],f=g=>L.map(x=>[x,k.intercepto+k.coef[0].b*x+k.coef[1].b*g]);
    return{g:vDisp(d,m),anota:{poli:[{c:"guia",p:f(0)},{c:"guia",p:f(1)}]},sadio:vDisp(d,null,{poli:[{p:f(0)},{p:f(1)}]}),sadioTxt:"Com a característica no modelo",fato:`Entre os grupos há ${brl(k.coef[1].b)} de diferença para a mesma área. Ao separar, o erro padrão cai de ${brl(m.s)} para ${brl(k.s)}.`}}},
- extrapola:{fam:"disp",tit:"Extrapolação",ve:"O avaliando está bem à direita do último imóvel pesquisado",acao:"Pesquisar imóveis maiores antes de concluir o valor",
+ extrapola:{fam:"disp",tit:"Extrapolação",ve:"O avaliando está bem à direita do último imóvel pesquisado",acao:"Pesquisar imóveis maiores",
   errado:[["Usar o valor da reta, porque o R² é alto","O R² vale para a faixa pesquisada. Fora dela não há evidência."],["Usar a reta e somar 15% por segurança","Margem não cria evidência. O campo de arbítrio não serve para isso."]],
   olhar:"Procure imóveis dos dois lados da linha do avaliando. Se um lado está vazio, o modelo está adivinhando.",
   gera(r){const d=amostra(r,34,()=>{const a=M.int(r,45,105);return{x:a,y:60000+6000*a+36000*M.normal(r)}}),m=aj(d),mx=Math.max(...d.map(p=>p.x)),t=M.int(r,150,170),p=m.prever({x:t}),sd=amostra(r,34,()=>{const a=M.int(r,45,205);return{x:a,y:60000+6000*a+36000*M.normal(r)}});
    return{g:vDisp(d,m,{alvo:t,xs:[t+4],ys:[p.est],poli:[{p:reta(m,45,t)}]}),anota:{faixas:[[mx,1e9]],poli:[]},sadio:vDisp(sd,aj(sd),{alvo:t}),sadioTxt:"Com imóveis maiores na amostra",fato:`O maior imóvel pesquisado tem ${mx} m², e o avaliando, ${t} m²: ${nd(100*(t/mx-1),0)}% além da amostra. A reta dá ${brl(p.est)}, sem nenhum dado por perto para confirmar.`}}},
  bomQQ:{fam:"qq",tit:"Q-Q próximo da normal",ve:"Os pontos acompanham a linha, com pequenos desvios só nas pontas",acao:"Seguir para a próxima verificação, sem mexer na amostra",
-  errado:[["Excluir os pontos das pontas","Pequenos desvios nas pontas são esperados em qualquer amostra."],["Refazer a coleta","Nada aqui indica problema na amostra."]],
+  errado:[["Excluir os pontos das duas pontas, que não ficaram em cima da linha","Pequenos desvios nas pontas são esperados em qualquer amostra."],["Refazer a coleta","Nada aqui indica problema na amostra."]],
   olhar:"Olhe o meio primeiro e as pontas depois. Desvio pequeno na ponta é normal. Curva no conjunto todo não é.",
   gera(r){const d=simples(r,44,()=>45000),m=aj(d),o=[...m.pad].sort((a,b)=>a-b),dv=Math.max(...o.map((v,i)=>Math.abs(v-M.qnorm((i+.625)/(o.length+.25)))));return{ok:dv<.42,g:vQQ(m.res),fato:`O maior afastamento da linha é de ${nd(dv,2)} desvio-padrão. É pequeno.`}}},
  assimetria:{fam:"qq",tit:"Resíduos assimétricos",ve:"Os pontos formam uma curva e sobem muito acima da linha na ponta direita",acao:"Testar o logaritmo do preço e refazer o gráfico",
-  errado:[["Ignorar, porque o R² não depende disso","Os testes e os intervalos do laudo dependem. Com assimetria forte eles ficam pouco confiáveis."],["Excluir os cinco pontos mais altos","A curva pega o gráfico inteiro. Tirar cinco pontos só muda onde ela aparece."]],
+  errado:[["Ignorar, porque o R² não depende disso","Os testes e os intervalos do laudo dependem. Com assimetria forte eles ficam pouco confiáveis."],["Excluir os cinco pontos mais altos, que são os que fazem a curva subir","A curva pega o gráfico inteiro. Tirar cinco pontos só muda onde ela aparece."]],
   olhar:"Olhe o meio primeiro e as pontas depois. Aqui o desenho inteiro faz curva.",
   gera(r){const e=amostra(r,46,()=>[M.int(r,45,140),M.normal(r)]),d=e.map(([a,z])=>({x:a,y:60000+6000*a+38000*(Math.exp(.95*z)-1.57)})),m=aj(d),sa=e.map(([a,z])=>({x:a,y:60000+6000*a+45000*z})),o=[...m.pad].sort((a,b)=>a-b),dir=o.at(-1),esq=o[0];
    return{g:vQQ(m.res),ok:dir>2.6&&esq>-1.7,anota:{pintar:(i,n)=>i>=n-5?"alvo":"",poli:[]},sadio:vQQ(aj(sa).res),fato:`O maior resíduo para cima vale ${nd(dir)} desvios-padrão. O maior para baixo, só ${nd(-esq)}. Os erros não são equilibrados.`}}},
  colinear:{fam:"colin",tit:"Variáveis repetidas (colinearidade)",ve:"Área privativa e área total andam juntas, quase numa linha só",acao:"Ficar com uma das duas, a mais confiável na fonte, e justificar",
-  errado:[["Usar as duas, porque mais variáveis explicam mais","O R² quase não muda, e os coeficientes ficam instáveis: podem até trocar de sinal."],["Excluir as duas, por estarem correlacionadas","A área é a principal explicação do preço. O problema é repetir."]],
+  errado:[["Usar as duas, porque mais variáveis explicam mais e o R² não vai cair","O R² quase não muda, e os coeficientes ficam instáveis: podem até trocar de sinal."],["Excluir as duas, por estarem correlacionadas","A área é a principal explicação do preço. O problema é repetir."]],
   olhar:"Aqui os dois eixos são variáveis explicativas. Linha fina significa informação repetida.",
   gera(r){const d=amostra(r,40,()=>{const a=M.int(r,45,140);return{x:a,y:a*1.27+2.2*M.normal(r)}}),m=aj(d),p=d.map(q=>60000+6000*q.x+45000*M.normal(r)),dois=M.ajustar(p,{a:d.map(q=>q.x),t:d.map(q=>q.y)}),um=M.ajustar(p,{a:d.map(q=>q.x)}),sd=amostra(r,40,()=>({x:M.int(r,45,140),y:M.int(r,1,35)}));
    return{g:{nome:"Área total por área privativa",ex:"Área privativa (m²)",ey:"Área total (m²)",pts:d},anota:{poli:[{c:"guia",p:reta(m,45,140)}]},sadio:{nome:"Idade por área privativa",ex:"Área privativa (m²)",ey:"Idade (anos)",pts:sd},sadioTxt:"Área e idade: cada uma traz informação própria",fato:`O VIF é ${n0(dois.coef[0].vif)}. Só com a área privativa, o erro do coeficiente é de ${brl(um.coef[0].ep)} por m². Com as duas, sobe para ${brl(dois.coef[0].ep)}.`}}},
@@ -102,12 +116,16 @@ const PAD={
   olhar:"Aqui os dois eixos são variáveis explicativas. Nuvem espalhada é bom sinal.",
   gera(r){const d=amostra(r,40,()=>({x:M.int(r,45,140),y:M.int(r,1,35)})),m=aj(d);return{ok:m.r2<.06,g:{nome:"Idade por área privativa",ex:"Área privativa (m²)",ey:"Idade (anos)",pts:d},fato:`A área explica só ${nd(100*m.r2)}% da variação da idade. As duas podem entrar juntas.`}}}
 };
-const EXTRA={residuos:["Todos os resíduos estão acima do zero, sinal de erro de conta"],grupos:["Falta dado em pelo menos dois bairros","A nuvem faz um arco da esquerda para a direita"],disp:["Quanto maior a área, menor o preço"],qq:["Os pontos mostram que falta uma variável de localização","Metade dos imóveis está com preço errado"],colin:["A área privativa e o preço não têm relação","Um imóvel isolado está puxando a reta"]};
+Object.assign(PAD,G.PAD);
+const LABDE={residuos:"erro",grupos:"r2",disp:"r2",qq:"erro",colin:"vif"};
+const EXTRA={...G.EXTRA,residuos:["Todos os resíduos estão acima do zero, sinal de erro de conta"],grupos:["Falta dado em pelo menos dois bairros","A nuvem faz um arco da esquerda para a direita"],disp:["Quanto maior a área, menor o preço"],qq:["Os pontos mostram que falta uma variável de localização","Metade dos imóveis está com preço errado"],colin:["A área privativa e o preço não têm relação","Um imóvel isolado está puxando a reta"]};
 const emb=l=>{const a=[...l];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const dom=k=>(guarda.graf[k]?.seq||0)>=2,dominados=()=>Object.keys(PAD).filter(dom).length,total=Object.keys(PAD).length;
 let ultimo=null;
-function sorteia(){const ks=Object.keys(PAD).filter(k=>k!==ultimo),pes=k=>{const g=guarda.graf[k];return dom(k)?.35:!g?1.6:g.seq?1.2:2.4};let x=Math.random()*M.soma(ks.map(pes));for(const k of ks){x-=pes(k);if(x<=0)return k}return ks[0]}
-function gerar(k){for(let i=0;i<60;i++){const q=PAD[k].gera(M.rng(semente()));if(q.ok!==false)return q}return PAD[k].gera(M.rng(7))}
+let tipoG="";
+let sorteia=function(){const ks=Object.keys(PAD).filter(k=>k!==ultimo&&(!tipoG||PAD[k].fam===tipoG)),pes=k=>{const g=guarda.graf[k];return dom(k)?.35:!g?1.6:g.seq?1.2:2.4};let x=Math.random()*M.soma(ks.map(pes));for(const k of ks){x-=pes(k);if(x<=0)return k}return ks[0]}
+function gerar(k){for(let i=0;i<800;i++){const q=PAD[k].gera(M.rng(semente()));if(q.ok!==false)return q}return PAD[k].gera(M.rng(7))}
+const sorteiaOrig=sorteia;
 /* ================= situações do dia a dia ================= */
 const SIT=window.DecidirSituacoes||[],firmes=()=>SIT.filter(x=>guarda.sit[x.id]?.firme).length;let ultSit=null;
 function proxSit(){const novas=SIT.filter(x=>!guarda.sit[x.id]&&x.id!==ultSit),rever=SIT.filter(x=>guarda.sit[x.id]&&!guarda.sit[x.id].firme&&x.id!==ultSit),l=novas.length?novas:rever.length?rever:SIT.filter(x=>x.id!==ultSit);return l[Math.floor(Math.random()*l.length)]}
@@ -123,30 +141,82 @@ const vai=()=>raiz.scrollIntoView({block:"start"});
 function capa(){
  const feitos=M.CASOS.map(c=>guarda.mesa[c.id]);
  raiz.innerHTML=`<h2>Decidir</h2><p class="explica">Aqui você treina a parte difícil da profissão: olhar os dados, escolher o caminho e responder por ele. Os dados mudam a cada rodada.</p>
- <button type="button" class="dc-abre" data-ir="graf"><span class="dc-mini" aria-hidden="true">${plot({...gerar("funil").g,nome:"",ex:"",ey:"",W:300,H:180})}</span><span><b>Leitura de gráficos</b><span>Diga o que o gráfico mostra e o que você faria. São ${total} situações: umas com problema, outras não.</span><em>${dominados()} de ${total} dominadas</em></span></button>
- <button type="button" class="dc-abre2" data-ir="sit"><b>Situações do dia a dia</b><span>O morador não abre a porta, o cliente pressiona, o advogado pergunta. Escolha e veja o que acontece. São ${SIT.length}, de um minuto cada.</span><em>${firmes()} de ${SIT.length} firmes</em></button>
+ <button type="button" class="dc-abre" data-ir="graf"><span class="dc-mini" aria-hidden="true">${plot({...gerar("funil").g,nome:"",ex:"",ey:"",W:300,H:180})}</span><span><b>Leitura de gráficos</b><span>Diga o que o gráfico mostra e o que você faria. São ${total} situações em ${Object.keys(G.FAM).length} tipos de gráfico: umas com problema, outras não.</span><em>${dominados()} de ${total} dominadas</em></span></button>
+ <div class="dc-trio"><button type="button" class="dc-abre2" data-ir="lab"><b>Laboratório dos números</b><span>Entenda o R², o R² ajustado, o t de Student, o teste F, o VIF e outros, mexendo neles.</span><em>${N.LAB.length} simuladores</em></button>
+ <button type="button" class="dc-abre2" data-ir="num"><b>Olho nos números</b><span>Ache o que está errado no quadro do modelo ou na planilha de dados, e diga como ajustar.</span><em>${certosN()} de ${NUM.length} certos</em></button>
+ <button type="button" class="dc-abre2" data-ir="sit"><b>Situações do dia a dia</b><span>O morador não abre a porta, o cliente pressiona, o advogado pergunta. Veja o que cada escolha causa.</span><em>${firmes()} de ${SIT.length} firmes</em></button></div>
  <h3>Mesa do avaliador</h3><p class="explica">Uma encomenda do começo ao fim: limpe a base, monte o modelo, adote o valor e defenda. No final você vê quanto cada erro custou em reais.</p>
  <div class="dc-casos">${M.CASOS.map((c,i)=>`<button type="button" data-caso="${c.id}"><b>${c.nome}</b><span>${c.local}</span><span>${c.pedido}</span><em>${feitos[i]?`Melhor nota: ${nd(feitos[i].melhor)}${feitos[i].ok?" · aprovado":""}`:"Ainda não feito"}</em></button>`).join("")}</div>
  <p class="dc-nota">Dados simulados. O treino não é certificação nem substitui a revisão de um avaliador experiente.</p>`}
+const marcasDe=(k,q)=>{const l=G.MARCAS[k]?.(q)||[];return{no:l.filter(m=>m[0]!=null),geral:l.filter(m=>m[0]==null)}};
+const listaMarcas=m=>`<h3>O que o olho tem que pegar</h3><ol class="dc-marcas">${m.no.map(x=>`<li>${x[2]}</li>`).join("")}</ol>${m.geral.map(x=>`<p class="dc-geral">${x[2]}</p>`).join("")}`;
+const passosAj=(l,bom)=>`<h3>${bom?"E agora":"O que fazer para ajustar"}</h3><ol class="dc-aj">${l.map(x=>`<li>${x}</li>`).join("")}</ol>`;
+const minus=t=>/^(R²|Q-Q)/.test(t)?t:t.charAt(0).toLowerCase()+t.slice(1);
+const linkLab=id=>{const l=N.LAB.find(x=>x.id===id);return l?`<button type="button" class="dc-liga" data-lab="${id}">Mexer no ${l.nome} no laboratório</button>`:""};
 function telaGraf(){
- const k=sorteia(),P=PAD[k],q=gerar(k);ultimo=k;
- const outras=emb([...Object.keys(PAD).filter(x=>x!==k&&PAD[x].fam===P.fam).map(x=>PAD[x].ve),...EXTRA[P.fam]]).slice(0,3),o1=emb([[P.ve,1],...outras.map(t=>[t,0])]),o2=emb([[P.acao,1,""],...P.errado.map(([t,w])=>[t,0,w])]);
+ const k=sorteia(),P=PAD[k],q=gerar(k);ultimo=k;S=null;
+ const outras=emb([...Object.keys(PAD).filter(x=>x!==k&&PAD[x].fam===P.fam).map(x=>PAD[x].ve),...EXTRA[P.fam]]).slice(0,3),o1=emb([[P.ve,1],...outras.map(t=>[t,0])]),o2=emb([[P.acao,1,""],...P.errado.map(([t,w])=>[t,0,w])]),mk=marcasDe(k,q),bom=k.startsWith("bom");
  raiz.innerHTML=`<button type="button" class="voltar" data-ir="capa">‹ Decidir</button><div class="dc-topo"><h2>Leitura de gráficos</h2><span>${dominados()} de ${total} dominadas</span></div><progress max="${total}" value="${dominados()}" aria-label="Situações dominadas"></progress>
- <div class="dc-graf"><figure>${plot(q.g)}<figcaption>${esc(q.g.nome)}. ${P.fam==="residuos"||P.fam==="grupos"?"Cada ponto é um imóvel. Zero quer dizer que o modelo acertou o preço.":P.fam==="qq"?"Se os erros do modelo seguem a curva normal, os pontos ficam sobre a linha.":P.fam==="colin"?"Cada ponto é um imóvel. Os dois eixos são características, não o preço.":"Cada ponto é um imóvel pesquisado."}</figcaption></figure>
+ <label class="dc-sel dc-tipo">Tipo de gráfico<select id="dcTipo"><option value="">Todos, misturados</option>${Object.entries(G.FAM).map(([f,x])=>`<option value="${f}"${f===tipoG?" selected":""}>${x[0]}</option>`).join("")}</select></label>
+ <div class="dc-graf"><figure>${plot(q.g)}<figcaption>${esc(q.g.nome)}. ${G.FAM[P.fam][1]}</figcaption></figure>
  <div class="dc-perg" id="p1"><h3>O que este gráfico mostra?</h3>${o1.map((o,i)=>`<button type="button" class="op" data-q="1" data-i="${i}">${esc(o[0])}</button>`).join("")}<details><summary>Como ler este gráfico</summary><p>${P.olhar}</p></details></div></div><div id="p2"></div>`;
  let ok1=null;
  raiz.onclickGraf=e=>{const b=e.target.closest(".op");if(!b||b.disabled)return;const i=+b.dataset.i,cert=b.dataset.q==="1"?o1:o2,bloco=b.parentElement;
   bloco.querySelectorAll(".op").forEach((x,j)=>{x.disabled=true;if(cert[j][1])x.classList.add("certa");else if(j===i)x.classList.add("errada")});
-  if(b.dataset.q==="1"){ok1=!!cert[i][1];
-   const gA=q.anota?{...q.g,pts:q.anota.pintar?q.g.pts.map((p,j)=>({...p,c:q.anota.pintar(j,q.g.pts.length)})):q.g.pts.map((p,j)=>j===q.anota.marca?{...p,c:"alvo",r:8}:p),poli:[...(q.g.poli||[]),...(q.anota.poli||[])],faixas:q.anota.faixas}:null;
-   if(gA)raiz.querySelector("figure .dg").outerHTML=plot(gA);
-   raiz.querySelector("#p2").innerHTML=`<div class="dc-ret ${ok1?"bom":"ruim"}" role="status"><b>${ok1?"Isso mesmo":"Não é isso"}: ${P.tit.toLowerCase().replace("q-q","Q-Q")}.</b><p>${P.olhar}</p><p>${q.fato}</p></div>
-   ${q.sadio?`<details class="dc-comp"><summary>Comparar com o gráfico sem o problema</summary><figure>${plot({...q.sadio,W:480,H:270})}<figcaption>${q.sadioTxt||"A mesma situação, sem o problema"}</figcaption></figure></details>`:""}
+  if(b.dataset.q==="1"){ok1=!!cert[i][1];const A=q.anota||{};
+   const gA={...q.g,pts:A.pintar?q.g.pts.map((p,j)=>({...p,c:A.pintar(j,q.g.pts.length)||p.c})):q.g.pts.map((p,j)=>j===A.marca?{...p,c:"alvo",r:8}:p),poli:[...(q.g.poli||[]),...(A.poli||[])],faixas:A.faixas,barras:q.g.barras?.map((x,j)=>j===A.barra?{...x,c:"alvo"}:x),celula:A.celula,marc:mk.no};
+   raiz.querySelector("#p2").innerHTML=`<div class="dc-ret ${ok1?"bom":"ruim"}" role="status"><b>${ok1?"Isso mesmo":"Não é isso"}: ${minus(P.tit)}.</b></div>
+   <figure class="dc-anot">${plot(gA)}</figure>${listaMarcas(mk)}<p class="dc-fato"><b>Em números:</b> ${q.fato}</p>
+   ${q.sadio?`<details class="dc-comp"><summary>${bom?"Comparar":"Ver como fica depois do ajuste"}</summary><figure>${plot({...q.sadio,H:300})}<figcaption>${q.sadioTxt||"A mesma situação, sem o problema"}</figcaption></figure></details>`:""}
    <div class="dc-perg"><h3>E agora, o que você faz?</h3>${o2.map((o,j)=>`<button type="button" class="op" data-q="2" data-i="${j}">${esc(o[0])}</button>`).join("")}</div>`;
-   raiz.querySelector("#p2").scrollIntoView({block:"nearest"});return}
+   const z=raiz.querySelector("#p2");z.scrollIntoView({block:"start"});scrollBy(0,-80);return}
   const ok2=!!cert[i][1],g=guarda.graf[k]=guarda.graf[k]||{n:0,ok:0,seq:0};g.n++;if(ok1&&ok2){g.ok++;g.seq++}else g.seq=0;salvar();
-  bloco.insertAdjacentHTML("beforeend",`<div class="dc-ret ${ok2?"bom":"ruim"}" role="status"><b>${ok2?"Boa decisão.":"Essa decisão não se sustenta."}</b>${ok2?"":`<p>${cert[i][2]}</p><p>O caminho seria: ${P.acao.charAt(0).toLowerCase()+P.acao.slice(1)}.</p>`}<p>${dom(k)?"Situação dominada: duas leituras certas seguidas.":ok1&&ok2?"Acerte mais uma vez, com outros dados, para dominar esta situação.":"Ela volta em breve, com outros dados."}</p></div><button type="button" class="primary" data-ir="graf">Próximo gráfico</button>`);
-  const prox=bloco.querySelector(".primary");prox.focus({preventScroll:true});prox.scrollIntoView({block:"nearest"})}}
+  bloco.insertAdjacentHTML("beforeend",`<div class="dc-ret ${ok2?"bom":"ruim"}" role="status"><b>${ok2?"Boa decisão.":"Essa decisão não se sustenta."}</b>${ok2?"":`<p>${cert[i][2]}</p>`}<p>${dom(k)?"Situação dominada: duas leituras certas seguidas.":ok1&&ok2?"Acerte mais uma vez, com outros dados, para dominar esta situação.":"Ela volta em breve, com outros dados."}</p></div>${passosAj(G.AJUSTE[k],bom)}${linkLab(P.lab||(k==="influente"?"cook":LABDE[P.fam]))}<div class="dc-rod"><span></span><button type="button" class="primary" data-ir="graf">Próximo gráfico</button></div>`);
+  bloco.querySelector(".primary").focus({preventScroll:true});bloco.querySelector(".dc-ret").scrollIntoView({block:"center"})}}
+/* ================= números e planilhas ================= */
+const NUM=[...N.MODELOS.map(q=>({q,tipo:"modelo"})),...N.PLANILHAS.map(q=>({q,tipo:"planilha"}))],chN=x=>x.tipo[0]+":"+x.q.id,certosN=()=>NUM.filter(x=>guarda.num[chN(x)]?.firme).length;
+let tipoN="",ultN=null,U=null;
+function proxNum(){const l=NUM.filter(x=>(!tipoN||x.tipo===tipoN)&&chN(x)!==ultN),a=l.filter(x=>!guarda.num[chN(x)]),b=l.filter(x=>guarda.num[chN(x)]&&!guarda.num[chN(x)].firme),c=a.length&&b.length&&Math.random()<.35?b:a.length?a:b.length?b:l;return c[Math.floor(Math.random()*c.length)]}
+const pv=p=>p<.001?"< 0,1%":nd(100*p)+"%",sinalR=v=>(v<0?"−":"+")+brl(Math.abs(v));
+/* leitura curta de cada número tocado: ensina também quando o aluno escolhe um número saudável */
+function leitura(cel){const[t,k]=cel.split(":"),a=U.d.a,m=a.m,c=k&&m.coef.find(x=>x.nome===k),x=k&&a.faixa.find(f=>f.k===k),nome=k&&N.V[k][0];
+ return{n:`São ${m.n} imóveis para ${m.k} variáveis. O grau II pede ${4*(m.k+1)}.`,k:`São ${m.k} variáveis para ${m.n} imóveis. O grau II pede ${4*(m.k+1)} imóveis.`,r2:`O modelo explica ${nd(100*m.r2,0)}% da diferença de preço na amostra. A norma não fixa mínimo.`,r2aj:`O ajustado está ${nd(100*(m.r2-m.r2aj))} pontos abaixo do R². ${m.r2-m.r2aj>.1?"É muito.":"É uma distância comum."}`,s:`É o erro típico do modelo: ${nd(100*m.s/a.my,0)}% do preço médio da amostra.`,F:`O conjunto das variáveis tem p-valor de ${pv(m.pF)}. O grau II aceita até 2%.`,amp:`O intervalo de 80% ocupa ${nd(a.amp,0)}% do valor. O grau II de precisão aceita até 40%.`,
+  b:c&&`Uma unidade a mais de “${nome}” muda o preço em ${sinalR(c.b)}. ${N.V[k][1]?`O esperado é ${N.V[k][1]>0?"aumentar":"diminuir"}.`:"O mercado não tem um lado esperado para ela."}`,t:c&&`O efeito é ${nd(Math.abs(c.t))} vezes o tamanho do erro dele.`,p:c&&`O p-valor é ${pv(c.p)}. O grau II aceita até 20%.`,vif:c&&`VIF de ${nd(c.vif)}. ${c.vif<4?"Perto de 1, a variável não repete as outras.":"Acima de 10, a repetição é forte."}`,faixa:x&&`A amostra vai de ${n0(x.a)} a ${n0(x.b)}, e o avaliando tem ${n0(x.alvo)}. ${x.alvo>=x.a&&x.alvo<=x.b?"Está dentro.":"Está fora."}`}[t]}
+function quadro(){const a=U.d.a,m=a.m,B=(cel,r,v)=>{const al=U.fase&&N.DENUNCIA(cel,U.d.flags).length;return`<button type="button" class="nq${al?" alerta":""}" data-cel="${cel}" aria-pressed="${U.sel===cel}"${U.fase?" disabled":""}>${r?`<small>${r}</small>`:""}<b>${v}</b></button>`};
+ return`<div class="dc-nums">${B("n","Imóveis",m.n)}${B("k","Variáveis",m.k)}${B("r2","R²",nd(100*m.r2)+"%")}${B("r2aj","R² ajustado",nd(100*m.r2aj)+"%")}${B("s","Erro padrão",brl(Math.round(m.s/100)*100))}${B("F","p-valor do teste F",pv(m.pF))}${B("amp","Amplitude do intervalo",nd(a.amp,0)+"%")}</div>
+ <table class="dc-tab dc-quad"><thead><tr><th>Variável</th><th>Efeito (R$)</th><th>t</th><th>p-valor</th><th>VIF</th></tr></thead><tbody>${m.coef.map(c=>`<tr><td>${N.V[c.nome][0]}</td><td>${B("b:"+c.nome,"",(c.b<0?"−":"+")+n0(Math.abs(c.b)))}</td><td>${B("t:"+c.nome,"",nd(c.t).replace("-","−"))}</td><td>${B("p:"+c.nome,"",pv(c.p))}</td><td>${B("vif:"+c.nome,"",nd(c.vif,c.vif>=10?0:1))}</td></tr>`).join("")}</tbody></table>
+ <table class="dc-tab dc-quad"><thead><tr><th>Faixa da amostra</th><th>Mín.</th><th>Máx.</th><th>Avaliando</th></tr></thead><tbody>${a.faixa.map(f=>`<tr><td>${N.V[f.k][0]}</td><td>${n0(f.a)}</td><td>${n0(f.b)}</td><td>${B("faixa:"+f.k,"",n0(f.alvo))}</td></tr>`).join("")}</tbody></table>`}
+function planilha(){const f=U.d.d.find(p=>p.id===U.sel),ids=U.d.ids;return`<table class="dc-tab dc-plan"><thead><tr><th>Nº</th><th>m²</th><th>Qtos</th><th>Vagas</th><th>Idade</th><th>Preço (R$)</th></tr></thead><tbody>${U.d.d.map(p=>`<tr data-lin="${p.id}" class="${U.sel===p.id?"sel":""}${U.fase&&ids.includes(p.id)?" alerta":""}"><td><button type="button" aria-label="Abrir a ficha do imóvel ${p.id}" aria-pressed="${U.sel===p.id}">${p.id}</button></td><td>${p.area}</td><td>${p.q}</td><td>${p.vagas}</td><td>${n0(p.idade).replace(".","")}</td><td>${n0(p.preco)}</td></tr>`).join("")}</tbody></table>
+ ${f?`<div class="dc-ficha"><h3>Imóvel ${f.id}</h3><p>${f.obs}</p><small>${f.fonte}</small></div>`:`<div class="dc-ficha vazia"><p>Toque numa linha para abrir a ficha do imóvel.</p></div>`}`}
+function telaNum(id){const x=NUM.find(q=>chN(q)===id)||proxNum(),d=x.tipo==="modelo"?N.sorteiaModelo(x.q,semente()):x.q.gera(M.rng(semente()));if(!d)return telaNum();ultN=chN(x);S=null;U={x,d,sel:null,fase:0,o2:emb([[x.q.acao,1,""],...x.q.errado.map(([t,w])=>[t,0,w])])};pintaNum()}
+function pintaNum(){const{x,fase}=U,P=x.tipo==="planilha",q=x.q,sadio=P?!U.d.ids.length:!U.d.flags.length;
+ raiz.innerHTML=`<button type="button" class="voltar" data-ir="capa">‹ Decidir</button><div class="dc-topo"><h2>Olho nos números</h2><span>${certosN()} de ${NUM.length} certos</span></div><progress max="${NUM.length}" value="${certosN()}" aria-label="Casos resolvidos"></progress>
+ <div class="dc-abas" role="group" aria-label="O que treinar">${[["","Misturado"],["modelo","Quadro do modelo"],["planilha","Planilha de dados"]].map(([v,t])=>`<button type="button" data-tn="${v}" aria-pressed="${tipoN===v}">${t}</button>`).join("")}</div>
+ <div class="dc-num"><h3>${P?"A planilha chegou assim":"O modelo chegou assim"}</h3><p class="dc-ctx">${P?"São nove apartamentos do mesmo bairro. Toque nas linhas, leia as fichas e diga se alguma precisa de atenção.":`${q.ctx} Toque no número que merece atenção. Se não houver nenhum, diga que está em ordem.`}</p>${P?planilha():quadro()}
+ ${fase?"":`<div class="dc-rod"><button type="button" data-num="ok">Está tudo em ordem</button><button type="button" class="primary" data-num="este"${U.sel==null?" disabled":""}>${P?"É esta linha":"É este número"}</button></div>`}</div><div id="p2"></div>`;
+ if(!fase)return;
+ const ant=(P&&U.d.depois)?(()=>{const v=100*Math.abs(U.d.antes/U.d.depois-1);return`<p class="dc-fato"><b>Em números:</b> ${v>=1?`para um apartamento de 85 m², a estimativa era ${brl(U.d.antes)}. Com a decisão certa, fica em ${brl(U.d.depois)}: ${nd(v,0)}% de diferença.`:"desta vez a estimativa quase não mudou. Mesmo assim, o revisor que achar o erro vai duvidar do resto."}</p>`})():P?"":`<p class="dc-fato"><b>Em números:</b> ${U.d.fato}</p>`;
+ raiz.querySelector("#p2").innerHTML=`<div class="dc-ret ${U.ok1?"bom":"ruim"}" role="status"><b>${U.ok1?"Isso mesmo":"Não é isso"}: ${minus(q.tit)}.</b>${!U.ok1&&!P&&U.sel?`<p>${leitura(U.sel)}</p>`:""}<p>${q.ve}</p></div>${ant}
+ <div class="dc-perg"><h3>E agora, o que você faz?</h3>${U.o2.map((o,j)=>`<button type="button" class="op${fase>1?(o[1]?" certa":j===U.r2?" errada":""):""}" data-n2="${j}"${fase>1?" disabled":""}>${esc(o[0])}</button>`).join("")}
+ ${fase>1?`<div class="dc-ret ${U.o2[U.r2][1]?"bom":"ruim"}" role="status"><b>${U.o2[U.r2][1]?"Boa decisão.":"Essa decisão não se sustenta."}</b>${U.o2[U.r2][1]?"":`<p>${U.o2[U.r2][2]}</p>`}</div>${passosAj(q.ajuste,sadio)}${!P&&U.d.b?depois():""}${P?"":linkLab(q.lab)}<div class="dc-rod"><span></span><button type="button" class="primary" data-ir="num">Próximo caso</button></div>`:""}</div>`}
+function depois(){const a=U.d.a,b=U.d.b,L=[["Imóveis e variáveis",z=>`${z.m.n} e ${z.m.k}`],["R² ajustado",z=>nd(100*z.m.r2aj)+"%"],["Erro padrão",z=>brl(Math.round(z.m.s/100)*100)],["Maior p-valor",z=>pv(Math.max(...z.m.coef.map(c=>c.p)))],["Maior VIF",z=>{const v=Math.max(...z.m.coef.map(c=>c.vif));return nd(v,v>=10?0:1)}],["Amplitude",z=>nd(z.amp,0)+"%"],["Valor estimado",z=>brl(Math.round(z.est/1000)*1000)]];
+ return`<h3>Antes e depois do ajuste</h3><table class="dc-tab"><thead><tr><th></th><th>Antes</th><th>Depois</th></tr></thead><tbody>${L.map(([t,f])=>`<tr><td>${t}</td><td>${f(a)}</td><td><b>${f(b)}</b></td></tr>`).join("")}</tbody></table><p class="dc-nota">Variáveis do modelo ajustado: ${b.ks.map(k=>N.V[k][0].replace(/ \(.*/,"").toLowerCase()).join(", ")}.</p>`}
+function cliqueNum(t,alvo){
+ if("tn" in t.dataset){tipoN=t.dataset.tn;telaNum();return true}
+ const rol=scrollY,volta=()=>scrollTo(0,rol);
+ if(!U.fase&&(t.dataset.cel||t.dataset.lin)){const v=t.dataset.cel||+t.dataset.lin;U.sel=v;pintaNum();volta();raiz.querySelector(t.dataset.cel?`[data-cel="${v}"]`:`[data-lin="${v}"] button`)?.focus({preventScroll:true});return true}
+ if(t.dataset.num&&!U.fase){const P=U.x.tipo==="planilha",nada=t.dataset.num==="ok";if(!nada&&U.sel==null)return true;if(nada)U.sel=null;U.ok1=P?(nada?!U.d.ids.length:U.d.ids.includes(U.sel)):(nada?!U.d.flags.length:N.DENUNCIA(U.sel,U.d.flags).length>0);U.fase=1;pintaNum();raiz.querySelector("#p2").scrollIntoView({block:"start"});scrollBy(0,-80);return true}
+ if(t.dataset.n2&&U.fase===1){U.r2=+t.dataset.n2;U.fase=2;const g=guarda.num[chN(U.x)]=guarda.num[chN(U.x)]||{n:0};g.n++;g.firme=!!(U.ok1&&U.o2[U.r2][1]);salvar();pintaNum();raiz.querySelector("#p2 .primary").focus({preventScroll:true});volta();const r=raiz.querySelectorAll("#p2 .dc-ret")[1].getBoundingClientRect();if(r.bottom>innerHeight-90)scrollBy(0,r.bottom-innerHeight+200);return true}
+ return false}
+/* ================= laboratório ================= */
+let L=null;
+function telaLab(id){const l=N.LAB.find(x=>x.id===id)||N.LAB[0];S=null;U=null;L={l,v:Object.fromEntries(l.ctl.map(c=>[c[0],c[5]]))};
+ raiz.innerHTML=`<button type="button" class="voltar" data-ir="capa">‹ Decidir</button><div class="dc-topo"><h2>Laboratório dos números</h2></div><div class="dc-abas" role="group" aria-label="Qual número">${N.LAB.map(x=>`<button type="button" data-lab="${x.id}" aria-pressed="${x===l}">${x.nome}</button>`).join("")}</div>
+ <h3 class="dc-labt">${l.perg}</h3>${l.texto.map(t=>`<p class="dc-ctx">${t}</p>`).join("")}
+ <div class="dc-graf"><figure id="labG"></figure><div><h3>Mexa e observe</h3>${l.ctl.map(c=>`<label class="dc-ctl"><span>${c[1]}<output id="o-${c[0]}">${c[6](c[5])}</output></span><input type="range" data-ctl="${c[0]}" min="${c[2]}" max="${c[3]}" step="${c[4]}" value="${c[5]}"></label>`).join("")}<dl class="dc-dl" id="labN"></dl><p class="dc-fala" id="labF" aria-live="polite"></p></div></div>
+ <div class="dc-lado"><section><h3>Quando desconfiar</h3><ul>${l.alerta.map(t=>`<li>${t}</li>`).join("")}</ul></section><section><h3>O que fazer para ajustar</h3><ol class="dc-aj">${l.ajuste.map(t=>`<li>${t}</li>`).join("")}</ol></section></div><p class="dc-fato"><b>Não confunda:</b> ${l.engano}</p>
+ <div class="dc-rod"><span></span><button type="button" class="primary" data-ir="num">Treinar com casos</button></div>`;pintaLab()}
+function pintaLab(){const{l,v}=L,r=l.sim(v);raiz.querySelector("#labG").innerHTML=plot(r.g)+`<figcaption>${esc(r.g.nome)}</figcaption>`;raiz.querySelector("#labN").innerHTML=r.num.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join("");raiz.querySelector("#labF").textContent=r.fala}
 /* ================= Mesa do avaliador ================= */
 let S=null;const PASSOS=["Pedido","Base","Modelo","Valor","Defesa","Resultado"];
 function abreCaso(id){const c=M.CASOS.find(x=>x.id===id),s=semente();S={c,s,passo:0,dados:M.amostra(id,s),alvo:M.alvoDe(id,s),dec:{},visto:{},vars:[],forma:"linear",conferencia:{},valor:null,justificativa:"",defesa:[],extra:false,sel:null,graf:"disp",pista:false};mesa()}
@@ -198,10 +268,11 @@ function p5(){
  <div class="dc-rod"><button type="button" class="sec" data-ir="capa">Outro treino</button><span></span><button type="button" class="primary" data-caso="${S.c.id}">Refazer com novos dados</button></div>`)}
 /* ================= eventos ================= */
 raiz.addEventListener("click",e=>{
- const b=e.target.closest("[data-ir],[data-caso]");
- if(b){if(b.dataset.caso)abreCaso(b.dataset.caso);else if(b.dataset.ir==="graf")telaGraf();else if(b.dataset.ir==="sit"){S=null;telaSit()}else{S=null;capa()}vai();return}
+ const b=e.target.closest("[data-ir],[data-caso],[data-lab]");
+ if(b){if(b.dataset.lab)telaLab(b.dataset.lab);else if(b.dataset.ir==="lab")telaLab();else if(b.dataset.ir==="num")telaNum();else if(b.dataset.caso)abreCaso(b.dataset.caso);else if(b.dataset.ir==="graf")telaGraf();else if(b.dataset.ir==="sit"){S=null;telaSit()}else{S=null;capa()}vai();return}
  if(e.target.closest(".op[data-q]"))return raiz.onclickGraf?.(e);
  const st=e.target.closest(".op[data-sit]");if(st)return raiz.onclickSit?.(st);
+ if(U&&!S&&raiz.querySelector(".dc-num")){const t=e.target.closest("[data-lin],[data-cel],[data-num],[data-n2],[data-tn]");if(t&&!t.disabled&&cliqueNum(t))return}
  if(!S)return;let t=e.target.closest("button");
  if(!t){const g=e.target.closest("svg.dg");if(g){let m=30;for(const c of g.querySelectorAll("circle[data-id]")){const q=c.getBoundingClientRect(),z=Math.hypot(q.x+q.width/2-e.clientX,q.y+q.height/2-e.clientY);if(z<m){m=z;t=c}}}}
  if(!t)return;const d=t.dataset,rol=scrollY;
@@ -214,8 +285,8 @@ raiz.addEventListener("click",e=>{
  else if(d.def)S.defesa[+d.def]=+d.j
  else if(d.passo){S.passo+=+d.passo;S.sel=null;mesa();vai();return}else return;
  const foco=Object.keys(d).map(k=>`[data-${k}="${d[k]}"]`).join("");mesa();if(d.dec||d.var||d.forma||d.graf||d.chk||d.just||d.def)raiz.querySelector(foco)?.focus({preventScroll:true});scrollTo(0,rol);const fc=d.id&&raiz.querySelector(".dc-ficha");if(fc&&(fc.getBoundingClientRect().top>innerHeight-330||fc.getBoundingClientRect().top<60))scrollBy(0,fc.getBoundingClientRect().top-Math.max(120,innerHeight-400))});
-raiz.addEventListener("change",e=>{if(!S)return;if(e.target.id==="dcSel"){S.sel=+e.target.value||null;mesa();raiz.querySelector("#dcSel").focus({preventScroll:true})}});
-raiz.addEventListener("input",e=>{if(e.target.id==="dcValor"){S.valor=Number(e.target.value.replace(/\D/g,""))||null;raiz.querySelector('[data-passo="1"]').disabled=!(S.valor&&S.justificativa)}});
-window.Decidir={capa,graf:telaGraf,caso:abreCaso,resumo:()=>({dominados:dominados(),total,casos:M.CASOS.filter(c=>guarda.mesa[c.id]?.ok).length,nCasos:M.CASOS.length,sit:firmes(),nSit:SIT.length}),sit:telaSit,_:{SIT,PAD,estado:()=>S,ultimo:()=>ultimo}};
+raiz.addEventListener("change",e=>{if(e.target.id==="dcTipo"){tipoG=e.target.value;telaGraf();raiz.querySelector("#dcTipo").focus({preventScroll:true});return}if(!S)return;if(e.target.id==="dcSel"){S.sel=+e.target.value||null;mesa();raiz.querySelector("#dcSel").focus({preventScroll:true})}});
+raiz.addEventListener("input",e=>{const k=e.target.dataset.ctl;if(k&&L){L.v[k]=+e.target.value;raiz.querySelector("#o-"+k).textContent=L.l.ctl.find(c=>c[0]===k)[6](L.v[k]);pintaLab();return}if(e.target.id==="dcValor"){S.valor=Number(e.target.value.replace(/\D/g,""))||null;raiz.querySelector('[data-passo="1"]').disabled=!(S.valor&&S.justificativa)}});
+window.Decidir={capa,graf:telaGraf,caso:abreCaso,resumo:()=>({dominados:dominados(),total,casos:M.CASOS.filter(c=>guarda.mesa[c.id]?.ok).length,nCasos:M.CASOS.length,sit:firmes(),nSit:SIT.length,num:certosN(),nNum:NUM.length}),sit:telaSit,num:telaNum,lab:telaLab,_:{SIT,NUM,U:()=>U,plot,gerar,abre:k=>{tipoG="";sorteia=()=>k;telaGraf();sorteia=sorteiaOrig},PAD,estado:()=>S,ultimo:()=>ultimo}};
 capa();
 })();
