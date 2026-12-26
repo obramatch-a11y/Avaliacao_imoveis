@@ -3,7 +3,7 @@
 const groups=[
  ["Visão geral","Início",["projetos","painel","banco"]],
  ["Dados de mercado","Dados",["avaliando","pesquisa","base","geografia","variaveis"]],
- ["Análise estatística","Análise",["exploratoria","matriz","laboratorio","modelo"]],
+ ["Análise estatística","Análise",["exploratoria","matriz","laboratorio","modelo","checklist"]],
  ["Avaliação","Avaliação",["minuta","fatores","custos","exportar"]],
  ["Vistoria, orçamento e estudo","Mais",["diagnostico","orca","licitacoes","referencias","academia","estudo","residencia","ia","nuvem"]]
 ];

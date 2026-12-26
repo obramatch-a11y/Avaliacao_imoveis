@@ -137,3 +137,7 @@ Base 77d9e13, branch v5.1/e1-claude-sync (PR #4). Sem merge ou deploy. Pytest co
 - CUB: leitor por layout tolera letras espaçadas (GO mar/2026 com 19 projetos). Regressão em rede: 6 UFs × 11 meses = 66/66 completos.
 - Orça: guardar versão com nome e comparar com a atual (incluído/removido/alterado, delta explica o total; aviso quando UF/competência/regime diferem). tests/oficina.test.cjs e tests/e2e/desambiguacao.py.
 - Laboratório: Box-Cox da resposta e I de Moran dos resíduos (VALIDACAO_ESTATISTICA.md), conferidos com scipy e esda.
+
+## Checklist do modelo · 26/12/2026
+Base 79cf9ed. Arquivos: app/checklist.py, static/checklist-modelo.{js,css} (peça visual, sem dependência do app), static/checklist-projeto.js (telas e conferência do laudo), static/treino-checklist-dados.js (casos e sementes) e static/treino-checklist.js. Hipóteses, conferências visuais e meta ficam em IE.P.checklist; as conferências caem quando muda a assinatura da matriz. Ao mudar um gerador de caso, refazer as sementes: tests/test_treino_checklist.py acusa. Navegador: servidor sintético e `python tests/e2e/checklist_modelo.py`.
+O item 5 da folha Observações do curso (critério de enquadramento) estava parcialmente ilegível na captura e foi implementado pelo trecho legível.

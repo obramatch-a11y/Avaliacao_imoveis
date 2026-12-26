@@ -1,3 +1,15 @@
+# 26/12/2026 • Checklist do modelo e treino para normalizar
+- Checklist de 16 itens, com situação, gráfico, dados e o que tentar: no alto da Modelagem, em tela própria (Análise, Checklist do modelo) e como tabela no relatório. Cálculo em `app/checklist.py`, dentro da resposta de `/api/modelo`.
+- Cada item diz se o critério é da NBR 14653-2 ou referência prática (R² > 0,75, F > 20, Cook < 1, erro relativo < 40%, aderência, máximos e mínimos).
+- Normalidade: diferença de até um imóvel não reprova quando Jarque-Bera e Shapiro-Wilk não rejeitam. Simulação com erros normais e n = 30: só 40% dos modelos cumprem as três faixas à risca.
+- Convenções conferidas com o relatório exibido em aula: resíduo ÷ erro padrão nas faixas da normalidade e correlação com influência descontando também o preço. Esta não reprova sozinha, porque sobe quando o modelo explica muito.
+- Do e-book do curso: margem de negociação das ofertas, matrícula × área real, fotos mínimas e situação paradigma na conferência do laudo.
+- Novos no app: correlação com influência (parcial), erro relativo na unidade original, curva do valor total por área e equação na forma direta.
+- Testar caminhos (`POST /api/checklist/caminhos`): refaz o modelo com outras formas do preço e da área, sem a variável mais fraca e, só para diagnóstico, sem pontos extremos.
+- Conferência do laudo: observações e erros comuns, com verificação automática onde há dado.
+- Academia, Decidir, Normalizar o modelo: 12 casos com leitura, ajuste e entrega, mais exercícios por gráfico. 96 bases conferidas com o motor do app. O treino precisa de internet.
+- Conteúdo ainda sem revisão de avaliador experiente e sem ensaio com alunos.
+
 # 24/12/2026 • Decidir: novos gráficos, números e laboratório
 - Leitura de gráficos: de 14 para 36 situações, em 14 tipos (histograma, caixas, Cook, efeito das variáveis, data da coleta, preço por m², correlação, R² × R² ajustado, observado × estimado). Filtro por tipo.
 - Depois da resposta, o gráfico volta com marcas numeradas do que perceber e, depois da decisão, com os passos para ajustar. As marcas nunca aparecem antes da resposta.

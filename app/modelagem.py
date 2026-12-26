@@ -367,6 +367,8 @@ def ajustar_modelo(registros: list[dict], variaveis: list[dict], ids_usados: lis
         saida["critico_t"] = E.t_ppf((1 + nivel_confianca) / 2, mod["gl_residuos"])
         saida["curvas"] = curvas(mat, mod, por_nome, avaliando)
         saida["unidade_y"] = por_nome[mat["dependente"]["nome"]].get("unidade", "")
+    from .checklist import montar as montar_checklist
+    saida["checklist"] = montar_checklist(mat, mod, saida, por_nome, avaliando)
     return saida
 
 

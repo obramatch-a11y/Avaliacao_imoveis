@@ -721,6 +721,17 @@ async def api_modelo(corpo: dict = Body(...)):
         return JSONResponse({"erro": str(e)}, status_code=422)
 
 
+@app.post("/api/checklist/caminhos")
+async def api_checklist_caminhos(corpo: dict = Body(...)):
+    from app.checklist import caminhos
+    from app.modelagem import EspecificacaoInvalida
+    try:
+        return caminhos(corpo.get("registros") or [], corpo.get("variaveis") or [], corpo.get("ids_usados"), corpo.get("avaliando"),
+                        corpo.get("meta") or "II")
+    except (EspecificacaoInvalida, ValueError, TypeError, OverflowError) as e:
+        return JSONResponse({"erro": str(e)}, status_code=422)
+
+
 @app.post("/api/simulacoes")
 async def api_simulacoes(corpo: dict = Body(...)):
     from app.modelagem import EspecificacaoInvalida
