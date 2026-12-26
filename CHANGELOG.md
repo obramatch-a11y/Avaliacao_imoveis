@@ -1,3 +1,10 @@
+# 26/12/2026 • Decisões e contas e mais casos para normalizar
+- Decidir, Decisões e contas: 52 tipos de exercício em seis temas (dados e amostra, variáveis e equação, resíduos, precisão e grau, valor final, outros métodos). Números novos a cada vez, correção com a conta passo a passo e explicação do erro cometido. Rodada de 10 misturadas e treino por tema.
+- `tests/test_pratica.py` refaz 13 mil respostas com fórmulas escritas à parte (e com app/nbr14653.py e app/custos.py), confere se todo número da conta está no enunciado e se há uma só opção certa.
+- Normalizar o modelo: de 12 para 40 casos, agora também com casas, lotes, salas, lojas, galpões e aluguel. 320 bases conferidas com o motor do app. A forma de qualquer variável contínua pode ser mudada, não só a da área.
+- Faixa da normalidade estourada por um único imóvel: a leitura do aluno é aceita dos dois jeitos e a tolerância aparece escrita depois da resposta.
+- Conteúdo ainda sem revisão de avaliador experiente e sem ensaio com alunos.
+
 # 26/12/2026 • Correção do treino e dos gráficos do checklist
 - Gabaritos dos exercícios refeitos: a resposta sai do que está desenhado, casos de fronteira não são sorteados e um teste refaz cada resposta com regras à parte.
 - Homocedasticidade não passa mais com ponto além de 3 erros padrão nem com arco nos resíduos, que Breusch-Pagan e White não acusam. Cook pede atenção quando um imóvel se destaca, mesmo abaixo de 1.

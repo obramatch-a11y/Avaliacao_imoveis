@@ -1370,6 +1370,7 @@
         "obramatch.casos.integrais.v1",
         "obramatch.academia.decidir.v1",
         "obramatch.academia.checklist.v1",
+        "obramatch.academia.pratica.v1",
       ]) {
         try {
           data[k] = JSON.parse(localStorage.getItem(k));
