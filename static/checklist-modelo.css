@@ -42,7 +42,7 @@
 .ck-doc{list-style:none;margin:0;padding:0}.ck-doc li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}.ck-doc p{color:var(--muted);font-size:14.5px}.ck-doc input{width:22px;height:22px;margin:0}
 .ck-doc label{display:contents;cursor:pointer}
 .ck-cam{overflow-x:auto;margin-top:10px}.ck-cam button{min-height:44px;padding:0 14px;border-radius:var(--r-ctl);border:1px solid var(--accent);background:var(--surface);color:var(--accent);font-weight:600;cursor:pointer;white-space:nowrap}
-@container (max-width:560px){.ckm .ck-tab table{font-size:12.5px}.ckm .ck-tab :is(th,td){padding:7px 6px 7px 0;overflow-wrap:normal}}
+@container (max-width:560px){.ckm .ck-tab table{font-size:12.5px}.ckm .ck-tab :is(th,td){padding:7px 6px 7px 0;overflow-wrap:normal;white-space:normal!important}.ckm .ck-tab .n{hyphens:none}.ckm .ck-tab th.n{font-size:11.5px}}
 @container (max-width:620px){.ck-cam table,.ck-cam tbody,.ck-cam tr,.ck-cam td{display:block}.ck-cam thead{display:none}.ck-cam tr{border-bottom:1px solid var(--line);padding:10px 0}.ckm .ck-cam td{border:0;padding:2px 0;text-align:left}.ck-cam td[data-t]:not([data-t=""])::before{content:attr(data-t) ": ";color:var(--muted)}}
 .ck-julga{display:inline-flex;gap:6px}.ck-julga span{border:1px solid var(--line-2);border-radius:var(--r-ctl);min-height:44px;padding:0 13px;display:inline-flex;align-items:center;font-size:14px;font-weight:580;cursor:pointer;background:var(--surface)}
 .ck-julga [aria-checked=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
