@@ -19,7 +19,7 @@ function inicio(){J=null;const n=D.EX.length,f=firmes(D.EX);
 const comeca=(tit,ids,tema)=>{J={tit,ids,tema,i:0,res:[]};passo()};
 function passo(){const id=J.ids[J.i];J.q=D.abrir(id,Math.floor(Math.random()*4294967295));J.resp=null;const q=J.q;
  raiz.innerHTML=cab(J.tit,`${J.i+1} de ${J.ids.length}`,1)+`<progress max="${J.ids.length}" value="${J.i}" aria-label="Andamento"></progress><div class="dc-perg pr-ex"><h3>${esc(q.tit)}</h3><p class="dc-fato">${esc(q.c)}</p>${tab(q.t)}<p class="pr-q"><b>${esc(q.p)}</b></p>${q.op.map((o,i)=>`<button type="button" class="op" data-pr="op" data-v="${i}">${esc(o[0])}</button>`).join("")}<div id="prR"></div></div>`;topo()}
-const tab=t=>t?`<div class="ck-tab"><table class="dc-tab pr-tab"><thead><tr>${t[0].map((c,i)=>`<th scope="col"${t.slice(1).some(l=>l[i].length>24)?' class="tx"':""}>${esc(c)}</th>`).join("")}</tr></thead><tbody>${t.slice(1).map(l=>`<tr>${l.map(c=>`<td${c.length>24?' class="tx"':""}>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:"";
+const tab=t=>t?`<div class="ck-tab"><table class="dc-tab pr-tab"><thead><tr>${t[0].map((c,i)=>`<th scope="col"${i&&t.slice(1).some(l=>l[i].length>24)?' class="tx"':""}>${esc(c)}</th>`).join("")}</tr></thead><tbody>${t.slice(1).map(l=>`<tr>${l.map((c,i)=>`<td${i&&c.length>24?' class="tx"':""}>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:"";
 function responde(i){if(J.resp!=null)return;J.resp=i;const q=J.q,o=q.op[i],ok=!!o[1],g=G.ex[q.id]=G.ex[q.id]||{n:0,seq:0};g.n++;g.seq=ok?g.seq+1:0;J.res.push([q.id,ok]);salvar();
  raiz.querySelectorAll(".op").forEach((b,j)=>{b.disabled=true;if(q.op[j][1])b.classList.add("certa");else if(j===i)b.classList.add("errada")});
  const fim=J.i+1===J.ids.length;
