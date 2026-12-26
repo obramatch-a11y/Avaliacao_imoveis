@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-25T17:58:13+00:00",
+ "atualizado_em": "2026-12-26T16:58:18+00:00",
  "auditoria_vinculos": {
   "01612538000110-1-000037/2026": {
    "em": "2026-12-17T17:19:15+00:00",
@@ -354,6 +354,17 @@
    },
    "ufs": {
     "PB": 2
+   },
+   "unidade": "M2"
+  },
+  "100392": {
+   "compras": 1,
+   "descricao": "RETIRADA E RECOLOCAÇÃO DE RIPA DE MADEIRA EM TELHADOS DE ATÉ 2 ÁGUAS COM TELHA CERÂMICA CAPA-CANAL, INCLUSO TRANSPORTE VERTICAL. AF_10/2025",
+   "meses": {
+    "2026-12": 1
+   },
+   "ufs": {
+    "PB": 1
    },
    "unidade": "M2"
   },
@@ -1027,13 +1038,14 @@
    "unidade": "M2"
   },
   "100750": {
-   "compras": 1,
+   "compras": 2,
    "descricao": "PINTURA COM TINTA ALQUÍDICA DE ACABAMENTO (ESMALTE SINTÉTICO FOSCO) APLICADA A ROLO OU PINCEL SOBRE SUPERFÍCIES METÁLICAS (EXCETO PERFIL) EXECUTADO EM OBRA (POR DEMÃO). AF_11/2026",
    "meses": {
-    "2026-12": 1
+    "2026-12": 2
    },
    "ufs": {
-    "MG": 1
+    "MG": 1,
+    "PB": 1
    },
    "unidade": "M2"
   },
@@ -1823,15 +1835,15 @@
    "unidade": "M3"
   },
   "101166": {
-   "compras": 6,
+   "compras": 7,
    "descricao": "ALVENARIA DE EMBASAMENTO COM BLOCO ESTRUTURAL DE CERÂMICA, DE 14X19X29CM E ARGAMASSA DE ASSENTAMENTO COM PREPARO EM BETONEIRA. AF_05/2020",
    "meses": {
-    "2026-12": 6
+    "2026-12": 7
    },
    "ufs": {
     "AL": 1,
     "MA": 1,
-    "PB": 3,
+    "PB": 4,
     "PE": 1
    },
    "unidade": "M3"
@@ -2166,10 +2178,10 @@
    "unidade": "M2"
   },
   "101616": {
-   "compras": 17,
+   "compras": 18,
    "descricao": "PREPARO DE FUNDO DE VALA COM LARGURA MENOR QUE 1,5 M (ACERTO DO SOLO NATURAL), EM LOCAL COM NÍVEL BAIXO DE INTERFERÊNCIA. AF_01/2026",
    "meses": {
-    "2026-12": 17
+    "2026-12": 18
    },
    "ufs": {
     "AC": 1,
@@ -2179,7 +2191,7 @@
     "GO": 2,
     "MA": 2,
     "MG": 2,
-    "PB": 4,
+    "PB": 5,
     "RS": 1,
     "SP": 1,
     "TO": 1
@@ -2529,16 +2541,16 @@
    "unidade": "UN"
   },
   "101875": {
-   "compras": 8,
+   "compras": 9,
    "descricao": "QUADRO DE DISTRIBUIÇÃO DE ENERGIA EM CHAPA DE AÇO GALVANIZADO, DE EMBUTIR, COM BARRAMENTO TRIFÁSICO, PARA 12 DISJUNTORES DIN 100A - FORNECIMENTO E INSTALAÇÃO. AF_07/2025",
    "meses": {
-    "2026-12": 8
+    "2026-12": 9
    },
    "ufs": {
     "AL": 2,
     "AM": 1,
     "PA": 1,
-    "PB": 1,
+    "PB": 2,
     "RS": 2,
     "TO": 1
    },
@@ -2745,6 +2757,17 @@
    },
    "ufs": {
     "MG": 1
+   },
+   "unidade": "UN"
+  },
+  "101905": {
+   "compras": 1,
+   "descricao": "EXTINTOR DE INCÊNDIO PORTÁTIL COM CARGA DE ÁGUA PRESSURIZADA DE 10 L, CLASSE A - FORNECIMENTO E INSTALAÇÃO. AF_01/2026_PE",
+   "meses": {
+    "2026-12": 1
+   },
+   "ufs": {
+    "PB": 1
    },
    "unidade": "UN"
   },
@@ -3391,6 +3414,17 @@
    },
    "unidade": "M2"
   },
+  "102226": {
+   "compras": 1,
+   "descricao": "PINTURA VERNIZ (INCOLOR) POLIURETÂNICO (RESINA POLIURETÂNICA) EM MADEIRA, 3 DEMÃOS. AF_01/2021",
+   "meses": {
+    "2026-12": 1
+   },
+   "ufs": {
+    "RS": 1
+   },
+   "unidade": "M2"
+  },
   "102227": {
    "compras": 1,
    "descricao": "PINTURA TINTA DE ACABAMENTO (PIGMENTADA) A ÓLEO EM MADEIRA, 3 DEMÃOS. AF_01/2021",
@@ -3688,25 +3722,27 @@
    "unidade": "M2"
   },
   "102491": {
-   "compras": 3,
+   "compras": 4,
    "descricao": "PINTURA DE PISO COM TINTA ACRÍLICA, APLICAÇÃO MANUAL, 2 DEMÃOS, INCLUSO FUNDO PREPARADOR. AF_05/2021",
    "meses": {
-    "2026-12": 3
+    "2026-12": 4
    },
    "ufs": {
     "AL": 1,
     "PA": 1,
+    "PB": 1,
     "TO": 1
    },
    "unidade": "M2"
   },
   "102492": {
-   "compras": 3,
+   "compras": 4,
    "descricao": "PINTURA DE PISO COM TINTA ACRÍLICA, APLICAÇÃO MANUAL, 3 DEMÃOS, INCLUSO FUNDO PREPARADOR. AF_05/2021",
    "meses": {
-    "2026-12": 3
+    "2026-12": 4
    },
    "ufs": {
+    "PB": 1,
     "RJ": 1,
     "RS": 1,
     "SP": 1
@@ -4009,13 +4045,13 @@
    "unidade": "UN"
   },
   "102622": {
-   "compras": 1,
+   "compras": 2,
    "descricao": "CAIXA D´ÁGUA EM POLIETILENO, 500 LITROS (INCLUSOS TUBOS, CONEXÕES E TORNEIRA DE BÓIA) - FORNECIMENTO E INSTALAÇÃO. AF_06/2021",
    "meses": {
-    "2026-12": 1
+    "2026-12": 2
    },
    "ufs": {
-    "RS": 1
+    "RS": 2
    },
    "unidade": "UN"
   },
@@ -4771,13 +4807,14 @@
    "unidade": "UN"
   },
   "103247": {
-   "compras": 1,
+   "compras": 2,
    "descricao": "AR CONDICIONADO SPLIT INVERTER, HI-WALL (PAREDE), 12000 BTU/H, CICLO FRIO - FORNECIMENTO E INSTALAÇÃO. AF_06/2026_PE",
    "meses": {
-    "2026-12": 1
+    "2026-12": 2
    },
    "ufs": {
-    "BA": 1
+    "BA": 1,
+    "PB": 1
    },
    "unidade": "UN"
   },
@@ -4863,16 +4900,17 @@
    "unidade": "M2"
   },
   "103322": {
-   "compras": 4,
+   "compras": 5,
    "descricao": "ALVENARIA DE VEDAÇÃO DE BLOCOS CERÂMICOS FURADOS NA VERTICAL DE 9X19X39 CM (ESPESSURA 9 CM) E ARGAMASSA DE ASSENTAMENTO COM PREPARO EM BETONEIRA. AF_08/2026",
    "meses": {
-    "2026-12": 4
+    "2026-12": 5
    },
    "ufs": {
     "ES": 1,
     "MG": 1,
     "PA": 1,
-    "PB": 1
+    "PB": 1,
+    "RN": 1
    },
    "unidade": "M2"
   },
@@ -4902,15 +4940,15 @@
    "unidade": "M2"
   },
   "103328": {
-   "compras": 11,
+   "compras": 14,
    "descricao": "ALVENARIA DE VEDAÇÃO DE BLOCOS CERÂMICOS FURADOS NA HORIZONTAL DE 9X19X19 CM (ESPESSURA 9 CM) E ARGAMASSA DE ASSENTAMENTO COM PREPARO EM BETONEIRA. AF_08/2026",
    "meses": {
-    "2026-12": 11
+    "2026-12": 14
    },
    "ufs": {
     "AL": 2,
     "AM": 1,
-    "PB": 7,
+    "PB": 10,
     "RS": 1
    },
    "unidade": "M2"
@@ -5071,16 +5109,16 @@
    "unidade": "M3"
   },
   "103670": {
-   "compras": 16,
+   "compras": 17,
    "descricao": "LANÇAMENTO COM USO DE BALDES, ADENSAMENTO E ACABAMENTO DE CONCRETO EM ESTRUTURAS. AF_02/2022",
    "meses": {
-    "2026-12": 16
+    "2026-12": 17
    },
    "ufs": {
     "AP": 1,
     "BA": 2,
     "PA": 1,
-    "PB": 4,
+    "PB": 5,
     "PE": 1,
     "PI": 1,
     "PR": 2,
@@ -5179,10 +5217,10 @@
    "unidade": "M3"
   },
   "103689": {
-   "compras": 76,
+   "compras": 78,
    "descricao": "FORNECIMENTO E INSTALAÇÃO DE PLACA DE OBRA COM CHAPA GALVANIZADA E ESTRUTURA DE MADEIRA. AF_03/2022_PS",
    "meses": {
-    "2026-12": 76
+    "2026-12": 78
    },
    "ufs": {
     "AC": 1,
@@ -5196,7 +5234,7 @@
     "MA": 4,
     "MG": 7,
     "PA": 2,
-    "PB": 9,
+    "PB": 11,
     "PE": 5,
     "PI": 3,
     "PR": 3,
@@ -5818,10 +5856,10 @@
    "unidade": "UN"
   },
   "104162": {
-   "compras": 10,
+   "compras": 11,
    "descricao": "PISO EM GRANILITE, MARMORITE OU GRANITINA EM AMBIENTES INTERNOS, COM ESPESSURA DE 8 MM, INCLUSO MISTURA EM BETONEIRA, COLOCAÇÃO DAS JUNTAS, APLICAÇÃO DO PISO, 4 POLIMENTOS COM POLITRIZ, ESTUCAMENTO, SELADOR E CERA. AF_02/2026_PE",
    "meses": {
-    "2026-12": 10
+    "2026-12": 11
    },
    "ufs": {
     "AL": 2,
@@ -5829,6 +5867,7 @@
     "GO": 2,
     "MS": 1,
     "PA": 2,
+    "PB": 1,
     "PI": 1,
     "RN": 1
    },
@@ -6112,10 +6151,10 @@
    "unidade": "UN"
   },
   "104348": {
-   "compras": 14,
+   "compras": 15,
    "descricao": "TERMINAL DE VENTILAÇÃO, PVC, SÉRIE NORMAL, ESGOTO PREDIAL, DN 50 MM, JUNTA SOLDÁVEL, FORNECIDO E INSTALADO EM PRUMADA DE ESGOTO SANITÁRIO OU VENTILAÇÃO. AF_08/2022",
    "meses": {
-    "2026-12": 14
+    "2026-12": 15
    },
    "ufs": {
     "AM": 1,
@@ -6125,7 +6164,7 @@
     "PA": 1,
     "PB": 3,
     "RJ": 1,
-    "RS": 1,
+    "RS": 2,
     "SP": 1
    },
    "unidade": "UN"
@@ -6401,15 +6440,16 @@
    "unidade": "M2"
   },
   "104641": {
-   "compras": 9,
+   "compras": 10,
    "descricao": "PINTURA LÁTEX ACRÍLICA ECONÔMICA, APLICAÇÃO MANUAL EM PAREDES, DUAS DEMÃOS. AF_04/2023",
    "meses": {
-    "2026-12": 9
+    "2026-12": 10
    },
    "ufs": {
     "BA": 1,
     "MG": 1,
     "PA": 1,
+    "PB": 1,
     "PE": 2,
     "RS": 3,
     "SP": 1
@@ -6789,13 +6829,14 @@
    "unidade": "M2"
   },
   "104803": {
-   "compras": 1,
+   "compras": 2,
    "descricao": "REMOÇÃO CALHAS E RUFOS, DE FORMA MANUAL, SEM REAPROVEITAMENTO. AF_09/2023",
    "meses": {
-    "2026-12": 1
+    "2026-12": 2
    },
    "ufs": {
-    "AL": 1
+    "AL": 1,
+    "RN": 1
    },
    "unidade": "M"
   },
@@ -6896,15 +6937,15 @@
    "unidade": "KG"
   },
   "104920": {
-   "compras": 11,
+   "compras": 13,
    "descricao": "ARMAÇÃO DE BLOCO, SAPATA ISOLADA, VIGA BALDRAME E SAPATA CORRIDA UTILIZANDO AÇO CA-50 DE 12,5 MM - MONTAGEM. AF_01/2024",
    "meses": {
-    "2026-12": 11
+    "2026-12": 13
    },
    "ufs": {
     "GO": 2,
     "PA": 2,
-    "PB": 3,
+    "PB": 5,
     "RS": 2,
     "SC": 1,
     "SP": 1
@@ -6912,16 +6953,16 @@
    "unidade": "KG"
   },
   "104921": {
-   "compras": 4,
+   "compras": 5,
    "descricao": "ARMAÇÃO DE BLOCO, SAPATA ISOLADA, VIGA BALDRAME E SAPATA CORRIDA UTILIZANDO AÇO CA-50 DE 16 MM - MONTAGEM. AF_01/2024",
    "meses": {
-    "2026-12": 4
+    "2026-12": 5
    },
    "ufs": {
     "AL": 1,
     "GO": 1,
     "PA": 1,
-    "PB": 1
+    "PB": 2
    },
    "unidade": "KG"
   },
@@ -6982,15 +7023,15 @@
    "unidade": "M2"
   },
   "104951": {
-   "compras": 3,
+   "compras": 4,
    "descricao": "MASSA ÚNICA, EM ARGAMASSA TRAÇO 1:2:8, PREPARO MECÂNICO, APLICADA MANUALMENTE EM PAREDES INTERNAS DE AMBIENTES COM ÁREA MAIOR QUE 10M², E = 17,5MM, COM TALISCAS. AF_03/2024",
    "meses": {
-    "2026-12": 3
+    "2026-12": 4
    },
    "ufs": {
     "BA": 1,
     "ES": 1,
-    "PB": 1
+    "PB": 2
    },
    "unidade": "M2"
   },
@@ -7018,6 +7059,17 @@
     "MG": 1,
     "PA": 1,
     "RN": 1
+   },
+   "unidade": "M2"
+  },
+  "104959": {
+   "compras": 1,
+   "descricao": "MASSA ÚNICA, EM ARGAMASSA TRAÇO 1:2:8 PREPARO MANUAL, APLICADA MANUALMENTE EM PAREDES INTERNAS DE AMBIENTES COM ÁREA MAIOR QUE 10M², E = 10MM, COM TALISCAS. AF_03/2024",
+   "meses": {
+    "2026-12": 1
+   },
+   "ufs": {
+    "PB": 1
    },
    "unidade": "M2"
   },
@@ -7549,13 +7601,13 @@
    "unidade": "M2"
   },
   "105543": {
-   "compras": 2,
+   "compras": 3,
    "descricao": "LUMINÁRIA LED DE SOBREPOR - QUADRADA *60X60*CM, INCLUSO DRIVER - FORNECIMENTO E INSTALAÇÃO. AF_09/2024",
    "meses": {
-    "2026-12": 2
+    "2026-12": 3
    },
    "ufs": {
-    "RS": 2
+    "RS": 3
    },
    "unidade": "UN"
   },
@@ -7680,6 +7732,17 @@
     "MG": 1
    },
    "unidade": "M"
+  },
+  "105920": {
+   "compras": 1,
+   "descricao": "LUMINÁRIA REFLETOR LED PARA ILUMINAÇÃO PÚBLICA, 50 W - FORNECIMENTO E INSTALAÇÃO. AF_02/2025",
+   "meses": {
+    "2026-12": 1
+   },
+   "ufs": {
+    "RS": 1
+   },
+   "unidade": "UN"
   },
   "105923": {
    "compras": 1,
@@ -8168,6 +8231,17 @@
     "PI": 1
    },
    "unidade": "UN"
+  },
+  "107142": {
+   "compras": 1,
+   "descricao": "TELHAMENTO COM TELHA DE PVC COM ATÉ 2 ÁGUAS, INCLUSO TRANSPORTE VERTICAL. AF_06/2026",
+   "meses": {
+    "2026-12": 1
+   },
+   "ufs": {
+    "RN": 1
+   },
+   "unidade": "M2"
   },
   "107276": {
    "compras": 1,
@@ -12881,28 +12955,28 @@
    "unidade": "CHP"
   },
   "5901": {
-   "compras": 5,
+   "compras": 6,
    "descricao": "CAMINHÃO PIPA 10.000 L TRUCADO, PESO BRUTO TOTAL 23.000 KG, CARGA ÚTIL MÁXIMA 15.935 KG, DISTÂNCIA ENTRE EIXOS 4,8 M, POTÊNCIA 230 CV, INCLUSIVE TANQUE DE AÇO PARA TRANSPORTE DE ÁGUA - CHP DIURNO. AF_06/2014",
    "meses": {
-    "2026-12": 5
+    "2026-12": 6
    },
    "ufs": {
     "MA": 1,
-    "PB": 2,
+    "PB": 3,
     "PI": 1,
     "PR": 1
    },
    "unidade": "CHP"
   },
   "5903": {
-   "compras": 5,
+   "compras": 6,
    "descricao": "CAMINHÃO PIPA 10.000 L TRUCADO, PESO BRUTO TOTAL 23.000 KG, CARGA ÚTIL MÁXIMA 15.935 KG, DISTÂNCIA ENTRE EIXOS 4,8 M, POTÊNCIA 230 CV, INCLUSIVE TANQUE DE AÇO PARA TRANSPORTE DE ÁGUA - CHI DIURNO. AF_06/2014",
    "meses": {
-    "2026-12": 5
+    "2026-12": 6
    },
    "ufs": {
     "MA": 1,
-    "PB": 2,
+    "PB": 3,
     "PI": 1,
     "PR": 1
    },
@@ -13667,6 +13741,17 @@
    },
    "unidade": "UN"
   },
+  "86875": {
+   "compras": 1,
+   "descricao": "TANQUE DE MÁRMORE SINTÉTICO COM COLUNA, 22L OU EQUIVALENTE FORNECIMENTO E INSTALAÇÃO. AF_02/2026",
+   "meses": {
+    "2026-12": 1
+   },
+   "ufs": {
+    "PB": 1
+   },
+   "unidade": "UN"
+  },
   "86876": {
    "compras": 1,
    "descricao": "TANQUE DE MÁRMORE SINTÉTICO SUSPENSO, 22L OU EQUIVALENTE - FORNECIMENTO E INSTALAÇÃO. AF_02/2026",
@@ -14396,14 +14481,15 @@
    "unidade": "M2"
   },
   "87263": {
-   "compras": 5,
+   "compras": 6,
    "descricao": "REVESTIMENTO CERÂMICO PARA PISO COM PLACAS TIPO PORCELANATO DE DIMENSÕES 60X60 CM APLICADA EM AMBIENTES DE ÁREA MAIOR QUE 10 M². AF_02/2023_PE",
    "meses": {
-    "2026-12": 5
+    "2026-12": 6
    },
    "ufs": {
     "AL": 1,
     "BA": 1,
+    "PB": 1,
     "RS": 2,
     "SC": 1
    },
@@ -14424,15 +14510,16 @@
    "unidade": "M2"
   },
   "87267": {
-   "compras": 6,
+   "compras": 7,
    "descricao": "REVESTIMENTO CERÂMICO PARA PAREDES INTERNAS COM PLACAS TIPO ESMALTADA DE DIMENSÕES 20X20 CM APLICADAS A MEIA ALTURA DAS PAREDES. AF_02/2023_PE",
    "meses": {
-    "2026-12": 6
+    "2026-12": 7
    },
    "ufs": {
     "AM": 1,
     "MA": 2,
     "MG": 1,
+    "PB": 1,
     "RS": 1,
     "TO": 1
    },
@@ -14534,10 +14621,10 @@
    "unidade": "M3"
   },
   "87292": {
-   "compras": 16,
+   "compras": 18,
    "descricao": "ARGAMASSA TRAÇO 1:2:8 (EM VOLUME DE CIMENTO, CAL E AREIA MÉDIA ÚMIDA) PARA EMBOÇO/MASSA ÚNICA/ASSENTAMENTO DE ALVENARIA DE VEDAÇÃO, PREPARO MECÂNICO COM BETONEIRA ATÉ 600 L. AF_07/2026",
    "meses": {
-    "2026-12": 16
+    "2026-12": 18
    },
    "ufs": {
     "AL": 1,
@@ -14546,9 +14633,9 @@
     "ES": 1,
     "GO": 2,
     "MA": 1,
-    "PB": 5,
+    "PB": 6,
     "PI": 2,
-    "RN": 1,
+    "RN": 2,
     "TO": 1
    },
    "unidade": "M3"
@@ -14828,15 +14915,15 @@
    "unidade": "M2"
   },
   "87529": {
-   "compras": 8,
+   "compras": 9,
    "descricao": "MASSA ÚNICA, EM ARGAMASSA TRAÇO 1:2:8, PREPARO MECÂNICO, APLICADA MANUALMENTE EM PAREDES INTERNAS DE AMBIENTES COM ÁREA ENTRE 5M² E 10M², E = 17,5MM, COM TALISCAS. AF_03/2024",
    "meses": {
-    "2026-12": 8
+    "2026-12": 9
    },
    "ufs": {
     "AM": 1,
     "BA": 1,
-    "PB": 4,
+    "PB": 5,
     "RS": 2
    },
    "unidade": "M2"
@@ -15266,10 +15353,10 @@
    "unidade": "M2"
   },
   "87879": {
-   "compras": 26,
+   "compras": 27,
    "descricao": "CHAPISCO APLICADO EM ALVENARIAS E ESTRUTURAS DE CONCRETO INTERNAS, COM COLHER DE PEDREIRO. ARGAMASSA TRAÇO 1:3 COM PREPARO EM BETONEIRA 400L. AF_10/2022",
    "meses": {
-    "2026-12": 26
+    "2026-12": 27
    },
    "ufs": {
     "AL": 2,
@@ -15279,7 +15366,7 @@
     "MA": 2,
     "MG": 2,
     "PA": 1,
-    "PB": 6,
+    "PB": 7,
     "PR": 1,
     "RN": 1,
     "RS": 4,
@@ -15365,14 +15452,14 @@
    "unidade": "M2"
   },
   "87893": {
-   "compras": 2,
+   "compras": 3,
    "descricao": "CHAPISCO APLICADO EM ALVENARIA (SEM PRESENÇA DE VÃOS) E ESTRUTURAS DE CONCRETO DE FACHADA, COM COLHER DE PEDREIRO. ARGAMASSA TRAÇO 1:3 COM PREPARO MANUAL. AF_10/2022",
    "meses": {
-    "2026-12": 2
+    "2026-12": 3
    },
    "ufs": {
     "GO": 1,
-    "PB": 1
+    "PB": 2
    },
    "unidade": "M2"
   },
@@ -15450,10 +15537,10 @@
    "unidade": "M2"
   },
   "88238": {
-   "compras": 24,
+   "compras": 25,
    "descricao": "AJUDANTE DE ARMADOR COM ENCARGOS COMPLEMENTARES",
    "meses": {
-    "2026-12": 24
+    "2026-12": 25
    },
    "ufs": {
     "AL": 1,
@@ -15463,7 +15550,7 @@
     "ES": 2,
     "GO": 1,
     "PA": 2,
-    "PB": 5,
+    "PB": 6,
     "PE": 1,
     "PI": 3,
     "RN": 1,
@@ -15473,10 +15560,10 @@
    "unidade": "H"
   },
   "88239": {
-   "compras": 34,
+   "compras": 35,
    "descricao": "AJUDANTE DE CARPINTEIRO COM ENCARGOS COMPLEMENTARES",
    "meses": {
-    "2026-12": 34
+    "2026-12": 35
    },
    "ufs": {
     "AL": 3,
@@ -15486,7 +15573,7 @@
     "GO": 1,
     "MA": 2,
     "PA": 2,
-    "PB": 6,
+    "PB": 7,
     "PE": 1,
     "PI": 3,
     "PR": 1,
@@ -15557,10 +15644,10 @@
    "unidade": "H"
   },
   "88245": {
-   "compras": 25,
+   "compras": 26,
    "descricao": "ARMADOR COM ENCARGOS COMPLEMENTARES",
    "meses": {
-    "2026-12": 25
+    "2026-12": 26
    },
    "ufs": {
     "AL": 1,
@@ -15570,7 +15657,7 @@
     "ES": 2,
     "GO": 1,
     "PA": 2,
-    "PB": 5,
+    "PB": 6,
     "PE": 1,
     "PI": 3,
     "PR": 1,
@@ -15594,10 +15681,10 @@
    "unidade": "H"
   },
   "88247": {
-   "compras": 26,
+   "compras": 27,
    "descricao": "AUXILIAR DE ELETRICISTA COM ENCARGOS COMPLEMENTARES",
    "meses": {
-    "2026-12": 26
+    "2026-12": 27
    },
    "ufs": {
     "AL": 2,
@@ -15611,17 +15698,17 @@
     "PB": 5,
     "PI": 2,
     "PR": 2,
-    "RN": 1,
+    "RN": 2,
     "RS": 3,
     "TO": 1
    },
    "unidade": "H"
   },
   "88248": {
-   "compras": 25,
+   "compras": 26,
    "descricao": "AUXILIAR DE ENCANADOR OU BOMBEIRO HIDRÁULICO COM ENCARGOS COMPLEMENTARES",
    "meses": {
-    "2026-12": 25
+    "2026-12": 26
    },
    "ufs": {
     "AL": 2,
@@ -15632,7 +15719,7 @@
     "GO": 1,
     "MA": 2,
     "PA": 3,
-    "PB": 5,
+    "PB": 6,
     "PI": 1,
     "RN": 1,
     "RS": 3,
@@ -15776,10 +15863,10 @@
    "unidade": "H"
   },
   "88262": {
-   "compras": 38,
+   "compras": 39,
    "descricao": "CARPINTEIRO DE FORMAS COM ENCARGOS COMPLEMENTARES",
    "meses": {
-    "2026-12": 38
+    "2026-12": 39
    },
    "ufs": {
     "AL": 2,
@@ -15790,7 +15877,7 @@
     "GO": 1,
     "MA": 5,
     "PA": 2,
-    "PB": 6,
+    "PB": 7,
     "PE": 2,
     "PI": 3,
     "PR": 3,
@@ -15801,10 +15888,10 @@
    "unidade": "H"
   },
   "88264": {
-   "compras": 26,
+   "compras": 27,
    "descricao": "ELETRICISTA COM ENCARGOS COMPLEMENTARES",
    "meses": {
-    "2026-12": 26
+    "2026-12": 27
    },
    "ufs": {
     "AL": 2,
@@ -15818,7 +15905,7 @@
     "PB": 5,
     "PI": 2,
     "PR": 2,
-    "RN": 1,
+    "RN": 2,
     "RS": 3,
     "TO": 1
    },
@@ -15837,10 +15924,10 @@
    "unidade": "H"
   },
   "88267": {
-   "compras": 27,
+   "compras": 28,
    "descricao": "ENCANADOR OU BOMBEIRO HIDRÁULICO COM ENCARGOS COMPLEMENTARES",
    "meses": {
-    "2026-12": 27
+    "2026-12": 28
    },
    "ufs": {
     "AL": 2,
@@ -15851,7 +15938,7 @@
     "GO": 1,
     "MA": 2,
     "PA": 3,
-    "PB": 5,
+    "PB": 6,
     "PI": 2,
     "RN": 1,
     "RS": 4,
@@ -15936,10 +16023,10 @@
    "unidade": "H"
   },
   "88278": {
-   "compras": 15,
+   "compras": 16,
    "descricao": "MONTADOR DE ESTRUTURAS METÁLICAS COM ENCARGOS COMPLEMENTARES",
    "meses": {
-    "2026-12": 15
+    "2026-12": 16
    },
    "ufs": {
     "AM": 1,
@@ -15950,6 +16037,7 @@
     "PB": 2,
     "PE": 1,
     "PI": 1,
+    "RN": 1,
     "RS": 4,
     "SC": 1,
     "TO": 1
@@ -16190,10 +16278,10 @@
    "unidade": "H"
   },
   "88309": {
-   "compras": 46,
+   "compras": 48,
    "descricao": "PEDREIRO COM ENCARGOS COMPLEMENTARES",
    "meses": {
-    "2026-12": 46
+    "2026-12": 48
    },
    "ufs": {
     "AL": 3,
@@ -16205,11 +16293,11 @@
     "MA": 4,
     "MG": 1,
     "PA": 4,
-    "PB": 7,
+    "PB": 8,
     "PE": 1,
     "PI": 3,
     "PR": 4,
-    "RN": 1,
+    "RN": 2,
     "RS": 5,
     "SC": 1,
     "TO": 2
@@ -16217,10 +16305,10 @@
    "unidade": "H"
   },
   "88310": {
-   "compras": 33,
+   "compras": 35,
    "descricao": "PINTOR COM ENCARGOS COMPLEMENTARES",
    "meses": {
-    "2026-12": 33
+    "2026-12": 35
    },
    "ufs": {
     "AL": 3,
@@ -16231,10 +16319,10 @@
     "GO": 1,
     "MA": 4,
     "PA": 3,
-    "PB": 5,
+    "PB": 6,
     "PI": 3,
     "PR": 1,
-    "RN": 1,
+    "RN": 2,
     "RS": 5,
     "SC": 1,
     "TO": 2
@@ -16274,10 +16362,10 @@
    "unidade": "H"
   },
   "88316": {
-   "compras": 57,
+   "compras": 59,
    "descricao": "SERVENTE COM ENCARGOS COMPLEMENTARES",
    "meses": {
-    "2026-12": 57
+    "2026-12": 59
    },
    "ufs": {
     "AL": 3,
@@ -16289,11 +16377,11 @@
     "MA": 5,
     "MG": 3,
     "PA": 4,
-    "PB": 8,
+    "PB": 9,
     "PE": 2,
     "PI": 3,
     "PR": 6,
-    "RN": 1,
+    "RN": 2,
     "RS": 8,
     "SC": 1,
     "TO": 2
@@ -16320,10 +16408,10 @@
    "unidade": "H"
   },
   "88323": {
-   "compras": 18,
+   "compras": 19,
    "descricao": "TELHADISTA COM ENCARGOS COMPLEMENTARES",
    "meses": {
-    "2026-12": 18
+    "2026-12": 19
    },
    "ufs": {
     "AL": 1,
@@ -16335,7 +16423,7 @@
     "PA": 1,
     "PB": 4,
     "PI": 1,
-    "RN": 1,
+    "RN": 2,
     "RS": 4,
     "TO": 1
    },
@@ -16370,10 +16458,10 @@
    "unidade": "H"
   },
   "88377": {
-   "compras": 22,
+   "compras": 23,
    "descricao": "OPERADOR DE BETONEIRA ESTACIONÁRIA/MISTURADOR COM ENCARGOS COMPLEMENTARES",
    "meses": {
-    "2026-12": 22
+    "2026-12": 23
    },
    "ufs": {
     "AL": 2,
@@ -16382,7 +16470,7 @@
     "CE": 3,
     "MA": 1,
     "PA": 1,
-    "PB": 3,
+    "PB": 4,
     "PE": 1,
     "PI": 3,
     "PR": 1,
@@ -16647,27 +16735,28 @@
    "unidade": "M2"
   },
   "88476": {
-   "compras": 1,
+   "compras": 3,
    "descricao": "CONTRAPISO COM ARGAMASSA AUTONIVELANTE, APLICADO SOBRE LAJE, ADERIDO, ESPESSURA 2CM. AF_07/2021",
    "meses": {
-    "2026-12": 1
+    "2026-12": 3
    },
    "ufs": {
+    "PB": 2,
     "RS": 1
    },
    "unidade": "M2"
   },
   "88484": {
-   "compras": 19,
+   "compras": 20,
    "descricao": "FUNDO SELADOR ACRÍLICO, APLICAÇÃO MANUAL EM TETO, UMA DEMÃO. AF_04/2023",
    "meses": {
-    "2026-12": 19
+    "2026-12": 20
    },
    "ufs": {
     "AL": 1,
     "MA": 2,
     "MG": 1,
-    "PB": 6,
+    "PB": 7,
     "PR": 1,
     "RJ": 1,
     "RS": 4,
@@ -16678,10 +16767,10 @@
    "unidade": "M2"
   },
   "88485": {
-   "compras": 34,
+   "compras": 36,
    "descricao": "FUNDO SELADOR ACRÍLICO, APLICAÇÃO MANUAL EM PAREDE, UMA DEMÃO. AF_04/2023",
    "meses": {
-    "2026-12": 34
+    "2026-12": 36
    },
    "ufs": {
     "AL": 1,
@@ -16690,11 +16779,11 @@
     "MG": 2,
     "MS": 1,
     "PA": 1,
-    "PB": 6,
+    "PB": 7,
     "PE": 4,
     "PI": 1,
     "PR": 2,
-    "RN": 1,
+    "RN": 2,
     "RS": 8,
     "SC": 1,
     "SP": 1,
@@ -16722,10 +16811,10 @@
    "unidade": "M2"
   },
   "88489": {
-   "compras": 33,
+   "compras": 36,
    "descricao": "PINTURA LÁTEX ACRÍLICA PREMIUM, APLICAÇÃO MANUAL EM PAREDES, DUAS DEMÃOS. AF_04/2023",
    "meses": {
-    "2026-12": 33
+    "2026-12": 36
    },
    "ufs": {
     "AL": 3,
@@ -16734,9 +16823,10 @@
     "ES": 1,
     "MG": 1,
     "MS": 1,
-    "PB": 8,
+    "PB": 10,
     "PE": 2,
     "PR": 3,
+    "RN": 1,
     "RS": 7,
     "SC": 3,
     "SP": 1,
@@ -16759,32 +16849,32 @@
    "unidade": "M2"
   },
   "88495": {
-   "compras": 9,
+   "compras": 10,
    "descricao": "EMASSAMENTO COM MASSA LÁTEX, APLICAÇÃO EM PAREDE, UMA DEMÃO, LIXAMENTO MANUAL. AF_04/2023",
    "meses": {
-    "2026-12": 9
+    "2026-12": 10
    },
    "ufs": {
     "BA": 1,
     "PA": 1,
-    "PB": 2,
+    "PB": 3,
     "PE": 4,
     "SC": 1
    },
    "unidade": "M2"
   },
   "88496": {
-   "compras": 11,
+   "compras": 12,
    "descricao": "EMASSAMENTO COM MASSA LÁTEX, APLICAÇÃO EM TETO, DUAS DEMÃOS, LIXAMENTO MANUAL. AF_04/2023",
    "meses": {
-    "2026-12": 11
+    "2026-12": 12
    },
    "ufs": {
     "AL": 1,
     "AM": 1,
     "ES": 1,
     "MS": 1,
-    "PB": 3,
+    "PB": 4,
     "PR": 1,
     "RN": 1,
     "SC": 1,
@@ -16793,10 +16883,10 @@
    "unidade": "M2"
   },
   "88497": {
-   "compras": 17,
+   "compras": 18,
    "descricao": "EMASSAMENTO COM MASSA LÁTEX, APLICAÇÃO EM PAREDE, DUAS DEMÃOS, LIXAMENTO MANUAL. AF_04/2023",
    "meses": {
-    "2026-12": 17
+    "2026-12": 18
    },
    "ufs": {
     "AL": 2,
@@ -16806,7 +16896,7 @@
     "GO": 2,
     "MG": 1,
     "MS": 1,
-    "PB": 5,
+    "PB": 6,
     "PR": 1,
     "RS": 1,
     "SC": 1
@@ -16992,28 +17082,28 @@
    "unidade": "H"
   },
   "88830": {
-   "compras": 3,
+   "compras": 4,
    "descricao": "BETONEIRA CAPACIDADE NOMINAL DE 400 L, CAPACIDADE DE MISTURA 280 L, MOTOR ELÉTRICO TRIFÁSICO POTÊNCIA DE 2 CV, SEM CARREGADOR - CHP DIURNO. AF_05/2023",
    "meses": {
-    "2026-12": 3
+    "2026-12": 4
    },
    "ufs": {
     "AL": 1,
     "CE": 1,
-    "PB": 1
+    "PB": 2
    },
    "unidade": "CHP"
   },
   "88831": {
-   "compras": 3,
+   "compras": 4,
    "descricao": "BETONEIRA CAPACIDADE NOMINAL DE 400 L, CAPACIDADE DE MISTURA 280 L, MOTOR ELÉTRICO TRIFÁSICO POTÊNCIA DE 2 CV, SEM CARREGADOR - CHI DIURNO. AF_05/2023",
    "meses": {
-    "2026-12": 3
+    "2026-12": 4
    },
    "ufs": {
     "AL": 1,
     "CE": 1,
-    "PB": 1
+    "PB": 2
    },
    "unidade": "CHI"
   },
@@ -17430,13 +17520,14 @@
    "unidade": "M2"
   },
   "89349": {
-   "compras": 1,
+   "compras": 2,
    "descricao": "REGISTRO DE PRESSÃO BRUTO, LATÃO, ROSCÁVEL, 1/2\" - FORNECIMENTO E INSTALAÇÃO. AF_08/2021",
    "meses": {
-    "2026-12": 1
+    "2026-12": 2
    },
    "ufs": {
-    "MA": 1
+    "MA": 1,
+    "PB": 1
    },
    "unidade": "UN"
   },
@@ -17480,13 +17571,13 @@
    "unidade": "UN"
   },
   "89355": {
-   "compras": 1,
+   "compras": 2,
    "descricao": "TUBO, PVC, SOLDÁVEL, DE 20MM, INSTALADO EM RAMAL OU SUB-RAMAL DE ÁGUA - FORNECIMENTO E INSTALAÇÃO. AF_09/2026",
    "meses": {
-    "2026-12": 1
+    "2026-12": 2
    },
    "ufs": {
-    "PB": 1
+    "PB": 2
    },
    "unidade": "M"
   },
@@ -17750,17 +17841,17 @@
    "unidade": "M"
   },
   "89402": {
-   "compras": 14,
+   "compras": 15,
    "descricao": "TUBO, PVC, SOLDÁVEL, DE 25MM, INSTALADO EM RAMAL DE DISTRIBUIÇÃO DE ÁGUA - FORNECIMENTO E INSTALAÇÃO. AF_09/2026",
    "meses": {
-    "2026-12": 14
+    "2026-12": 15
    },
    "ufs": {
     "ES": 1,
     "MA": 2,
     "MG": 1,
     "PA": 1,
-    "PB": 2,
+    "PB": 3,
     "PE": 1,
     "RJ": 1,
     "RS": 4,
@@ -17769,16 +17860,16 @@
    "unidade": "M"
   },
   "89403": {
-   "compras": 12,
+   "compras": 13,
    "descricao": "TUBO, PVC, SOLDÁVEL, DE 32MM, INSTALADO EM RAMAL DE DISTRIBUIÇÃO DE ÁGUA - FORNECIMENTO E INSTALAÇÃO. AF_09/2026",
    "meses": {
-    "2026-12": 12
+    "2026-12": 13
    },
    "ufs": {
     "MA": 2,
     "MG": 1,
     "PA": 1,
-    "PB": 2,
+    "PB": 3,
     "RJ": 1,
     "RS": 3,
     "SC": 1,
@@ -17787,28 +17878,30 @@
    "unidade": "M"
   },
   "89404": {
-   "compras": 3,
+   "compras": 4,
    "descricao": "JOELHO 90 GRAUS, PVC, SOLDÁVEL, DN 20MM, INSTALADO EM RAMAL DE DISTRIBUIÇÃO DE ÁGUA - FORNECIMENTO E INSTALAÇÃO. AF_09/2026",
    "meses": {
-    "2026-12": 3
+    "2026-12": 4
    },
    "ufs": {
     "PA": 1,
+    "PB": 1,
     "RS": 2
    },
    "unidade": "UN"
   },
   "89408": {
-   "compras": 10,
+   "compras": 11,
    "descricao": "JOELHO 90 GRAUS, PVC, SOLDÁVEL, DN 25MM, INSTALADO EM RAMAL DE DISTRIBUIÇÃO DE ÁGUA - FORNECIMENTO E INSTALAÇÃO. AF_09/2026",
    "meses": {
-    "2026-12": 10
+    "2026-12": 11
    },
    "ufs": {
     "GO": 2,
     "MA": 2,
     "MG": 1,
     "PA": 1,
+    "PB": 1,
     "RJ": 1,
     "RS": 2,
     "SP": 1
@@ -17851,14 +17944,15 @@
    "unidade": "UN"
   },
   "89413": {
-   "compras": 9,
+   "compras": 10,
    "descricao": "JOELHO 90 GRAUS, PVC, SOLDÁVEL, DN 32MM, INSTALADO EM RAMAL DE DISTRIBUIÇÃO DE ÁGUA - FORNECIMENTO E INSTALAÇÃO. AF_09/2026",
    "meses": {
-    "2026-12": 9
+    "2026-12": 10
    },
    "ufs": {
     "MA": 2,
     "MG": 1,
+    "PB": 1,
     "RJ": 1,
     "RS": 2,
     "SC": 1,
@@ -18441,6 +18535,17 @@
    },
    "unidade": "UN"
   },
+  "89559": {
+   "compras": 1,
+   "descricao": "TÊ DE INSPEÇÃO, PVC, SERIE R, ÁGUA PLUVIAL, DN 100 MM, JUNTA ELÁSTICA, FORNECIDO E INSTALADO EM RAMAL DE ENCAMINHAMENTO. AF_06/2022",
+   "meses": {
+    "2026-12": 1
+   },
+   "ufs": {
+    "PB": 1
+   },
+   "unidade": "UN"
+  },
   "89567": {
    "compras": 1,
    "descricao": "JUNÇÃO SIMPLES, PVC, SERIE R, ÁGUA PLUVIAL, DN 100 X 100 MM, JUNTA ELÁSTICA, FORNECIDO E INSTALADO EM RAMAL DE ENCAMINHAMENTO. AF_06/2022",
@@ -18508,14 +18613,15 @@
    "unidade": "M"
   },
   "89578": {
-   "compras": 7,
+   "compras": 8,
    "descricao": "TUBO PVC, SÉRIE R, ÁGUA PLUVIAL, DN 100 MM, FORNECIDO E INSTALADO EM CONDUTORES VERTICAIS DE ÁGUAS PLUVIAIS. AF_06/2022",
    "meses": {
-    "2026-12": 7
+    "2026-12": 8
    },
    "ufs": {
     "GO": 2,
     "PA": 1,
+    "PB": 1,
     "PR": 2,
     "RS": 1,
     "SP": 1
@@ -18548,14 +18654,15 @@
    "unidade": "M"
   },
   "89584": {
-   "compras": 4,
+   "compras": 5,
    "descricao": "JOELHO 90 GRAUS, PVC, SERIE R, ÁGUA PLUVIAL, DN 100 MM, JUNTA ELÁSTICA, FORNECIDO E INSTALADO EM CONDUTORES VERTICAIS DE ÁGUAS PLUVIAIS. AF_06/2022",
    "meses": {
-    "2026-12": 4
+    "2026-12": 5
    },
    "ufs": {
     "GO": 2,
     "PA": 1,
+    "PB": 1,
     "RS": 1
    },
    "unidade": "UN"
@@ -18946,10 +19053,10 @@
    "unidade": "UN"
   },
   "89711": {
-   "compras": 20,
+   "compras": 21,
    "descricao": "TUBO PVC, SERIE NORMAL, ESGOTO PREDIAL, DN 40 MM, FORNECIDO E INSTALADO EM RAMAL DE DESCARGA OU RAMAL DE ESGOTO SANITÁRIO. AF_08/2022",
    "meses": {
-    "2026-12": 20
+    "2026-12": 21
    },
    "ufs": {
     "AL": 1,
@@ -18959,7 +19066,7 @@
     "MG": 1,
     "MS": 1,
     "PA": 1,
-    "PB": 2,
+    "PB": 3,
     "PE": 1,
     "PR": 1,
     "RS": 4,
@@ -18970,10 +19077,10 @@
    "unidade": "M"
   },
   "89712": {
-   "compras": 20,
+   "compras": 21,
    "descricao": "TUBO PVC, SERIE NORMAL, ESGOTO PREDIAL, DN 50 MM, FORNECIDO E INSTALADO EM RAMAL DE DESCARGA OU RAMAL DE ESGOTO SANITÁRIO. AF_08/2022",
    "meses": {
-    "2026-12": 20
+    "2026-12": 21
    },
    "ufs": {
     "AL": 1,
@@ -18983,7 +19090,7 @@
     "MG": 1,
     "MS": 1,
     "PA": 1,
-    "PB": 2,
+    "PB": 3,
     "RJ": 1,
     "RS": 4,
     "SC": 2,
@@ -19007,10 +19114,10 @@
    "unidade": "M"
   },
   "89714": {
-   "compras": 19,
+   "compras": 20,
    "descricao": "TUBO PVC, SERIE NORMAL, ESGOTO PREDIAL, DN 100 MM, FORNECIDO E INSTALADO EM RAMAL DE DESCARGA OU RAMAL DE ESGOTO SANITÁRIO. AF_08/2022",
    "meses": {
-    "2026-12": 19
+    "2026-12": 20
    },
    "ufs": {
     "AL": 1,
@@ -19020,7 +19127,7 @@
     "MG": 1,
     "MS": 1,
     "PA": 1,
-    "PB": 2,
+    "PB": 3,
     "PR": 1,
     "RJ": 1,
     "RS": 4,
@@ -19041,10 +19148,10 @@
    "unidade": "UN"
   },
   "89724": {
-   "compras": 19,
+   "compras": 20,
    "descricao": "JOELHO 90 GRAUS, PVC, SERIE NORMAL, ESGOTO PREDIAL, DN 40 MM, JUNTA SOLDÁVEL, FORNECIDO E INSTALADO EM RAMAL DE DESCARGA OU RAMAL DE ESGOTO SANITÁRIO. AF_08/2022",
    "meses": {
-    "2026-12": 19
+    "2026-12": 20
    },
    "ufs": {
     "AL": 1,
@@ -19053,7 +19160,7 @@
     "MA": 3,
     "MG": 1,
     "PA": 1,
-    "PB": 2,
+    "PB": 3,
     "PR": 1,
     "RS": 4,
     "SC": 1,
@@ -19097,10 +19204,10 @@
    "unidade": "UN"
   },
   "89731": {
-   "compras": 17,
+   "compras": 18,
    "descricao": "JOELHO 90 GRAUS, PVC, SERIE NORMAL, ESGOTO PREDIAL, DN 50 MM, JUNTA ELÁSTICA, FORNECIDO E INSTALADO EM RAMAL DE DESCARGA OU RAMAL DE ESGOTO SANITÁRIO. AF_08/2022",
    "meses": {
-    "2026-12": 17
+    "2026-12": 18
    },
    "ufs": {
     "AL": 1,
@@ -19109,7 +19216,7 @@
     "MA": 2,
     "MG": 1,
     "PA": 1,
-    "PB": 2,
+    "PB": 3,
     "RJ": 1,
     "RS": 3,
     "SC": 2,
@@ -19186,17 +19293,17 @@
    "unidade": "UN"
   },
   "89744": {
-   "compras": 18,
+   "compras": 19,
    "descricao": "JOELHO 90 GRAUS, PVC, SERIE NORMAL, ESGOTO PREDIAL, DN 100 MM, JUNTA ELÁSTICA, FORNECIDO E INSTALADO EM RAMAL DE DESCARGA OU RAMAL DE ESGOTO SANITÁRIO. AF_08/2022",
    "meses": {
-    "2026-12": 18
+    "2026-12": 19
    },
    "ufs": {
     "AM": 1,
     "GO": 2,
     "MA": 2,
     "MG": 1,
-    "PB": 1,
+    "PB": 2,
     "PE": 4,
     "PR": 1,
     "RJ": 1,
@@ -20077,14 +20184,15 @@
    "unidade": "M3"
   },
   "90371": {
-   "compras": 4,
+   "compras": 5,
    "descricao": "REGISTRO DE ESFERA, PVC, ROSCÁVEL, COM VOLANTE, 3/4\" - FORNECIMENTO E INSTALAÇÃO. AF_08/2021",
    "meses": {
-    "2026-12": 4
+    "2026-12": 5
    },
    "ufs": {
     "ES": 1,
     "GO": 2,
+    "PB": 1,
     "SP": 1
    },
    "unidade": "UN"
@@ -20180,15 +20288,16 @@
    "unidade": "M"
   },
   "90447": {
-   "compras": 7,
+   "compras": 8,
    "descricao": "RASGO LINEAR MANUAL EM ALVENARIA, PARA ELETRODUTOS, DIÂMETROS MENORES OU IGUAIS A 40 MM. AF_09/2023",
    "meses": {
-    "2026-12": 7
+    "2026-12": 8
    },
    "ufs": {
     "AL": 1,
     "MA": 2,
     "MG": 1,
+    "RN": 1,
     "RS": 1,
     "SP": 1,
     "TO": 1
@@ -20560,10 +20669,10 @@
    "unidade": "H"
   },
   "90776": {
-   "compras": 17,
+   "compras": 19,
    "descricao": "ENCARREGADO GERAL COM ENCARGOS COMPLEMENTARES",
    "meses": {
-    "2026-12": 17
+    "2026-12": 19
    },
    "ufs": {
     "BA": 2,
@@ -20571,19 +20680,20 @@
     "MA": 1,
     "MG": 3,
     "PA": 2,
+    "PB": 1,
     "PE": 1,
     "RJ": 1,
-    "RS": 3,
+    "RS": 4,
     "SC": 1,
     "SP": 2
    },
    "unidade": "H"
   },
   "90777": {
-   "compras": 20,
+   "compras": 21,
    "descricao": "ENGENHEIRO CIVIL DE OBRA JUNIOR COM ENCARGOS COMPLEMENTARES",
    "meses": {
-    "2026-12": 20
+    "2026-12": 21
    },
    "ufs": {
     "AL": 3,
@@ -20594,22 +20704,23 @@
     "PB": 1,
     "PE": 1,
     "PI": 3,
-    "RS": 3,
+    "RS": 4,
     "SP": 2
    },
    "unidade": "H"
   },
   "90778": {
-   "compras": 16,
+   "compras": 17,
    "descricao": "ENGENHEIRO CIVIL DE OBRA PLENO COM ENCARGOS COMPLEMENTARES",
    "meses": {
-    "2026-12": 16
+    "2026-12": 17
    },
    "ufs": {
     "AL": 1,
     "AM": 1,
     "ES": 1,
     "MG": 6,
+    "PB": 1,
     "RJ": 1,
     "RS": 4,
     "SC": 1,
@@ -21464,10 +21575,10 @@
    "unidade": "UN"
   },
   "91341": {
-   "compras": 17,
+   "compras": 19,
    "descricao": "PORTA EM ALUMÍNIO DE ABRIR TIPO VENEZIANA COM GUARNIÇÃO, FIXAÇÃO COM PARAFUSOS - FORNECIMENTO E INSTALAÇÃO. AF_10/2025",
    "meses": {
-    "2026-12": 17
+    "2026-12": 19
    },
    "ufs": {
     "AL": 1,
@@ -21475,7 +21586,7 @@
     "ES": 1,
     "MG": 1,
     "PA": 1,
-    "PB": 2,
+    "PB": 4,
     "PE": 1,
     "PI": 1,
     "PR": 1,
@@ -21720,10 +21831,10 @@
    "unidade": "H"
   },
   "91533": {
-   "compras": 22,
+   "compras": 23,
    "descricao": "COMPACTADOR DE SOLOS DE PERCUSSÃO (SOQUETE) COM MOTOR A GASOLINA 4 TEMPOS, POTÊNCIA 4 CV - CHP DIURNO. AF_08/2015",
    "meses": {
-    "2026-12": 22
+    "2026-12": 23
    },
    "ufs": {
     "AL": 2,
@@ -21732,7 +21843,7 @@
     "MA": 2,
     "MG": 1,
     "PA": 1,
-    "PB": 5,
+    "PB": 6,
     "PE": 1,
     "PI": 3,
     "PR": 1,
@@ -21743,14 +21854,15 @@
    "unidade": "CHP"
   },
   "91534": {
-   "compras": 4,
+   "compras": 5,
    "descricao": "COMPACTADOR DE SOLOS DE PERCUSSÃO (SOQUETE) COM MOTOR A GASOLINA 4 TEMPOS, POTÊNCIA 4 CV - CHI DIURNO. AF_08/2015",
    "meses": {
-    "2026-12": 4
+    "2026-12": 5
    },
    "ufs": {
     "AM": 1,
     "MA": 1,
+    "PB": 1,
     "PI": 1,
     "TO": 1
    },
@@ -21862,10 +21974,10 @@
    "unidade": "H"
   },
   "91692": {
-   "compras": 19,
+   "compras": 20,
    "descricao": "SERRA CIRCULAR DE BANCADA COM MOTOR ELÉTRICO POTÊNCIA DE 5HP, COM COIFA PARA DISCO 10\" - CHP DIURNO. AF_08/2015",
    "meses": {
-    "2026-12": 19
+    "2026-12": 20
    },
    "ufs": {
     "AL": 1,
@@ -21874,7 +21986,7 @@
     "CE": 3,
     "GO": 1,
     "PA": 1,
-    "PB": 5,
+    "PB": 6,
     "PE": 1,
     "PI": 2,
     "RN": 1,
@@ -21883,10 +21995,10 @@
    "unidade": "CHP"
   },
   "91693": {
-   "compras": 19,
+   "compras": 20,
    "descricao": "SERRA CIRCULAR DE BANCADA COM MOTOR ELÉTRICO POTÊNCIA DE 5HP, COM COIFA PARA DISCO 10\" - CHI DIURNO. AF_08/2015",
    "meses": {
-    "2026-12": 19
+    "2026-12": 20
    },
    "ufs": {
     "AL": 1,
@@ -21895,7 +22007,7 @@
     "CE": 3,
     "GO": 1,
     "PA": 1,
-    "PB": 5,
+    "PB": 6,
     "PE": 1,
     "PI": 2,
     "RN": 1,
@@ -22090,15 +22202,16 @@
    "unidade": "M"
   },
   "91855": {
-   "compras": 6,
+   "compras": 7,
    "descricao": "ELETRODUTO FLEXÍVEL CORRUGADO REFORÇADO, PVC, DN 25 MM (3/4\"), PARA CIRCUITOS TERMINAIS, INSTALADO EM PAREDE - FORNECIMENTO E INSTALAÇÃO. AF_03/2023",
    "meses": {
-    "2026-12": 6
+    "2026-12": 7
    },
    "ufs": {
     "GO": 2,
     "MG": 1,
     "PB": 1,
+    "RN": 1,
     "RS": 1,
     "SC": 1
    },
@@ -22390,14 +22503,15 @@
    "unidade": "M"
   },
   "91925": {
-   "compras": 3,
+   "compras": 4,
    "descricao": "CABO DE COBRE FLEXÍVEL ISOLADO, 1,5 MM², ANTI-CHAMA 0,6/1,0 KV, PARA CIRCUITOS TERMINAIS - FORNECIMENTO E INSTALAÇÃO. AF_03/2023",
    "meses": {
-    "2026-12": 3
+    "2026-12": 4
    },
    "ufs": {
     "PA": 1,
     "PI": 1,
+    "RN": 1,
     "SC": 1
    },
    "unidade": "M"
@@ -22426,17 +22540,18 @@
    "unidade": "M"
   },
   "91927": {
-   "compras": 7,
+   "compras": 9,
    "descricao": "CABO DE COBRE FLEXÍVEL ISOLADO, 2,5 MM², ANTI-CHAMA 0,6/1,0 KV, PARA CIRCUITOS TERMINAIS - FORNECIMENTO E INSTALAÇÃO. AF_03/2023",
    "meses": {
-    "2026-12": 7
+    "2026-12": 9
    },
    "ufs": {
     "GO": 2,
     "MG": 1,
     "PA": 2,
     "PI": 1,
-    "RS": 1
+    "RN": 1,
+    "RS": 2
    },
    "unidade": "M"
   },
@@ -23027,10 +23142,10 @@
    "unidade": "UN"
   },
   "91997": {
-   "compras": 8,
+   "compras": 9,
    "descricao": "TOMADA MÉDIA DE EMBUTIR (1 MÓDULO), 2P+T 20 A, INCLUINDO SUPORTE E PLACA - FORNECIMENTO E INSTALAÇÃO. AF_03/2023",
    "meses": {
-    "2026-12": 8
+    "2026-12": 9
    },
    "ufs": {
     "GO": 2,
@@ -23038,7 +23153,7 @@
     "PI": 1,
     "PR": 1,
     "RJ": 1,
-    "RS": 1,
+    "RS": 2,
     "SC": 1
    },
    "unidade": "UN"
@@ -23599,6 +23714,17 @@
    },
    "unidade": "M"
   },
+  "92392": {
+   "compras": 1,
+   "descricao": "EXECUÇÃO DE PAVIMENTO EM PISO INTERTRAVADO, COM BLOCO PISOGRAMA DE 35 X 15 CM, ESPESSURA 8 CM. AF_10/2022",
+   "meses": {
+    "2026-12": 1
+   },
+   "ufs": {
+    "PB": 1
+   },
+   "unidade": "M2"
+  },
   "92393": {
    "compras": 1,
    "descricao": "EXECUÇÃO DE PAVIMENTO EM PISO INTERTRAVADO, COM BLOCO SEXTAVADO DE 25 X 25 CM, ESPESSURA 6 CM. AF_10/2022",
@@ -23772,13 +23898,14 @@
    "unidade": "M2"
   },
   "92423": {
-   "compras": 4,
+   "compras": 5,
    "descricao": "MONTAGEM E DESMONTAGEM DE FÔRMA DE PILARES RETANGULARES E ESTRUTURAS SIMILARES, PÉ-DIREITO SIMPLES, EM CHAPA DE MADEIRA COMPENSADA RESINADA, 6 UTILIZAÇÕES. AF_09/2020",
    "meses": {
-    "2026-12": 4
+    "2026-12": 5
    },
    "ufs": {
     "MG": 1,
+    "PB": 1,
     "RN": 1,
     "RS": 2
    },
@@ -23825,10 +23952,10 @@
    "unidade": "M2"
   },
   "92443": {
-   "compras": 9,
+   "compras": 10,
    "descricao": "MONTAGEM E DESMONTAGEM DE FÔRMA DE PILARES RETANGULARES E ESTRUTURAS SIMILARES, PÉ-DIREITO SIMPLES, EM CHAPA DE MADEIRA COMPENSADA PLASTIFICADA, 18 UTILIZAÇÕES. AF_09/2020",
    "meses": {
-    "2026-12": 9
+    "2026-12": 10
    },
    "ufs": {
     "AL": 1,
@@ -23836,7 +23963,7 @@
     "ES": 1,
     "GO": 2,
     "PA": 1,
-    "PB": 1,
+    "PB": 2,
     "RS": 1,
     "SC": 1
    },
@@ -23975,13 +24102,13 @@
    "unidade": "M2"
   },
   "92480": {
-   "compras": 1,
+   "compras": 2,
    "descricao": "MONTAGEM E DESMONTAGEM DE FÔRMA DE VIGA, ESCORAMENTO METÁLICO, PÉ-DIREITO SIMPLES, EM CHAPA DE MADEIRA PLASTIFICADA, 18 UTILIZAÇÕES. AF_09/2020",
    "meses": {
-    "2026-12": 1
+    "2026-12": 2
    },
    "ufs": {
-    "PB": 1
+    "PB": 2
    },
    "unidade": "M2"
   },
@@ -24087,10 +24214,10 @@
    "unidade": "M2"
   },
   "92539": {
-   "compras": 7,
+   "compras": 8,
    "descricao": "TRAMA DE MADEIRA COMPOSTA POR RIPAS, CAIBROS E TERÇAS PARA TELHADOS DE ATÉ 2 ÁGUAS PARA TELHA CERÂMICA OU DE CONCRETO, INCLUSO TRANSPORTE VERTICAL. AF_10/2025",
    "meses": {
-    "2026-12": 7
+    "2026-12": 8
    },
    "ufs": {
     "BA": 1,
@@ -24098,6 +24225,7 @@
     "MA": 1,
     "MG": 2,
     "RJ": 1,
+    "RN": 1,
     "RS": 1
    },
    "unidade": "M2"
@@ -24486,17 +24614,17 @@
    "unidade": "M3"
   },
   "92759": {
-   "compras": 28,
+   "compras": 29,
    "descricao": "ARMAÇÃO DE PILAR OU VIGA DE ESTRUTURA CONVENCIONAL DE CONCRETO ARMADO UTILIZANDO AÇO CA-60 DE 5,0 MM - MONTAGEM. AF_06/2022",
    "meses": {
-    "2026-12": 28
+    "2026-12": 29
    },
    "ufs": {
     "AL": 3,
     "BA": 1,
     "MS": 1,
     "PA": 2,
-    "PB": 6,
+    "PB": 7,
     "PE": 5,
     "PI": 2,
     "PR": 1,
@@ -24527,17 +24655,17 @@
    "unidade": "KG"
   },
   "92761": {
-   "compras": 13,
+   "compras": 14,
    "descricao": "ARMAÇÃO DE PILAR OU VIGA DE ESTRUTURA CONVENCIONAL DE CONCRETO ARMADO UTILIZANDO AÇO CA-50 DE 8,0 MM - MONTAGEM. AF_06/2022",
    "meses": {
-    "2026-12": 13
+    "2026-12": 14
    },
    "ufs": {
     "AL": 2,
     "BA": 1,
     "MS": 1,
     "PA": 1,
-    "PB": 3,
+    "PB": 4,
     "RN": 1,
     "RS": 3,
     "SC": 1
@@ -24545,10 +24673,10 @@
    "unidade": "KG"
   },
   "92762": {
-   "compras": 30,
+   "compras": 31,
    "descricao": "ARMAÇÃO DE PILAR OU VIGA DE ESTRUTURA CONVENCIONAL DE CONCRETO ARMADO UTILIZANDO AÇO CA-50 DE 10,0 MM - MONTAGEM. AF_06/2022",
    "meses": {
-    "2026-12": 30
+    "2026-12": 31
    },
    "ufs": {
     "AL": 3,
@@ -24558,7 +24686,7 @@
     "MG": 1,
     "MS": 1,
     "PA": 2,
-    "PB": 7,
+    "PB": 8,
     "PE": 5,
     "PI": 2,
     "PR": 1,
@@ -24588,13 +24716,14 @@
    "unidade": "KG"
   },
   "92764": {
-   "compras": 4,
+   "compras": 5,
    "descricao": "ARMAÇÃO DE PILAR OU VIGA DE ESTRUTURA CONVENCIONAL DE CONCRETO ARMADO UTILIZANDO AÇO CA-50 DE 16,0 MM - MONTAGEM. AF_06/2022",
    "meses": {
-    "2026-12": 4
+    "2026-12": 5
    },
    "ufs": {
     "AL": 2,
+    "PB": 1,
     "RS": 1,
     "SC": 1
    },
@@ -24770,66 +24899,67 @@
    "unidade": "KG"
   },
   "92800": {
-   "compras": 4,
+   "compras": 5,
    "descricao": "CORTE E DOBRA DE AÇO CA-60, DIÂMETRO DE 5,0 MM. AF_06/2022",
    "meses": {
-    "2026-12": 4
+    "2026-12": 5
    },
    "ufs": {
     "AL": 1,
     "CE": 1,
-    "PB": 2
+    "PB": 3
    },
    "unidade": "KG"
   },
   "92801": {
-   "compras": 4,
+   "compras": 5,
    "descricao": "CORTE E DOBRA DE AÇO CA-50, DIÂMETRO DE 6,3 MM. AF_06/2022",
    "meses": {
-    "2026-12": 4
+    "2026-12": 5
    },
    "ufs": {
     "AL": 1,
     "CE": 1,
     "GO": 1,
-    "PB": 1
+    "PB": 2
    },
    "unidade": "KG"
   },
   "92802": {
-   "compras": 4,
+   "compras": 5,
    "descricao": "CORTE E DOBRA DE AÇO CA-50, DIÂMETRO DE 8,0 MM. AF_06/2022",
    "meses": {
-    "2026-12": 4
+    "2026-12": 5
    },
    "ufs": {
     "AL": 1,
-    "PB": 2,
+    "PB": 3,
     "SP": 1
    },
    "unidade": "KG"
   },
   "92803": {
-   "compras": 4,
+   "compras": 5,
    "descricao": "CORTE E DOBRA DE AÇO CA-50, DIÂMETRO DE 10,0 MM. AF_06/2022",
    "meses": {
-    "2026-12": 4
+    "2026-12": 5
    },
    "ufs": {
     "AL": 1,
     "CE": 1,
-    "PB": 2
+    "PB": 3
    },
    "unidade": "KG"
   },
   "92804": {
-   "compras": 1,
+   "compras": 2,
    "descricao": "CORTE E DOBRA DE AÇO CA-50, DIÂMETRO DE 12,5 MM. AF_06/2022",
    "meses": {
-    "2026-12": 1
+    "2026-12": 2
    },
    "ufs": {
-    "AL": 1
+    "AL": 1,
+    "PB": 1
    },
    "unidade": "KG"
   },
@@ -25445,10 +25575,10 @@
    "unidade": "H"
   },
   "93281": {
-   "compras": 14,
+   "compras": 15,
    "descricao": "GUINCHO ELÉTRICO DE COLUNA, CAPACIDADE 400 KG, COM MOTO FREIO, MOTOR TRIFÁSICO DE 1,25 CV - CHP DIURNO. AF_03/2016",
    "meses": {
-    "2026-12": 14
+    "2026-12": 15
    },
    "ufs": {
     "AL": 1,
@@ -25458,17 +25588,17 @@
     "PA": 1,
     "PB": 4,
     "PI": 1,
-    "RN": 1,
+    "RN": 2,
     "RS": 1,
     "TO": 1
    },
    "unidade": "CHP"
   },
   "93282": {
-   "compras": 16,
+   "compras": 17,
    "descricao": "GUINCHO ELÉTRICO DE COLUNA, CAPACIDADE 400 KG, COM MOTO FREIO, MOTOR TRIFÁSICO DE 1,25 CV - CHI DIURNO. AF_03/2016",
    "meses": {
-    "2026-12": 16
+    "2026-12": 17
    },
    "ufs": {
     "AL": 1,
@@ -25478,7 +25608,7 @@
     "PA": 2,
     "PB": 4,
     "PI": 1,
-    "RN": 1,
+    "RN": 2,
     "RS": 2,
     "TO": 1
    },
@@ -25570,10 +25700,10 @@
    "unidade": "H"
   },
   "93358": {
-   "compras": 36,
+   "compras": 38,
    "descricao": "ESCAVAÇÃO MANUAL DE VALA. AF_09/2024",
    "meses": {
-    "2026-12": 36
+    "2026-12": 38
    },
    "ufs": {
     "AC": 1,
@@ -25584,11 +25714,11 @@
     "MA": 1,
     "MG": 2,
     "PA": 1,
-    "PB": 5,
+    "PB": 6,
     "PE": 6,
     "PI": 2,
     "PR": 3,
-    "RS": 6,
+    "RS": 7,
     "SC": 1,
     "SP": 2
    },
@@ -25651,10 +25781,10 @@
    "unidade": "M3"
   },
   "93382": {
-   "compras": 21,
+   "compras": 22,
    "descricao": "REATERRO MANUAL DE VALAS, COM COMPACTADOR DE SOLOS DE PERCUSSÃO. AF_08/2023",
    "meses": {
-    "2026-12": 21
+    "2026-12": 22
    },
    "ufs": {
     "AL": 1,
@@ -25663,7 +25793,7 @@
     "MA": 3,
     "MG": 2,
     "PA": 1,
-    "PB": 4,
+    "PB": 5,
     "PE": 1,
     "PI": 2,
     "PR": 1,
@@ -25831,10 +25961,10 @@
    "unidade": "TXKM"
   },
   "93653": {
-   "compras": 17,
+   "compras": 18,
    "descricao": "DISJUNTOR MONOPOLAR TIPO DIN, CORRENTE NOMINAL DE 10A - FORNECIMENTO E INSTALAÇÃO. AF_07/2025",
    "meses": {
-    "2026-12": 17
+    "2026-12": 18
    },
    "ufs": {
     "GO": 1,
@@ -25843,6 +25973,7 @@
     "PA": 2,
     "PB": 2,
     "PE": 1,
+    "RN": 1,
     "RS": 3,
     "SC": 2,
     "SP": 1,
@@ -25851,10 +25982,10 @@
    "unidade": "UN"
   },
   "93654": {
-   "compras": 16,
+   "compras": 17,
    "descricao": "DISJUNTOR MONOPOLAR TIPO DIN, CORRENTE NOMINAL DE 16A - FORNECIMENTO E INSTALAÇÃO. AF_07/2025",
    "meses": {
-    "2026-12": 16
+    "2026-12": 17
    },
    "ufs": {
     "AM": 1,
@@ -25865,6 +25996,7 @@
     "PE": 1,
     "PI": 1,
     "PR": 1,
+    "RN": 1,
     "RS": 3,
     "SC": 1,
     "SP": 1,
@@ -26171,14 +26303,14 @@
    "unidade": "M2"
   },
   "94201": {
-   "compras": 3,
+   "compras": 4,
    "descricao": "TELHAMENTO COM TELHA CERÂMICA CAPA-CANAL, TIPO COLONIAL, COM ATÉ 2 ÁGUAS, INCLUSO TRANSPORTE VERTICAL. AF_06/2026",
    "meses": {
-    "2026-12": 3
+    "2026-12": 4
    },
    "ufs": {
     "MA": 1,
-    "PB": 1,
+    "PB": 2,
     "RN": 1
    },
    "unidade": "M2"
@@ -26226,16 +26358,17 @@
    "unidade": "M2"
   },
   "94213": {
-   "compras": 10,
+   "compras": 11,
    "descricao": "TELHAMENTO COM TELHA DE AÇO/ALUMÍNIO E = 0,5 MM, COM ATÉ 2 ÁGUAS, INCLUSO IÇAMENTO. AF_06/2026",
    "meses": {
-    "2026-12": 10
+    "2026-12": 11
    },
    "ufs": {
     "AL": 1,
     "AM": 1,
     "BA": 1,
     "ES": 1,
+    "PB": 1,
     "PI": 1,
     "RS": 3,
     "SC": 2
@@ -26296,27 +26429,29 @@
    "unidade": "M"
   },
   "94227": {
-   "compras": 1,
+   "compras": 3,
    "descricao": "CALHA EM CHAPA DE AÇO GALVANIZADO NÚMERO 24, DESENVOLVIMENTO DE 33 CM, INCLUSO TRANSPORTE VERTICAL. AF_06/2026",
    "meses": {
-    "2026-12": 1
+    "2026-12": 3
    },
    "ufs": {
+    "PB": 2,
     "RS": 1
    },
    "unidade": "M"
   },
   "94228": {
-   "compras": 11,
+   "compras": 12,
    "descricao": "CALHA EM CHAPA DE AÇO GALVANIZADO NÚMERO 24, DESENVOLVIMENTO DE 50 CM, INCLUSO TRANSPORTE VERTICAL. AF_06/2026",
    "meses": {
-    "2026-12": 11
+    "2026-12": 12
    },
    "ufs": {
     "BA": 1,
     "PA": 2,
     "PB": 1,
     "PI": 1,
+    "RN": 1,
     "RS": 3,
     "SC": 1,
     "SP": 1,
@@ -26443,13 +26578,14 @@
    "unidade": "M"
   },
   "94274": {
-   "compras": 1,
+   "compras": 2,
    "descricao": "ASSENTAMENTO DE GUIA (MEIO-FIO) EM TRECHO CURVO, CONFECCIONADA EM CONCRETO PRÉ-FABRICADO, DIMENSÕES 100X15X13X30 CM (COMPRIMENTO X BASE INFERIOR X BASE SUPERIOR X ALTURA). AF_01/2024",
    "meses": {
-    "2026-12": 1
+    "2026-12": 2
    },
    "ufs": {
-    "BA": 1
+    "BA": 1,
+    "MG": 1
    },
    "unidade": "M"
   },
@@ -26595,17 +26731,17 @@
    "unidade": "M3"
   },
   "94319": {
-   "compras": 14,
+   "compras": 16,
    "descricao": "ATERRO MANUAL DE VALAS COM SOLO ARGILO-ARENOSO. AF_08/2023",
    "meses": {
-    "2026-12": 14
+    "2026-12": 16
    },
    "ufs": {
     "AC": 1,
     "AL": 1,
     "AM": 1,
     "PA": 1,
-    "PB": 2,
+    "PB": 4,
     "PE": 4,
     "PI": 1,
     "RJ": 1,
@@ -26719,12 +26855,13 @@
    "unidade": "M"
   },
   "94489": {
-   "compras": 3,
+   "compras": 4,
    "descricao": "REGISTRO DE ESFERA, PVC, SOLDÁVEL, COM VOLANTE, DN 25 MM - FORNECIMENTO E INSTALAÇÃO. AF_08/2021",
    "meses": {
-    "2026-12": 3
+    "2026-12": 4
    },
    "ufs": {
+    "PB": 1,
     "RS": 1,
     "SC": 1,
     "SP": 1
@@ -26890,16 +27027,16 @@
    "unidade": "M2"
   },
   "94570": {
-   "compras": 13,
+   "compras": 14,
    "descricao": "JANELA DE ALUMÍNIO DE CORRER COM 2 FOLHAS PARA VIDROS (VIDROS INCLUSOS), BATENTE/ REQUADRO 6 A 14 CM, ACABAMENTO COM ACETATO OU BRILHANTE, FIXAÇÃO COM PARAFUSO, SEM GUARNIÇÃO/ ALIZAR, DIMENSÕES 100X120 CM, VEDAÇÃO COM SILICONE, EXCLUSIVE CONTRAMARCO - FORNECIMENTO E INSTALAÇÃO. AF_11/2024",
    "meses": {
-    "2026-12": 13
+    "2026-12": 14
    },
    "ufs": {
     "MA": 2,
     "MG": 1,
     "PA": 1,
-    "PB": 1,
+    "PB": 2,
     "PE": 3,
     "PI": 1,
     "PR": 1,
@@ -27202,10 +27339,10 @@
    "unidade": "M"
   },
   "94968": {
-   "compras": 16,
+   "compras": 17,
    "descricao": "CONCRETO MAGRO PARA LASTRO, TRAÇO 1:4,5:4,5 (EM MASSA SECA DE CIMENTO/ AREIA MÉDIA/ BRITA 1) - PREPARO MECÂNICO COM BETONEIRA ATÉ 600 L. AF_10/2026",
    "meses": {
-    "2026-12": 16
+    "2026-12": 17
    },
    "ufs": {
     "AL": 1,
@@ -27213,7 +27350,7 @@
     "BA": 1,
     "CE": 1,
     "PA": 1,
-    "PB": 5,
+    "PB": 6,
     "PE": 1,
     "PI": 2,
     "RN": 1,
@@ -27533,26 +27670,26 @@
    "unidade": "H"
   },
   "95240": {
-   "compras": 7,
+   "compras": 10,
    "descricao": "LASTRO DE CONCRETO MAGRO, APLICADO EM PISOS, LAJES SOBRE SOLO OU RADIERS, ESPESSURA DE 3 CM. AF_01/2024",
    "meses": {
-    "2026-12": 7
+    "2026-12": 10
    },
    "ufs": {
     "AL": 1,
     "AM": 1,
     "PA": 1,
-    "PB": 1,
+    "PB": 4,
     "PI": 2,
     "SP": 1
    },
    "unidade": "M2"
   },
   "95241": {
-   "compras": 18,
+   "compras": 19,
    "descricao": "LASTRO DE CONCRETO MAGRO, APLICADO EM PISOS, LAJES SOBRE SOLO OU RADIERS, ESPESSURA DE 5 CM. AF_01/2024",
    "meses": {
-    "2026-12": 18
+    "2026-12": 19
    },
    "ufs": {
     "AC": 1,
@@ -27561,7 +27698,7 @@
     "ES": 1,
     "MA": 2,
     "MG": 2,
-    "PB": 3,
+    "PB": 4,
     "PE": 4,
     "RN": 1,
     "SP": 1
@@ -28598,14 +28735,15 @@
    "unidade": "TXKM"
   },
   "95469": {
-   "compras": 2,
+   "compras": 3,
    "descricao": "BACIA SANITÁRIA EM LOUÇA BRANCA, COM TUBO DE LIGAÇÃO CROMADO - FORNECIMENTO E INSTALAÇÃO. AF_02/2026_PS",
    "meses": {
-    "2026-12": 2
+    "2026-12": 3
    },
    "ufs": {
     "AM": 1,
-    "MA": 1
+    "MA": 1,
+    "PB": 1
    },
    "unidade": "UN"
   },
@@ -28664,16 +28802,17 @@
    "unidade": "UN"
   },
   "95546": {
-   "compras": 5,
+   "compras": 6,
    "descricao": "KIT DE ACESSÓRIOS PARA BANHEIRO EM METAL CROMADO, 5 PEÇAS, INCLUSO FIXAÇÃO. AF_02/2026",
    "meses": {
-    "2026-12": 5
+    "2026-12": 6
    },
    "ufs": {
     "MA": 2,
     "MG": 1,
     "PB": 1,
-    "PR": 1
+    "PR": 1,
+    "RS": 1
    },
    "unidade": "UN"
   },
@@ -29248,14 +29387,15 @@
    "unidade": "M2"
   },
   "96116": {
-   "compras": 6,
+   "compras": 7,
    "descricao": "FORRO EM RÉGUAS DE PVC, FRISADO, PARA AMBIENTES COMERCIAIS, INCLUSIVE ESTRUTURA BIDIRECIONAL DE FIXAÇÃO. AF_08/2023_PS",
    "meses": {
-    "2026-12": 6
+    "2026-12": 7
    },
    "ufs": {
     "BA": 1,
     "PE": 4,
+    "RN": 1,
     "RS": 1
    },
    "unidade": "M2"
@@ -29643,6 +29783,17 @@
    },
    "unidade": "CHI"
   },
+  "96485": {
+   "compras": 1,
+   "descricao": "FORRO EM RÉGUAS DE PVC, LISO, PARA AMBIENTES RESIDENCIAIS, INCLUSIVE ESTRUTURA UNIDIRECIONAL DE FIXAÇÃO. AF_08/2023_PS",
+   "meses": {
+    "2026-12": 1
+   },
+   "ufs": {
+    "PB": 1
+   },
+   "unidade": "M2"
+  },
   "96486": {
    "compras": 4,
    "descricao": "FORRO EM RÉGUAS DE PVC, LISO, PARA AMBIENTES COMERCIAIS, INCLUSIVE ESTRUTURA BIDIRECIONAL DE FIXAÇÃO. AF_08/2023_PS",
@@ -29687,17 +29838,28 @@
    },
    "unidade": "M3"
   },
+  "96522": {
+   "compras": 1,
+   "descricao": "ESCAVAÇÃO MANUAL PARA BLOCO DE COROAMENTO OU SAPATA (SEM ESCAVAÇÃO PARA COLOCAÇÃO DE FÔRMAS). AF_01/2024",
+   "meses": {
+    "2026-12": 1
+   },
+   "ufs": {
+    "PB": 1
+   },
+   "unidade": "M3"
+  },
   "96523": {
-   "compras": 13,
+   "compras": 14,
    "descricao": "ESCAVAÇÃO MANUAL PARA BLOCO DE COROAMENTO OU SAPATA (INCLUINDO ESCAVAÇÃO PARA COLOCAÇÃO DE FÔRMAS). AF_01/2024",
    "meses": {
-    "2026-12": 13
+    "2026-12": 14
    },
    "ufs": {
     "BA": 2,
     "MG": 2,
     "PA": 1,
-    "PB": 2,
+    "PB": 3,
     "PI": 1,
     "PR": 1,
     "RJ": 1,
@@ -29842,10 +30004,10 @@
    "unidade": "M2"
   },
   "96536": {
-   "compras": 29,
+   "compras": 31,
    "descricao": "FABRICAÇÃO, MONTAGEM E DESMONTAGEM DE FÔRMA PARA VIGA BALDRAME, EM MADEIRA SERRADA, E=25 MM, 4 UTILIZAÇÕES. AF_01/2024",
    "meses": {
-    "2026-12": 29
+    "2026-12": 31
    },
    "ufs": {
     "AL": 2,
@@ -29856,7 +30018,7 @@
     "MA": 2,
     "MG": 2,
     "PA": 2,
-    "PB": 1,
+    "PB": 3,
     "PE": 4,
     "PI": 1,
     "PR": 2,
@@ -29911,52 +30073,23 @@
    "unidade": "M2"
   },
   "96543": {
-   "compras": 7,
+   "compras": 9,
    "descricao": "ARMAÇÃO DE BLOCO UTILIZANDO AÇO CA-60 DE 5 MM - MONTAGEM. AF_01/2024",
    "meses": {
-    "2026-12": 7
+    "2026-12": 9
    },
    "ufs": {
     "GO": 2,
     "MG": 1,
-    "PB": 2,
+    "PB": 4,
     "PR": 1,
     "SC": 1
    },
    "unidade": "KG"
   },
   "96544": {
-   "compras": 6,
+   "compras": 7,
    "descricao": "ARMAÇÃO DE BLOCO UTILIZANDO AÇO CA-50 DE 6,3 MM - MONTAGEM. AF_01/2024",
-   "meses": {
-    "2026-12": 6
-   },
-   "ufs": {
-    "GO": 2,
-    "MS": 1,
-    "PB": 1,
-    "RS": 1,
-    "SC": 1
-   },
-   "unidade": "KG"
-  },
-  "96545": {
-   "compras": 7,
-   "descricao": "ARMAÇÃO DE BLOCO UTILIZANDO AÇO CA-50 DE 8 MM - MONTAGEM. AF_01/2024",
-   "meses": {
-    "2026-12": 7
-   },
-   "ufs": {
-    "MG": 1,
-    "PB": 3,
-    "PR": 2,
-    "SC": 1
-   },
-   "unidade": "KG"
-  },
-  "96546": {
-   "compras": 7,
-   "descricao": "ARMAÇÃO DE BLOCO UTILIZANDO AÇO CA-50 DE 10 MM - MONTAGEM. AF_01/2024",
    "meses": {
     "2026-12": 7
    },
@@ -29964,6 +30097,35 @@
     "GO": 2,
     "MS": 1,
     "PB": 2,
+    "RS": 1,
+    "SC": 1
+   },
+   "unidade": "KG"
+  },
+  "96545": {
+   "compras": 8,
+   "descricao": "ARMAÇÃO DE BLOCO UTILIZANDO AÇO CA-50 DE 8 MM - MONTAGEM. AF_01/2024",
+   "meses": {
+    "2026-12": 8
+   },
+   "ufs": {
+    "MG": 1,
+    "PB": 4,
+    "PR": 2,
+    "SC": 1
+   },
+   "unidade": "KG"
+  },
+  "96546": {
+   "compras": 9,
+   "descricao": "ARMAÇÃO DE BLOCO UTILIZANDO AÇO CA-50 DE 10 MM - MONTAGEM. AF_01/2024",
+   "meses": {
+    "2026-12": 9
+   },
+   "ufs": {
+    "GO": 2,
+    "MS": 1,
+    "PB": 4,
     "SC": 1,
     "SP": 1
    },
@@ -30944,18 +31106,19 @@
    "unidade": "UN"
   },
   "97622": {
-   "compras": 10,
+   "compras": 12,
    "descricao": "DEMOLIÇÃO DE ALVENARIA DE BLOCO FURADO, DE FORMA MANUAL, SEM REAPROVEITAMENTO. AF_09/2023",
    "meses": {
-    "2026-12": 10
+    "2026-12": 12
    },
    "ufs": {
     "BA": 1,
     "ES": 1,
     "MG": 1,
     "PA": 1,
-    "PB": 4,
+    "PB": 5,
     "PR": 1,
+    "RN": 1,
     "TO": 1
    },
    "unidade": "M3"
@@ -30986,13 +31149,13 @@
    "unidade": "M3"
   },
   "97626": {
-   "compras": 1,
+   "compras": 2,
    "descricao": "DEMOLIÇÃO DE PILARES E VIGAS EM CONCRETO ARMADO, DE FORMA MANUAL, SEM REAPROVEITAMENTO. AF_09/2023",
    "meses": {
-    "2026-12": 1
+    "2026-12": 2
    },
    "ufs": {
-    "PB": 1
+    "PB": 2
    },
    "unidade": "M3"
   },
@@ -31046,13 +31209,14 @@
    "unidade": "M"
   },
   "97633": {
-   "compras": 5,
+   "compras": 6,
    "descricao": "DEMOLIÇÃO DE REVESTIMENTO CERÂMICO, DE FORMA MANUAL, SEM REAPROVEITAMENTO. AF_09/2023",
    "meses": {
-    "2026-12": 5
+    "2026-12": 6
    },
    "ufs": {
     "MS": 1,
+    "PB": 1,
     "RS": 2,
     "SP": 1,
     "TO": 1
@@ -31152,15 +31316,16 @@
    "unidade": "M2"
   },
   "97645": {
-   "compras": 9,
+   "compras": 10,
    "descricao": "REMOÇÃO DE JANELAS, DE FORMA MANUAL, SEM REAPROVEITAMENTO. AF_09/2023",
    "meses": {
-    "2026-12": 9
+    "2026-12": 10
    },
    "ufs": {
     "AL": 1,
     "PA": 1,
     "PB": 2,
+    "RN": 1,
     "RS": 3,
     "SP": 1,
     "TO": 1
@@ -31184,13 +31349,14 @@
    "unidade": "M2"
   },
   "97650": {
-   "compras": 2,
+   "compras": 3,
    "descricao": "REMOÇÃO DE TRAMA DE MADEIRA PARA COBERTURA, DE FORMA MANUAL, SEM REAPROVEITAMENTO. AF_09/2023",
    "meses": {
-    "2026-12": 2
+    "2026-12": 3
    },
    "ufs": {
     "BA": 1,
+    "RN": 1,
     "TO": 1
    },
    "unidade": "M2"
@@ -32814,6 +32980,17 @@
    },
    "unidade": "M2"
   },
+  "98682": {
+   "compras": 1,
+   "descricao": "PISO CIMENTADO, TRAÇO 1:5 (CIMENTO E AREIA), ACABAMENTO RUGOSO, ESPESSURA 3,0 CM, PREPARO MECÂNICO DA ARGAMASSA. AF_02/2026",
+   "meses": {
+    "2026-12": 1
+   },
+   "ufs": {
+    "PB": 1
+   },
+   "unidade": "M2"
+  },
   "98688": {
    "compras": 5,
    "descricao": "RODAPÉ EM POLIESTIRENO, ALTURA 5 CM. AF_02/2026",
@@ -32871,10 +33048,10 @@
    "unidade": "M"
   },
   "99059": {
-   "compras": 21,
+   "compras": 22,
    "descricao": "LOCAÇÃO CONVENCIONAL DE OBRA, UTILIZANDO GABARITO DE TÁBUAS CORRIDAS PONTALETADAS A CADA 2,00M - 2 UTILIZAÇÕES. AF_03/2024",
    "meses": {
-    "2026-12": 21
+    "2026-12": 22
    },
    "ufs": {
     "AL": 2,
@@ -32885,7 +33062,7 @@
     "MG": 1,
     "MS": 1,
     "PA": 1,
-    "PB": 2,
+    "PB": 3,
     "PE": 4,
     "PI": 1,
     "RS": 3,
@@ -33727,6 +33904,36 @@
     "compras_vistas": 100,
     "erros": 6,
     "requisicoes": 200
+   },
+   "vinculos": {
+    "divergentes": 0,
+    "interrompida": false,
+    "sem_leitura": 0,
+    "tentadas": 0,
+    "vinculadas": 0
+   }
+  },
+  {
+   "compras_novas": 6,
+   "em": "2026-12-26T16:58:18+00:00",
+   "janela": [
+    "20261224",
+    "20261225"
+   ],
+   "motivos": {
+    "codigo_fora_do_catalogo": 30,
+    "outro_banco": 1,
+    "sem_quantidade": 15,
+    "unidade_divergente": 41
+   },
+   "stats": {
+    "anexos_listados": 175,
+    "arquivos_lidos": 67,
+    "bancos_de_custos": 0,
+    "compras_triadas": 46,
+    "compras_vistas": 231,
+    "erros": 3,
+    "requisicoes": 126
    },
    "vinculos": {
     "divergentes": 0,
@@ -34726,6 +34933,76 @@
     "94990"
    ],
    "uf": "MG"
+  },
+  "01615784000125-1-000066/2026": {
+   "codigos": 63,
+   "mes": "2026-12",
+   "servicos": [
+    "101166",
+    "101616",
+    "103328",
+    "104920",
+    "5901",
+    "5903",
+    "86875",
+    "87292",
+    "88238",
+    "88239",
+    "88245",
+    "88248",
+    "88262",
+    "88267",
+    "88309",
+    "88310",
+    "88316",
+    "88377",
+    "88484",
+    "88489",
+    "88495",
+    "88496",
+    "88830",
+    "88831",
+    "89349",
+    "89355",
+    "89402",
+    "89403",
+    "89404",
+    "89408",
+    "89413",
+    "89559",
+    "89578",
+    "89584",
+    "89711",
+    "89712",
+    "89714",
+    "89724",
+    "89731",
+    "89744",
+    "90371",
+    "91341",
+    "91533",
+    "91534",
+    "91692",
+    "91693",
+    "92800",
+    "92801",
+    "92802",
+    "92803",
+    "92804",
+    "94319",
+    "94489",
+    "94570",
+    "94968",
+    "95240",
+    "95469",
+    "96522",
+    "96536",
+    "96543",
+    "96544",
+    "96545",
+    "96546"
+   ],
+   "uf": "PB"
   },
   "02394765000189-1-000700/2026": {
    "codigos": 33,
@@ -36394,6 +36671,40 @@
    ],
    "uf": "CE"
   },
+  "08086225000114-1-000130/2026": {
+   "codigos": 27,
+   "mes": "2026-12",
+   "servicos": [
+    "103322",
+    "104803",
+    "107142",
+    "87292",
+    "88247",
+    "88264",
+    "88278",
+    "88309",
+    "88310",
+    "88316",
+    "88323",
+    "88485",
+    "88489",
+    "90447",
+    "91855",
+    "91925",
+    "91927",
+    "92539",
+    "93281",
+    "93282",
+    "93653",
+    "93654",
+    "94228",
+    "96116",
+    "97622",
+    "97645",
+    "97650"
+   ],
+   "uf": "RN"
+  },
   "08087561000181-1-000258/2026": {
    "codigos": 147,
    "mes": "2026-12",
@@ -36780,6 +37091,79 @@
     "98557",
     "98575",
     "99251"
+   ],
+   "uf": "PB"
+  },
+  "08881567000126-1-000022/2026": {
+   "codigos": 22,
+   "mes": "2026-12",
+   "servicos": [
+    "100392",
+    "100750",
+    "103247",
+    "103328",
+    "103689",
+    "104641",
+    "104959",
+    "87263",
+    "87267",
+    "87893",
+    "88476",
+    "88497",
+    "92392",
+    "93358",
+    "94201",
+    "94227",
+    "95240",
+    "96485",
+    "97622",
+    "97626",
+    "97633",
+    "98682"
+   ],
+   "uf": "PB"
+  },
+  "08881567000126-1-000025/2026": {
+   "codigos": 37,
+   "mes": "2026-12",
+   "servicos": [
+    "101875",
+    "101905",
+    "102491",
+    "102492",
+    "103328",
+    "103670",
+    "103689",
+    "104162",
+    "104920",
+    "104921",
+    "104951",
+    "87529",
+    "87879",
+    "88476",
+    "88485",
+    "88489",
+    "90776",
+    "90778",
+    "91341",
+    "92423",
+    "92443",
+    "92480",
+    "92759",
+    "92761",
+    "92762",
+    "92764",
+    "93382",
+    "94213",
+    "94227",
+    "94319",
+    "95240",
+    "95241",
+    "96523",
+    "96536",
+    "96543",
+    "96546",
+    "99059"
    ],
    "uf": "PB"
   },
@@ -39086,6 +39470,14 @@
     "88255",
     "90778",
     "90779"
+   ],
+   "uf": "MG"
+  },
+  "18348086000103-1-000115/2026": {
+   "codigos": 1,
+   "mes": "2026-12",
+   "servicos": [
+    "94274"
    ],
    "uf": "MG"
   },
@@ -43418,6 +43810,24 @@
     "93358",
     "96619",
     "99063"
+   ],
+   "uf": "RS"
+  },
+  "88566872000162-1-000758/2026": {
+   "codigos": 11,
+   "mes": "2026-12",
+   "servicos": [
+    "102226",
+    "102622",
+    "104348",
+    "105543",
+    "105920",
+    "90776",
+    "90777",
+    "91927",
+    "91997",
+    "93358",
+    "95546"
    ],
    "uf": "RS"
   },
