@@ -44,6 +44,8 @@ with sync_playwright() as p:
         ok(pg.locator(".ck-corpo:visible").count() == 16, f"{w}: todos os painéis abrem")
         ok(pg.evaluate("[...document.querySelectorAll('.ck-svg')].every(s=>!/NaN|undefined|Infinity/.test(s.outerHTML))"), f"{w}: gráficos sem número inválido")
         sem_rolagem(pg, f"{w} gráficos abertos")
+        ok(pg.locator("[data-item=normalidade] tr:visible").count() > 60 and pg.locator('[data-item=maximos] th:visible', has_text='(IP)').count() == 4 and all(pg.locator(f"[data-item={k}] th:visible", has_text="/DP").count() == 1 for k in ("normalidade", "homocedasticidade", "cook", "relativos", "aderencia")), f"{w}: tabela de resíduos visível nos cinco itens")
+        ok(pg.evaluate("[...document.querySelectorAll('[data-item=cook] .ck-tab')].every(t=>t.scrollWidth<=t.clientWidth+1)"), f"{w}: tabela de resíduos cabe na tela")
         pg.screenshot(path=str(SAIDA / f"checklist-{w}.png"), full_page=True)
         antes = pg.evaluate("[IE.revision(IE.P)].join()")
         pg.locator("[data-hip]").first.select_option("desce")

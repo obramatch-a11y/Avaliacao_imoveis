@@ -38,7 +38,7 @@ def curvas(mat, modelo, variaveis, alvo):
                     continue
                 if not discrete and lo <= ref <= hi:
                     grid.append(ref)
-                pts = []
+                pts, pred = [], []
                 for x in sorted(set(grid)):
                     delta = _transforma(x,tr)-vet[i]
                     z = eta + beta[i]*delta
@@ -50,7 +50,10 @@ def curvas(mat, modelo, variaveis, alvo):
                     if y is None or not math.isfinite(y) or (ytr=="inversa" and z<=0):
                         break
                     ci = _inverte_intervalo([z-half,z+half],ytr)
+                    # Predição: soma a variância residual.
+                    meia = crit*math.sqrt(max(0,var)+modelo["erro_padrao_regressao"]**2)
                     pts.append([x,y,*ci])
+                    pred.append(_inverte_intervalo([z-meia,z+meia],ytr))
                 else:
                     elasticity = None
                     if not discrete and lo<=ref<=hi and ref>0 and (eta>0 or ytr=="ln"):
@@ -58,7 +61,7 @@ def curvas(mat, modelo, variaveis, alvo):
                         dy_over_y = 1 if ytr=="ln" else {"nenhuma":1/eta,"raiz":2/eta,"quadrado":.5/eta,"inversa":-1/eta}[ytr]
                         elasticity = beta[i]*ref*dx*dy_over_y
                     if all(math.isfinite(t) for pt in pts for t in pt if t is not None):
-                        series.append(dict(nome=c["nome"],unidade=v.get("unidade",""),pontos=pts,
+                        series.append(dict(nome=c["nome"],predicao=pred,unidade=v.get("unidade",""),pontos=pts,
                                            referencia=ref,discreta=discrete,elasticidade=elasticity))
             except (ValueError, OverflowError, ZeroDivisionError):
                 continue

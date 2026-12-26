@@ -150,3 +150,9 @@ def test_influencia_desconta_o_preco():
     assert d["influencia"][i][j] == pytest.approx(correlacao(a, b), abs=1e-9)
     o = r["observacoes"][0]
     assert o["residuo_dp"] == pytest.approx(o["residuo"] / r["modelo"]["erro_padrao_regressao"])
+
+
+def test_predicao_contem_a_confianca():
+    r = ajustar_modelo(_base(), _vars("ln"), None, ALVO)
+    for p in _item(r, "maximos")["dados"]["unitario"]:
+        assert p[4] < p[2] < p[1] < p[3] < p[5]

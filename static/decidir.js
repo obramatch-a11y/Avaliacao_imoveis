@@ -24,10 +24,10 @@ function plot(o){
  const W=o.W||560,H=o.H||330,L=70,R=16,T=32,B=46,cid="dcl"+(++nClip),P=o.pts,xs=P.map(p=>p.x).concat(o.xs||[]),ys=P.map(p=>p.y).concat(o.ys||[],(o.barras||[]).map(b=>b.v),(o.segs||[]).flatMap(q=>[q.a,q.b]),(o.caixas||[]).flatMap(q=>[q.lo,q.hi]),o.zero?[0]:[]);
  let x0=Math.min(...xs),x1=Math.max(...xs),y0=o.zero?Math.min(0,...ys):Math.min(...ys),y1=Math.max(...ys);const fx=(x1-x0||1)*.05,fy=(y1-y0||1)*.07;x0-=fx;x1+=fx;y0-=o.zero&&y0>=0?0:fy;y1+=fy;
  const X=v=>L+(v-x0)/(x1-x0)*(W-L-R),Y=v=>H-B-(v-y0)/(y1-y0)*(H-T-B);
- const marcas=(a,b,n)=>{const q=(b-a)/n,e=10**Math.floor(Math.log10(q)),f=q/e,s=e*(f>5?10:f>2?5:f>1?2:1),l=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9;v+=s)l.push(Math.abs(v)<1e-9?0:v);return l};
+ const marcas3=(a,b)=>{for(let n=4;n<=10;n++){const l=marcas(a,b,n);if(l.length>=3)return l}return marcas(a,b,4)},marcas=(a,b,n)=>{const q=(b-a)/n,e=10**Math.floor(Math.log10(q)),f=q/e,s=e*(f>5?10:f>2?5:f>1?2:1),l=[];for(let v=Math.ceil(a/s)*s;v<=b+1e-9;v+=s)l.push(Math.abs(v)<1e-9?0:v);return l};
  let g=`<clipPath id="${cid}"><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}"/></clipPath>`;
- (o.semY?[]:marcas(y0,y1,4)).forEach(v=>g+=`<path class="gr${v===0&&o.eixo0?" z":""}" d="M${L} ${Y(v)}H${W-R}"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${curto(v)}</text>`);
- (o.xt||marcas(x0,x1,5).map(v=>[v,curto(v)])).forEach(([v,t])=>g+=`<text x="${X(v)}" y="${H-B+18}" text-anchor="middle">${esc(t)}</text>`);
+ (o.semY?[]:marcas3(y0,y1)).forEach(v=>g+=`<path class="gr${v===0&&o.eixo0?" z":""}" d="M${L} ${Y(v)}H${W-R}"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${curto(v)}</text>`);
+ (o.xt||marcas3(x0,x1).map(v=>[v,curto(v)])).forEach(([v,t])=>g+=`<text x="${X(v)}" y="${H-B+18}" text-anchor="middle">${esc(t)}</text>`);
  (o.faixas||[]).forEach(f=>{g+=`<rect class="faixa" x="${X(Math.max(x0,f[0]))}" y="${T}" width="${Math.max(0,X(Math.min(x1,f[1]))-X(Math.max(x0,f[0])))}" height="${H-B-T}"/>`});
  (o.areas||[]).forEach(a=>{if(a.length>1)g+=`<path class="area" d="M${X(a[0][0]).toFixed(1)} ${Y(0)}${a.map(q=>"L"+X(q[0]).toFixed(1)+" "+Y(q[1]).toFixed(1)).join("")}L${X(a.at(-1)[0]).toFixed(1)} ${Y(0)}Z"/>`});
  (o.barras||[]).forEach(b=>{const y=Math.min(Y(0),Y(b.v));g+=`<rect class="barra ${b.c||""}" x="${(X(b.a)+1).toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(1,X(b.b)-X(b.a)-2).toFixed(1)}" height="${Math.abs(Y(0)-Y(b.v)).toFixed(1)}"/>`});
@@ -54,7 +54,7 @@ const PAD={
   errado:[["Excluir os pontos mais distantes do zero para melhorar o R²","Todo modelo tem resíduos maiores e menores. Tirar os maiores sem motivo na ficha é maquiar o resultado."],["Trocar a variável dependente para logaritmo por garantia","Transformação resolve problema que existe. Aqui ela só complicaria a explicação no laudo."]],
   olhar:"Passe o olho da esquerda para a direita. A altura da nuvem muda? A nuvem faz curva? Se as duas respostas são não, está bom.",
   gera(r){const d=simples(r,44,()=>45000),m=aj(d);return{g:vRes(d,m),fato:`Os resíduos ficam em geral entre −${brl(m.s*1.28)} e +${brl(m.s*1.28)} em qualquer faixa de preço.`}}},
- funil:{fam:"residuos",tit:"Funil (variância não constante)",ve:"A nuvem começa estreita e vai abrindo conforme o preço aumenta",acao:"Testar o modelo com o logaritmo do preço",
+ funil:{fam:"residuos",tit:"Funil (variância não constante)",ve:"A nuvem começa estreita e vai abrindo conforme o preço aumenta",acao:"Testar uma transformação do preço (raiz, inversa ou ln) e comparar",
   errado:[["Seguir em frente, porque a média dos resíduos é zero","Em mínimos quadrados com intercepto a média é sempre zero. Ela não diz nada sobre o funil."],["Excluir os imóveis mais caros","O problema não está neles. O erro cresce com o preço, e é o modelo que precisa tratar isso."]],
   olhar:"Compare a altura da nuvem na ponta esquerda e na ponta direita. Se uma é bem maior, é funil.",
   gera(r){const e=amostra(r,46,()=>[M.int(r,45,140),M.normal(r)]),mk=f=>e.map(([a,z])=>({x:a,y:60000+6000*a+f(a)*z})),d=mk(a=>(a-32)*1050),m=aj(d),o=m.aj.map((v,i)=>[v,m.res[i]]).sort((a,b)=>a[0]-b[0]),t=Math.floor(o.length/3),a=disp(o.slice(0,t).map(q=>q[1])),b=disp(o.slice(-t).map(q=>q[1])),lim=[o[0][0],o.at(-1)[0]];
@@ -101,7 +101,7 @@ const PAD={
   errado:[["Excluir os pontos das duas pontas, que não ficaram em cima da linha","Pequenos desvios nas pontas são esperados em qualquer amostra."],["Refazer a coleta","Nada aqui indica problema na amostra."]],
   olhar:"Olhe o meio primeiro e as pontas depois. Desvio pequeno na ponta é normal. Curva no conjunto todo não é.",
   gera(r){const d=simples(r,44,()=>45000),m=aj(d),o=[...m.pad].sort((a,b)=>a-b),dv=Math.max(...o.map((v,i)=>Math.abs(v-M.qnorm((i+.625)/(o.length+.25)))));return{ok:dv<.42,g:vQQ(m.res),fato:`O maior afastamento da linha é de ${nd(dv,2)} desvio-padrão. É pequeno.`}}},
- assimetria:{fam:"qq",tit:"Resíduos assimétricos",ve:"Os pontos formam uma curva e sobem muito acima da linha na ponta direita",acao:"Testar o logaritmo do preço e refazer o gráfico",
+ assimetria:{fam:"qq",tit:"Resíduos assimétricos",ve:"Os pontos formam uma curva e sobem muito acima da linha na ponta direita",acao:"Testar uma transformação do preço (raiz, inversa ou ln) e refazer o gráfico",
   errado:[["Ignorar, porque o R² não depende disso","Os testes e os intervalos do laudo dependem. Com assimetria forte eles ficam pouco confiáveis."],["Excluir os cinco pontos mais altos, que são os que fazem a curva subir","A curva pega o gráfico inteiro. Tirar cinco pontos só muda onde ela aparece."]],
   olhar:"Olhe o meio primeiro e as pontas depois. Aqui o desenho inteiro faz curva.",
   gera(r){const e=amostra(r,46,()=>[M.int(r,45,140),M.normal(r)]),d=e.map(([a,z])=>({x:a,y:60000+6000*a+38000*(Math.exp(.95*z)-1.57)})),m=aj(d),sa=e.map(([a,z])=>({x:a,y:60000+6000*a+45000*z})),o=[...m.pad].sort((a,b)=>a-b),dir=o.at(-1),esq=o[0];
