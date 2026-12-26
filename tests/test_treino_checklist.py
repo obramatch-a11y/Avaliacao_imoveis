@@ -24,7 +24,7 @@ def _node(modo, entrada=None):
 @pytest.mark.skipif(not shutil.which("node"), reason="requer Node")
 def test_casos_comecam_com_o_problema_e_terminam_resolvidos():
     casos = _node("gera")
-    assert len(casos) == 96 and len({c["id"] for c in casos}) == 12
+    assert len(casos) == 320 and len({c["id"] for c in casos}) == 40
     aj = lambda p: ajustar_modelo(p["registros"], p["variaveis"], p["ids_usados"], p["avaliando"], 0.8, graficos=True)  # noqa: E731
     antes, depois = [aj(c["a"]) for c in casos], [aj(c["b"]) for c in casos]
     sa, sb = (_node("situa", json.dumps([r["checklist"] for r in x])) for x in (antes, depois))

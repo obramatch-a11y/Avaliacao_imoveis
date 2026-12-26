@@ -98,3 +98,6 @@
  .dc-fim{padding:18px;gap:16px}.dc-fim strong{font-size:46px}.dc-item{flex-direction:column;gap:6px}
 }
 }
+
+/* Decisões e contas */
+.pr-q{font-size:17px;line-height:1.45;margin:18px 0 12px}.pr-ex h3{margin-top:18px}.dc-tab.pr-tab :is(th,td).tx{white-space:normal;text-align:left;padding-left:12px}.pr-ex .ck-tab{overflow-x:auto}#decidir ul.dc-aj small{display:block;color:var(--muted)}

@@ -171,7 +171,7 @@ def montar(mat: dict, mod: dict, saida: dict, por_nome: dict, avaliando: dict | 
          "Ideal acima de 0,75. A norma não fixa mínimo", "pratica", dados={"r2": r2, "ajustado": mod["r2_ajustado"], "ideal": R2_IDEAL})
     ps = [{"nome": nm, "p": p, "t": t} for nm, p, t in zip(mod["nomes"][1:], mod["p_valores"][1:], mod["t"][1:])]
     pior = max(ps, key=lambda q: q["p"])
-    item("regressores", "Significância de cada variável", passa(nb["item5"]), f"A mais fraca é {pior['nome']}, com {_p(pior['p'])}",
+    item("regressores", "Significância de cada variável", passa(nb["item5"]), f"A mais fraca é {pior['nome']}: {_p(pior['p'])}",
          "Até 30% no Grau I, 20% no II e 10% no III", grau=nb["item5"], dados={"variaveis": ps})
     item("f", "F calculado", "ok" if mod["F"] > F_IDEAL else "atencao", f"F = {_br(mod['F'])}", "Ideal acima de 20. A norma cobra a significância, no item 6",
          "pratica", dados={"F": mod["F"], "ideal": F_IDEAL})

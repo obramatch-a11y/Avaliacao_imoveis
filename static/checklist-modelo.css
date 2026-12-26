@@ -54,3 +54,5 @@
 #decidir .nc-fontes{margin:0;padding-left:20px}#decidir .nc-fontes a{display:inline-block;padding:8px 0}#decidir .ck-lista>li{margin:0;padding:0}#decidir .ck-graf h4,#decidir .ck-txt h4{color:var(--text)}
 @media(max-width:820px){#decidir .nc-mesa{padding:2px 14px 16px}}
 }
+
+.nc-hist :is(th,td):first-child{text-align:left;white-space:normal}.nc-hist :is(th,td){padding:8px 6px 8px 0;border-bottom:1px solid var(--line);background:none}.nc-hist .n{text-align:right;white-space:nowrap}

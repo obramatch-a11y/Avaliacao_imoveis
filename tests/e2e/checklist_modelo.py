@@ -67,7 +67,7 @@ with sync_playwright() as p:
         # treino
         pg.goto(URL + "/static/estudo.html#decidir")
         pg.click("[data-ir=norm]")
-        ok(pg.locator("[data-nc=caso]").count() == 12, f"{w}: 12 casos")
+        ok(pg.locator("[data-nc=caso]").count() == 15, f"{w}: 15 casos de apartamento")
         pg.screenshot(path=str(SAIDA / f"treino-inicio-{w}.png"))
         pg.click("[data-nc=caso][data-id=digitacao]")
         pg.wait_for_selector("[data-nc=conferir]")
