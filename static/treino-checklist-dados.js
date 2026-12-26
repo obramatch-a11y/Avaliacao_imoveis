@@ -27,7 +27,7 @@ const CASOS=[
 {id:"leque",titulo:"Apartamentos na orla",local:"Bairro de praia, 40 anúncios",ini:{area_privativa:"nenhuma",padrao:"nenhuma",beira_mar:"nenhuma"},quer:["homocedasticidade"],um:0,
  pedido:"A amostra mistura prédios simples e de alto padrão, dentro e fora da quadra do mar. O modelo já está ajustado. Veja se ele pode ir para o laudo.",
  sol:{y:"ln"},problema:"O erro cresce junto com o preço",
- passos:["No gráfico de resíduos, a nuvem abre da esquerda para a direita: o modelo erra mais nos imóveis caros.","Padrão e quadra do mar multiplicam o preço, não somam. A reta em R$/m² não consegue contar isso.","Trabalhar com uma transformação do preço (ln, raiz ou inversa) aproxima o erro de um percentual constante.","Depois de ajustar, volte o valor para R$/m² e confira a equação na forma direta."],
+ passos:["No gráfico de resíduos, a nuvem abre nos imóveis caros ou faz curva: o erro depende do valor estimado.","Padrão e quadra do mar multiplicam o preço, não somam. A reta em R$/m² não consegue contar isso.","Trabalhar com uma transformação do preço (ln, raiz ou inversa) aproxima o erro de um percentual constante.","Depois de ajustar, volte o valor para R$/m² e confira a equação na forma direta."],
  cuidado:"O curso recomenda evitar ln no preço em laudo de credenciamento. É orientação prática, não proibição da norma. Se a raiz ou a inversa resolverem, compare as três.",
  gera(r){const f=i=>({area_privativa:int(r,45,150),padrao:+(cid(2,i)===1),beira_mar:+(cid(4,i)>1)}),u=c=>3400*1.95**c.padrao*1.7**c.beira_mar*(c.area_privativa/90)**-.18;
   return{d:base(r,40,f,(c,e)=>u(c)*Math.exp(.12*e)),alvo:{area_privativa:92,padrao:1,beira_mar:1},u}}},
@@ -46,7 +46,7 @@ const CASOS=[
 {id:"curva",titulo:"De quitinetes a coberturas",local:"Bairro nobre, 36 anúncios",ini:{area_privativa:"nenhuma",vagas:"nenhuma"},quer:["maximos"],um:1,
  pedido:"A amostra vai de unidades muito pequenas a muito grandes. O R² está razoável e o colega disse que já dá para fechar.",
  sol:{x:{area_privativa:"inversa"}},problema:"A reta não acompanha a queda do preço por m² com a área",
- passos:["Na curva do valor total, o modelo diz que a partir de certo tamanho um imóvel maior vale menos no total. O mercado não funciona assim.","O preço por m² cai rápido nas unidades pequenas e devagar nas grandes. Isso é curva, não reta.","Teste a área com inversa ou ln. A variável continua a mesma, só muda a forma.","Confira de novo o item de máximos e mínimos: a curva do total precisa subir do começo ao fim."],
+ passos:["Os resíduos fazem um arco. Na curva do valor total, o modelo diz que a partir de certo tamanho um imóvel maior vale menos no total. O mercado não funciona assim.","O preço por m² cai rápido nas unidades pequenas e devagar nas grandes. Isso é curva, não reta.","Teste a área com inversa ou ln. A variável continua a mesma, só muda a forma.","Confira de novo o item de máximos e mínimos: a curva do total precisa subir do começo ao fim."],
  gera(r){const f=i=>({area_privativa:Math.round(28+(i*i)/4.6+int(r,0,6)),vagas:1+cid(2,i)+ +(i>24)}),u=c=>3900+205000/c.area_privativa+260*c.vagas;
   return{d:base(r,36,f,(c,e)=>u(c)+260*e),alvo:{area_privativa:110,vagas:2},u}}},
 {id:"excesso",titulo:"Poucos dados, muitas perguntas",local:"Bairro pequeno, 20 anúncios",ini:{area_privativa:"nenhuma",vagas:"nenhuma",idade:"nenhuma",andar:"nenhuma",banheiros:"nenhuma",piscina:"nenhuma"},quer:["quantidade","regressores"],um:0,
@@ -98,7 +98,7 @@ const CASOS=[
  gera(r){const f=i=>({area_privativa:int(r,45,150),padrao:+(cid(2,i)===1),beira_mar:+(cid(4,i)>1)}),u=c=>3600*1.9**c.padrao*1.65**c.beira_mar*(c.area_privativa/90)**-.15,d=base(r,40,f,(c,e)=>u(c)*Math.exp(.11*e)),p=d[int(r,5,34)];
   Object.assign(p,{certo:{valor_total:p.valor_total},motivo:"erro",ficha:`O anúncio original traz R$ ${p.valor_total.toLocaleString("pt-BR")}. A planilha está com um zero a mais.`,valor_total:p.valor_total*10});return{d,alvo:{area_privativa:85,padrao:0,beira_mar:1},u}}}
 ];
-const SEMENTES={"leque":[7,11,15,28,41,54,63,76],"digitacao":[2,5,6,8,9,10,12,13],"mercado":[3,4,5,6,7,8,11,12],"curva":[1,2,3,4,5,6,7,8],"excesso":[4,5,6,7,9,14,16,17],"repetida":[2,3,5,8,11,16,17,19],"esquecida":[1,2,4,5,7,8,9,11],"raras":[2,3,4,5,6,7,11,12],"fora":[1,4,5,7,8,10,11,12],"sinal":[5,7,8,9,11,12,14,16],"saudavel":[1,2,4,5,6,7,9,10],"dois":[2,3,4,6,7,8,9,10]};
+const SEMENTES={"leque":[3,4,6,7,8,9,10,11],"digitacao":[2,5,6,8,9,10,12,13],"mercado":[3,4,5,6,7,8,11,12],"curva":[1,2,3,4,5,6,7,8],"excesso":[4,5,6,7,9,14,16,17],"repetida":[2,3,5,8,11,19,21,25],"esquecida":[1,2,4,5,7,8,9,11],"raras":[2,3,4,5,6,7,11,12],"fora":[1,4,5,7,8,10,11,12],"sinal":[5,7,8,9,14,16,17,18],"saudavel":[1,2,4,5,6,7,9,11],"dois":[2,3,4,6,7,8,9,10]};
 const caso=id=>CASOS.find(c=>c.id===id);
 function abrir(id,s){const c=caso(id),q=c.gera(rng(s));q.verdade=q.u(q.alvo)*q.alvo.area_privativa;delete q.u;return q}
 const inicio=c=>({y:"nenhuma",vars:{...c.ini},fora:[],certo:[],coleta:false});

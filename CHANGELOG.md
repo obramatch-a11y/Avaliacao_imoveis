@@ -1,3 +1,10 @@
+# 26/12/2026 • Correção do treino e dos gráficos do checklist
+- Gabaritos dos exercícios refeitos: a resposta sai do que está desenhado, casos de fronteira não são sorteados e um teste refaz cada resposta com regras à parte.
+- Homocedasticidade não passa mais com ponto além de 3 erros padrão nem com arco nos resíduos, que Breusch-Pagan e White não acusam. Cook pede atenção quando um imóvel se destaca, mesmo abaixo de 1.
+- Máximos e mínimos: gráficos Total e Unitário com eixo a partir do zero e intervalos de confiança e predição. Gráficos das variáveis na mesma escala.
+- Tabela de resíduos completa e visível em cinco itens e nos exercícios.
+- Significância explicada corretamente: não é a chance de o efeito ser acaso. Leitura de gráficos não aponta mais ln como única saída nem descarta bairro só pelo gráfico de caixas.
+
 # 26/12/2026 • Checklist do modelo e treino para normalizar
 - Checklist de 16 itens, com situação, gráfico, dados e o que tentar: no alto da Modelagem, em tela própria (Análise, Checklist do modelo) e como tabela no relatório. Cálculo em `app/checklist.py`, dentro da resposta de `/api/modelo`.
 - Cada item diz se o critério é da NBR 14653-2 ou referência prática (R² > 0,75, F > 20, Cook < 1, erro relativo < 40%, aderência, máximos e mínimos).

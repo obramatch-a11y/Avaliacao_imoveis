@@ -67,6 +67,20 @@ def _direcao(pontos: list[list[float]]) -> str:
     return "sobe" if all(s > 0 for s in passos) else "desce" if all(s < 0 for s in passos) else "muda"
 
 
+def _curvatura(mod: dict) -> float | None:
+    """Os resíduos fazem arco? Regride o resíduo em ajustado e ajustado² e devolve o p-valor do termo ao quadrado."""
+    aj = mod["ajustados"]
+    m = sum(aj) / len(aj)
+    dp = math.sqrt(sum((v - m) ** 2 for v in aj) / len(aj))
+    if dp <= 0:
+        return None
+    z = [(v - m) / dp for v in aj]
+    try:
+        return E.regressao(mod["residuos"], {"z": z, "z2": [v * v for v in z]}, _vif=False)["p_valores"][2]
+    except (E.ModeloSingular, ValueError):
+        return None
+
+
 def _correlacoes(mod: dict, cols: dict[str, list[float]], y: list[float]) -> dict:
     """Isoladas, com influência (parcial descontando todas as outras variáveis e o preço, como no relatório usado em aula) e
     parcial só entre independentes. A segunda sobe naturalmente quando o modelo explica muito; por isso não reprova sozinha."""
@@ -90,6 +104,11 @@ def _correlacoes(mod: dict, cols: dict[str, list[float]], y: list[float]) -> dic
     return {"nomes": nomes, "isoladas": simples, "influencia": com_preco, "so_independentes": parciais, "com_preco": com_y, "altas": altas}
 
 
+def _com_predicao(c: dict) -> list[list]:
+    """[x, central, confiança inferior e superior, predição inferior e superior]."""
+    return [[*p, *q] for p, q in zip(c["pontos"], c["predicao"])]
+
+
 def _valor_total(mat: dict, por_nome: dict, curvas: list[dict], dep: dict) -> dict | None:
     """Valor total em função da área, dentro da amostra. Com preço unitário, total = unitário × área."""
     campo_dep = dep.get("campo") or dep.get("nome")
@@ -99,10 +118,12 @@ def _valor_total(mat: dict, por_nome: dict, curvas: list[dict], dep: dict) -> di
     for c in curvas:
         v = por_nome.get(c["nome"]) or {}
         if (v.get("campo") or v.get("nome")) in alvo and not c["discreta"]:
-            pts = [[x, y * x if campo_dep == "valor_unitario" else y] for x, y, *_ in c["pontos"]]
+            unit = campo_dep == "valor_unitario"
+            pts = [[x, *(None if v is None else v * x if unit else v for v in ys)] for x, *ys in _com_predicao(c)]
+            uni = [[x, *(None if v is None else v if unit else v / x for v in ys)] for x, *ys in _com_predicao(c)]
             topo = max(range(len(pts)), key=lambda i: pts[i][1])
             fundo = min(range(len(pts)), key=lambda i: pts[i][1])
-            return {"variavel": c["nome"], "pontos": pts, "direcao": _direcao(pts), "referencia": c["referencia"],
+            return {"variavel": c["nome"], "pontos": pts, "unitario": uni, "direcao": _direcao(pts), "referencia": c["referencia"],
                     "maximo": pts[topo], "minimo": pts[fundo]}
     return None
 
@@ -159,12 +180,13 @@ def montar(mat: dict, mod: dict, saida: dict, por_nome: dict, avaliando: dict | 
         o["residuo_dp"] = o["residuo"] / mod["erro_padrao_regressao"]
     nr = _normalidade([o["residuo_dp"] for o in saida["observacoes"]], mod["normalidade"])
     nr["outliers"] = [o["id"] for o in saida["observacoes"] if abs(o["residuo_dp"]) > 2]
-    item("normalidade", "Normalidade dos resíduos", nr.pop("situacao"), " · ".join(_br(f["pct"], 0) + "%" for f in nr["faixas"]),
+    item("normalidade", "Normalidade dos resíduos", nr.pop("situacao"), " · ".join(_br(f["pct"], 0) + "%" for f in nr["faixas"])
+         + (" · fora da faixa por até um imóvel" if any(f["situacao"] == "atencao" for f in nr["faixas"]) else ""),
          "Perto de 68%, 90% e 95%. Faixas do checklist: 66 a 74, 85 a 95 e 95 a 100", dados=nr)
     item("modelo", "Significância do modelo", passa(nb["item6"]), _p(mod["F_p_valor"]), "Até 5% no Grau I, 2% no II e 1% no III",
          grau=nb["item6"], dados={"p": mod["F_p_valor"]})
-    direcoes = [{"nome": c["nome"], "unidade": c["unidade"], "pontos": [p[:2] for p in c["pontos"]], "referencia": c["referencia"],
-                 "discreta": c["discreta"], "direcao": _direcao(c["pontos"])} for c in curvas]
+    direcoes = [{"nome": c["nome"], "unidade": c["unidade"], "pontos": _com_predicao(c), "referencia": c["referencia"],
+                 "discreta": c["discreta"], "dicotomica": por_nome[c["nome"]]["tipo"] == "dicotomica", "direcao": _direcao(c["pontos"])} for c in curvas]
     for c, b in zip(mat["colunas"], mod["coeficientes"][1:]):
         if c["tipo"] in ("indicadora", "ordinal", "proxy"):
             sobe = (b > 0) != (trans == "inversa")
@@ -176,15 +198,21 @@ def montar(mat: dict, mod: dict, saida: dict, por_nome: dict, avaliando: dict | 
          "Cada variável precisa seguir a hipótese do avaliador", dados={"variaveis": direcoes, "unidade_y": dep.get("unidade", "")})
     bp, wh = mod["heterocedasticidade_bp"], mod.get("heterocedasticidade_white")
     pvals = [x["p_valor"] for x in (bp, wh) if x]
+    # Um ponto muito isolado engana Breusch-Pagan e White: o teste não rejeita, mas o gráfico não está bom.
+    curva = _curvatura(mod)
+    arco = curva is not None and curva < 0.05
+    isolados = [o["id"] for o in saida["observacoes"] if abs(o["residuo_dp"]) > 3]
     item("homocedasticidade", "Homocedasticidade", "olhar" if not pvals else "rever" if len(pvals) > 1 and max(pvals) < 0.05
-         else "atencao" if min(pvals) < 0.05 else "ok",
-         "Breusch-Pagan " + _p(bp and bp["p_valor"]) + " · White " + _p(wh and wh["p_valor"]),
+         else "atencao" if min(pvals) < 0.05 or isolados or arco else "ok",
+         "Breusch-Pagan " + _p(bp and bp["p_valor"]) + " · White " + _p(wh and wh["p_valor"]) + (" · há imóvel além de 3 erros padrão" if isolados else "") + (" · os resíduos fazem curva" if arco else ""),
          "Pontos espalhados sem desenho. Nos testes, valor abaixo de 5% indica problema",
-         dados={"breusch_pagan_p": bp and bp["p_valor"], "white_p": wh and wh["p_valor"]})
+         dados={"breusch_pagan_p": bp and bp["p_valor"], "white_p": wh and wh["p_valor"], "isolados": isolados, "curva_p": curva})
     ck = max(saida["observacoes"], key=lambda o: o["cook"])
     acima = [o["id"] for o in saida["observacoes"] if o["cook"] > 4 / n]
-    item("cook", "Distância de Cook", "rever" if ck["cook"] >= COOK_MAX else "ok", f"Maior: {_br(ck['cook'])} no imóvel #{ck['id']}",
-         "Menor que 1. Acima de 4/n vale abrir a ficha", "pratica", dados={"limite": COOK_MAX, "triagem": 4 / n, "acima_da_triagem": acima})
+    segundo = sorted((o["cook"] for o in saida["observacoes"]), reverse=True)[1]
+    destaca = ck["cook"] > 4 / n and ck["cook"] >= 3 * segundo
+    item("cook", "Distância de Cook", "rever" if ck["cook"] >= COOK_MAX else "atencao" if destaca else "ok", f"Maior: {_br(ck['cook'])} no imóvel #{ck['id']}" + (", muito acima dos demais" if destaca else ""),
+         "Menor que 1. Abaixo disso, um imóvel que se destaca acima de 4/n também pede conferência da ficha", "pratica", dados={"limite": COOK_MAX, "triagem": 4 / n, "destaca": destaca, "acima_da_triagem": acima})
     rel = []
     for o in saida["observacoes"]:
         y, a = _inverte(o["y"], trans), _inverte(o["ajustado"], trans)
