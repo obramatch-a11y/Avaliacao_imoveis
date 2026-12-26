@@ -1,8 +1,8 @@
 # 26/12/2026 • Correção do treino e dos gráficos do checklist
 - Gabaritos dos exercícios refeitos: a resposta sai do que está desenhado, casos de fronteira não são sorteados e um teste refaz cada resposta com regras à parte.
 - Homocedasticidade não passa mais com ponto além de 3 erros padrão nem com arco nos resíduos, que Breusch-Pagan e White não acusam. Cook pede atenção quando um imóvel se destaca, mesmo abaixo de 1.
-- Máximos e mínimos: gráficos Total e Unitário com eixo a partir do zero e intervalos de confiança e predição. Gráficos das variáveis na mesma escala.
-- Tabela de resíduos completa e visível em cinco itens e nos exercícios.
+- Máximos e mínimos no formato do relatório da aula: Total e Unitário (central preta, IC azul, IP laranja), tabela com Id, área, estimado e limites, e quadro de valores com arbítrio. Gráficos das variáveis na mesma escala.
+- Dados dos resíduos listados imóvel a imóvel, ligados aos pontos do gráfico, em cinco itens e nos exercícios.
 - Significância explicada corretamente: não é a chance de o efeito ser acaso. Leitura de gráficos não aponta mais ln como única saída nem descarta bairro só pelo gráfico de caixas.
 
 # 26/12/2026 • Checklist do modelo e treino para normalizar
