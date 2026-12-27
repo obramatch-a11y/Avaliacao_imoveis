@@ -1,5 +1,5 @@
 {
- "atualizado_em": "2026-12-26T16:58:18+00:00",
+ "atualizado_em": "2026-12-27T17:22:53+00:00",
  "auditoria_vinculos": {
   "01612538000110-1-000037/2026": {
    "em": "2026-12-17T17:19:15+00:00",
@@ -33934,6 +33934,36 @@
     "compras_vistas": 231,
     "erros": 3,
     "requisicoes": 126
+   },
+   "vinculos": {
+    "divergentes": 0,
+    "interrompida": false,
+    "sem_leitura": 0,
+    "tentadas": 0,
+    "vinculadas": 0
+   }
+  },
+  {
+   "compras_novas": 0,
+   "em": "2026-12-27T17:22:53+00:00",
+   "janela": [
+    "20261225",
+    "20261226"
+   ],
+   "motivos": {
+    "codigo_fora_do_catalogo": 1,
+    "outro_banco": 0,
+    "sem_quantidade": 54,
+    "unidade_divergente": 3
+   },
+   "stats": {
+    "anexos_listados": 17,
+    "arquivos_lidos": 16,
+    "bancos_de_custos": 0,
+    "compras_triadas": 15,
+    "compras_vistas": 60,
+    "erros": 0,
+    "requisicoes": 35
    },
    "vinculos": {
     "divergentes": 0,
