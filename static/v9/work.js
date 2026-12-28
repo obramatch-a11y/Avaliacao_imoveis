@@ -493,8 +493,7 @@ IE.guiaV9=(id,v)=>{
  const tip=stages.find(x=>x[0]===id)?.[2]||({geografia:"Verifique as coordenadas antes de comparar distâncias.",orca:"Confirme a unidade e o preço de cada serviço.",custos:"Confira a competência, o regime e os custos excluídos."})[id];
  const guide=node("details","w9-guide",'<summary>Copiloto · revisar projeto</summary><div></div>');
  guide.ontoggle=()=>{if(guide.open)guide.querySelector("div").innerHTML=(tip?'<p>'+e(tip)+'</p>':'')+actions(p)+IE.copiloto(p).replace('id="copiloto"','')};
- if(id==="painel")page.append(guide);
- else (page.querySelector("h2,h1")||page.firstElementChild)?.after(guide);
+ page.append(guide);
  if(id==="exportar")page.querySelector("h2")?.after(node("p","w9-tip",link("minuta","Editar minuta e imprimir PDF →")));
 };
 })(window.IE);

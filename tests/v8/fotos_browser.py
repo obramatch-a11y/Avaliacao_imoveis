@@ -27,7 +27,7 @@ with sync_playwright() as p:
     pg.on("dialog", lambda dl: dl.accept())
     reqs = []; pg.on("request", lambda r: reqs.append(r.url) if not r.url.startswith(("http://127.0.0.1", "data:", "blob:")) else None)
     pg.goto(BASE + "#projetos"); pg.wait_for_timeout(1000); pg.click("#pNovo"); pg.wait_for_timeout(300)
-    pg.evaluate("location.hash='avaliando'"); pg.wait_for_timeout(700)
+    pg.evaluate("location.hash='avaliando'"); pg.wait_for_timeout(700); pg.evaluate("document.querySelectorAll('details.ficha').forEach(d=>d.open=true)")
     ok(pg.locator("#fvArq").count() == 1, "campo de fotos presente")
     pg.set_input_files("#fvArq", [a, b, ruim]); pg.wait_for_timeout(2500)
     ok(pg.locator(".fv-item").count() == 2, "duas fotos válidas adicionadas; inválida recusada")
@@ -43,7 +43,7 @@ with sync_playwright() as p:
     ok(pg.evaluate("IE.P.avaliando.fotos_v8[0].nome") == "b.jpg" or pg.evaluate("IE.P.avaliando.fotos_v8.find(m=>m.ordem==1).nome") == "b.jpg", "reordenação")
     pg.wait_for_timeout(800)
     # persistência
-    pg.reload(); pg.wait_for_timeout(1500); pg.evaluate("location.hash='avaliando'"); pg.wait_for_timeout(800)
+    pg.reload(); pg.wait_for_timeout(1500); pg.evaluate("location.hash='avaliando'"); pg.wait_for_timeout(800); pg.evaluate("document.querySelectorAll('details.ficha').forEach(d=>d.open=true)")
     ok(pg.locator(".fv-item").count() == 2, "fotos persistem após recarregar")
     ok(pg.evaluate("[...document.querySelectorAll('.fv-mini')].every(i=>i.naturalWidth>0)"), "miniaturas após recarregar (IndexedDB)")
     # relatório
@@ -56,7 +56,7 @@ with sync_playwright() as p:
     # restauração (novo id)
     r = pg.evaluate("t=>IE.importarProjeto(t).then(id=>[id,IE.ultimaRestauracaoFotos])", txt)
     ok(r[1] and r[1]["restauradas"] == 2 and r[1]["integridade"] == "ok", f"restauração {r[1]}")
-    pg.evaluate("id=>IE.abrir(id)", r[0]); pg.wait_for_timeout(500); pg.evaluate("location.hash='avaliando'; IE.render()"); pg.wait_for_timeout(900)
+    pg.evaluate("id=>IE.abrir(id)", r[0]); pg.wait_for_timeout(500); pg.evaluate("location.hash='avaliando'; IE.render()"); pg.wait_for_timeout(900); pg.evaluate("document.querySelectorAll('details.ficha').forEach(d=>d.open=true)")
     ok(pg.locator(".fv-item").count() == 2 and pg.evaluate("[...document.querySelectorAll('.fv-mini')].every(i=>i.naturalWidth>0)"), "fotos restauradas visíveis no projeto importado")
     ids_ok = pg.evaluate("IE.P.avaliando.fotos_v8.map(m=>m.id)")
     # backup adulterado

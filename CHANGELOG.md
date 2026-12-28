@@ -1,3 +1,22 @@
+# 27/12/2026 • Geral: caminho único, telas curtas e carga mais rápida
+- Menu com o caminho principal à vista (Dados, Modelo, Entrega). Mais análises e Custos ficam recolhidos e abrem sozinhos quando a tela atual está neles.
+- Botão da próxima etapa no alto de todas as telas (`static/fluxo.js`), também no celular.
+- Modelagem ajusta ao abrir, sem alterar o projeto. Checklist primeiro; diagnóstico, norma e estatística completa em seções recolhidas. "Usar este modelo no laudo" guarda e liga à Minuta com um toque.
+- Variáveis: uma linha por variável, separadas em No modelo e Fora do modelo; o resto em Detalhes.
+- Imóvel avaliando: padrão, itens, documentação e fotos recolhidos.
+- Importação de planilha: coluna nova de texto (ex.: estado de conservação) entra como texto, em vez de virar número vazio.
+- Arquivos estáticos com versão calculada pelo conteúdo (`app/versoes.py`) e cache longo: na segunda abertura o navegador não consulta mais o servidor para cada um.
+- Área construída, área do terreno e estado de conservação agora são variáveis, também nos projetos já criados. Antes eram só colunas e não podiam entrar no modelo.
+- Corrigido o aviso amarelo vazio na Modelagem.
+
+# 27/12/2026 • Laboratório que sugere modelos
+- Ao abrir, a tela testa as combinações de variáveis e formas da amostra (`static/sugestor.js`, no navegador) e refaz os finalistas no motor do servidor. Até quatro sugestões, comparadas com o modelo de hoje: erro médio em imóveis não vistos, grau pelos números, itens para rever e valor central. Aplicar com um toque, com Desfazer.
+- Erro medido por validação cruzada (5 partes, 3 sorteios fixos). Códigos alocados sugeridos pelo preço são refeitos em cada parte, para não parecerem melhores do que são. Ganho menor que 4% não paga uma variável a mais.
+- Imóvel sem dado não derruba a busca: fica fora da base comum e aparece em O que mais ajudaria, com botão para completar.
+- O que mais ajudaria: anúncios que todas as sugestões erram para o mesmo lado, quantos imóveis faltam para o grau seguinte e variáveis sem dados suficientes.
+- Simular o valor: muda as características do avaliando e compara a resposta de cada sugestão, sem alterar o projeto.
+- A pesquisa anterior virou Pesquisa manual e testes avançados e também deixa de descartar tudo por falta de dado.
+
 # 27/12/2026 • Ajuste do modelo sem trocar de tela
 - Checklist (na Modelagem e na tela própria): tocar num imóvel do gráfico ou da tabela abre a ficha ali mesmo. Dá para corrigir preço, área e variáveis do modelo, ver o anúncio, retirar com motivo e seguir para o próximo desvio.
 - Barra de ajuste sempre à vista: variáveis (forma, códigos, incluir, retirar), dados do avaliando e imóveis fora do modelo com o porquê.

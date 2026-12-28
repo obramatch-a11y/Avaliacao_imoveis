@@ -29,7 +29,7 @@ with sync_playwright() as p:
         ok("Nenhuma amostra está marcada" in pg.inner_text(".vazio-v8") and pg.locator("#moGo").is_disabled(), "[%d] sem amostras marcadas: orientação e bloqueio" % w)
         pg.evaluate("IE.definirUsar(IE.P.amostras.map(a=>a.id), true); location.hash='modelo'; IE.render()"); pg.wait_for_timeout(700)
         ok(pg.locator(".vazio-v8").count() == 0 and not pg.locator("#moGo").is_disabled(), "[%d] com amostras marcadas: sem cartão e botão liberado" % w)
-        ok("Marcadas para uso" in pg.inner_text("#moSuf") and "Válidas" in pg.inner_text("#moSuf"), "[%d] prévia separa cadastradas/válidas/usadas" % w)
+        pg.wait_for_selector("#ckModelo [data-item=quantidade], #moRes .warnbox, #moSuf .sufi", state="attached", timeout=15000); ok(True, "[%d] ajuste ou prévia aparece sem apertar botão" % w)
         pg.click("#moGo"); pg.wait_for_timeout(2500)
         ok(pg.locator("#moRes").inner_text().strip() != "" and not js, "[%d] ajuste executa sem erro JS %s" % (w, js))
         ok(pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), "[%d] sem rolagem horizontal da página" % w)

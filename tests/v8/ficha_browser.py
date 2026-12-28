@@ -22,7 +22,7 @@ with sync_playwright() as p:
         ok(pg.locator("label:has-text('Área do terreno (m²)')").count() == 1 and pg.locator("text=Área territorial").count() == 0, "[%d] rótulo Área do terreno" % w)
         ok(pg.input_value("[data-k=area_territorial]") == "120", "[%d] identificador antigo area_territorial preservado" % w)
         # três estados
-        pg.check("fieldset[data-tri=piscina] input[value='1']"); ok(pg.evaluate("IE.P.avaliando.piscina") == 1, "[%d] Sim grava 1" % w)
+        pg.evaluate("document.querySelectorAll('details.ficha').forEach(d=>d.open=true)"); pg.check("fieldset[data-tri=piscina] input[value='1']"); ok(pg.evaluate("IE.P.avaliando.piscina") == 1, "[%d] Sim grava 1" % w)
         pg.check("fieldset[data-tri=piscina] input[value=vazio]"); ok(pg.evaluate("IE.P.avaliando.piscina") is None, "[%d] Não informado grava null (não zero)" % w)
         pg.check("fieldset[data-tri=piscina] input[value='0']"); ok(pg.evaluate("IE.P.avaliando.piscina") == 0, "[%d] Não grava 0" % w)
         # datas

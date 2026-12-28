@@ -273,6 +273,8 @@ async def validar_chave(request: Request, chave: str = Form("")):
     return {"ok": True, "restantes": j.get("remained_credits"), "total": j.get("plan_total_credits"), "na_conta": guardada}
 templates = Jinja2Templates(directory=str(__import__("pathlib").Path(__file__).resolve().parent.parent / "templates"))
 app.mount("/static", StaticFiles(directory=str(__import__("pathlib").Path(__file__).resolve().parent.parent / "static")), name="static")
+from app.versoes import instalar as _instalar_versoes  # noqa: E402
+_instalar_versoes(app, templates)
 
 
 def _brl(v) -> str:

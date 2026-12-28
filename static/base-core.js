@@ -101,10 +101,10 @@ window.IE = window.IE || {};
       v("Situação", "natureza", "nominal", "ignorar", "", "Oferta ou venda efetiva"),
       v("Preço unitário", "valor_unitario", "continua", "dependente", "R$/m²", "Preço total / área privativa (derivado)"),
       v("Preço total", "valor_total", "continua", "ignorar", "R$", "Preço de oferta"),
-      v("Área privativa", "area_privativa", "continua", "independente", "m²"), v("Quartos", "quartos", "discreta", "ignorar", "un"),
+      v("Área privativa", "area_privativa", "continua", "independente", "m²"), v("Área construída", "area_construida", "continua", "ignorar", "m²"), v("Área do terreno", "area_territorial", "continua", "ignorar", "m²"), v("Quartos", "quartos", "discreta", "ignorar", "un"),
       v("Banheiros", "banheiros", "discreta", "ignorar", "un"), v("Vagas", "vagas", "discreta", "ignorar", "un"), v("Suítes", "suites", "discreta", "ignorar", "un"),
       v("Andar", "andar", "discreta", "ignorar", "un"), v("Idade", "idade", "continua", "ignorar", "anos"), v("Bairro", "bairro", "nominal", "ignorar", ""),
-      v("Padrão construtivo", "padrao", "nominal", "ignorar", ""), v("Elevador", "elevador", "dicotomica", "ignorar", "0/1"), v("Piscina", "piscina", "dicotomica", "ignorar", "0/1"),
+      v("Padrão construtivo", "padrao", "nominal", "ignorar", ""), v("Estado de conservação", "conservacao", "nominal", "ignorar", ""), v("Elevador", "elevador", "dicotomica", "ignorar", "0/1"), v("Piscina", "piscina", "dicotomica", "ignorar", "0/1"),
       v("Varanda", "varanda", "dicotomica", "ignorar", "0/1"), v("Vista para o mar", "vista_mar", "dicotomica", "ignorar", "0/1"), v("Condomínio", "condominio", "continua", "ignorar", "R$"), v("IPTU", "iptu", "continua", "ignorar", "R$")
     ];
   };
@@ -118,6 +118,11 @@ window.IE = window.IE || {};
       p.variaveis.unshift(IE.variaveisPadrao().find(x=>x.campo==="natureza"));
       if(!p.colunas.includes("natureza")) p.colunas.splice(2,0,"natureza");
     }
+    /* projetos antigos: colunas que existiam na base e não podiam ser usadas como variável */
+    ["area_construida", "area_territorial", "conservacao"].forEach(function (k) {
+      var n = IE.variaveisPadrao().find(function (x) { return x.campo === k; });
+      if (!p.variaveis.some(function (x) { return x.campo === k || x.nome === n.nome || x.tecnico === n.tecnico; })) p.variaveis.push(n);
+    });
     if (!p.matrizes) p.matrizes = []; if (!p.visoes) p.visoes = {}; if (!p.colecoes) p.colecoes = {};
     const voltar=document.getElementById("voltarAcademia");
     if(voltar){
@@ -357,10 +362,11 @@ window.IE = window.IE || {};
     nuvem: "M4.5 12.5a3 3 0 010-6 4 4 0 017.6 1A2.5 2.5 0 0111.5 12.5z", ia: "M8 2l1.3 3.7L13 7l-3.7 1.3L8 12 6.7 8.3 3 7l3.7-1.3z" };
   Object.assign(IE.ICONES, { checklist: "M2.5 4.5l1.2 1.2L6 3.3M2.5 11l1.2 1.2L6 9.8M8.5 4.5h5M8.5 11h5", painel: "M3 4h1M3 8h1M3 12h1M6.5 4H13M6.5 8H13M6.5 12H13", laboratorio: "M6 2.5h4M7 2.5v4L3 13h10L9 6.5v-4M5 10h6", fatores: "M4 12 12 4M5 5.5a1 1 0 100-2 1 1 0 000 2zM11 12.5a1 1 0 100-2 1 1 0 000 2z", custos: "M2.5 13.5h11M4 13.5V8h3.5v5.5M7.5 13.5v-10H12v10", diagnostico: "M5 3H3.5v10.5h9V3H11M5.5 2h5v2.5h-5zM5.5 9l1.8 1.8L10.5 7.5", orca: "M3.5 2.5h9v11h-9zM5.5 5h5M5.5 8h1M9.5 8h1M5.5 10.8h1M9.5 10.8h1", referencias: "M8 2.5v11M11 5C10 3.6 5.2 3.6 5.2 6S11 7.8 11 10.2 6 12.6 5 11", minuta: "M4 2h5.500L12.5 5v9H4zM6 7.5h4.5M6 10.5h4.5" });
   /* Etapas da avaliação no menu lateral. Módulos registrados em TABS/SUB que não estejam aqui entram no último grupo. */
-  IE.ETAPAS = [["", ["painel"]], ["Dados", ["avaliando", "pesquisa", "base", "variaveis", "geografia"]], ["Análise", ["exploratoria", "matriz", "modelo", "checklist", "laboratorio", "fatores", "custos"]], ["Vistoria e custos", ["diagnostico", "orca", "referencias"]], ["Entrega", ["minuta", "exportar"]]];
+  /* Caminho principal à vista. Grupos com o terceiro valor ficam recolhidos e abrem sozinhos quando a tela atual está neles. */
+  IE.ETAPAS = [["", ["painel"]], ["Dados", ["avaliando", "diagnostico", "pesquisa", "base"]], ["Modelo", ["laboratorio", "modelo", "variaveis"]], ["Entrega", ["minuta", "exportar"]], ["Mais análises", ["checklist", "exploratoria", "matriz", "geografia", "fatores"], true], ["Custos", ["custos", "orca", "referencias"], true]];
   IE.etapas = function () {
     var nomes = {}; IE.TABS.forEach(function (t) { if (t[0] !== "analise") nomes[t[0]] = t[1]; }); IE.SUB.forEach(function (k) { nomes[k] = IE.SUBN[k]; });
-    var vistos = {}, g = IE.ETAPAS.map(function (e) { return [e[0], e[1].filter(function (k) { vistos[k] = 1; return nomes[k]; }).map(function (k) { return [k, nomes[k]]; })]; });
+    var vistos = {}, g = IE.ETAPAS.map(function (e) { return [e[0], e[1].filter(function (k) { vistos[k] = 1; return nomes[k]; }).map(function (k) { return [k, nomes[k]]; }), e[2]]; });
     Object.keys(nomes).forEach(function (k) { if (!vistos[k]) g[g.length - 1][1].push([k, nomes[k]]); });
     return g;
   };
@@ -378,7 +384,7 @@ window.IE = window.IE || {};
     var nav = $("#mods"), ic = function (k) { return '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="' + (IE.ICONES[k] || "M3 8h10") + '"/></svg>'; }, tit = function (k) { var m = IE.modulos.filter(function (x) { return x.id === k; })[0]; return m ? m.titulo : k; };
     var rolagem = nav.scrollTop, item = function (k, nome, extra) { return '<button data-m="' + k + '" title="' + esc(nome) + '" aria-label="' + esc(nome) + '"' + (k === id || (id === "licitacoes" && k === "orca") ? ' aria-current="page"' : "") + ">" + ic(k) + '<span class="tx">' + esc(nome) + "</span>" + (extra || "") + "</button>"; };
     nav.innerHTML = item("projetos", tit("projetos")) +
-      (IE.P ? '<div class="etapas" role="group" aria-label="Etapas da avaliação">' + IE.etapas().map(function (g) { return (g[0] ? '<p class="grupo">' + esc(g[0]) + "</p>" : "") + g[1].map(function (m) { return item(m[0], m[1], m[0] === "base" && IE.P.amostras.length ? '<span class="qt" aria-hidden="true">' + IE.P.amostras.length + "</span>" : ""); }).join(""); }).join("") + "</div>" : "") +
+      (IE.P ? '<div class="etapas" role="group" aria-label="Etapas da avaliação">' + IE.etapas().map(function (g) { var ab = g[2] && ((IE.prefs.dobras || {})[g[0]] || g[1].some(function (m) { return m[0] === id; })); return (!g[0] ? "" : g[2] ? '<button type="button" class="dobra" data-dobra="' + esc(g[0]) + '" aria-expanded="' + !!ab + '"><span class="tx">' + esc(g[0]) + "</span></button>" : '<p class="grupo">' + esc(g[0]) + "</p>") + (g[2] ? '<div class="dobra-itens">' : "") + g[1].map(function (m) { return item(m[0], m[1], m[0] === "base" && IE.P.amostras.length ? '<span class="qt" aria-hidden="true">' + IE.P.amostras.length + "</span>" : ""); }).join("") + (g[2] ? "</div>" : ""); }).join("") + "</div>" : "") +
       '<p class="grupo">Ferramentas</p>' + IE.RAIL.filter(function (k) { return k !== "projetos"; }).map(function (k) { return item(k, tit(k)); }).join("") + '<button class="recolhe" data-rail title="Recolher/expandir menu" aria-label="Recolher ou expandir o menu lateral"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M9.5 4 5.5 8l4 4"/></svg><span class="tx">Recolher</span></button>';
     document.body.classList.toggle("rail-o", IE.prefs.railOpen ?? window.innerWidth >= 1180);
     nav.scrollTop = rolagem; var ativo = nav.querySelector("[aria-current]"); if (ativo) ativo.scrollIntoView({ block: "nearest" });
@@ -419,6 +425,7 @@ window.IE = window.IE || {};
     if (!IE.P && id !== "academia" && id !== "licitacoes" && id !== "projetos" && id !== "banco" && id !== "recuperar") { IE.mod.projetos(v); return; }
     IE.mod[id](v);
     IE.guiaV9?.(id,v);
+    IE.emit("tela", id);
   };
   IE.barra = function () {
     var b = $("#bar"); if (!b) return; var P = IE.P;
@@ -461,7 +468,7 @@ window.IE = window.IE || {};
     var tema = IE.prefs.tema; $("#bTema").addEventListener("click", function () { var t = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"; document.documentElement.setAttribute("data-theme", t); IE.prefs.tema = t; IE.savePrefs(); });
     $("#bMenu").addEventListener("click", function () { $("#mods").classList.toggle("on"); });
     $("#tabs").addEventListener("click", function (e) { var b = e.target.closest("button[data-m]"); if (b) IE.ir(b.dataset.m); });
-    $("#mods").addEventListener("click", function (e) { if (e.target.closest("button[data-rail]")) { IE.prefs.railOpen = !document.body.classList.contains("rail-o"); IE.savePrefs(); document.body.classList.toggle("rail-o", !!IE.prefs.railOpen); return; } var b = e.target.closest("button[data-m]"); if (b) IE.ir(b.dataset.m); });
+    $("#mods").addEventListener("click", function (e) { var db = e.target.closest("button[data-dobra]"); if (db) { var ab = db.getAttribute("aria-expanded") !== "true"; db.setAttribute("aria-expanded", ab); (IE.prefs.dobras = IE.prefs.dobras || {})[db.dataset.dobra] = ab; IE.savePrefs(); return; } if (e.target.closest("button[data-rail]")) { IE.prefs.railOpen = !document.body.classList.contains("rail-o"); IE.savePrefs(); document.body.classList.toggle("rail-o", !!IE.prefs.railOpen); return; } var b = e.target.closest("button[data-m]"); if (b) IE.ir(b.dataset.m); });
     $("#projNome").addEventListener("change", function () { if (!IE.P) return; var v = this.value.trim() || "Projeto sem nome"; IE.P.nome = v; IE.P.historico_projeto.push({ t: agora(), tipo: "renomear", nota: v }); IE.salvar(); });
     window.addEventListener("hashchange", IE.render);
     var boot = window.IE_BOOT || {}, abrirFinal = function () { if (!location.hash) location.hash = IE.P && !IE.sync?.autenticado() ? "base" : "projetos"; IE.render(); };
