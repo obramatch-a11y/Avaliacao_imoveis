@@ -7,7 +7,23 @@
   function pagina(v, html) { v.innerHTML = '<div class="page">' + html + "</div>"; return v.firstChild; }
   var ROT = { dependente: "Dependente", independente: "Independente", ignorar: "Fora do modelo" };
   /* Rótulos visíveis em português; os identificadores internos (valores) não mudam. */
-  var TIPO_ROT = { continua: "contínua", discreta: "discreta", dicotomica: "dicotômica", nominal: "nominal", ordinal: "ordinal", derivada: "derivada", proxy: "proxy", geografica: "geográfica" };
+  var TIPO_ROT = { continua: "contínua", discreta: "discreta", dicotomica: "dicotômica", nominal: "texto (uma variável por categoria)", ordinal: "códigos alocados", derivada: "derivada", proxy: "proxy", geografica: "geográfica" };
+  var GRUPOS_TIPO = [["Quantitativa", [["continua", "Contínua"], ["discreta", "Discreta"], ["derivada", "Derivada (conta entre colunas)"], ["geografica", "Geográfica (distância)"]]],
+    ["Qualitativa", [["ordinal", "Códigos alocados (1, 2, 3…)"], ["dicotomica", "Dicotômica (sim ou não)"], ["proxy", "Proxy (índice de outra fonte)"], ["nominal", "Uma variável por categoria"]]]];
+  var optTipos = function (atual) { return GRUPOS_TIPO.map(function (g) { return '<optgroup label="' + g[0] + '">' + g[1].map(function (t) { return '<option value="' + t[0] + '"' + (atual === t[0] ? " selected" : "") + ">" + t[1] + "</option>"; }).join("") + "</optgroup>"; }).join(""); };
+  /* Coluna "Codificação": mostra a escala, o que falta e quantas variáveis a escolha gera. */
+  function celulaCodigo(x) {
+    var f = x.papel === "ignorar" ? null : IE.escala.falta(x);
+    if (x.tipo === "ordinal" || x.tipo === "proxy") return (f ? '<span class="cod-alerta">Falta definir</span>' : "") + '<button class="btn sm" data-o="mapa">' + (x.mapa && Object.keys(x.mapa).length ? esc(IE.escala.resumo(x)) + " · editar" : x.tipo === "proxy" ? "Definir índices" : "Definir códigos") + "</button>";
+    if (x.tipo === "geografica" && f) return '<span class="cod-alerta">Tem texto</span><button class="btn sm" data-o="mapa">Usar códigos alocados</button>';
+    if (x.tipo !== "nominal") return "—";
+    var n = IE.escala.categorias_de(x).length, muitas = n > 2;
+    return ((muitas && x.papel === "independente" ? '<span class="cod-alerta">Gera ' + (n - 1) + " variáveis</span>" : "") + (muitas ? '<button class="btn sm" data-o="mapa">Usar códigos alocados</button> ' : "") + (x.papel === "independente" ? '<input data-f="referencia" placeholder="categoria ref." value="' + esc(x.referencia) + '" style="width:110px" title="Categoria de referência (vazio = a mais frequente)">' : "")) || "—";
+  }
+  /* Abre a escala; "feito" roda depois de salvar ou de escolher indicadoras, "desfeito" se cancelar. */
+  function pedirEscala(x, tipo, feito, desfeito) {
+    IE.escala.abrir(x, { tipo: tipo, salvo: function () { u.toast(x.nome + ": uma variável no modelo"); feito(); }, indicadoras: tipo === "ordinal" ? feito : null, cancelado: desfeito });
+  }
   var TRANS_ROT = { nenhuma: "nenhuma", ln: "ln (logaritmo natural)", raiz: "raiz quadrada", inversa: "inversa (1/x)", quadrado: "quadrado" };
   var optT = function (t, atual, rot) { return '<option value="' + t + '"' + (atual === t ? " selected" : "") + ">" + (rot[t] || t) + "</option>"; };
 
@@ -500,17 +516,26 @@
   IE.mod.variaveis = function (v) {
     var P = IE.P, V = P.variaveis;
     var cab = ["Tabela","Nome", "Nome técnico", "Tipo", "Papel", "Unidade", "Origem / regra", "Codificação", "Transformação", "Ausentes", "Validação"];
-    var h = '<h2>Variáveis</h2><div class="var-tools"><button class="btn pri" id="vNova">+ Nova variável</button><button id="vSituacao" class="btn">Situação · Oferta ou Venda</button><a href="#base">Voltar à tabela</a></div><p class="note">Mostrar ou ocultar uma coluna preserva os valores e o papel no modelo. Escolha Oferta ou Venda em cada linha da tabela.</p><details><summary>Como configurar o modelo</summary><p class="note">Papel de cada variável no modelo. Nominais: variáveis indicadoras com categoria de referência. Derivadas, proxy e geográficas: registrar regra e fonte. <b>Bairro:</b> pela NBR 14653-2 (8.2.1.2.2), com muitos bairros use <b>proxy</b> (índice externo publicado por bairro, ex.: renda média) ou <b>códigos alocados</b> (tipo ordinal, escala 1, 2, 3… com critério explícito); indicadoras só quando há dados de sobra. O assistente do relatório propõe os códigos.</p></details>' +
+    var h = '<h2>Variáveis</h2><div class="var-tools"><button class="btn pri" id="vNova">+ Nova variável</button><button id="vSituacao" class="btn">Situação · Oferta ou Venda</button><a href="#base">Voltar à tabela</a></div><p class="note">Mostrar ou ocultar uma coluna preserva os valores e o papel no modelo. Escolha Oferta ou Venda em cada linha da tabela.</p><details><summary>Como configurar o modelo</summary><p class="note">Papel de cada variável no modelo. Derivadas, proxy e geográficas: registrar regra e fonte. <b>Bairro:</b> pela NBR 14653-2 (8.2.1.2.2), com muitos bairros use <b>proxy</b> (índice externo publicado por bairro, ex.: renda média) ou <b>códigos alocados</b> (escala 1, 2, 3… com critério explícito): os dois entram como uma coluna só. Uma variável por bairro só quando há dados de sobra.</p></details>' +
       '<div class="card" style="overflow:auto"><table class="t t-cards" id="tVar"><thead><tr>' + cab.map(function (c) { return "<th>" + c + "</th>"; }).join("") + "<th></th></tr></thead><tbody>" + V.map(function (x, i) { return linhaVar(x, i); }).join("") + '</tbody></table></div><div id="vDet"></div>';
     pagina(v, h);
     function linhaVar(x, i) {
-      var tipos = ["continua", "discreta", "dicotomica", "nominal", "ordinal", "derivada", "proxy", "geografica"], tr = ["nenhuma", "ln", "raiz", "inversa", "quadrado"];
-      return '<tr data-i="' + i + '"><td><button class="btn sm" data-o="toggle">'+(P.colunas.includes(x.campo)?"Ocultar":"Mostrar")+'</button> <button class="btn sm" data-o="open">Preencher</button></td><td><input data-f="nome" value="' + esc(x.nome) + '" style="width:130px"></td><td><code>' + esc(x.tecnico) + '</code></td><td><select data-f="tipo">' + tipos.map(function (t) { return optT(t, x.tipo, TIPO_ROT); }).join("") + '</select></td><td><select data-f="papel">' + ["dependente", "independente", "ignorar"].map(function (t) { return '<option value="' + t + '"' + (x.papel === t ? " selected" : "") + ">" + ROT[t] + "</option>"; }).join("") + '</select></td><td><input data-f="unidade" value="' + esc(x.unidade) + '" style="width:60px"></td><td><input data-f="regra" value="' + esc(x.regra || (x.origem === "coleta" ? "origem: coleta" : x.origem)) + '" style="width:160px" title="Regra de preenchimento"></td>' +
-        '<td>' + (x.tipo === "nominal" ? "indicadoras" + ' <input data-f="referencia" placeholder="categoria ref." value="' + esc(x.referencia) + '" style="width:100px" title="Categoria de referência (vazio = a mais frequente)">' : (x.tipo === "ordinal" || x.tipo === "proxy" ? '<button class="btn sm" data-o="mapa">' + (x.tipo === "proxy" ? "índice por categoria…" : "mapa…") + "</button>" : "—")) + '</td><td><select data-f="transformacao">' + tr.map(function (t) { return optT(t, x.transformacao, TRANS_ROT); }).join("") + '</select></td><td>excluir linha</td><td><input data-f="validacao" value="' + esc(x.validacao) + '" style="width:110px" placeholder="ex.: > 0"></td><td>' + (x.origem === "coleta" ? "" : '<button class="btn sm" data-o="del">✕</button>') + "</td></tr>";
+      var tr = ["nenhuma", "ln", "raiz", "inversa", "quadrado"];
+      return '<tr data-i="' + i + '"><td><button class="btn sm" data-o="toggle">'+(P.colunas.includes(x.campo)?"Ocultar":"Mostrar")+'</button> <button class="btn sm" data-o="open">Preencher</button></td><td><input data-f="nome" value="' + esc(x.nome) + '" style="width:130px"></td><td><code>' + esc(x.tecnico) + '</code></td><td><select data-f="tipo">' + optTipos(x.tipo) + '</select></td><td><select data-f="papel">' + ["dependente", "independente", "ignorar"].map(function (t) { return '<option value="' + t + '"' + (x.papel === t ? " selected" : "") + ">" + ROT[t] + "</option>"; }).join("") + '</select></td><td><input data-f="unidade" value="' + esc(x.unidade) + '" style="width:60px"></td><td><input data-f="regra" value="' + esc(x.regra || (x.origem === "coleta" ? "origem: coleta" : x.origem)) + '" style="width:160px" title="Regra de preenchimento"></td>' +
+        '<td>' + celulaCodigo(x) + '</td><td><select data-f="transformacao">' + tr.map(function (t) { return optT(t, x.transformacao, TRANS_ROT); }).join("") + '</select></td><td>excluir linha</td><td><input data-f="validacao" value="' + esc(x.validacao) + '" style="width:110px" placeholder="ex.: > 0"></td><td>' + (x.origem === "coleta" ? "" : '<button class="btn sm" data-o="del">✕</button>') + "</td></tr>";
     }
-    $("#tVar",v).addEventListener("change", function (e) { var t = e.target, tr = t.closest("tr[data-i]"); if (!tr || !t.dataset.f) return; var x = V[+tr.dataset.i], f = t.dataset.f; var novo = t.value;
+    $("#tVar",v).addEventListener("change", function (e) { var t = e.target, tr = t.closest("tr[data-i]"); if (!tr || !t.dataset.f) return; var x = V[+tr.dataset.i], f = t.dataset.f, novo = t.value, antes = JSON.parse(JSON.stringify(x));
+      function volta() { Object.keys(x).forEach(function (k) { delete x[k]; }); Object.assign(x, antes); IE.render(); }
+      function grava() { P.historico_projeto.push({ t: u.agora(), tipo: "variavel", nota: x.nome + ": " + f + " = " + novo }); IE.salvar(); if (f === "papel" || f === "tipo") IE.render(); }
       if (f === "papel" && novo === "dependente") { V.forEach(function (o) { if (o.papel === "dependente") o.papel = "ignorar"; }); } x[f] = novo; if (f === "nome") x.tecnico = IE.slug(novo);
-      if (f === "tipo" && novo === "nominal") x.codificacao = "indicadoras"; P.historico_projeto.push({ t: u.agora(), tipo: "variavel", nota: x.nome + ": " + f + " = " + novo }); IE.salvar(); if (f === "papel" || f === "tipo") IE.render(); });
+      if (f === "tipo") {
+        if (novo !== antes.tipo) { x.mapa = null; x.justificativa = ""; delete x.niveis; }
+        x.codificacao = novo === "nominal" ? "indicadoras" : "nenhuma";
+        if (novo === "nominal" && x.papel === "independente") x.indicadorasEscolhidas = true; else delete x.indicadorasEscolhidas;
+      }
+      var pede = (f === "papel" && novo === "independente") || (f === "tipo" && (x.papel === "independente" || novo === "ordinal")) ? IE.escala.falta(x) : null;
+      if (pede && IE.escala.categorias_de(x).length) return pedirEscala(x, pede, grava, volta);
+      grava(); });
     $("#tVar",v).addEventListener("click", function (e) { var b = e.target.closest("button[data-o]"); if (!b) return; var tr = b.closest("tr"), x = V[+tr.dataset.i];
       if(b.dataset.o==="open")return abrirCampo(x.campo);
       if(b.dataset.o==="toggle"){
@@ -522,7 +547,7 @@
         IE.salvar(true,true);return;
       }
       if (b.dataset.o === "del") { if (confirm("Excluir a variável " + x.nome + "? Os valores digitados nessa coluna serão mantidos nas amostras, mas ela sai do modelo.")) { V.splice(+tr.dataset.i, 1); P.colunas = P.colunas.filter(function (k) { return k !== x.campo; }); IE.salvar(); IE.render(); } }
-      if (b.dataset.o === "mapa") { var txt = prompt("Mapa de códigos ordinais, uma categoria por linha no formato Categoria=código (ex.: Baixo=1). Informe também a justificativa técnica a seguir.", Object.keys(x.mapa || {}).map(function (k) { return k + "=" + x.mapa[k]; }).join("\n")); if (txt == null) return; var m = {}; txt.split("\n").forEach(function (l) { var p = l.split("="); if (p.length === 2 && p[0].trim() && !isNaN(parseFloat(p[1]))) m[p[0].trim()] = parseFloat(p[1]); }); var j = prompt("Justificativa técnica para a escala ordinal:", x.justificativa || ""); if (j == null) return; x.mapa = m; x.justificativa = j; IE.salvar(); u.toast("Mapa ordinal registrado"); } });
+      if (b.dataset.o === "mapa") pedirEscala(x, x.tipo === "proxy" ? "proxy" : "ordinal", function () { IE.salvar(); IE.render(); }); });
     function abrirCampo(k){
       if(!P.colunas.includes(k)){P.colunas.splice(2,0,k);IE.salvar(true,true);}
       IE.mostrarCampo=k;IE.ir("base");
@@ -580,18 +605,32 @@
   /* ================= Matriz de modelagem ================= */
   function painelEspec(el, aoMudar) {
     var P = IE.P, V = P.variaveis.filter(function (x) { return true; });
-    el.innerHTML = '<table class="t"><thead><tr><th>Variável</th><th>Tipo</th><th>Papel no modelo</th><th>Transformação</th><th>Referência (nominal)</th></tr></thead><tbody>' + V.map(function (x, i) { return '<tr data-i="' + i + '"><td>' + esc(x.nome) + '</td><td class="note">' + (TIPO_ROT[x.tipo] || x.tipo) + '</td><td><select data-f="papel">' + ["dependente", "independente", "ignorar"].map(function (t) { return '<option value="' + t + '"' + (x.papel === t ? " selected" : "") + ">" + ROT[t] + "</option>"; }).join("") + '</select></td><td><select data-f="transformacao">' + ["nenhuma", "ln", "raiz", "inversa", "quadrado"].map(function (t) { return optT(t, x.transformacao, TRANS_ROT); }).join("") + "</select></td><td>" + (x.tipo === "nominal" ? '<input data-f="referencia" value="' + esc(x.referencia) + '" placeholder="mais frequente" style="width:130px">' : "") + "</td></tr>"; }).join("") + "</tbody></table>";
+    el.innerHTML = '<table class="t"><thead><tr><th>Variável</th><th>Tipo</th><th>Papel no modelo</th><th>Transformação</th><th>Codificação</th></tr></thead><tbody>' + V.map(function (x, i) { return '<tr data-i="' + i + '"><td>' + esc(x.nome) + '</td><td class="note">' + (TIPO_ROT[x.tipo] || x.tipo) + '</td><td><select data-f="papel">' + ["dependente", "independente", "ignorar"].map(function (t) { return '<option value="' + t + '"' + (x.papel === t ? " selected" : "") + ">" + ROT[t] + "</option>"; }).join("") + '</select></td><td><select data-f="transformacao">' + ["nenhuma", "ln", "raiz", "inversa", "quadrado"].map(function (t) { return optT(t, x.transformacao, TRANS_ROT); }).join("") + "</select></td><td>" + celulaCodigo(x) + "</td></tr>"; }).join("") + "</tbody></table>";
     el.querySelectorAll("[data-f]").forEach(input=>{
       const row=input.closest("tr");
       const label=({papel:"Papel no modelo",transformacao:"Transformação",referencia:"Referência"})[input.dataset.f];
       input.setAttribute("aria-label",row.cells[0].textContent+" · "+label);
       input.parentElement.dataset.label=label;
     });
-    el.onchange=function (e) { var t = e.target, tr = t.closest("tr[data-i]"); if (!tr) return; var x = V[+tr.dataset.i]; if (t.dataset.f === "papel" && t.value === "dependente") V.forEach(function (o) { if (o !== x && o.papel === "dependente") o.papel = "ignorar"; }); x[t.dataset.f] = t.value; IE.salvar(); aoMudar(); if (t.dataset.f === "papel"){
-        const top=el.scrollTop,index=tr.dataset.i;
-        painelEspec(el,aoMudar);el.scrollTop=top;
-        el.querySelector('tr[data-i="'+index+'"] select').focus({preventScroll:true});
-      }
+    function repinta(index,sel){
+      const top=el.scrollTop;
+      painelEspec(el,aoMudar);el.scrollTop=top;
+      el.querySelector('tr[data-i="'+index+'"] '+sel)?.focus({preventScroll:true});
+    }
+    el.onchange=function (e) {
+      const t=e.target,tr=t.closest("tr[data-i]");if(!tr||!t.dataset.f)return;
+      const x=V[+tr.dataset.i],f=t.dataset.f,antes=x[f],index=tr.dataset.i;
+      const grava=()=>{IE.salvar();aoMudar();if(f==="papel")repinta(index,"select");};
+      if(f==="papel"&&t.value==="dependente")V.forEach(o=>{if(o!==x&&o.papel==="dependente")o.papel="ignorar"});
+      x[f]=t.value;
+      const pede=f==="papel"&&t.value==="independente"?IE.escala.falta(x):null;
+      if(pede&&IE.escala.categorias_de(x).length)return pedirEscala(x,pede,grava,()=>{x[f]=antes;repinta(index,"select")});
+      grava();
+    };
+    el.onclick=function(e){
+      const b=e.target.closest('button[data-o="mapa"]');if(!b)return;
+      const index=b.closest("tr").dataset.i,x=V[+index];
+      pedirEscala(x,x.tipo==="proxy"?"proxy":"ordinal",()=>{IE.salvar();aoMudar();repinta(index,"button")});
     };
   }
   function matrizCSV(M, dec) { var cab = ["id", M.dependente.nome + (M.dependente.transformacao !== "nenhuma" ? " [" + M.dependente.transformacao + "]" : "")].concat(M.colunas.map(function (c) { return c.nome; })); var f = function (x) { var s = String(x); return dec === "," ? s.replace(".", ",") : s; };
@@ -637,7 +676,7 @@
         if (!falta.includes(missing)) falta.push(missing);
         return;
       } x0[c.nome] = String(b) === c.categoria ? 1 : 0; return; }
-      var vr2 = byNome[c.origem]; var b2 = vr2.tipo === "ordinal" ? (vr2.mapa || {})[String(bruto(vr2))] : bruto(vr2); var n = num(b2); if (n == null) { falta.push(c.nome); return; } var t = TR[vr2.transformacao || "nenhuma"](n); if (t == null) { falta.push(c.nome + " (fora do domínio da transformação)"); return; } x0[c.nome] = t; });
+      var vr2 = byNome[c.origem]; var b1 = bruto(vr2), porCodigo = vr2.tipo === "ordinal" || (vr2.tipo === "proxy" && vr2.mapa && Object.keys(vr2.mapa).length), b2 = porCodigo ? (vr2.mapa || {})[String(b1)] : b1; var n = num(b2); if (n == null) { falta.push(c.nome + (porCodigo && b1 != null && b1 !== "" ? " (“" + b1 + "” não está na escala)" : "")); return; } var t = TR[vr2.transformacao || "nenhuma"](n); if (t == null) { falta.push(c.nome + " (fora do domínio da transformação)"); return; } x0[c.nome] = t; });
     return { x0: x0, falta: falta };
   }
   IE.mod.modelo = function (v) {
@@ -1136,11 +1175,11 @@
     c += "<h3>Método e justificativa</h3><p>Adotado o Método Comparativo Direto de Dados de Mercado com tratamento científico (regressão linear múltipla). Justificativa: " + (m.n >= 3 * (m.k + 1) ? "há dados em quantidade suficiente para o número de variáveis do modelo." : "<b>atenção: a quantidade de dados é insuficiente para o número de variáveis; justifique ou revise o modelo.</b>") + " Complete com as razões técnicas da escolha deste método para o imóvel avaliando.</p>";
     var vs = P.variaveis.filter(function (x) { return x.papel !== "ignorar"; }), nomin = {};
     (R.matriz.colunas || []).forEach(function (cc) { if (cc.tipo === "indicadora") (nomin[cc.origem] = nomin[cc.origem] || []).push(cc.categoria); });
-    c += H2("Variáveis do modelo") + rTab(["Variável", "Tipo", "Papel", "Transformação", "Unidade", "Referência", "Descrição / regra"], vs.map(function (x) { return [esc(x.nome), esc(x.tipo), esc(x.papel), esc(x.transformacao || "nenhuma"), esc(x.unidade || ""), esc(x.referencia || ""), esc(x.descricao || "")]; }));
+    c += H2("Variáveis do modelo") + rTab(["Variável", "Tipo", "Papel", "Transformação", "Unidade", "Referência", "Descrição / regra"], vs.map(function (x) { return [esc(x.nome), esc(TIPO_ROT[x.tipo] || x.tipo), esc(x.papel), esc(x.transformacao || "nenhuma"), esc(x.unidade || ""), esc(x.referencia || ""), esc(x.descricao || "")]; }));
     c += "<p class='nota'>Variável dependente: " + esc(dep.nome) + (dep.transformacao !== "nenhuma" ? " (transformação " + esc(dep.transformacao) + ")" : "") + ". " + Object.keys(nomin).map(function (k) { return esc(k) + ": " + (nomin[k].length + 1) + " categorias (" + nomin[k].length + " variáveis indicadoras)"; }).join("; ") + (Object.keys(nomin).length ? ". Variáveis nominais entram como indicadoras (dummies) com categoria de referência explícita." : "") + "</p>";
     vs.filter(function (x) { return x.mapa && Object.keys(x.mapa).length && x.papel === "independente"; }).forEach(function (x) {
       var g = {}; Object.keys(x.mapa).forEach(function (k) { (g[x.mapa[k]] = g[x.mapa[k]] || []).push(k); });
-      c += "<h3>Escala de códigos — " + esc(x.nome) + (x.tipo === "proxy" ? " (variável proxy, NBR 14653-2, 3.77 e 8.2.1.2.2 b)" : " (códigos alocados, NBR 14653-2, A.6)") + "</h3>" + rTab(["Código", "Categorias enquadradas"], Object.keys(g).sort(function (a, b) { return a - b; }).map(function (k) { return [k, esc(g[k].sort().join(", "))]; }), [0]) +
+      c += "<h3>Escala de códigos — " + esc(x.nome) + (x.tipo === "proxy" ? " (variável proxy, NBR 14653-2, 3.77 e 8.2.1.2.2 b)" : " (códigos alocados, NBR 14653-2, A.6)") + "</h3>" + rTab(["Código", "Categorias enquadradas"].concat(x.niveis ? ["O que significa"] : []), Object.keys(g).sort(function (a, b) { return a - b; }).map(function (k) { return [k, esc(g[k].sort().join(", "))].concat(x.niveis ? [esc(x.niveis[k] || "")] : []); }), [0]) +
         "<p class='nota'>Critério: " + esc(x.justificativa || "não informado") + (x.tipo === "ordinal" ? " Extrapolação de variável expressa por códigos alocados é vedada (A.6): o imóvel avaliando deve pertencer a uma das categorias da escala." : "") + "</p>";
     });
     if (R.matriz.excluidos.length) c += "<p>Amostras selecionadas porém fora do modelo por informação ausente: " + R.matriz.excluidos.map(function (e) { return "#" + e.id; }).join(", ") + ".</p>";
@@ -1313,7 +1352,7 @@
       var b = e.target.closest("[data-ap]"); if (!b) return; var x = cn[+b.getAttribute("data-ap")], av = x.aplica_variavel;
       if (av) {
         if (!confirm("Trocar as variáveis indicadoras de " + av.nome + " por códigos alocados (NBR 14653-2, A.6)?\n\nOs códigos vêm de um agrupamento dos dados; confira os grupos e mantenha a justificativa. Extrapolação é vedada: o bairro do imóvel avaliando precisa estar na escala.")) return;
-        IE.P.variaveis.forEach(function (v) { if (v.nome === av.nome) { v.tipo = "ordinal"; v.mapa = av.mapa; v.justificativa = av.justificativa; v.referencia = ""; delete v.codificacao; } });
+        IE.P.variaveis.forEach(function (v) { if (v.nome === av.nome) { v.tipo = "ordinal"; v.mapa = av.mapa; v.justificativa = av.justificativa; v.referencia = ""; v.codificacao = "codigos_alocados"; delete v.niveis; delete v.indicadorasEscolhidas; } });
         IE.P.historico_projeto.push({ t: new Date().toISOString(), tipo: "modelo", nota: "Códigos alocados aplicados em " + av.nome + " (" + Object.keys(x.grupos_codigos || {}).length + " grupos, por agrupamento do valor mediano)" });
       } else if (x.muda_dependente_para && !x.remove_variaveis) {
         if (!confirm("Usar o valor unitário em " + x.muda_dependente_para + " como variável dependente?\n\nO laudo deve apresentar o valor final na forma não transformada (NBR 14653-2, A.9).")) return;

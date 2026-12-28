@@ -58,7 +58,7 @@ def test_codigos_alocados_substituem_indicadoras():
         x = random.choice(b); a = random.uniform(50, 300)
         regs.append({"id": i + 1, "area": a, "bairro": x, "vu": niv[x] + random.gauss(0, 300)})
     V = [{"nome": "VU", "campo": "vu", "tipo": "continua", "papel": "dependente"}, {"nome": "Área", "campo": "area", "tipo": "continua", "papel": "independente"},
-         {"nome": "Bairro", "campo": "bairro", "tipo": "proxy", "papel": "independente"}]
+         {"nome": "Bairro", "campo": "bairro", "tipo": "nominal", "papel": "independente"}]
     r = simular(regs, V, None)
     al = [c for c in r["cenarios"] if c["id"].startswith("alocado_Bairro_")]
     assert len(al) == 4 and all(c["k"] == 2 and c["n"] == 80 for c in al)

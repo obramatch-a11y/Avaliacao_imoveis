@@ -90,7 +90,7 @@ def validar_especificacao(variaveis: list[dict]) -> None:
         if v["tipo"] == "ordinal" and v["papel"] != "ignorar":
             mapa = v.get("mapa") or {}
             if not mapa or not v.get("justificativa"):
-                raise EspecificacaoInvalida(f"{nm}: variável ordinal exige mapa de códigos e justificativa técnica informados pelo avaliador")
+                raise EspecificacaoInvalida(f"{nm}: variável ordinal (códigos alocados) exige mapa de códigos e justificativa técnica informados pelo avaliador. Defina a escala em Variáveis")
         if v["tipo"] == "proxy" and v.get("mapa") and v["papel"] != "ignorar" and not v.get("justificativa"):
             raise EspecificacaoInvalida(f"{nm}: variável proxy por categoria exige a fonte do indicador (publicado ou de outro estudo de mercado) em 'justificativa' — NBR 14653-2, 3.77 e 8.2.1.2.2 b")
         if v["tipo"] == "derivada" and not (v.get("derivada") or {}).get("a"):
@@ -104,8 +104,8 @@ def montar_matriz(registros: list[dict], variaveis: list[dict], ids_usados: list
     base = [r for r in registros if usados is None or r.get("id") in usados]
     dep = next(v for v in variaveis if v["papel"] == "dependente")
     indep = [dict(v) for v in variaveis if v["papel"] == "independente"]
-    # Variável de texto (ex.: bairro) marcada como proxy/geográfica: é categórica -> variáveis indicadoras, nunca número.
-    # Em tipo numérico (contínua, discreta...) com texto, interrompe com mensagem clara em vez de descartar amostras em silêncio.
+    # Texto (ex.: bairro) em proxy/geográfica não tem número associado. Antes virava uma indicadora por categoria em silêncio,
+    # inflando k; agora interrompe e pede a escala. Indicadoras só quando o avaliador escolhe o tipo nominal.
     for v in indep:
         if v["tipo"] in ("nominal", "ordinal", "dicotomica", "derivada") or (v["tipo"] == "proxy" and v.get("mapa")):
             continue
@@ -113,7 +113,7 @@ def montar_matriz(registros: list[dict], variaveis: list[dict], ids_usados: list
         vals = [x for x in vals if x not in (None, "")]
         if vals and all(_num(x) is None for x in vals):
             if v["tipo"] in ("proxy", "geografica"):
-                v["tipo_declarado"] = v["tipo"]; v["tipo"] = "nominal"
+                raise EspecificacaoInvalida(f"{v['nome']}: há texto e falta a escala. Em Variáveis, escolha 'Códigos alocados' ou informe o índice de cada categoria (proxy); assim entra uma variável só no modelo")
             else:
                 raise EspecificacaoInvalida(f"{v['nome']}: variável do tipo '{v['tipo']}' contém apenas texto; defina o tipo como nominal (variáveis indicadoras) ou corrija os dados")
 
@@ -159,7 +159,12 @@ def montar_matriz(registros: list[dict], variaveis: list[dict], ids_usados: list
             v = c["var"]
             bruto = _valor_bruto(r, v)
             if v["tipo"] == "ordinal" or (v["tipo"] == "proxy" and v.get("mapa")):
-                bruto = (v.get("mapa") or {}).get(str(bruto))
+                cod = (v.get("mapa") or {}).get(str(bruto))
+                if cod is None and bruto not in (None, ""):
+                    motivos.append(f"{v['nome']}: '{bruto}' não está na escala de códigos")
+                    ausentes[v["nome"]] = ausentes.get(v["nome"], 0) + 1
+                    continue
+                bruto = cod
             x = _num(bruto)
             xraw[c["nome"]] = x
             x = _transforma(x, v.get("transformacao", "nenhuma")) if x is not None else None
