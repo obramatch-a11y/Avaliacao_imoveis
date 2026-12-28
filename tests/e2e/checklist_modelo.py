@@ -60,8 +60,8 @@ with sync_playwright() as p:
         pg.screenshot(path=str(SAIDA / f"caminhos-{w}.png"))
         sem_rolagem(pg, f"{w} caminhos")
         pg.locator("[data-usar]").first.click()
-        pg.wait_for_function("IE.P.historico_projeto.some(h=>/^Checklist do modelo/.test(h.nota))")
-        pg.wait_for_selector("#view .ck-doc", timeout=20000)
+        pg.wait_for_function("IE.P.historico_projeto.some(h=>/^Ajuste: /.test(h.nota))")
+        pg.wait_for_selector("#view .bc-res", timeout=20000)
         ok(not pg.evaluate("!!IE.P.checklist.vistos.aderencia"), f"{w}: modelo novo pede nova conferência")
 
         # treino

@@ -1,3 +1,9 @@
+# 27/12/2026 • Ajuste do modelo sem trocar de tela
+- Checklist (na Modelagem e na tela própria): tocar num imóvel do gráfico ou da tabela abre a ficha ali mesmo. Dá para corrigir preço, área e variáveis do modelo, ver o anúncio, retirar com motivo e seguir para o próximo desvio.
+- Barra de ajuste sempre à vista: variáveis (forma, códigos, incluir, retirar), dados do avaliando e imóveis fora do modelo com o porquê.
+- Cada mudança refaz o modelo sozinha, sem perder o lugar na tela nem os gráficos abertos, com antes e depois e Desfazer.
+- Na Modelagem, depois do primeiro ajuste, mudar uma variável no quadro do alto também refaz o modelo sem apertar o botão.
+
 # 27/12/2026 • Códigos alocados nas variáveis qualitativas
 - Tipo da variável agrupado em Quantitativa e Qualitativa, com Códigos alocados à vista (antes escondido como "ordinal").
 - Editor de escala: categorias da amostra com quantidade e preço mediano, código por categoria, sugestão pelo preço, significado de cada código e critério obrigatório. Troca os antigos prompts de texto.

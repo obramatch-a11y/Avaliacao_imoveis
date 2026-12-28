@@ -690,8 +690,11 @@
       $("#moRes", v).innerHTML = '<p class="warnbox">Configuração alterada. Ajuste novamente o modelo.</p>';
       $("#moSuf", v).textContent = "";
     }
-    $("#moNc", v).onchange = invalidate;
-    painelEspec($("#moEsp", v), invalidate); $("#moNc", v).value = String(P.modelo_cfg.nivel || 0.8);
+    /* Depois do primeiro ajuste, mudar uma variável refaz o modelo sozinho, sem voltar ao botão. */
+    var auto = null, jaAjustou = false;
+    function mudou() { if (!jaAjustou) return invalidate(); generation++; clearTimeout(auto); $("#moRes", v).setAttribute("aria-busy", "true"); auto = setTimeout(function () { if (v.isConnected && P === IE.P && $("#moEsp", v)) ajustar(true).catch(function (e) { $("#moRes", v).innerHTML = '<div class="warnbox">' + esc(e.message) + "</div>"; }); }, 350); }
+    $("#moNc", v).onchange = mudou;
+    painelEspec($("#moEsp", v), mudou); $("#moNc", v).value = String(P.modelo_cfg.nivel || 0.8);
     function cmp() { var L = P.modelos;
       const caution=L.some(x=>!x.population||!x.scale||x.scale!==L[0].scale||x.population!==L[0].population);
       const metric=x=>Number.isFinite(x)?nf4.format(x):"—";
@@ -706,18 +709,22 @@
         P.historico_projeto.push({t:u.agora(),tipo:"remoção de versão",nota:P.modelos[index].nome});
         P.modelos.splice(index, 1); IE.salvar(true,true); cmp(); }); }); }
     cmp();
-    $("#moGo", v).addEventListener("click", function () {
+    $("#moGo", v).addEventListener("click", function () { ajustar(false); });
+    /* manter: refaz sem apagar a tela; em caso de erro rejeita e deixa o conteúdo anterior */
+    function ajustar(manter) {
+      clearTimeout(auto);
       var nc = parseFloat($("#moNc", v).value); P.modelo_cfg.nivel = nc;
       IE.salvar();
       var token = ++generation, rev = IE.revision(P);
       function live() { return res.isConnected && P === IE.P && token === generation && rev === IE.revision(P); }
-      $("#moSuf", v).textContent = ""; var ids = P.amostras.filter(function (a) { return a.usar; }).map(function (a) { return a.id; }), res = $("#moRes", v); res.innerHTML = '<p class="note">Ajustando…</p>';
-      api("/api/matriz", { registros: IE.registrosAnalise(false), variaveis: especModelo(), ids_usados: ids }).then(function (mx) {
+      if (!manter) $("#moSuf", v).textContent = ""; var ids = P.amostras.filter(function (a) { return a.usar; }).map(function (a) { return a.id; }), res = $("#moRes", v); if (!manter) res.innerHTML = '<p class="note">Ajustando…</p>';
+      function parou(msg) { res.removeAttribute("aria-busy"); if (manter) throw Object.assign(new Error(msg), { doModelo: true }); res.innerHTML = '<div class="warnbox">' + esc(msg) + "</div>"; }
+      return api("/api/matriz", { registros: IE.registrosAnalise(false), variaveis: especModelo(), ids_usados: ids }).then(function (mx) {
         if (!live()) return;
-        if (!mx.ok) { res.innerHTML = '<div class="warnbox">' + esc(mx.j.erro) + "</div>"; return; } var av = valoresAvaliando(mx.j), temAv = !av.falta.length && mx.j.colunas.length;
+        if (!mx.ok) return parou(mx.j.erro); var av = valoresAvaliando(mx.j), temAv = !av.falta.length && mx.j.colunas.length;
         const payload={ registros: IE.registrosAnalise(false), variaveis: especModelo(), ids_usados: ids, avaliando: temAv ? av.x0 : null, nivel_confianca: nc, graficos:true }; return api("/api/modelo",payload).then(function (x) {
           if (!live()) return;
-          if (!x.ok) { res.innerHTML = '<div class="warnbox">' + esc(x.j.erro) + "</div>"; $("#moSuf", v).innerHTML = ""; return; } var R = x.j, m = R.modelo; IE.ultimoModelo = { R: R, nc: nc, dep: (R.dependente && R.dependente.nome) || "", t: Date.now() }; painelSuficiencia($("#moSuf", v), P.amostras.length, R.matriz.n_usados, m.k, R.matriz.excluidos.length);
+          if (!x.ok) { if (!manter) $("#moSuf", v).innerHTML = ""; return parou(x.j.erro); } var R = x.j, m = R.modelo; IE.ultimoModelo = { R: R, nc: nc, dep: (R.dependente && R.dependente.nome) || "", t: Date.now() }; painelSuficiencia($("#moSuf", v), P.amostras.length, R.matriz.n_usados, m.k, R.matriz.excluidos.length);
           var sig = function (p) { return p < 0.001 ? "***" : p < 0.01 ? "**" : p < 0.05 ? "*" : p < 0.1 ? "." : ""; }, pf = function (p) { return p < 0.0001 ? "<0,0001" : nf4.format(p); };
           var h = '<section id="ckModelo" class="card"></section><section id="graphLab"></section><div class="card"><h3 style="margin-top:0">Resumo do ajuste</h3><p><span class="chip info">n = ' + m.n + '</span> <span class="chip info">k = ' + m.k + '</span> <span class="chip info">gl = ' + m.gl_residuos + '</span> <span class="chip">R² ' + nf4.format(m.r2) + '</span> <span class="chip">R² ajustado ' + nf4.format(m.r2_ajustado) + '</span> <span class="chip">r ' + nf4.format(m.r) + '</span> <span class="chip">Erro-padrão ' + nf2.format(m.erro_padrao_regressao) + '</span> <span class="chip">Durbin-Watson (ordenado pelos ajustados) ' + nf2.format(m.durbin_watson) + "</span></p>" +
             (R.alertas_modelo.length ? '<div class="warnbox">' + R.alertas_modelo.map(esc).join("<br>") + "</div>" : "") + '<h3>Análise de variância</h3><table class="t"><thead><tr><th>Fonte</th><th class="n">GL</th><th class="n">Soma de quadrados</th><th class="n">Quadrado médio</th><th class="n">F</th><th class="n">p-valor</th></tr></thead><tbody><tr><td>Regressão</td><td class="n">' + m.k + '</td><td class="n">' + nf2.format(m.sq_regressao) + '</td><td class="n">' + nf2.format(m.sq_regressao / m.k) + '</td><td class="n">' + nf2.format(m.F) + '</td><td class="n">' + pf(m.F_p_valor) + '</td></tr><tr><td>Resíduos</td><td class="n">' + m.gl_residuos + '</td><td class="n">' + nf2.format(m.sq_residuos) + '</td><td class="n">' + nf2.format(m.sq_residuos / m.gl_residuos) + '</td><td></td><td></td></tr><tr><td>Total</td><td class="n">' + (m.n - 1) + '</td><td class="n">' + nf2.format(m.sq_total) + "</td><td></td><td></td><td></td></tr></tbody></table></div>";
@@ -751,11 +758,11 @@
           else h += '<div class="infobox">Para obter a estimativa, preencha no módulo <b>Imóvel avaliando</b> os valores de todas as variáveis do modelo' + (av.falta.length ? " (faltam: " + esc(av.falta.join(", ")) + ")" : "") + ".</div>";
           h += '<section id="normas" class="card audit-ols"></section>';
           h += '<p><button class="btn" id="moSalva">Salvar este modelo para comparação</button> <span class="note">' + esc(R.aviso_metodologico) + "</span></p>";
-          res.innerHTML = h; if (IE.checklistModelagem) IE.checklistModelagem($("#ckModelo",res),{R:R,payload:payload,falta:av.falta,info:infoPt}); decision($("#graphLab",res),R); scenarios($("#graphLab",res),R,payload,live); inspector($("#graphLab",res),R,payload,live); window.painelGraficos($("#graphLab",res),R,infoPt,payload.variaveis.some(v=>v.papel==="dependente"&&v.campo==="valor_unitario")?num(P.avaliando.area_privativa):null); IE.revisaoUrbana($("#normas", res), R, P); $("#moSalva", res).addEventListener("click", function () { var nome = prompt("Nome do modelo:", "Modelo " + (P.modelos.length + 1)); if (!nome?.trim()) return;
+          jaAjustou = true; res.removeAttribute("aria-busy"); res.innerHTML = h; if (IE.checklistModelagem) IE.checklistModelagem($("#ckModelo",res),{R:R,payload:payload,falta:av.falta,info:infoPt,refaz:async function(){await ajustar(true);if($("#moEsp",v))painelEspec($("#moEsp",v),mudou)}}); decision($("#graphLab",res),R); scenarios($("#graphLab",res),R,payload,live); inspector($("#graphLab",res),R,payload,live); window.painelGraficos($("#graphLab",res),R,infoPt,payload.variaveis.some(v=>v.papel==="dependente"&&v.campo==="valor_unitario")?num(P.avaliando.area_privativa):null); IE.revisaoUrbana($("#normas", res), R, P); $("#moSalva", res).addEventListener("click", function () { var nome = prompt("Nome do modelo:", "Modelo " + (P.modelos.length + 1)); if (!nome?.trim()) return;
           if(!live()){u.toast("Projeto alterado. Refaça o ajuste antes de salvar.",true);return}
           P.modelos.push({versaoBase:P.revisaoTecnica||0,analysis:window.comparacao.snapshot(R,P,payload.variaveis), scale:[R.matriz.dependente.nome,R.unidade_y,R.matriz.dependente.transformacao].join(" · "),population:JSON.stringify(R.observacoes.map(o=>[o.id,o.y]).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)))),mae:m.validacao_loo?.mae,rmse:m.validacao_loo?.rmse,flagged:R.observacoes.filter(o=>o.cook>4/m.n).length,nome: nome, data: u.agora(), n: m.n, k: m.k, r2: m.r2, r2aj: m.r2_ajustado, ep: m.erro_padrao_regressao, F: m.F, Fp: m.F_p_valor, est: estVal, grau: grau, assinatura: R.matriz.assinatura }); P.historico_projeto.push({ t: u.agora(), tipo: "modelo", nota: nome }); if(!P.cadernoV9?.memoria&&(!P.cadernoV9?.nomeModelo||!P.modelos.some(x=>x.nome===P.cadernoV9.nomeModelo&&x.data===P.cadernoV9.dataModelo&&x.versaoBase===(P.revisaoTecnica||0))))IE.associarModelo?.(P,P.modelos.at(-1)); IE.salvar(true,true); cmp(); $("#moCmp",v).parentElement.scrollIntoView(); });
-        }); }).catch(function () { if (!live()) return; res.innerHTML = '<div class="warnbox">Falha de rede ao ajustar o modelo.</div>'; });
-    });
+        }); }).catch(function (e) { if (e.doModelo) throw e; if (!live()) return; parou("Falha de rede ao ajustar o modelo."); });
+    }
   };
   IE.registrar("modelo", "Modelagem", IE.mod.modelo);
   /* Ajusta a especificação atual do projeto, sem mudar nada nele. Usado pela tela Checklist do modelo. */
