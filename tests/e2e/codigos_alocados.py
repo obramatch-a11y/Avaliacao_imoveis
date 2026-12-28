@@ -40,7 +40,7 @@ with sync_playwright() as p:
         pg.evaluate("IE.ir('modelo')")
         pg.click("#moGo")
         pg.wait_for_function("IE.ultimoModelo || document.querySelector('#coefTable')", timeout=20000)
-        assert pg.locator("#moEsp").inner_text().count("códigos") >= 1
+        assert pg.locator("#moEsp").text_content().count("códigos") >= 1
         r = pg.evaluate("""async () => { const r = await fetch('/api/matriz', {method:'POST', headers:{'Content-Type':'application/json'},
             body: JSON.stringify({registros: IE.registrosAnalise(false), variaveis: IE.P.variaveis, ids_usados: IE.P.amostras.filter(a => a.usar).map(a => a.id)})}); return r.json(); }""")
         assert [c["nome"] for c in r["colunas"]] == ["Área privativa", "Bairro"], r
@@ -57,7 +57,7 @@ with sync_playwright() as p:
         assert 1.5 in pg.evaluate("Object.values(" + BAIRRO + ".mapa)")
         pg.evaluate("IE.ir('modelo')")
         pg.click("#moGo")
-        pg.locator("#coefTable").wait_for(timeout=20000)
+        pg.locator("#ckModelo .ck-lista").wait_for(timeout=20000)
         assert "Estimativa indisponível" not in pg.inner_text("#view")
         # indicadoras só por escolha explícita, com a quantidade avisada
         pg.evaluate("IE.ir('variaveis')")

@@ -1,3 +1,14 @@
+# 27/12/2026 • Geral: caminho único, telas curtas e carga mais rápida
+- Menu com o caminho principal à vista (Dados, Modelo, Entrega). Mais análises e Custos ficam recolhidos e abrem sozinhos quando a tela atual está neles.
+- Botão da próxima etapa no alto de todas as telas (`static/fluxo.js`), também no celular.
+- Modelagem ajusta ao abrir, sem alterar o projeto. Checklist primeiro; diagnóstico, norma e estatística completa em seções recolhidas. "Usar este modelo no laudo" guarda e liga à Minuta com um toque.
+- Variáveis: uma linha por variável, separadas em No modelo e Fora do modelo; o resto em Detalhes.
+- Imóvel avaliando: padrão, itens, documentação e fotos recolhidos.
+- Importação de planilha: coluna nova de texto (ex.: estado de conservação) entra como texto, em vez de virar número vazio.
+- Arquivos estáticos com versão calculada pelo conteúdo (`app/versoes.py`) e cache longo: na segunda abertura o navegador não consulta mais o servidor para cada um.
+- Área construída, área do terreno e estado de conservação agora são variáveis, também nos projetos já criados. Antes eram só colunas e não podiam entrar no modelo.
+- Corrigido o aviso amarelo vazio na Modelagem.
+
 # 27/12/2026 • Laboratório que sugere modelos
 - Ao abrir, a tela testa as combinações de variáveis e formas da amostra (`static/sugestor.js`, no navegador) e refaz os finalistas no motor do servidor. Até quatro sugestões, comparadas com o modelo de hoje: erro médio em imóveis não vistos, grau pelos números, itens para rever e valor central. Aplicar com um toque, com Desfazer.
 - Erro medido por validação cruzada (5 partes, 3 sorteios fixos). Códigos alocados sugeridos pelo preço são refeitos em cada parte, para não parecerem melhores do que são. Ganho menor que 4% não paga uma variável a mais.

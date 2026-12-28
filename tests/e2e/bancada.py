@@ -100,6 +100,7 @@ with sync_playwright() as p:
 
             if tela == "modelo":  # o quadro do alto também refaz sozinho
                 pg.evaluate("IE.ultimoModelo = null")
+                pg.click("#moVars>summary")
                 pg.locator("#moEsp tr", has_text="Área privativa").locator("[data-f=papel]").select_option("independente")
                 pg.wait_for_function("IE.ultimoModelo && IE.ultimoModelo.R.modelo.k === 2", timeout=20000)
             assert not erros, erros

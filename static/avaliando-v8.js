@@ -58,9 +58,9 @@
     var consSel = consExtras.length ? "@" + consExtras[0] : cCod;
     var tipExtra = (tip === "outro" && A.tipologia && F.tipologiaId(A.tipologia) === null) ? [] : [];
 
-    var h = '<h2>Imóvel avaliando</h2><p class="note">Ficha técnica de caracterização. Os valores desta tela alimentam a estimativa do Modelo. Nada é inferido automaticamente e campo vazio nunca vira zero.</p>' +
+    var h = '<h2>Imóvel avaliando</h2><p class="note">Preencha o que souber. O modelo só precisa das características que ele usa. Campo vazio fica como não informado.</p>' +
       ((A.revisar || []).length ? '<div class="warnbox" role="status">Valores existentes não reconhecidos foram preservados e precisam de revisão: <b>' + (A.revisar || []).map(function (k) { return esc(k.replace(/_/g, " ")); }).join(", ") + ".</b></div>" : "") +
-      '<nav class="ficha-nav" aria-label="Seções da ficha"><a href="#fi-ident">Identificação</a><a href="#fi-fis">Características físicas</a><a href="#fi-pad">Padrão e conservação</a><a href="#fi-bin">Características binárias</a><a href="#fi-doc">Documentação</a><a href="#fi-foto">Fotografias</a></nav>' +
+      '<nav class="ficha-nav" aria-label="Seções da ficha"><a href="#fi-ident">Identificação</a><a href="#fi-fis">Características físicas</a><a href="#fi-pad">Padrão e conservação</a><a href="#fi-bin">Itens (sim ou não)</a><a href="#fi-doc">Documentação</a><a href="#fi-foto">Fotografias</a></nav>' +
 
       '<section class="card ficha" id="fi-ident"><h3>Identificação e localização</h3>' + sugestao + '<div class="grid2">' +
       txt("identificacao", "Identificação do imóvel", { ph: "Ex.: Apartamento 302, Ed. Aurora" }) +
@@ -84,24 +84,24 @@
       txt("condominio", "Condomínio (R$)", { num: true }) + txt("iptu", "IPTU (R$)", { num: true }) +
       '</div><label class="f" style="margin-top:8px">Características específicas<textarea rows="2" data-k="caracteristicas">' + esc(A.caracteristicas || "") + "</textarea></label></section>" +
 
-      '<section class="card ficha" id="fi-pad"><h3>Padrão construtivo e estado de conservação</h3><div class="grid2">' +
+      '<details class="card ficha" id="fi-pad"><summary><h3>Padrão construtivo e estado de conservação</h3></summary><div class="grid2">' +
       '<label class="f" data-campo="padrao"' + visivel("padrao") + '>Padrão construtivo<select data-pad><option value=""' + (padraoSel ? "" : " selected") + ">Não informado</option>" + opcoes(F.PADROES.filter(function (p) { return p[0] !== "nao_informado"; }), padraoSel, padraoExtras.concat(obsPad)) + "</select>" +
       '<small class="dica">Classificação do segmento de mercado definida por você; não é escala obrigatória da ABNT e não vira número no modelo sem codificação explícita.</small></label>' +
       '<label class="f" data-campo="padrao_custom"' + (pId === "personalizado" && !padraoExtras.length ? "" : " hidden") + ">Descreva o padrão<input data-k=\"padrao\" data-padcustom value=\"" + esc(pId === "personalizado" ? A.padrao || "" : "") + "\"></label>" +
       '<label class="f" data-campo="conservacao"' + visivel("conservacao") + '>Estado de conservação<select data-cons><option value=""' + (consSel ? "" : " selected") + ">Não informado</option>" + opcoes(F.CONSERVACAO.map(function (c) { return [c[0], c[0] + " — " + c[1]]; }), consSel, consExtras) + "</select>" +
       '<small class="dica">Classificação do estado (rótulos do método de Ross-Heidecke). Não equivale a coeficiente de depreciação, idade aparente, vida útil nem valor residual; o coeficiente só entra no método evolutivo, com fonte e versão da tabela.</small></label>' +
-      "</div></section>" +
+      "</div></details>" +
 
-      '<section class="card ficha" id="fi-bin"><h3>Características binárias</h3><p class="note">Escolha Sim, Não ou Não informado. O código usado na modelagem aparece abaixo de cada controle (Sim = 1, Não = 0, Não informado = vazio, que nunca é convertido em zero).</p><div class="tri-grade">' +
-      F.BINARIAS.map(function (b) { return tri(b[0], b[1]); }).join("") + "</div></section>" +
+      '<details class="card ficha" id="fi-bin"><summary><h3>Elevador, piscina e outros itens</h3></summary><p class="note">Escolha Sim, Não ou Não informado. O código usado na modelagem aparece abaixo de cada controle (Sim = 1, Não = 0, Não informado = vazio, que nunca é convertido em zero).</p><div class="tri-grade">' +
+      F.BINARIAS.map(function (b) { return tri(b[0], b[1]); }).join("") + "</div></details>" +
 
-      '<section class="card ficha" id="fi-doc"><h3>Documentação imobiliária</h3><p class="note">Todos os campos são opcionais; preencha conforme a finalidade e a documentação disponível.</p><div class="grid2">' +
+      '<details class="card ficha" id="fi-doc"><summary><h3>Documentação imobiliária</h3></summary><p class="note">Todos os campos são opcionais; preencha conforme a finalidade e a documentação disponível.</p><div class="grid2">' +
       txt("matricula", "Número da matrícula") + txt("cartorio", "Cartório de Registro de Imóveis") + txt("inscricao_imobiliaria", "Inscrição imobiliária") + txt("id_cadastral", "Identificação cadastral") + txt("fonte_informacoes", "Fonte das informações") +
-      '</div><label class="f" style="margin-top:8px">Observações documentais<textarea rows="2" data-k="obs_documentais">' + esc(A.obs_documentais || "") + "</textarea></label></section>";
+      '</div><label class="f" style="margin-top:8px">Observações documentais<textarea rows="2" data-k="obs_documentais">' + esc(A.obs_documentais || "") + "</textarea></label></details>";
 
     var extras = P.variaveis.filter(function (x) { return x.origem !== "coleta" && x.tipo !== "derivada"; });
     if (extras.length) h += '<section class="card ficha"><h3>Variáveis personalizadas</h3><div class="grid2">' + extras.map(function (x) { return '<label class="f">' + esc(x.nome) + (x.unidade ? " (" + esc(x.unidade) + ")" : "") + '<input data-x="' + esc(x.campo) + '" value="' + esc(A.extras[x.campo] == null ? "" : A.extras[x.campo]) + '"></label>'; }).join("") + "</div></section>";
-    h += '<section class="card ficha" id="fi-foto"><h3>Fotografias do avaliando</h3><div id="fotosV8"></div><details class="fv-links"><summary>Links externos de fotografias (opcional)</summary><p class="note">Um link por linha. Os arquivos acima são preferíveis: funcionam sem internet.</p><textarea rows="3" data-k="fotos_txt" style="width:100%;border:1px solid var(--line-2);border-radius:7px;background:var(--surface);padding:6px">' + esc((A.fotos || []).join("\n")) + "</textarea></details></section>";
+    h += '<details class="card ficha" id="fi-foto"><summary><h3>Fotografias do avaliando</h3></summary><div id="fotosV8"></div><details class="fv-links"><summary>Links externos de fotografias (opcional)</summary><p class="note">Um link por linha. Os arquivos acima são preferíveis: funcionam sem internet.</p><textarea rows="3" data-k="fotos_txt" style="width:100%;border:1px solid var(--line-2);border-radius:7px;background:var(--surface);padding:6px">' + esc((A.fotos || []).join("\n")) + "</textarea></details></details>";
     v.innerHTML = '<div class="page">' + h + "</div>";
 
     var fv = $$("#fotosV8", v)[0]; if (window.FotosV8 && fv) window.FotosV8.montar(fv, A, function () { IE.salvar(); }, function (k) { P.historico_projeto.push({ t: u.agora(), tipo: "avaliando", nota: k }); }, u.toast);
@@ -173,6 +173,6 @@
     if (bt) bt.addEventListener("click", function () {
       if (cidadePesq) A.cidade = cidadePesq; if (ufPesq) A.uf = ufPesq; registrar("cidade"); IE.mod.avaliando(v);
     });
-    $$(".ficha-nav a", v).forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); var alvo = v.querySelector(a.getAttribute("href")); if (alvo) alvo.scrollIntoView({ block: "start" }); }); });
+    $$(".ficha-nav a", v).forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); var alvo = v.querySelector(a.getAttribute("href")); if (alvo && alvo.tagName === "DETAILS") alvo.open = true; if (alvo) alvo.scrollIntoView({ block: "start" }); }); });
   };
 })(window.IE, window.FichaV8);

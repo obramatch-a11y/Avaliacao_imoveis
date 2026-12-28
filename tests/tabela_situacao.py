@@ -42,7 +42,7 @@ with sync_playwright() as pw:
   p.locator("input.cell").press("Enter")
   assert p.evaluate("IE.P.amostras[0].v_distancia")==45
   go("variaveis")
-  p.locator('[data-o=toggle]').first.click()
+  p.locator('[data-o=mais]').first.click();p.locator('[data-o=toggle]').first.click()
   p.reload()
   p.locator("#vSituacao").click()
   assert select.input_value()=="venda"

@@ -1,0 +1,33 @@
+/* Navegação enxuta e telas recolhidas */
+[hidden]{display:none!important}
+@media screen{
+#proximo{min-height:36px;display:inline-flex;align-items:center;padding:0 14px;white-space:nowrap;text-decoration:none}
+#top #proximo{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+@media(max-width:900px){#proximo{display:none!important}}
+@media(max-width:1100px){#top #commands span{display:none}}
+body:not(.vm-legacy) #mods .dobra{color:var(--muted);font-size:13px;margin-top:10px}
+#mods .dobra::after{content:"";margin-left:auto;width:7px;height:7px;border-right:1.6px solid;border-bottom:1.6px solid;transform:rotate(45deg) translate(-2px,-2px)}
+#mods .dobra[aria-expanded=true]::after{transform:rotate(225deg) translate(-2px,-2px)}
+#mods .dobra-itens{display:flex;flex-direction:column;gap:1px}
+@media(min-width:901px){body.rail-o #mods .dobra[aria-expanded=false]+.dobra-itens{display:none}body:not(.rail-o) #mods .dobra{display:none}}
+/* seções que abrem sob demanda */
+.mo-mais{border-top:1px solid var(--line)}.mo-mais>summary{display:flex;align-items:center;gap:12px;min-height:56px;cursor:pointer;font:620 16px/1.3 var(--font);list-style:none}
+.mo-mais>summary::-webkit-details-marker{display:none}.mo-mais>summary small{font:450 14px/1.35 var(--font);color:var(--muted)}
+.mo-mais>summary::after{content:"";margin-left:auto;flex:none;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px)}
+.mo-mais[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+#view details.ficha>summary{display:flex;align-items:center;gap:12px;min-height:52px;cursor:pointer;list-style:none}#view details.ficha>summary::-webkit-details-marker{display:none}#view details.ficha>summary h3{margin:0!important}
+#view details.ficha>summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg)}
+#view details.ficha[open]>summary::after{transform:rotate(225deg)}
+@media(max-width:620px){#view .ficha>.grid2{grid-template-columns:1fr 1fr;gap:10px}#view .ficha>.grid2>label:has(:is([data-k=identificacao],[data-k=endereco],[data-p])){grid-column:1/-1}}
+/* Variáveis: uma linha por variável */
+#view .page table#tVar.t-cards :is(tbody,tr){display:grid}
+#view .page table#tVar.t-cards{display:block}#view .page table#tVar.t-cards thead{display:none}
+#view .page table#tVar.t-cards tbody{gap:0}
+#view .page table#tVar.t-cards tr{grid-template-columns:minmax(150px,1.3fr) repeat(4,minmax(120px,1fr)) auto;gap:8px 12px;align-items:end;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0;background:none}
+#view .page table#tVar.t-cards tr.titulo{display:block;padding:18px 0 6px}#view .page table#tVar.t-cards tr.titulo td{font:640 16px/1.3 var(--font)}#view .page table#tVar.t-cards tr.titulo td::before{display:none}
+#view .page table#tVar.t-cards td{display:block;border:0;padding:0;min-width:0}
+#view .page table#tVar.t-cards :is(input,select){width:100%!important}
+#view .page table#tVar.t-cards tr:not(.aberta) .sec{display:none}
+#view .page table#tVar.t-cards tr.fora:not(.aberta) .so-modelo{display:none}
+@media(max-width:900px){#view .page table#tVar.t-cards tr{grid-template-columns:1fr 1fr}#view .page table#tVar.t-cards td.nome{grid-column:1/-1}#view .page table#tVar.t-cards td.mais{align-self:end}#view .page table#tVar.t-cards tr.fora:not(.aberta){grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}#view .page table#tVar.t-cards tr.fora:not(.aberta) td.nome{grid-column:auto}#view .page table#tVar.t-cards tr.fora:not(.aberta) td.tipo{display:none}}
+}
