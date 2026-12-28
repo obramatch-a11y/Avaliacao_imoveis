@@ -61,7 +61,8 @@
       .join(" + ");
   ie.SUB.splice(ie.SUB.indexOf("modelo") + 1, 0, "laboratorio");
   ie.SUBN.laboratorio = "Laboratório";
-  ie.registrar("laboratorio", "Laboratório", (v) => {
+  /* pesquisa manual, dentro da tela de sugestões (laboratorio-sugestoes.js) */
+  ie.labAvancado = (v) => {
     const p = ie.P,
       dep = p.variaveis.find((v) => v.papel === "dependente");
     if (
@@ -69,7 +70,7 @@
       p.variaveis.filter((v) => v.papel === "dependente").length !== 1
     ) {
       v.innerHTML =
-        '<div class="page">Defina uma única resposta em <a href="#variaveis">Variáveis</a>.</div>';
+        '<div>Defina uma única resposta em <a href="#variaveis">Variáveis</a>.</div>';
       return;
     }
     const vars = p.variaveis.filter(
@@ -78,7 +79,7 @@
         ![dep.campo, "valor_unitario", "valor_total"].includes(x.campo),
     );
     v.innerHTML =
-      '<section class="page lab-v5"><h2>Laboratório de modelos</h2><p>Resposta fixa · <strong>' +
+      '<section class="lab-v5"><h3>Pesquisa manual</h3><p>Resposta fixa · <strong>' +
       esc(
         dep.nome +
           " · " +
@@ -417,7 +418,8 @@
         " descartados · " +
         front.length +
         " na fronteira " +
-        (rows.length < session.specs.length ? "provisória" : "");
+        (rows.length < session.specs.length ? "provisória" : "") +
+        (session.semDado ? " · " + session.semDado + " imóvel(is) fora por falta de dado" : "");
       q(".lab-out").innerHTML =
         (good.length
           ? '<div class="lab-scroll" tabindex="0" aria-label="Modelos comparáveis"><table class="t"><thead><tr><th>Inspecionar</th><th>Pareto</th><th>n</th><th>k</th><th>RMSE</th><th>MAE</th><th>Cook máx.</th><th>R²</th><th>R² aj.</th><th>PRESS</th><th>AIC</th><th>AICc</th><th>BIC</th></tr></thead><tbody>' +
@@ -498,8 +500,11 @@
         fields.add(dep.derivada.b);
       }
       // coordenadas vão junto só para o diagnóstico espacial (I de Moran); não entram no modelo
-      const registros = ie
-        .registrosAnalise(true)
+      // imóvel sem algum dado escolhido sai da rodada inteira, para todos os modelos usarem a mesma base
+      const cheio = (r) => [...fields].every((k) => (r[k] ?? "") !== "" || vars.concat(dep).some((x) => x.campo === k && x.derivada));
+      const completos = ie.registrosAnalise(true).filter(cheio),
+        semDado = ie.registrosAnalise(true).length - completos.length;
+      const registros = completos
         .map((r) =>
           Object.fromEntries(Object.entries(r).filter(([k]) => fields.has(k) || k === "latitude" || k === "longitude")),
         );
@@ -520,6 +525,7 @@
         sinais,
         specs,
         rows: [],
+        semDado,
         nivel: p.modelo_cfg?.nivel || 0.8,
         maximo: Number(q("#lab-max").value),
         date: new Date().toISOString(),
@@ -642,5 +648,5 @@
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     };
-  });
+  };
 })();

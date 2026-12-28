@@ -1,3 +1,11 @@
+# 27/12/2026 • Laboratório que sugere modelos
+- Ao abrir, a tela testa as combinações de variáveis e formas da amostra (`static/sugestor.js`, no navegador) e refaz os finalistas no motor do servidor. Até quatro sugestões, comparadas com o modelo de hoje: erro médio em imóveis não vistos, grau pelos números, itens para rever e valor central. Aplicar com um toque, com Desfazer.
+- Erro medido por validação cruzada (5 partes, 3 sorteios fixos). Códigos alocados sugeridos pelo preço são refeitos em cada parte, para não parecerem melhores do que são. Ganho menor que 4% não paga uma variável a mais.
+- Imóvel sem dado não derruba a busca: fica fora da base comum e aparece em O que mais ajudaria, com botão para completar.
+- O que mais ajudaria: anúncios que todas as sugestões erram para o mesmo lado, quantos imóveis faltam para o grau seguinte e variáveis sem dados suficientes.
+- Simular o valor: muda as características do avaliando e compara a resposta de cada sugestão, sem alterar o projeto.
+- A pesquisa anterior virou Pesquisa manual e testes avançados e também deixa de descartar tudo por falta de dado.
+
 # 27/12/2026 • Ajuste do modelo sem trocar de tela
 - Checklist (na Modelagem e na tela própria): tocar num imóvel do gráfico ou da tabela abre a ficha ali mesmo. Dá para corrigir preço, área e variáveis do modelo, ver o anúncio, retirar com motivo e seguir para o próximo desvio.
 - Barra de ajuste sempre à vista: variáveis (forma, códigos, incluir, retirar), dados do avaliando e imóveis fora do modelo com o porquê.

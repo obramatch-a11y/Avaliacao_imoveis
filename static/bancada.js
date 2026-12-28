@@ -104,6 +104,10 @@ function eventos(el){
  el.onsubmit=e=>{if(!e.target.matches("[data-av]"))return;e.preventDefault();if(E.rodando)return;const x=leitura(e.target);if(!x)return;const l=Object.keys(x).filter(k=>String(lerAv(k)??"")!==String(x[k]??""));if(!l.length){e.target.querySelector("[data-bc-msg]").textContent="Nada mudou.";return}
   mudaConfig("dados do avaliando",()=>l.forEach(k=>gravarAv(k,x[k]??"")))}}
 /* chamada pelo checklist do projeto a cada montagem */
-IE.bancada={abertos:()=>doProjeto().abertos,aoPonto,abrePainel,mudaConfig,
+IE.bancada={campo,
+ /* abre o checklist já no imóvel pedido; sem número, na lista de quem ficou fora */
+ abrirEm(id){doProjeto();E.pedido={id};if(id==null)E.painel="fora";else E.abertos.add("relativos");IE.ir("checklist")},
+ pronto(){const p=E.pedido;if(!p||!atual)return;E.pedido=null;const c=p.id!=null&&atual.el.querySelector(`[data-item="relativos"] circle[data-ck="${CSS.escape(String(p.id))}"]`);if(c){c.closest("[data-item]").scrollIntoView();rolador(atual.el).scrollTop-=110;c.dispatchEvent(new MouseEvent("click",{bubbles:true}))}else if(p.id!=null)abrePainel("fora")},
+ abertos:()=>doProjeto().abertos,aoPonto,abrePainel,mudaConfig,
  montar(el,m,refaz){doProjeto();if(!E.rodando){E.pilha=[];E.antes=null}atual={el,m,refaz};E.erro="";eventos(el.querySelector(".bc"));pinta()}};
 })();

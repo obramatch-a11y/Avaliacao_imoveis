@@ -667,8 +667,8 @@
 
   /* ================= Modelo ================= */
   var TR = { nenhuma: function (x) { return x; }, ln: function (x) { return x > 0 ? Math.log(x) : null; }, raiz: function (x) { return x >= 0 ? Math.sqrt(x) : null; }, inversa: function (x) { return x !== 0 ? 1 / x : null; }, quadrado: function (x) { return x * x; } };
-  function valoresAvaliando(M,profile) {
-    var P = IE.P, A = profile||P.avaliando, x0 = {}, falta = [], byNome = {}; P.variaveis.forEach(function (x) { byNome[x.nome] = x; });
+  function valoresAvaliando(M,profile,vars) {
+    var P = IE.P, A = profile||P.avaliando, x0 = {}, falta = [], byNome = {}; (vars || P.variaveis).forEach(function (x) { byNome[x.nome] = x; });
     function bruto(vr) { if (vr.tipo === "derivada") { var d = vr.derivada || {}, a = num(A[d.a] != null && A[d.a] !== "" ? A[d.a] : (A.extras || {})[d.a]), b = num(A[d.b] != null && A[d.b] !== "" ? A[d.b] : (A.extras || {})[d.b]); if (a == null || b == null) return null; return d.op === "+" ? a + b : d.op === "-" ? a - b : d.op === "*" ? a * b : (b !== 0 ? a / b : null); } var r = vr.campo in A ? A[vr.campo] : (A.extras || {})[vr.campo]; return r; }
     M.colunas.forEach(function (c) {
       if (c.tipo === "indicadora") { var vr = byNome[c.origem], b = bruto(vr); if (b == null || b === "" || (String(b) !== c.referencia && !M.colunas.some(function (item) { return item.origem === c.origem && item.categoria === String(b); }))) {
@@ -766,13 +766,13 @@
   };
   IE.registrar("modelo", "Modelagem", IE.mod.modelo);
   /* Ajusta a especificação atual do projeto, sem mudar nada nele. Usado pela tela Checklist do modelo. */
-  IE.modeloAtual = async function () {
+  IE.modeloAtual = async function (vars, leve) { /* vars: outra especificação, só para simular; leve: sem curvas */
     var P = IE.P, ids = P.amostras.filter(function (a) { return a.usar; }).map(function (a) { return a.id; });
-    var payload = { registros: IE.registrosAnalise(false), variaveis: especModelo(), ids_usados: ids, nivel_confianca: (P.modelo_cfg && P.modelo_cfg.nivel) || 0.8, graficos: true };
+    var payload = { registros: IE.registrosAnalise(false), variaveis: vars || especModelo(), ids_usados: ids, nivel_confianca: (P.modelo_cfg && P.modelo_cfg.nivel) || 0.8, graficos: !leve };
     var mx = await api("/api/matriz", payload); if (!mx.ok) throw new Error(mx.j.erro);
-    var av = valoresAvaliando(mx.j); payload.avaliando = !av.falta.length && mx.j.colunas.length ? av.x0 : null;
+    var av = valoresAvaliando(mx.j, null, vars); payload.avaliando = !av.falta.length && mx.j.colunas.length ? av.x0 : null;
     var x = await api("/api/modelo", payload); if (!x.ok) throw new Error(x.j.erro);
-    return { R: x.j, payload: payload, falta: av.falta, info: infoPt };
+    return { R: x.j, payload: payload, falta: av.falta, info: infoPt, vars: payload.variaveis };
   };
   IE.mod.fatores = function (v) {
     var P = IE.P, av = P.avaliando || {}; P.fatores_cfg = P.fatores_cfg || {}; var C = P.fatores_cfg;

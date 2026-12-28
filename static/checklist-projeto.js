@@ -38,6 +38,7 @@ function monta(el,m,completo,refaz){const E=estado(m.R);el.classList.add("ck-pro
  const l=el.querySelector("[data-ck-l]"),c=el.querySelector("[data-ck-c]"),d=el.querySelector("[data-ck-d]");
  IE.bancada.montar(el,m,refaz);
  CK.montar(l,{abertos:IE.bancada.abertos(),aoPonto:IE.bancada.aoPonto,atalho,R:m.R,estado:E,info:m.info,chave:completo?"t":"m",aoMudar:guarda,acoes:'<button type="button" class="pri" data-cam>Testar caminhos</button><button type="button" data-treino>Treinar na Academia</button>'});
+ IE.bancada.pronto();
  l.addEventListener("click",e=>{const a=e.target.closest("[data-atalho]");if(a)return IE.bancada.abrePainel(a.dataset.atalho);if(e.target.closest("[data-cam]")){caminhos(c,m,E);c.scrollIntoView({block:"nearest"})}else if(e.target.closest("[data-treino]"))location.href="/static/estudo.html#decidir"});
  if(completo)blocoLaudo(d,m.R,E);else d.innerHTML='<p style="margin-top:14px"><a href="#checklist">Abrir em tela cheia, com a conferência do laudo</a></p>'}
 IE.checklistModelagem=(el,m)=>{if(m.R.checklist)monta(el,m,false,m.refaz)};

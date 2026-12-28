@@ -14,7 +14,7 @@ with sync_playwright() as p:
           P.amostras=Array.from({length:24},(_,i)=>{const a=50+i*3+(i%4),u=5000+i*40+((i*7)%5)*60;return {id:i+1,usar:true,natureza:'oferta',tipo:'Apartamento',area_privativa:a,quartos:1+(i%3),valor_total:u*a,latitude:-8.1+(i%6)*0.004,longitude:-34.9+Math.floor(i/6)*0.004,hist:[],_orig:{}}});
           location.hash='laboratorio';}""")
         try:
-            t.wait_for_selector("#lab-run"); t.eval_on_selector("#lab-run","e=>{for(let x=e;x;x=x.parentElement)if(x.tagName==='DETAILS')x.open=true}")
+            t.wait_for_selector("#lab-run",state="attached"); t.eval_on_selector("#lab-run","e=>{for(let x=e;x;x=x.parentElement)if(x.tagName==='DETAILS')x.open=true}")
             t.select_option("[data-mode='0']","fixed"); t.select_option("[data-mode='1']","fixed")
             t.click("#lab-run"); t.wait_for_selector(".lab-focus .card",timeout=20000)
             t.locator(".lab-focus details summary").first.click()
