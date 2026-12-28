@@ -1,3 +1,10 @@
+# 27/12/2026 • Códigos alocados nas variáveis qualitativas
+- Tipo da variável agrupado em Quantitativa e Qualitativa, com Códigos alocados à vista (antes escondido como "ordinal").
+- Editor de escala: categorias da amostra com quantidade e preço mediano, código por categoria, sugestão pelo preço, significado de cada código e critério obrigatório. Troca os antigos prompts de texto.
+- Bairro (ou outra qualitativa com mais de duas categorias) no modelo abre a escala e entra como uma coluna só. Uma variável por categoria continua possível, por escolha explícita e com a quantidade avisada.
+- Motor: texto em Proxy ou Geográfica sem escala não vira mais indicadoras em silêncio; pede a escala. Categoria sem código aparece no motivo da exclusão.
+- Proxy por categoria agora também é lido no imóvel avaliando.
+
 # 26/12/2026 • Decisões e contas e mais casos para normalizar
 - Decidir, Decisões e contas: 52 tipos de exercício em seis temas (dados e amostra, variáveis e equação, resíduos, precisão e grau, valor final, outros métodos). Números novos a cada vez, correção com a conta passo a passo e explicação do erro cometido. Rodada de 10 misturadas e treino por tema.
 - `tests/test_pratica.py` refaz 13 mil respostas com fórmulas escritas à parte (e com app/nbr14653.py e app/custos.py), confere se todo número da conta está no enunciado e se há uma só opção certa.

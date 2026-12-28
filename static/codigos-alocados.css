@@ -1,0 +1,16 @@
+dialog.escala{position:fixed;inset:0;margin:auto;width:min(560px,96vw);max-height:92dvh;overflow:auto;padding:16px;background:var(--surface);color:var(--text);border:1px solid var(--line-2);border-radius:14px}
+dialog.escala::backdrop{background:#0d1b3380}
+.escala h3{margin:0 0 6px}
+.escala .esc-ops{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+.escala .esc-lista{max-height:40dvh;overflow:auto;border:1px solid var(--line);border-radius:10px;margin:8px 0}
+.escala .esc-linha{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.escala .esc-linha:last-child{border-bottom:0}
+.escala .esc-linha span{min-width:0;overflow-wrap:anywhere}
+.escala .esc-linha small{display:block;color:var(--muted)}
+.escala .esc-linha select,.escala .esc-linha input{width:84px;min-height:40px;flex:none}
+.escala .esc-niveis{margin:8px 0}
+.escala textarea{width:100%}
+.escala .esc-erro{color:var(--bad);margin:6px 0;min-height:1.3em}
+.escala .esc-pe{display:flex;justify-content:flex-end;gap:8px}
+.escala .esc-outra{display:block;margin:12px auto 0;padding:8px;background:none;border:0;color:var(--muted);text-decoration:underline}
+.cod-alerta{color:var(--warn);display:block;margin-bottom:4px}
