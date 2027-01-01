@@ -1,26 +1,26 @@
 {
- "coletado_em": "2026-12-28T20:54:39+00:00",
+ "coletado_em": "2027-01-01T18:19:49+00:00",
  "falhas": {
   "AL": {
-   "em": "2026-12-28T20:54:39+00:00",
+   "em": "2027-01-01T18:19:49+00:00",
    "log": [
     "Sinduscon mais recente: HTTPStatusError: Client error '403 Forbidden' for url 'https://sinduscon.fiea.com.br/servicos/cub-m%C2%B2-2/'\nFor more information check:",
-    "Sinduscon 2026-11: HTTPStatusError: Client error '403 Forbidden' for url 'https://sinduscon.fiea.com.br/servicos/cub-m%C2%B2-2/'\nFor more information check:"
+    "Sinduscon 2026-12: HTTPStatusError: Client error '403 Forbidden' for url 'https://sinduscon.fiea.com.br/servicos/cub-m%C2%B2-2/'\nFor more information check:"
    ]
   },
   "SE": {
-   "em": "2026-12-28T20:54:39+00:00",
+   "em": "2027-01-01T18:19:49+00:00",
    "log": [
     "Sinduscon mais recente: HTTPStatusError: Client error '403 Forbidden' for url 'https://sinduscon-se.com.br/cub'\nFor more information check: https://developer.moz",
-    "Sinduscon 2026-11: HTTPStatusError: Client error '403 Forbidden' for url 'https://sinduscon-se.com.br/cub'\nFor more information check: https://developer.moz",
+    "Sinduscon 2026-12: HTTPStatusError: Client error '403 Forbidden' for url 'https://sinduscon-se.com.br/cub'\nFor more information check: https://developer.moz",
     "CBIC SE: nenhum relatório publicado nos últimos 15 meses"
    ]
   },
   "TO": {
-   "em": "2026-12-28T20:54:39+00:00",
+   "em": "2027-01-01T18:19:49+00:00",
    "log": [
     "Sinduscon mais recente: LookupError: O site do Sinduscon-TO ainda só exibe registros demonstrativos.",
-    "Sinduscon 2026-11: LookupError: O site do Sinduscon-TO ainda só exibe registros demonstrativos."
+    "Sinduscon 2026-12: LookupError: O site do Sinduscon-TO ainda só exibe registros demonstrativos."
    ]
   }
  },
@@ -391,6 +391,35 @@
     "sha256": "75245ea7fef7cb36d756bf2894c1cfc07fbbee60c44212d605ee460eed4e9885",
     "url": "https://sinduscon-mg.org.br/wp-content/uploads/2026/12/tabela_cub_novembro_2026.pdf",
     "via": "sinduscon"
+   },
+   "2026-12": {
+    "entidade": "Sinduscon-MG",
+    "fonte": "Sinduscon-MG",
+    "obtido": "2027-01-01T18:19:57+00:00",
+    "projetos": {
+     "CAL8-A": 3268.95,
+     "CAL8-N": 2988.1,
+     "CSL16-A": 3718.69,
+     "CSL16-N": 3351.8,
+     "CSL8-A": 2779.13,
+     "CSL8-N": 2503.55,
+     "GI": 1330.31,
+     "PIS": 1779.16,
+     "PP4-B": 2419.45,
+     "PP4-N": 2968.79,
+     "R1-A": 3921.61,
+     "R1-B": 2567.49,
+     "R1-N": 3141.76,
+     "R16-A": 3241.79,
+     "R16-N": 2511.17,
+     "R8-A": 3170.25,
+     "R8-B": 2279.57,
+     "R8-N": 2579.76,
+     "RP1Q": 2686.3
+    },
+    "sha256": "1a6a121f72fe03dd50454dd655a472803cf7babe6f9141f162c76c08aa18fc64",
+    "url": "https://sinduscon-mg.org.br/wp-content/uploads/2026/12/tabela_cub_dezembro_2026.pdf",
+    "via": "sinduscon"
    }
   },
   "MS": {
@@ -488,7 +517,7 @@
    "2026-10": {
     "entidade": "Sinduscon-PA",
     "fonte": "Sinduscon-PA via portal oficial do CUB/m² da CBIC (cub.org.br). Padrões lidos pelo rótulo ou pela coluna do boletim",
-    "obtido": "2026-12-28T20:54:50+00:00",
+    "obtido": "2027-01-01T18:20:01+00:00",
     "projetos": {
      "CAL8-A": 2888.22,
      "CAL8-N": 2704.21,
@@ -968,6 +997,35 @@
     "sha256": null,
     "url": "http://www.cub.org.br/cub-m2-estadual/SC/",
     "via": "cbic"
+   },
+   "2026-12": {
+    "entidade": "Sinduscon Grande Florianópolis-SC",
+    "fonte": "Sinduscon Grande Florianópolis-SC via portal oficial do CUB/m² da CBIC (cub.org.br). Padrões lidos pelo rótulo ou pela coluna do boletim",
+    "obtido": "2027-01-01T18:20:09+00:00",
+    "projetos": {
+     "CAL8-A": 3473.58,
+     "CAL8-N": 3269.07,
+     "CSL16-A": 4138.4,
+     "CSL16-N": 3797.39,
+     "CSL8-A": 3113.52,
+     "CSL8-N": 2845.28,
+     "GI": 1603.04,
+     "PIS": 2040.25,
+     "PP4-B": 2676.66,
+     "PP4-N": 3245.88,
+     "R1-A": 4302.87,
+     "R1-B": 2941.04,
+     "R1-N": 3520.33,
+     "R16-A": 3547.93,
+     "R16-N": 2769.73,
+     "R8-A": 3414.57,
+     "R8-B": 2529.93,
+     "R8-N": 2867.59,
+     "RP1Q": 3147.98
+    },
+    "sha256": null,
+    "url": "http://www.cub.org.br/cub-m2-estadual/SC/",
+    "via": "cbic"
    }
   },
   "SE": {
@@ -1030,6 +1088,35 @@
     "sha256": "9d638ac526dd3ae1e9ef1db6a78b79f22cfa38752cfe7413a426e0e77615f29c",
     "url": "https://sindusconsp.com.br/download/boletim-economico-novembro-2026-sem-desoneracao/?wpdmdl=156011&ind=1796123762524&refresh=bbd4b7b2&filename=Boletim_Economico_nov26.pdf",
     "via": "sinduscon"
+   },
+   "2026-12": {
+    "entidade": "Sinduscon-SP",
+    "fonte": "Sinduscon-SP",
+    "obtido": "2027-01-01T18:20:13+00:00",
+    "projetos": {
+     "CAL8-A": 2763.45,
+     "CAL8-N": 2611.02,
+     "CSL16-A": 3225.56,
+     "CSL16-N": 3000.07,
+     "CSL8-A": 2420.23,
+     "CSL8-N": 2247.91,
+     "GI": 1274.96,
+     "PIS": 1534.49,
+     "PP4-B": 2059.85,
+     "PP4-N": 2567.38,
+     "R1-A": 3272.78,
+     "R1-B": 2204.77,
+     "R1-N": 2704.06,
+     "R16-A": 2859.87,
+     "R16-N": 2187.68,
+     "R8-A": 2640.46,
+     "R8-B": 1960.92,
+     "R8-N": 2249.89,
+     "RP1Q": 2407.31
+    },
+    "sha256": "90e828941ab2e3ecaa0e1b60a711fc34342b340280761acbaff8059dfac91ab2",
+    "url": "https://sindusconsp.com.br/download/boletim-economico-dezembro-2026-sem-desoneracao/?wpdmdl=156326&ind=1798560741275&refresh=02d451dd&filename=Boletim_Economico_dez26.pdf",
+    "via": "sinduscon"
    }
   }
  },
@@ -1065,7 +1152,7 @@
    "sha256": null,
    "uf": "AC",
    "url": "http://www.cub.org.br/cub-m2-estadual/AC/",
-   "verificado_em": "2026-12-28T20:54:39+00:00",
+   "verificado_em": "2027-01-01T18:19:49+00:00",
    "via": "cbic"
   },
   "AM": {
@@ -1099,7 +1186,7 @@
    "sha256": null,
    "uf": "AM",
    "url": "http://www.cub.org.br/cub-m2-estadual/AM/",
-   "verificado_em": "2026-12-28T20:54:39+00:00",
+   "verificado_em": "2027-01-01T18:19:49+00:00",
    "via": "cbic"
   },
   "AP": {
@@ -1133,7 +1220,7 @@
    "sha256": "6dabd44c1091c67bc370c85b815909fb88082d9b9ae3077bc3ba7eab7f8d67f8",
    "uf": "AP",
    "url": "https://sindusconap.sitedosindicato.com.br/documents/49/Planilha_outubro_onerado.pdf",
-   "verificado_em": "2026-12-28T20:54:39+00:00",
+   "verificado_em": "2027-01-01T18:19:49+00:00",
    "via": "sinduscon"
   },
   "BA": {
@@ -1167,7 +1254,7 @@
    "sha256": "c946ca882efa988676f3c24a9e5febaaffa0b6c4dbc1ca57466dc6271c5e868f",
    "uf": "BA",
    "url": "https://sinduscon-ba.com.br/wp-content/uploads/2026/12/CUB-Nov-2026.pdf",
-   "verificado_em": "2026-12-28T20:54:39+00:00",
+   "verificado_em": "2027-01-01T18:19:49+00:00",
    "via": "sinduscon"
   },
   "CE": {
@@ -1201,7 +1288,7 @@
    "sha256": "da1a6fa438c89fb7a1dbb624a9b6added9022159db803748559e9a13c4f1cae1",
    "uf": "CE",
    "url": "https://sindusconce.com.br/wp-content/uploads/2026/12/2026-11-Tabela-CUB-m2-variacao-percentualPublicado-1.zip",
-   "verificado_em": "2026-12-28T20:54:39+00:00",
+   "verificado_em": "2027-01-01T18:19:49+00:00",
    "via": "sinduscon"
   },
   "DF": {
@@ -1235,7 +1322,7 @@
    "sha256": null,
    "uf": "DF",
    "url": "http://www.cub.org.br/cub-m2-estadual/DF/",
-   "verificado_em": "2026-12-28T20:54:39+00:00",
+   "verificado_em": "2027-01-01T18:19:49+00:00",
    "via": "cbic"
   },
   "ES": {
@@ -1271,7 +1358,7 @@
    "sha256": "cfd2175acc91f8830e371b02f8e5589f60b4b08a414f423e4f8367f8779220ac",
    "uf": "ES",
    "url": "https://www.sinduscon-es.com.br/v2/upload/02122026163156_Tabela CBIC NOVEMBRO 2026.pdf",
-   "verificado_em": "2026-12-28T20:54:39+00:00",
+   "verificado_em": "2027-01-01T18:19:49+00:00",
    "via": "sinduscon"
   },
   "GO": {
@@ -1307,7 +1394,7 @@
    "sha256": "d27272ce7196629c64545f10bc3160585be1f23327d3227f1431d62e4090274a",
    "uf": "GO",
    "url": "https://www.sinduscongoias.com.br/arquivos/download/cub/cub-novembro-2026.pdf",
-   "verificado_em": "2026-12-28T20:54:39+00:00",
+   "verificado_em": "2027-01-01T18:19:49+00:00",
    "via": "sinduscon"
   },
   "MA": {
@@ -1341,41 +1428,41 @@
    "sha256": null,
    "uf": "MA",
    "url": "http://www.cub.org.br/cub-m2-estadual/MA/",
-   "verificado_em": "2026-12-28T20:54:39+00:00",
+   "verificado_em": "2027-01-01T18:19:49+00:00",
    "via": "cbic"
   },
   "MG": {
    "avisos": [],
    "entidade": "Sinduscon-MG",
    "fonte": "Sinduscon-MG",
-   "mes": "2026-11",
+   "mes": "2026-12",
    "nao_identificados": [],
-   "obtido": "2026-12-16T14:41:34+00:00",
+   "obtido": "2027-01-01T18:19:57+00:00",
    "projetos": {
-    "CAL8-A": 3262.08,
-    "CAL8-N": 2983.58,
-    "CSL16-A": 3709.58,
-    "CSL16-N": 3348.12,
-    "CSL8-A": 2771.76,
-    "CSL8-N": 2500.36,
-    "GI": 1323.91,
-    "PIS": 1769.44,
-    "PP4-B": 2405.27,
-    "PP4-N": 2962.78,
-    "R1-A": 3914.29,
-    "R1-B": 2555.98,
-    "R1-N": 3136.37,
-    "R16-A": 3238.12,
-    "R16-N": 2506.56,
-    "R8-A": 3161.06,
-    "R8-B": 2265.94,
-    "R8-N": 2575.15,
-    "RP1Q": 2675.18
+    "CAL8-A": 3268.95,
+    "CAL8-N": 2988.1,
+    "CSL16-A": 3718.69,
+    "CSL16-N": 3351.8,
+    "CSL8-A": 2779.13,
+    "CSL8-N": 2503.55,
+    "GI": 1330.31,
+    "PIS": 1779.16,
+    "PP4-B": 2419.45,
+    "PP4-N": 2968.79,
+    "R1-A": 3921.61,
+    "R1-B": 2567.49,
+    "R1-N": 3141.76,
+    "R16-A": 3241.79,
+    "R16-N": 2511.17,
+    "R8-A": 3170.25,
+    "R8-B": 2279.57,
+    "R8-N": 2579.76,
+    "RP1Q": 2686.3
    },
-   "sha256": "75245ea7fef7cb36d756bf2894c1cfc07fbbee60c44212d605ee460eed4e9885",
+   "sha256": "1a6a121f72fe03dd50454dd655a472803cf7babe6f9141f162c76c08aa18fc64",
    "uf": "MG",
-   "url": "https://sinduscon-mg.org.br/wp-content/uploads/2026/12/tabela_cub_novembro_2026.pdf",
-   "verificado_em": "2026-12-28T20:54:39+00:00",
+   "url": "https://sinduscon-mg.org.br/wp-content/uploads/2026/12/tabela_cub_dezembro_2026.pdf",
+   "verificado_em": "2027-01-01T18:19:49+00:00",
    "via": "sinduscon"
   },
   "MS": {
@@ -1409,7 +1496,7 @@
    "sha256": "f98d42dd66970acafd5c87493374982041760f77d2355cdc4f636a46d8de503e",
    "uf": "MS",
    "url": "https://sindusconms.com.br/wp-content/uploads/2026/12/11-NOV-NBR_12721_2006.pdf",
-   "verificado_em": "2026-12-28T20:54:39+00:00",
+   "verificado_em": "2027-01-01T18:19:49+00:00",
    "via": "sinduscon"
   },
   "MT": {
@@ -1443,7 +1530,7 @@
    "sha256": null,
    "uf": "MT",
    "url": "http://www.cub.org.br/cub-m2-estadual/MT/",
-   "verificado_em": "2026-12-28T20:54:39+00:00",
+   "verificado_em": "2027-01-01T18:19:49+00:00",
    "via": "cbic"
   },
   "PA": {
@@ -1477,7 +1564,7 @@
    "sha256": null,
    "uf": "PA",
    "url": "http://www.cub.org.br/cub-m2-estadual/PA/",
-   "verificado_em": "2026-12-28T20:54:39+00:00",
+   "verificado_em": "2027-01-01T18:19:49+00:00",
    "via": "cbic"
   },
   "PB": {
@@ -1511,7 +1598,7 @@
    "sha256": null,
    "uf": "PB",
    "url": "http://www.cub.org.br/cub-m2-estadual/PB/",
-   "verificado_em": "2026-12-28T20:54:39+00:00",
+   "verificado_em": "2027-01-01T18:19:49+00:00",
    "via": "cbic"
   },
   "PE": {
@@ -1545,7 +1632,7 @@
    "sha256": "ff6662864116f6cdc238f59b31375671ca8967f1f33fde62ffdfa34b0fafd800",
    "uf": "PE",
    "url": "https://www.sindusconpe.com.br/cub/download/101/cubSemDeson",
-   "verificado_em": "2026-12-28T20:54:39+00:00",
+   "verificado_em": "2027-01-01T18:19:49+00:00",
    "via": "sinduscon"
   },
   "PI": {
@@ -1579,7 +1666,7 @@
    "sha256": null,
    "uf": "PI",
    "url": "http://www.cub.org.br/cub-m2-estadual/PI/",
-   "verificado_em": "2026-12-28T20:54:39+00:00",
+   "verificado_em": "2027-01-01T18:19:49+00:00",
    "via": "cbic"
   },
   "PR": {
@@ -1613,7 +1700,7 @@
    "sha256": "0c335f17a6384f0b900b5f1223033c4baabd9edd67001d42e734be86dbc07dfe",
    "uf": "PR",
    "url": "https://sindusconpr.com.br/wp-content/uploads/2026/12/2026-11-Tabela-CUB-m2.pdf",
-   "verificado_em": "2026-12-28T20:54:39+00:00",
+   "verificado_em": "2027-01-01T18:19:49+00:00",
    "via": "sinduscon"
   },
   "RJ": {
@@ -1647,7 +1734,7 @@
    "sha256": null,
    "uf": "RJ",
    "url": "http://www.cub.org.br/cub-m2-estadual/RJ/",
-   "verificado_em": "2026-12-28T20:54:39+00:00",
+   "verificado_em": "2027-01-01T18:19:49+00:00",
    "via": "cbic"
   },
   "RN": {
@@ -1681,7 +1768,7 @@
    "sha256": null,
    "uf": "RN",
    "url": "http://www.cub.org.br/cub-m2-estadual/RN/",
-   "verificado_em": "2026-12-28T20:54:39+00:00",
+   "verificado_em": "2027-01-01T18:19:49+00:00",
    "via": "cbic"
   },
   "RO": {
@@ -1715,7 +1802,7 @@
    "sha256": "fad893c4c40f767d2485aeb4b4bea139e58a2837616fc6d998bab3f05285bc2c",
    "uf": "RO",
    "url": "https://sindusconro.com.br/home/?wpfb_dl=611",
-   "verificado_em": "2026-12-28T20:54:39+00:00",
+   "verificado_em": "2027-01-01T18:19:49+00:00",
    "via": "sinduscon"
   },
   "RR": {
@@ -1749,7 +1836,7 @@
    "sha256": null,
    "uf": "RR",
    "url": "http://www.cub.org.br/cub-m2-estadual/RR/",
-   "verificado_em": "2026-12-28T20:54:39+00:00",
+   "verificado_em": "2027-01-01T18:19:49+00:00",
    "via": "cbic"
   },
   "RS": {
@@ -1783,41 +1870,41 @@
    "sha256": "e5eb8e3ea9d75f8da2bf39712fa04d9a895f404662781c0c400d8d47114f3be4",
    "uf": "RS",
    "url": "https://sinduscon-rs.com.br/user/pages/03.produtos/02.pesquisas-e-indices/01.cub-rs/precos-e-custos-da-construcao-de-novembro-2026.pdf",
-   "verificado_em": "2026-12-28T20:54:39+00:00",
+   "verificado_em": "2027-01-01T18:19:49+00:00",
    "via": "sinduscon"
   },
   "SC": {
    "avisos": [],
    "entidade": "Sinduscon Grande Florianópolis-SC",
    "fonte": "Sinduscon Grande Florianópolis-SC via portal oficial do CUB/m² da CBIC (cub.org.br). Padrões lidos pelo rótulo ou pela coluna do boletim",
-   "mes": "2026-11",
+   "mes": "2026-12",
    "nao_identificados": [],
-   "obtido": "2026-12-16T14:41:45+00:00",
+   "obtido": "2027-01-01T18:20:09+00:00",
    "projetos": {
-    "CAL8-A": 3429.31,
-    "CAL8-N": 3227.56,
-    "CSL16-A": 4084.99,
-    "CSL16-N": 3750.23,
-    "CSL8-A": 3073.32,
-    "CSL8-N": 2809.79,
-    "GI": 1583.11,
-    "PIS": 2012.87,
-    "PP4-B": 2645.12,
-    "PP4-N": 3203.89,
-    "R1-A": 4244.73,
-    "R1-B": 2902.86,
-    "R1-N": 3471.66,
-    "R16-A": 3505.59,
-    "R16-N": 2734.76,
-    "R8-A": 3370.89,
-    "R8-B": 2501.44,
-    "R8-N": 2830.95,
-    "RP1Q": 3103.25
+    "CAL8-A": 3473.58,
+    "CAL8-N": 3269.07,
+    "CSL16-A": 4138.4,
+    "CSL16-N": 3797.39,
+    "CSL8-A": 3113.52,
+    "CSL8-N": 2845.28,
+    "GI": 1603.04,
+    "PIS": 2040.25,
+    "PP4-B": 2676.66,
+    "PP4-N": 3245.88,
+    "R1-A": 4302.87,
+    "R1-B": 2941.04,
+    "R1-N": 3520.33,
+    "R16-A": 3547.93,
+    "R16-N": 2769.73,
+    "R8-A": 3414.57,
+    "R8-B": 2529.93,
+    "R8-N": 2867.59,
+    "RP1Q": 3147.98
    },
    "sha256": null,
    "uf": "SC",
    "url": "http://www.cub.org.br/cub-m2-estadual/SC/",
-   "verificado_em": "2026-12-28T20:54:39+00:00",
+   "verificado_em": "2027-01-01T18:19:49+00:00",
    "via": "cbic"
   },
   "SE": {
@@ -1858,39 +1945,38 @@
   },
   "SP": {
    "avisos": [
-    "Padrões lidos pelo layout do texto (o PDF não traz coordenadas). Conferência humana obrigatória.",
     "Regime sem desoneração provado pela página de origem e pela ausência do marcador '(desonerado)': o texto do PDF não declara o regime."
    ],
    "entidade": "Sinduscon-SP",
    "fonte": "Sinduscon-SP",
-   "mes": "2026-11",
+   "mes": "2026-12",
    "nao_identificados": [],
-   "obtido": "2026-12-16T14:41:48+00:00",
+   "obtido": "2027-01-01T18:20:13+00:00",
    "projetos": {
-    "CAL8-A": 2758.7,
-    "CAL8-N": 2606.15,
-    "CSL16-A": 3221.47,
-    "CSL16-N": 2995.3,
-    "CSL8-A": 2416.96,
-    "CSL8-N": 2244.24,
-    "GI": 1270.84,
-    "PIS": 1531.21,
-    "PP4-B": 2057.78,
-    "PP4-N": 2564.5,
-    "R1-A": 3270.32,
-    "R1-B": 2201.92,
-    "R1-N": 2701.42,
-    "R16-A": 2855.87,
-    "R16-N": 2185.16,
-    "R8-A": 2638.16,
-    "R8-B": 1958.81,
-    "R8-N": 2247.41,
-    "RP1Q": 2401.89
+    "CAL8-A": 2763.45,
+    "CAL8-N": 2611.02,
+    "CSL16-A": 3225.56,
+    "CSL16-N": 3000.07,
+    "CSL8-A": 2420.23,
+    "CSL8-N": 2247.91,
+    "GI": 1274.96,
+    "PIS": 1534.49,
+    "PP4-B": 2059.85,
+    "PP4-N": 2567.38,
+    "R1-A": 3272.78,
+    "R1-B": 2204.77,
+    "R1-N": 2704.06,
+    "R16-A": 2859.87,
+    "R16-N": 2187.68,
+    "R8-A": 2640.46,
+    "R8-B": 1960.92,
+    "R8-N": 2249.89,
+    "RP1Q": 2407.31
    },
-   "sha256": "9d638ac526dd3ae1e9ef1db6a78b79f22cfa38752cfe7413a426e0e77615f29c",
+   "sha256": "90e828941ab2e3ecaa0e1b60a711fc34342b340280761acbaff8059dfac91ab2",
    "uf": "SP",
-   "url": "https://sindusconsp.com.br/download/boletim-economico-novembro-2026-sem-desoneracao/?wpdmdl=156011&ind=1796123762524&refresh=bbd4b7b2&filename=Boletim_Economico_nov26.pdf",
-   "verificado_em": "2026-12-28T20:54:39+00:00",
+   "url": "https://sindusconsp.com.br/download/boletim-economico-dezembro-2026-sem-desoneracao/?wpdmdl=156326&ind=1798560741275&refresh=02d451dd&filename=Boletim_Economico_dez26.pdf",
+   "verificado_em": "2027-01-01T18:19:49+00:00",
    "via": "sinduscon"
   }
  },
